@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { createKoreIntegration, createKorePanel, formatKoreDiagnosticLine, formatKoreSections, loadKorePackage, validateKoreManifest } from '../src/kore/kore-integration.mjs';
+import type { KoreLtsdResponse } from '../src/kore/kore-ltsd-client.mjs';
 import { bridgeRecord, packageFixture, TestWorkerStub as FakeWorker } from './kore-fixture';
 
 function pageFor(fixture: ReturnType<typeof packageFixture>) {
@@ -124,16 +125,23 @@ test('an incomplete character identity surfaces an error instead of leaving the 
   expect(host.state.authorization).toMatchObject({ phase: 'error', error: 'character-identity-incomplete' });
 });
 
-async function signedInHost() {
+async function signedInHost(withDevicePolling = false) {
   const fixture = packageFixture();
   const worker = new FakeWorker();
+  const page = pageFor(fixture);
+  if (withDevicePolling) Object.assign(page, { setTimeout: globalThis.setTimeout.bind(globalThis), clearTimeout: globalThis.clearTimeout.bind(globalThis) });
   const ltsdClient = {
     hasToken: () => true,
     getMe: vi.fn(async () => ({ ok: true, status: 200, user: { id: 'user-1', displayName: 'Parker' } })),
-    request: vi.fn(),
+    request: vi.fn<() => Promise<KoreLtsdResponse>>(),
+    beginDeviceAuthorization: vi.fn(async () => ({ userCode: 'BCDF-GHJK',
+      verificationUriComplete: 'https://ltsd.ro/ke/device?code=BCDF-GHJK', expiresAt: Date.now() + 600_000, interval: 5 })),
+    pollDeviceAuthorization: vi.fn(async () => ({ status: 'approved' })),
+    revokeToken: vi.fn(async (): Promise<KoreLtsdResponse> => ({ status: 204, ok: true, body: null, bodyText: '' })),
+    clearToken: vi.fn(),
   };
   const host = createKoreIntegration({
-    page: pageFor(fixture), manifest: fixture.executable, createWorker: () => worker, ltsdClient: ltsdClient as never,
+    page, manifest: fixture.executable, createWorker: () => worker, ltsdClient: ltsdClient as never,
   });
   await host.start();
   const runtimeSessionId = worker.messages[0]!.runtimeSessionId;
@@ -141,8 +149,187 @@ async function signedInHost() {
   await vi.waitFor(() => expect(host.state.authorization?.user).toBeTruthy());
   worker.reply({ runtimeSessionId, type: 'bootReady', packageId: fixture.manifest.packageId,
     instanceId: 'instance', publicKey: 'public', buildId: 'build', buildHash: 'a'.repeat(64) });
-  return { worker, host, runtimeSessionId };
+  return { fixture, worker, host, runtimeSessionId, ltsdClient };
 }
+
+const transferCharacter = { aid: 11, cid: 22, nid: 33, name: 'Alice' };
+const transferAvailableAt = 1_800_000_000_000;
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(done => { resolve = done; });
+  return { promise, resolve };
+}
+
+function boundResponse(transfer_status?: 'locked' | 'available' | 'pending'): KoreLtsdResponse {
+  const body = { error: { code: 'KE_CHARACTER_BOUND', action: JSON.stringify({
+    bound_at: 1_797_408_000_000,
+    ...(transfer_status === undefined ? {} : { transfer_status, transfer_available_at: transferAvailableAt }),
+  }) } };
+  return { status: 409, ok: false, body, bodyText: JSON.stringify(body) };
+}
+
+function sendCharacterBind({ worker, runtimeSessionId }: Awaited<ReturnType<typeof signedInHost>>,
+  id = 80, character = transferCharacter) {
+  const { aid, cid, nid, name } = character;
+  worker.reply({ runtimeSessionId, type: 'authorizationStatus', phase: 'binding-character' });
+  worker.reply({ runtimeSessionId, type: 'ltsdRequest', ltsdRequestId: id, method: 'POST', endpoint: '/instances/bind',
+    body: { instance_id: 'instance', ke_pub: 'public', build_hash: 'a'.repeat(64), aid, cid, nid, char_name: name } });
+}
+
+async function receiveCharacterBind({ worker, runtimeSessionId }: Awaited<ReturnType<typeof signedInHost>>, id = 80) {
+  const find = () => worker.messages.find(message => message.type === 'ltsdResponse' && message.ltsdRequestId === id);
+  await vi.waitFor(() => expect(find()).toBeDefined());
+  return { ...find()!, runtimeSessionId };
+}
+
+test.each(['locked', 'available', 'pending'] as const)('an ordinary bind shows %s transfer state and keeps the raw worker reply', async status => {
+  const ctx = await signedInHost();
+  const { host, ltsdClient } = ctx;
+  const conflict = boundResponse(status);
+  ltsdClient.request.mockResolvedValueOnce(conflict);
+  host.beginGameSession(11, 'prontera.gat', transferCharacter);
+
+  sendCharacterBind(ctx);
+  expect(await receiveCharacterBind(ctx)).toMatchObject({ status: 409, body: conflict.bodyText });
+
+  expect(host.state.authorization?.characterTransfer).toMatchObject({ status, characterName: 'Alice', availableAt: transferAvailableAt });
+  expect(ltsdClient.request).toHaveBeenCalledOnce();
+});
+
+test('legacy bind conflicts remain available to the worker without enabling the transfer action', async () => {
+  const ctx = await signedInHost();
+  const { host, worker, ltsdClient } = ctx;
+  ltsdClient.request.mockResolvedValueOnce(boundResponse());
+  host.beginGameSession(11, 'prontera.gat', transferCharacter);
+  sendCharacterBind(ctx);
+  const reply = await receiveCharacterBind(ctx);
+  worker.reply({ runtimeSessionId: reply.runtimeSessionId, requestId: reply.requestId,
+    type: 'authorizationStatus', phase: 'error', error: 'KE_CHARACTER_BOUND' });
+
+  expect(host.state.authorization).toMatchObject({ error: 'KE_CHARACTER_BOUND', characterTransfer: null });
+  expect(ltsdClient.request).toHaveBeenCalledOnce();
+});
+
+test('an explicit transfer action submits the current identity once and shows pending approval', async () => {
+  const ctx = await signedInHost();
+  const { host, ltsdClient } = ctx;
+  ltsdClient.request.mockResolvedValueOnce(boundResponse('available'));
+  host.beginGameSession(11, 'prontera.gat', transferCharacter);
+  sendCharacterBind(ctx);
+  await receiveCharacterBind(ctx);
+  const transfer = host.state.authorization?.characterTransfer;
+  expect(transfer?.status).toBe('available');
+
+  const pending = deferred<KoreLtsdResponse>();
+  ltsdClient.request.mockReturnValueOnce(pending.promise);
+  const submitting = host.requestCharacterTransfer(transfer!);
+  expect(host.state.authorization?.characterTransfer?.submitting).toBe(true);
+  expect(await host.requestCharacterTransfer(transfer!)).toBe(false);
+  pending.resolve({ status: 200, ok: true, body: { id: 42, status: 'pending' }, bodyText: '{"id":42,"status":"pending"}' });
+
+  expect(await submitting).toBe(true);
+  expect(ltsdClient.request).toHaveBeenCalledTimes(2);
+  expect(ltsdClient.request).toHaveBeenLastCalledWith('POST', '/character-transfer-requests',
+    { authenticated: true, requireCurrentAccount: true, body: { aid: 11, cid: 22, nid: 33 } });
+  expect(host.state.authorization?.characterTransfer).toMatchObject({ status: 'pending', submitting: false });
+});
+
+test('rechecking pending approval sends another ordinary bind after the core is loaded', async () => {
+  const ctx = await signedInHost();
+  const { fixture, host, worker, runtimeSessionId, ltsdClient } = ctx;
+  worker.reply({ runtimeSessionId, type: 'ready', packageId: fixture.manifest.packageId, capabilities: { mapStream: true } });
+  ltsdClient.request.mockResolvedValueOnce(boundResponse('pending'));
+  host.beginGameSession(11, 'prontera.gat', transferCharacter);
+  sendCharacterBind(ctx);
+  await receiveCharacterBind(ctx);
+  const before = worker.messages.filter(message => message.type === 'bindCharacter').length;
+
+  expect(await host.retryAuthorization()).toBe(true);
+  expect(worker.messages.filter(message => message.type === 'bindCharacter')).toHaveLength(before + 1);
+  expect(ltsdClient.request).toHaveBeenCalledOnce();
+
+  ltsdClient.request.mockResolvedValueOnce({ status: 200, ok: true, body: {}, bodyText: '{}' });
+  sendCharacterBind(ctx, 81);
+  expect(await receiveCharacterBind(ctx, 81)).toMatchObject({ status: 200, body: '{}' });
+  expect(host.state.authorization?.characterTransfer).toBeNull();
+  expect(ltsdClient.request).toHaveBeenCalledTimes(2);
+});
+
+test('a bind reply and its worker authorization status cannot overwrite a newly selected character', async () => {
+  const ctx = await signedInHost();
+  const { host, worker, ltsdClient } = ctx;
+  const response = deferred<KoreLtsdResponse>();
+  ltsdClient.request.mockReturnValueOnce(response.promise);
+  host.beginGameSession(11, 'prontera.gat', transferCharacter);
+  sendCharacterBind(ctx);
+
+  host.beginGameSession(44, 'payon.gat', { aid: 44, cid: 55, nid: 33, name: 'Bob' });
+  response.resolve(boundResponse('available'));
+  const reply = await receiveCharacterBind(ctx);
+  worker.reply({ runtimeSessionId: reply.runtimeSessionId, requestId: reply.requestId,
+    type: 'authorizationStatus', phase: 'error', error: 'KE_CHARACTER_BOUND' });
+
+  expect(host.state.authorization).toMatchObject({ error: null, characterTransfer: null });
+  expect(ltsdClient.request).toHaveBeenCalledOnce();
+});
+
+test.each(['character change', 'LTSD sign-out', 'runtime disposal'] as const)('an in-flight transfer reply is ignored after %s', async change => {
+  const ctx = await signedInHost();
+  const { host, ltsdClient } = ctx;
+  ltsdClient.request.mockResolvedValueOnce(boundResponse('available'));
+  host.beginGameSession(11, 'prontera.gat', transferCharacter);
+  sendCharacterBind(ctx);
+  await receiveCharacterBind(ctx);
+  const transfer = host.state.authorization?.characterTransfer;
+  expect(transfer?.status).toBe('available');
+  const response = deferred<KoreLtsdResponse>();
+  ltsdClient.request.mockReturnValueOnce(response.promise);
+  const submission = host.requestCharacterTransfer(transfer!);
+
+  const revoke = deferred<KoreLtsdResponse>();
+  let signingOut: Promise<boolean> | undefined;
+  if (change === 'LTSD sign-out') {
+    ltsdClient.revokeToken.mockReturnValueOnce(revoke.promise);
+    signingOut = host.logoutLtsd();
+  } else if (change === 'runtime disposal') {
+    host.dispose();
+  } else {
+    host.beginGameSession(44, 'payon.gat', { aid: 44, cid: 55, nid: 33, name: 'Bob' });
+  }
+  response.resolve({ status: 200, ok: true, body: { id: 42, status: 'pending' }, bodyText: '{"id":42,"status":"pending"}' });
+
+  expect(await submission).toBe(false);
+  expect(host.state.authorization?.characterTransfer).toBeNull();
+  revoke.resolve({ status: 204, ok: true, body: null, bodyText: '' });
+  await signingOut;
+});
+
+test('a previous account reply cannot change the authorization view after LTSD account replacement', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    const ctx = await signedInHost(true);
+    const { host, worker, ltsdClient } = ctx;
+    const response = deferred<KoreLtsdResponse>();
+    ltsdClient.request.mockReturnValueOnce(response.promise);
+    host.beginGameSession(11, 'prontera.gat', transferCharacter);
+    sendCharacterBind(ctx);
+    ltsdClient.getMe.mockResolvedValueOnce({ ok: true, status: 200, user: { id: 'user-2', displayName: 'Beryl' } });
+    expect(await host.beginLtsdLogin()).toBe(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(host.state.authorization?.user?.displayName).toBe('Beryl');
+
+    response.resolve(boundResponse('available'));
+    const reply = await receiveCharacterBind(ctx);
+    worker.reply({ runtimeSessionId: reply.runtimeSessionId, requestId: reply.requestId,
+      type: 'authorizationStatus', phase: 'error', error: 'KE_CHARACTER_BOUND' });
+
+    expect(host.state.authorization).toMatchObject({ user: { id: 'user-2' }, phase: 'waiting-bind', characterTransfer: null, error: null });
+    host.dispose();
+  } finally {
+    vi.useRealTimers();
+  }
+});
 
 test('a worker fault during authorization surfaces its reason instead of leaving the panel waiting', async () => {
   const { worker, host, runtimeSessionId } = await signedInHost();

@@ -41,6 +41,12 @@ function createHarness(responses: Array<{ status: number; body?: unknown }>) {
   return { client, calls, fetchImpl, storage, setNow: (value: number) => { now = value; } };
 }
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(done => { resolve = done; });
+  return { promise, resolve };
+}
+
 test('starts device authorization without exposing or logging the device code', async () => {
   const deviceCode = 'd'.repeat(43);
   const harness = createHarness([{ status: 200, body: {
@@ -89,6 +95,57 @@ test('a 401 clears the bearer token and never falls back inside the client', asy
   expect(harness.storage.getItem('kore-ltsd-token')).toBeNull();
   expect(harness.calls[0]?.init.headers).toMatchObject({ authorization: `Bearer ke1_${'b'.repeat(43)}` });
   expect(harness.calls[0]?.init.credentials).toBe('omit');
+});
+
+test.each(['request rejected', 'revoke completed'] as const)('a replacement login survives after the old %s', async operation => {
+  const harness = createHarness([]);
+  const oldToken = `ke1_${'a'.repeat(43)}`;
+  const newToken = `ke1_${'b'.repeat(43)}`;
+  const response = deferred<Response>();
+  const save = (accessToken: string) => harness.storage.setItem('kore-ltsd-token', JSON.stringify({ accessToken, expiresAt: 1_900_000_000_000 }));
+  save(oldToken);
+  harness.fetchImpl.mockReturnValueOnce(response.promise);
+
+  const request = operation === 'request rejected'
+    ? harness.client.request('POST', '/character-transfer-requests', { body: { aid: 11, cid: 22, nid: 33 } })
+    : harness.client.revokeToken();
+  save(newToken);
+  const status = operation === 'request rejected' ? 401 : 204;
+  response.resolve(new Response(status === 401 ? '{"error":{"code":"KE_AUTH_UNAUTHENTICATED"}}' : null, { status }));
+
+  await expect(request).resolves.toMatchObject({ status });
+  expect(harness.storage.getItem('kore-ltsd-token')).toBe(JSON.stringify({ accessToken: newToken, expiresAt: 1_900_000_000_000 }));
+});
+
+test('account verification ignores a reply for a replaced bearer token', async () => {
+  const harness = createHarness([]);
+  const save = (letter: string) => harness.storage.setItem('kore-ltsd-token', JSON.stringify({
+    accessToken: `ke1_${letter.repeat(43)}`, expiresAt: 1_900_000_000_000,
+  }));
+  const response = deferred<Response>();
+  save('a');
+  harness.fetchImpl.mockReturnValueOnce(response.promise);
+  const request = harness.client.getMe();
+  save('b');
+  response.resolve(new Response('{"user":{"id":"user-1","display_name":"Parker"}}', { status: 200 }));
+
+  await expect(request).rejects.toThrow('ltsd-account-changed');
+});
+
+test('a transfer request rejects a token replaced after the account check', async () => {
+  const harness = createHarness([{ status: 200, body: { user: { id: 'user-1', display_name: 'Parker' } } }]);
+  const save = (letter: string) => harness.storage.setItem('kore-ltsd-token', JSON.stringify({
+    accessToken: `ke1_${letter.repeat(43)}`, expiresAt: 1_900_000_000_000,
+  }));
+  save('a');
+  await harness.client.getMe();
+  expect(harness.client.hasCurrentAccount()).toBe(true);
+  save('b');
+
+  await expect(harness.client.request('POST', '/character-transfer-requests', {
+    body: { aid: 11, cid: 22, nid: 33 }, requireCurrentAccount: true,
+  })).rejects.toThrow('ltsd-account-changed');
+  expect(harness.fetchImpl).toHaveBeenCalledOnce();
 });
 
 test('rejects verification links outside the LTSD device approval page', async () => {

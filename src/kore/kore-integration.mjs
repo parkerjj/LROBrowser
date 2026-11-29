@@ -28,7 +28,27 @@ const validU16 = value => Number.isSafeInteger(value) && value >= 0 && value <= 
 const validU32 = value => Number.isSafeInteger(value) && value >= 0 && value <= 0xffffffff;
 const validMapCoordinate = value => Number.isSafeInteger(value) && value >= 0 && value <= 1023;
 const M4_CONFIG_FILES = new Set(['config.txt', 'mon_control.txt', 'timeouts.txt', 'pickupitems.txt', 'items_control.txt']);
+const CHARACTER_BOUND = 'KE_CHARACTER_BOUND';
+const CHARACTER_BIND_ENDPOINT = '/instances/bind';
+const MAX_TRACKED_BIND_REPLIES = 32;
 export const KORE_CONFIG_FILES = Object.freeze([...M4_CONFIG_FILES]);
+
+function characterTransferFromBind(response, character) {
+  const error = response.body?.error;
+  if (response.status !== 409 || error?.code !== CHARACTER_BOUND || typeof error.action !== 'string') return null;
+  let detail;
+  try { detail = JSON.parse(error.action); } catch { return null; }
+  const status = detail?.transfer_status;
+  if (status !== 'locked' && status !== 'available' && status !== 'pending') return null;
+  const availableAt = detail.transfer_available_at;
+  const name = typeof character.name === 'string' ? character.name.trim() : '';
+  return {
+    status, characterName: name || `CID ${character.cid}`,
+    availableAt: Number.isSafeInteger(availableAt) && availableAt > 0 && availableAt <= 8.64e15 ? availableAt : null,
+    submitting: false, requestError: null,
+  };
+}
+
 // 只负责把 Rust 动作交给客户端原生发包；不向 Chrome console 输出任何内容。
 export function sendKoreNativePacket(action, packet, { sendPacket } = {}) {
   if (!packet || typeof sendPacket !== 'function') return false;
@@ -174,6 +194,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     authorization: {
       phase: 'signed-out', user: null, userCode: null, verificationUriComplete: null,
       expiresAt: null, interval: 5, profileUpdatedAt: null, configCached: false, error: null, detail: null, stalled: false,
+      characterTransfer: null,
     },
     heartbeat: null, actions: [], diagnosticLog: [], disconnect: null,
     recovery: { restarts: 0, stage: 'idle', lastReason: null },
@@ -241,6 +262,10 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
   const embeddedMaps = () => packageInfo?.manifest?.schemaVersion === 3;
   const configStore = createKoreConfigStore({ page, indexedDBFactory: page.indexedDB });
   const ltsd = ltsdClient ?? createKoreLtsdClient({ page, fetchImpl: page.fetch?.bind(page), storage: page.localStorage });
+  let accountRevision = 0;
+  let accountChanging = false;
+  let latestCharacterBind = null;
+  const bindReplies = new Map();
   let devicePollTimer = null;
   const stateSubscribers = new Set();
   const changed = () => {
@@ -313,6 +338,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
   const failWorker = (reason, { retryable = true } = {}) => {
     if (state.status === 'disposed' || state.status === 'failed' || state.status === 'restarting') return;
     if (retryable && scheduleRestart(String(reason || 'worker-transport-failed'))) return;
+    resetCharacterTransfer();
     state.status = 'failed';
     state.worldReady = false; state.currentMapView = null;
     if (embeddedMaps()) state.mapResourceState = 'degraded';
@@ -626,7 +652,16 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       updateAuthorization({ stalled: true });
     }, STALL_MS);
   };
+  const ltsdUserId = (user = state.authorization.user) => user?.id ?? user?.user_id ?? null;
+  const hasCurrentLtsdAccount = () => ltsd.hasCurrentAccount?.() !== false;
+  const resetCharacterTransfer = () => {
+    latestCharacterBind = null;
+    if (state.authorization.characterTransfer) state.authorization = { ...state.authorization, characterTransfer: null };
+  };
   const updateAuthorization = values => {
+    if (values.phase === 'signed-out' || (values.user !== undefined && ltsdUserId(values.user) !== ltsdUserId())) {
+      resetCharacterTransfer();
+    }
     const previous = state.authorization;
     const phaseChanged = values.phase !== undefined && values.phase !== previous.phase;
     state.authorization = { ...previous, ...values, ...(phaseChanged && values.stalled === undefined ? { stalled: false } : {}) };
@@ -664,7 +699,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       log('info', `LTSD account not handed to boot yet: ${describeAuthorizationContext()}`);
       return false;
     }
-    const userId = state.authorization.user.id ?? state.authorization.user.user_id;
+    const userId = ltsdUserId();
     if (userId === null || userId === undefined || String(userId).trim() === '') {
       log('error', 'LTSD account has no usable id; cannot hand it to boot');
       return false;
@@ -699,20 +734,25 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     devicePollTimer = page.setTimeout(() => { devicePollTimer = null; void pollDeviceAuthorization(); }, delaySeconds * 1000);
   }
   async function pollDeviceAuthorization() {
+    const revision = accountRevision;
     try {
       const result = await ltsd.pollDeviceAuthorization();
+      if (revision !== accountRevision) return;
       if (result.status === 'pending' || result.status === 'slow-down') {
         updateAuthorization({ phase: 'awaiting-approval', interval: result.interval });
         scheduleDevicePoll(result.interval);
         return;
       }
       if (result.status === 'expired' || result.status === 'denied') {
+        accountChanging = false;
         updateAuthorization({ phase: result.status === 'expired' ? 'device-expired' : 'device-denied', error: null });
         return;
       }
       stopDevicePolling();
       updateAuthorization({ phase: 'checking-account', userCode: null, verificationUriComplete: null, expiresAt: null });
       const account = await ltsd.getMe();
+      if (revision !== accountRevision) return;
+      accountChanging = false;
       if (!account.ok || !account.user) {
         updateAuthorization({ phase: 'signed-out', user: null, error: account.body?.error?.code ?? 'account-check-failed' });
         return;
@@ -721,18 +761,23 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       sendAuthorizationToBoot();
       sendCharacterToBoot();
     } catch (error) {
+      if (revision !== accountRevision) return;
+      accountChanging = false;
       stopDevicePolling();
       updateAuthorization({ phase: ltsd.hasToken() ? 'error' : 'signed-out', error: String(error?.message ?? error) });
     }
   }
   async function refreshLtsdAccount() {
+    if (accountChanging) return;
     if (!ltsd.hasToken()) {
       updateAuthorization({ phase: 'signed-out', user: null, error: null });
       return;
     }
+    const revision = accountRevision;
     updateAuthorization({ phase: 'checking-account', error: null });
     try {
       const account = await ltsd.getMe();
+      if (revision !== accountRevision) return;
       if (account.ok && account.user) {
         updateAuthorization({ phase: gameSession ? 'waiting-bind' : 'waiting-character', user: account.user, error: null });
         sendAuthorizationToBoot();
@@ -744,6 +789,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
         updateAuthorization({ phase: 'error', error: account.body?.error?.code ?? 'account-check-failed' });
       }
     } catch (error) {
+      if (revision !== accountRevision) return;
       updateAuthorization({ phase: 'error', error: String(error?.message ?? error) });
     }
   }
@@ -843,24 +889,114 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     const result = await refreshConfiguration(identity, gameSession?.id);
     if (result.status !== 'loaded') log(result.status === 'profile-missing' ? 'warn' : 'error', `Config auto-load: ${result.status}${result.error ? ` (${result.error})` : ''}`);
   }
+
+  function captureCharacterBind(body) {
+    const character = gameSession;
+    const userId = ltsdUserId();
+    if (!character || !userId || accountChanging || !hasCurrentLtsdAccount()
+      || !body || body.aid !== character.aid || body.cid !== character.cid || body.nid !== character.nid) return null;
+    return { character, userId, accountRevision, runtimeSessionId: session };
+  }
+
+  function matchesCharacterBind(bind) {
+    return Boolean(bind && bind.runtimeSessionId === session && bind.character === gameSession
+      && bind.userId === ltsdUserId() && bind.accountRevision === accountRevision && !accountChanging);
+  }
+
+  function expireLtsdAuthorization() {
+    ltsd.clearToken();
+    updateAuthorization({ phase: 'signed-out', user: null, configCached: false, error: 'KE_AUTH_UNAUTHENTICATED', detail: null });
+    postWorker({ type: 'authorizationUnavailable' });
+  }
+
   async function handleLtsdRequest(message) {
     if (!session || message.runtimeSessionId !== session || typeof message.endpoint !== 'string'
       || !['GET', 'POST'].includes(message.method)) return;
+    const isBind = message.method === 'POST' && (message.endpoint === CHARACTER_BIND_ENDPOINT
+      || message.endpoint === `/api/v1/ke${CHARACTER_BIND_ENDPOINT}`);
+    const bind = isBind ? captureCharacterBind(message.body) : null;
+    if (bind) latestCharacterBind = bind;
+    const requestAccountRevision = accountRevision;
+    const requestUserId = ltsdUserId();
+    let response;
+    let failure;
+    log('info', `LTSD ${message.method} ${message.endpoint} ...`);
     try {
-      log('info', `LTSD ${message.method} ${message.endpoint} ...`);
-      const response = await ltsd.request(message.method, message.endpoint, { body: message.body });
-      const errorCode = response.ok ? null : response.body?.error?.code;
-      log(response.ok ? 'info' : 'warn', `LTSD ${message.method} ${message.endpoint} -> HTTP ${response.status}${errorCode ? ` ${errorCode}` : ''}`);
-      if (response.status === 401) {
-        ltsd.clearToken();
-        updateAuthorization({ phase: 'signed-out', user: null, configCached: false, error: 'KE_AUTH_UNAUTHENTICATED' });
-        postWorker({ type: 'authorizationUnavailable' });
-      }
-      postWorker({ type: 'ltsdResponse', ltsdRequestId: message.ltsdRequestId, status: response.status, body: response.bodyText });
+      const options = bind ? { body: message.body, requireCurrentAccount: true } : { body: message.body };
+      response = await ltsd.request(message.method, message.endpoint, options);
     } catch (error) {
-      log('error', `LTSD ${message.method} ${message.endpoint} failed: ${String(error?.message ?? error)}`);
-      postWorker({ type: 'ltsdResponse', ltsdRequestId: message.ltsdRequestId, status: 0, body: String(error?.message ?? error) });
+      failure = String(error?.message ?? error);
     }
+    if (message.runtimeSessionId !== session) return;
+    const status = response?.status ?? 0;
+    if (response) {
+      const errorCode = response.ok ? null : response.body?.error?.code;
+      log(response.ok ? 'info' : 'warn', `LTSD ${message.method} ${message.endpoint} -> HTTP ${status}${errorCode ? ` ${errorCode}` : ''}`);
+      if (status === 401 && requestAccountRevision === accountRevision && requestUserId === ltsdUserId()
+        && !accountChanging && (hasCurrentLtsdAccount() || !ltsd.hasToken())) {
+        expireLtsdAuthorization();
+      } else if (bind === latestCharacterBind && matchesCharacterBind(bind) && hasCurrentLtsdAccount()) {
+        const characterTransfer = characterTransferFromBind(response, bind.character);
+        const previous = state.authorization.characterTransfer;
+        if ((!previous?.submitting || response.ok || characterTransfer?.status === 'pending') && (previous || characterTransfer)) {
+          updateAuthorization({ characterTransfer });
+        }
+      }
+    } else {
+      log('error', `LTSD ${message.method} ${message.endpoint} failed: ${failure}`);
+    }
+    if (message.runtimeSessionId !== session) return;
+    const requestId = ++nextRequestId;
+    if (isBind) {
+      // Boot echoes this id on authorizationStatus. Keep old replies routable to the Worker
+      // without letting their status change the panel for a different character or account.
+      if (bindReplies.size >= MAX_TRACKED_BIND_REPLIES) bindReplies.delete(bindReplies.keys().next().value);
+      bindReplies.set(requestId, bind);
+    }
+    const posted = postWorker({ type: 'ltsdResponse', requestId, ltsdRequestId: message.ltsdRequestId, status, body: response?.bodyText ?? failure });
+    if (posted !== null && bind && gameSession && bind.character !== gameSession && latestCharacterBind?.character !== gameSession
+      && bind.accountRevision === accountRevision && bind.userId === ltsdUserId() && !accountChanging) {
+      // The Worker accepts a new character while waiting for an old bind but can only send after that reply.
+      sendCharacterToBoot();
+    }
+  }
+
+  async function requestCharacterTransfer(expected) {
+    const bind = latestCharacterBind;
+    const transfer = state.authorization.characterTransfer;
+    if (expected !== transfer || transfer?.status !== 'available' || transfer.submitting
+      || !matchesCharacterBind(bind)) return false;
+    if (!hasCurrentLtsdAccount()) {
+      resetCharacterTransfer();
+      void refreshLtsdAccount();
+      return false;
+    }
+    const submitting = { ...transfer, submitting: true, requestError: null };
+    const stillSubmitting = () => matchesCharacterBind(bind) && state.authorization.characterTransfer === submitting;
+    updateAuthorization({ characterTransfer: submitting });
+    if (!stillSubmitting()) return false;
+    const { aid, cid, nid } = bind.character;
+    let response;
+    try {
+      response = await ltsd.request('POST', '/character-transfer-requests', {
+        authenticated: true, requireCurrentAccount: true, body: { aid, cid, nid },
+      });
+    } catch { /* Network failure can be retried or rechecked through ordinary bind. */ }
+    if (!stillSubmitting()) return false;
+    if (response?.status === 401 && (hasCurrentLtsdAccount() || !ltsd.hasToken())) {
+      expireLtsdAuthorization();
+      return false;
+    }
+    if (!hasCurrentLtsdAccount()) {
+      resetCharacterTransfer();
+      void refreshLtsdAccount();
+      return false;
+    }
+    const pending = response?.status === 200 && response.body?.status === 'pending'
+      && Number.isSafeInteger(response.body.id) && response.body.id > 0;
+    updateAuthorization({ characterTransfer: { ...transfer, status: pending ? 'pending' : 'available',
+      requestError: pending ? null : response?.body?.error?.code ?? 'transfer-request-failed' } });
+    return pending;
   }
   // ---- Worker 自动重建与会话恢复 ----
   // 重建后 Runtime 是全新的：世界状态（背包、技能、实体）为空，且收包流从中途开始。恢复步骤：
@@ -896,6 +1032,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     stallTimer = null;
     try { worker?.terminate?.(); } catch { /* best effort */ }
     worker = null; session = null; coreReady = false; bootReady = false;
+    resetCharacterTransfer(); bindReplies.clear();
     ingressPending = []; ingressInFlight.clear(); residentIngressGameChunks = 0; residentIngressGameBytes = 0;
     pendingCommands.clear(); activeResourceRequestId = null;
     outputsSinceHeartbeat = false; outputsPendingAtHeartbeat = false;
@@ -1019,6 +1156,12 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       return;
     }
     if (message.type === 'authorizationStatus') {
+      if (bindReplies.has(message.requestId)) {
+        const bind = bindReplies.get(message.requestId);
+        bindReplies.delete(message.requestId);
+        if (bind !== latestCharacterBind || !matchesCharacterBind(bind) || !hasCurrentLtsdAccount()) return;
+      }
+      if (accountChanging) return;
       const phase = String(message.phase ?? 'error');
       if (phase === 'signed-out') {
         ltsd.clearToken();
@@ -1198,6 +1341,9 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       await launchWorker();
     },
     dispose() {
+      accountRevision += 1;
+      accountChanging = false;
+      resetCharacterTransfer(); bindReplies.clear();
       if (restartTimer !== null) (page.clearTimeout ?? globalThis.clearTimeout)(restartTimer);
       restartTimer = null; finishRecovery('disposed');
       stopDevicePolling();
@@ -1218,6 +1364,8 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     },
     beginGameSession(characterGid, mapName, identity = {}) {
       if (!worker || !session || !Number.isSafeInteger(characterGid) || typeof mapName !== 'string' || !mapName) return null;
+      const wasBoundElsewhere = state.authorization.characterTransfer || state.authorization.error === CHARACTER_BOUND;
+      resetCharacterTransfer();
       const id = `${session}:game:${++nextRequestId}`;
       gameSession = { id, characterGid, mapName, aid: identity.aid ?? null, cid: identity.cid ?? null, nid: identity.nid ?? null,
         name: identity.name ?? null, baseLevel: identity.baseLevel ?? null, jobLevel: identity.jobLevel ?? null, jobId: identity.jobId ?? null };
@@ -1234,6 +1382,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
         zeny: identity.zeny ?? null,
       };
       postEvent('gameSessionStarted', fields, 'control', { gameSessionId: id, connectionGeneration: 0 });
+      if (wasBoundElsewhere && state.authorization.user) updateAuthorization({ phase: 'waiting-bind', error: null, detail: null });
       changed(); sendCharacterToBoot(); return id;
     },
     beginMapConnection() {
@@ -1290,6 +1439,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       const ended = gameSession.id;
       postEvent('gameSessionEnded', {}, 'control', { gameSessionId: ended, connectionGeneration: connection?.generation ?? 0 });
       pendingCommands.clear();
+      resetCharacterTransfer();
       gameSession = null; connection = null; state.gameSessionId = null; state.connectionGeneration = null; state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'idle'; state.streamStatus = 'idle';
       // 退出到选角/登录页后，上一个角色的就绪或错误状态不再适用；新角色进入时会重新绑定。
       if (state.authorization.user && GAME_BOUND_PHASES.has(state.authorization.phase)) {
@@ -1307,8 +1457,11 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     async refreshConfiguration(identity = null) {
       return refreshConfiguration(identity, gameSession?.id);
     },
-    // 面板“重试”：core 已就绪则重新同步配置，否则重新发起角色绑定。
-    async retryAuthorization() {
+    // 角色绑定失败时重新走普通绑定；配置同步失败时重试配置。
+    async retryAuthorization(expectedTransfer = null) {
+      const { characterTransfer, phase, error } = state.authorization;
+      if (characterTransfer?.submitting || (expectedTransfer && (expectedTransfer !== characterTransfer
+        || !matchesCharacterBind(latestCharacterBind) || !hasCurrentLtsdAccount()))) return false;
       log('info', `retry requested: ${describeAuthorizationContext()}`);
       if (!state.authorization.user || !worker || !session) {
         log('warn', 'retry ignored: not signed in to LTSD or the runtime worker is not available');
@@ -1322,11 +1475,13 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
         log('error', `retry ignored: the runtime worker stopped (${state.degradedReason ?? 'unknown'}); reload the page`);
         return false;
       }
-      if (coreReady && gameSession) {
+      const needsBind = characterTransfer || phase === 'waiting-bind' || phase === 'binding-character' || error === CHARACTER_BOUND;
+      if (coreReady && gameSession && !needsBind) {
         const result = await refreshConfiguration(null, gameSession.id);
         log(result.status === 'loaded' ? 'info' : 'warn', `retry finished: config sync ${result.status}`);
         return result.status === 'loaded';
       }
+      resetCharacterTransfer();
       updateAuthorization({ phase: gameSession ? 'waiting-bind' : 'waiting-character', error: null, detail: null });
       const available = sendAuthorizationToBoot();
       const sent = sendCharacterToBoot();
@@ -1334,16 +1489,23 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       return sent && available;
     },
     getAuthorizationDiagnostics() { return authorizationDiagnostics(); },
+    requestCharacterTransfer,
     async beginLtsdLogin() {
       stopDevicePolling();
+      const revision = ++accountRevision;
+      accountChanging = true;
+      resetCharacterTransfer();
       updateAuthorization({ phase: 'requesting-device', userCode: null, verificationUriComplete: null, expiresAt: null, error: null });
       try {
         const device = await ltsd.beginDeviceAuthorization();
+        if (revision !== accountRevision) return false;
         updateAuthorization({ phase: 'awaiting-approval', userCode: device.userCode,
           verificationUriComplete: device.verificationUriComplete, expiresAt: device.expiresAt, interval: device.interval });
         scheduleDevicePoll(device.interval);
         return true;
       } catch (error) {
+        if (revision !== accountRevision) return false;
+        accountChanging = false;
         updateAuthorization({ phase: 'error', error: String(error?.message ?? error) });
         return false;
       }
@@ -1354,17 +1516,25 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     },
     cancelLtsdLogin() {
       stopDevicePolling();
+      accountRevision += 1;
+      accountChanging = false;
+      resetCharacterTransfer();
       ltsd.cancelDeviceAuthorization();
       updateAuthorization({ phase: ltsd.hasToken() ? 'waiting-character' : 'signed-out', userCode: null,
         verificationUriComplete: null, expiresAt: null, error: null });
     },
     async logoutLtsd() {
       stopDevicePolling();
-      try { await ltsd.revokeToken(); } catch { /* Local sign-out must complete when LTSD is unreachable. */ }
+      accountRevision += 1;
+      accountChanging = false;
+      ltsd.cancelDeviceAuthorization?.();
+      let revoke;
+      try { revoke = ltsd.revokeToken(); } catch { /* Local sign-out can complete when LTSD is unreachable. */ }
       ltsd.clearToken();
       if (bootReady && worker && session) postWorker({ type: 'authorizationUnavailable' });
       updateAuthorization({ phase: 'signed-out', user: null, userCode: null, verificationUriComplete: null, expiresAt: null,
         profileUpdatedAt: null, configCached: false, error: null });
+      try { await revoke; } catch { /* Local sign-out already completed. */ }
       return true;
     },
     reloadConfig(target = 'config.txt') {

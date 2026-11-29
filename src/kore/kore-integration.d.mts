@@ -35,6 +35,13 @@ export interface KoreDisconnectSummary {
   sendsLast1s: number; sendsLast10s: number; sendsLast60s: number; peakSendsPerSecond: number;
   topPacketsLast10s: { id: string; count: number }[]; sentBytes: number; receivedBytes: number;
 }
+export interface KoreCharacterTransfer {
+  status: 'locked' | 'available' | 'pending';
+  characterName: string;
+  availableAt: number | null;
+  submitting: boolean;
+  requestError: string | null;
+}
 export interface KoreState {
   status: 'absent' | 'loading' | 'restarting' | 'runtime-ready' | 'failed' | 'unavailable' | 'disposed';
   packageId: string | null; mode: 'debug' | 'release' | null; runtimeGeneration: number;
@@ -55,6 +62,7 @@ export interface KoreState {
     phase: string; user: { id: string; displayName: string } | null; userCode: string | null;
     verificationUriComplete: string | null; expiresAt: number | null; interval: number;
     profileUpdatedAt: number | null; error: string | null; stalled?: boolean;
+    characterTransfer?: KoreCharacterTransfer | null;
   };
   /** Display-only copies for the debug panel; the Host never decides gameplay from them. */
   lastWorldState: Record<string, unknown> | null; lastWorldStateAt: number | null;
@@ -85,7 +93,8 @@ export interface KoreIntegration {
   saveConfigDocument(document: unknown): Promise<unknown>; getConfigDocuments(identity: unknown): Promise<unknown[]>;
   getConfigDefault(fileName: string): string | null;
   refreshConfiguration(identity?: { profile: string; aid: number; cid: number; nid: number }): Promise<{ status: string; cached?: boolean; updatedAt?: number | null; error?: string | null }>;
-  retryAuthorization(): Promise<boolean>;
+  retryAuthorization(expectedTransfer?: KoreCharacterTransfer): Promise<boolean>;
+  requestCharacterTransfer(expected: KoreCharacterTransfer): Promise<boolean>;
   getAuthorizationDiagnostics(): string;
   beginLtsdLogin(): Promise<boolean>; openLtsdApproval(): boolean | Promise<boolean>; cancelLtsdLogin(): void; logoutLtsd(): Promise<boolean>;
   reloadConfig(target?: string): boolean; debugCommand(command: string): boolean; sendCommand(command: string, extraFields?: Record<string, unknown>): boolean;
