@@ -32,7 +32,8 @@ export function statusModel(options: {
 export function createKoreWindow(options?: {
   page?: { document: Document };
   host?: Pick<KoreIntegration, 'state' | 'sendCommandText' | 'onStateChange' | 'beginLtsdLogin'
-    | 'openLtsdApproval' | 'cancelLtsdLogin' | 'logoutLtsd' | 'refreshConfiguration'>;
+    | 'openLtsdApproval' | 'cancelLtsdLogin' | 'logoutLtsd' | 'refreshConfiguration'>
+    & Partial<Pick<KoreIntegration, 'retryAuthorization' | 'requestCharacterTransfer'>>;
   poller?: Pick<KorePoller, 'results' | 'errors' | 'subscribe'>;
   consoleModel?: Pick<KoreConsoleModel, 'entries' | 'subscribe'>;
   renderToggle?: KoreRenderToggleLike | null;

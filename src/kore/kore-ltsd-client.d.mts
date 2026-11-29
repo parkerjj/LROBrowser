@@ -19,7 +19,7 @@ export interface KoreDeviceAuthorization {
   interval: number;
 }
 export interface KoreLtsdClient {
-  request(method: string, endpoint: string, options?: { body?: unknown; authenticated?: boolean }): Promise<KoreLtsdResponse>;
+  request(method: string, endpoint: string, options?: { body?: unknown; authenticated?: boolean; requireCurrentAccount?: boolean }): Promise<KoreLtsdResponse>;
   beginDeviceAuthorization(options?: { label?: string }): Promise<KoreDeviceAuthorization>;
   pollDeviceAuthorization(): Promise<{ status: 'pending' | 'slow-down'; interval: number } | { status: 'approved' | 'denied' | 'expired' }>;
   getPendingDeviceAuthorization(): KoreDeviceAuthorization | null;
@@ -28,6 +28,7 @@ export interface KoreLtsdClient {
   revokeToken(): Promise<KoreLtsdResponse>;
   clearToken(): void;
   hasToken(): boolean;
+  hasCurrentAccount(): boolean;
 }
 export const LTSD_TOKEN_STORAGE_KEY: 'kore-ltsd-token';
 export function openKoreLtsdPage(page: {

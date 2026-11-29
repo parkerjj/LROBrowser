@@ -12,6 +12,7 @@ function mount(authorization: Record<string, unknown>, status = 'runtime-ready',
     logoutLtsd: vi.fn(async () => true),
     refreshConfiguration: vi.fn(async () => ({ status: 'loaded', cached: false })),
     retryAuthorization: vi.fn(async () => true),
+    requestCharacterTransfer: vi.fn(async () => true),
     getAuthorizationDiagnostics: vi.fn(() => 'KoreEngine 诊断信息\n授权阶段: error'),
     onStateChange(listener: (state: unknown) => void) { listeners.add(listener); return () => listeners.delete(listener); },
     sendCommandText: vi.fn(() => true),
@@ -187,6 +188,56 @@ test('an authorization error offers a retry alongside re-login and explains boot
   retry.click();
   expect(host.retryAuthorization).toHaveBeenCalledOnce();
   expect(view.element.textContent).toContain('重新登录 LTSD');
+  view.destroy();
+});
+
+const transferConflict = { phase: 'error', error: 'KE_CHARACTER_BOUND', user: { displayName: 'Parker' } };
+const characterTransfer = { characterName: 'Alice', availableAt: 1_800_000_000_000, submitting: false, requestError: null };
+
+test('the available transfer panel identifies the character and target LTSD account before the click', () => {
+  const transfer = { ...characterTransfer, status: 'available' };
+  const { host, view } = mount({ ...transferConflict, characterTransfer: transfer });
+
+  expect(view.element.querySelector('.kore-onboarding-content')?.textContent).toContain('角色「Alice」');
+  expect(view.element.querySelector('.kore-onboarding-content')?.textContent).toContain('LTSD 账号「Parker」');
+  expect(host.requestCharacterTransfer).not.toHaveBeenCalled();
+
+  const apply = Array.from(view.element.querySelectorAll('button')).find(button => button.textContent === '申请换绑');
+  expect(apply).toBeDefined();
+  apply?.click();
+  expect(host.requestCharacterTransfer).toHaveBeenCalledWith(transfer);
+  view.destroy();
+});
+
+test('a locked transfer panel names the available date and offers only a recheck for binding', () => {
+  const { view } = mount({ ...transferConflict, characterTransfer: { ...characterTransfer, status: 'locked' } });
+  const time = view.element.querySelector('time');
+
+  expect(time?.getAttribute('datetime')).toBe(new Date(characterTransfer.availableAt).toISOString());
+  expect(time?.textContent).toBe(new Date(characterTransfer.availableAt).toLocaleString());
+  expect(view.element.textContent).not.toContain('申请换绑到');
+  expect(Array.from(view.element.querySelectorAll('button')).map(button => button.textContent)).not.toContain('申请换绑');
+  view.destroy();
+});
+
+test('pending transfer instructs the original account to approve and gives the applicant a recheck', () => {
+  const transfer = { ...characterTransfer, status: 'pending' };
+  const { host, view } = mount({ ...transferConflict, characterTransfer: transfer });
+
+  expect(view.element.textContent).toMatch(/原 LTSD 账号.*KoreEngine → 我的 KE 配置（\/ke\/my）.*批准/u);
+  const recheck = Array.from(view.element.querySelectorAll('button')).find(button => button.textContent === '重新检查');
+  expect(recheck).toBeDefined();
+  recheck?.click();
+  expect(host.retryAuthorization).toHaveBeenCalledWith(transfer);
+  expect(host.requestCharacterTransfer).not.toHaveBeenCalled();
+  view.destroy();
+});
+
+test('an older LTSD bind conflict retains the existing guidance', () => {
+  const { view } = mount(transferConflict);
+
+  expect(view.element.textContent).toContain('用最初绑定这个角色的 LTSD 账号登录');
+  expect(Array.from(view.element.querySelectorAll('button')).map(button => button.textContent)).not.toContain('申请换绑');
   view.destroy();
 });
 

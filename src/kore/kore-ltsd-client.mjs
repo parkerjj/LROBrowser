@@ -57,6 +57,7 @@ export function createKoreLtsdClient({
 } = {}) {
   if (typeof fetchImpl !== 'function') throw Error('ltsd-fetch-unavailable');
   let pending = readPending();
+  let verifiedAccessToken = null;
 
   function readStoredToken() {
     try {
@@ -108,10 +109,15 @@ export function createKoreLtsdClient({
   }
 
   function clearToken() {
+    verifiedAccessToken = null;
     try { storage?.removeItem(LTSD_TOKEN_STORAGE_KEY); } catch { /* The next request will fail closed. */ }
   }
 
-  async function request(method, endpoint, { body, authenticated = true } = {}) {
+  function matchesCurrentToken(accessToken) {
+    return Boolean(accessToken && readStoredToken()?.accessToken === accessToken);
+  }
+
+  async function requestWithCredential(method, endpoint, { body, authenticated = true, requireCurrentAccount = false } = {}) {
     let url;
     const relativeEndpoint = endpoint.startsWith('/api/v1/ke/')
       ? endpoint.slice('/api/v1/ke/'.length) : endpoint.replace(/^\/+/, '');
@@ -120,6 +126,7 @@ export function createKoreLtsdClient({
       || url.username || url.password || url.hash) throw Error('ltsd-endpoint-invalid');
     const token = authenticated ? readStoredToken() : null;
     if (authenticated && !token) throw Error('ltsd-token-missing');
+    if (requireCurrentAccount && token?.accessToken !== verifiedAccessToken) throw Error('ltsd-account-changed');
     const headers = { accept: 'application/json' };
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (token) headers.authorization = `Bearer ${token.accessToken}`;
@@ -135,8 +142,12 @@ export function createKoreLtsdClient({
     });
     const text = await response.text();
     const parsed = parseJson(text);
-    if (response.status === 401 && authenticated) clearToken();
-    return { status: response.status, ok: response.ok, body: parsed, bodyText: text };
+    if (response.status === 401 && matchesCurrentToken(token?.accessToken)) clearToken();
+    return { response: { status: response.status, ok: response.ok, body: parsed, bodyText: text }, accessToken: token?.accessToken };
+  }
+
+  async function request(method, endpoint, options) {
+    return (await requestWithCredential(method, endpoint, options)).response;
   }
 
   async function beginDeviceAuthorization({ label = 'RoBrowser KoreEngine' } = {}) {
@@ -221,17 +232,20 @@ export function createKoreLtsdClient({
   }
 
   async function getMe() {
-    const response = await request('GET', '/me');
+    const { response, accessToken } = await requestWithCredential('GET', '/me');
+    const currentAccessToken = readStoredToken()?.accessToken;
+    if (currentAccessToken !== accessToken && (response.ok || currentAccessToken)) throw Error('ltsd-account-changed');
     if (!response.ok) return response;
     const user = response.body?.user;
     if (!user || (typeof user.id !== 'string' && !Number.isSafeInteger(user.id))
       || typeof user.display_name !== 'string') throw Error('ltsd-me-response-invalid');
+    verifiedAccessToken = accessToken;
     return { ...response, user: { id: String(user.id), displayName: user.display_name } };
   }
 
   async function revokeToken() {
-    const response = await request('POST', '/token/revoke', { body: {} });
-    if (response.ok || response.status === 204) clearToken();
+    const { response, accessToken } = await requestWithCredential('POST', '/token/revoke', { body: {} });
+    if (response.ok && matchesCurrentToken(accessToken)) clearToken();
     return response;
   }
 
@@ -245,5 +259,6 @@ export function createKoreLtsdClient({
     revokeToken,
     clearToken,
     hasToken() { return Boolean(readStoredToken()); },
+    hasCurrentAccount() { return matchesCurrentToken(verifiedAccessToken); },
   };
 }

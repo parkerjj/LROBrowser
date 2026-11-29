@@ -275,10 +275,14 @@ export function createKoreWindow({
     const runtimeStatus = host.state.status;
     const runtimeBlockReason = runtimeStatus === 'absent' ? 'package-not-bundled'
       : runtimeStatus === 'unavailable' ? host.state.degradedReason ?? 'package-unavailable' : null;
-    const quotaExceeded = !runtimeBlockReason && phase === 'quota-exceeded';
+    const user = auth.user && typeof auth.user === 'object' ? auth.user : null;
+    const hasAccount = Boolean(user);
+    const workerFailed = runtimeStatus === 'failed';
+    const transfer = hasAccount && !runtimeBlockReason && !workerFailed ? auth.characterTransfer : null;
+    const quotaExceeded = !runtimeBlockReason && !transfer && phase === 'quota-exceeded';
     // 运行中手动“同步并重载”会经过 loading-profile/loading-runtime；此时保留控制台，不退回首次接入界面。
     const syncing = ['loading-profile', 'loading-runtime'].includes(phase);
-    const showRuntime = !runtimeBlockReason && (phase === 'ready' || phase === 'starting-license' || (syncing && runtimeShown));
+    const showRuntime = !runtimeBlockReason && !transfer && (phase === 'ready' || phase === 'starting-license' || (syncing && runtimeShown));
     runtimeShown = showRuntime;
     onboarding.hidden = showRuntime;
     runtimeView.hidden = !showRuntime;
@@ -300,24 +304,26 @@ export function createKoreWindow({
     onboardingActions.replaceChildren();
     onboardingContent.removeAttribute('data-tone');
     onboarding.dataset.phase = phase;
-    const user = auth.user && typeof auth.user === 'object' ? auth.user : null;
-    const hasAccount = Boolean(user);
     const beforeCore = runtimeStatus !== 'runtime-ready';
-    const step = hasAccount ? (['waiting-character', 'waiting-bind', 'binding-character'].includes(phase) || (phase === 'error' && beforeCore) ? 2 : 3) : 1;
+    const binding = transfer || ['waiting-character', 'waiting-bind', 'binding-character'].includes(phase) || (phase === 'error' && beforeCore);
+    const step = hasAccount ? (binding ? 2 : 3) : 1;
     for (const [index, node] of stepNodes.entries()) {
       node.dataset.state = index + 1 < step ? 'complete' : index + 1 === step ? 'current' : 'upcoming';
     }
-    const accountName = String(user?.displayName ?? user?.display_name ?? '');
-    const status = text => onboardingContent.append(element(document, 'p', 'kore-onboarding-status', text));
+    const accountName = String(user?.displayName || user?.display_name || user?.id || '');
+    const status = text => {
+      const paragraph = element(document, 'p', 'kore-onboarding-status', text);
+      onboardingContent.append(paragraph);
+      return paragraph;
+    };
     // 后台运行环境已停止时，即使授权阶段没有错误码也必须说明原因，不能让用户对着不动的面板干等。
-    const workerFailed = runtimeStatus === 'failed';
     const errorCode = runtimeBlockReason ?? auth.error ?? (workerFailed ? host.state.degradedReason ?? 'worker-stopped' : null);
     const baseGuide = authorizationGuide(errorCode, { stalled: auth.stalled === true });
     // LTSD 返回的在线实例数就是当前占用的名额：额度用完时直接告诉用户上限是几个。
     const quotaCount = Array.isArray(auth.detail?.active_instances) ? auth.detail.active_instances.length : 0;
     const guide = baseGuide && errorCode === 'KE_QUOTA_EXCEEDED' && quotaCount > 0
       ? { ...baseGuide, title: `同时运行的实例已达上限：${quotaCount} 个`, cause: '' } : baseGuide;
-    if (guide && !quotaExceeded) onboardingContent.append(errorCard(guide));
+    if (guide && !quotaExceeded && !transfer) onboardingContent.append(errorCard(guide));
     const phaseTitle = {
       'signed-out': '连接 KoreEngine',
       'requesting-device': '正在连接 LTSD',
@@ -340,6 +346,36 @@ export function createKoreWindow({
     onboardingLead.textContent = hasAccount && !quotaExceeded ? `LTSD 账号：${accountName}`
       : runtimeBlockReason || quotaExceeded ? '' : '通过 LTSD.ro 登录，然后同步当前角色配置。';
     onboarding.classList.toggle('kore-onboarding-quota', quotaExceeded);
+
+    if (transfer) {
+      if (transfer.status === 'locked') {
+        onboardingTitle.textContent = '角色仍在绑定保护期';
+        status('保护期结束后，可以申请换绑。');
+        if (Number.isFinite(transfer.availableAt)) {
+          const availableAt = new Date(transfer.availableAt);
+          const time = element(document, 'time', null, availableAt.toLocaleString());
+          time.dateTime = availableAt.toISOString();
+          status('可申请时间 ').append(time);
+        }
+      } else if (transfer.status === 'available') {
+        onboardingTitle.textContent = '申请角色换绑';
+        status(`角色「${transfer.characterName}」将申请换绑到 LTSD 账号「${accountName}」。原账号批准后生效。`);
+        const apply = authButton(transfer.submitting ? '提交中…' : '申请换绑', 'kore-auth-primary', () => {
+          void host.requestCharacterTransfer?.(transfer);
+        });
+        apply.disabled = transfer.submitting;
+        if (transfer.requestError) status('未能提交换绑申请，请重试或重新检查。');
+      } else {
+        onboardingTitle.textContent = '等待原账号批准';
+        status('请由原 LTSD 账号登录 LTSD，打开 KoreEngine → 我的 KE 配置（/ke/my）并批准。批准后在这里重新检查。');
+      }
+      const recheck = authButton('重新检查', transfer.status === 'pending' ? 'kore-auth-primary' : 'kore-auth-secondary', () => {
+        void host.retryAuthorization?.(transfer);
+      });
+      recheck.disabled = transfer.submitting;
+      authButton('退出 LTSD', 'kore-auth-link', () => { void host.logoutLtsd?.(); });
+      return;
+    }
 
     if (runtimeBlockReason) {
       authButton('复制错误信息', 'kore-auth-secondary kore-auth-copy-error', event => copyDiagnostics(event, errorCode));
