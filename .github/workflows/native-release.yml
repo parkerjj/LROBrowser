@@ -1,4 +1,4 @@
-name: Native desktop release
+name: Native release
 
 on:
   workflow_run:
@@ -358,6 +358,221 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 14
+
+  android:
+    name: Build and sign Android arm64 APK
+    needs: [prepare, preflight]
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 60
+    outputs:
+      version-code: ${{ steps.apk.outputs.version-code }}
+    env:
+      NATIVE_VERSION: ${{ needs.prepare.outputs.version }}
+      NATIVE_COMMIT: ${{ needs.prepare.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.prepare.outputs.run-id }}
+          artifact-ids: ${{ needs.prepare.outputs.ke-artifact-id }}
+          path: ${{ runner.temp }}/native-ke
+      - name: Install the pinned Android build toolchain
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          sdkmanager "platforms;android-37.0" "platforms;android-36" "build-tools;37.0.0" "build-tools;36.0.0" "ndk;28.2.13676358"
+          ndk="$ANDROID_HOME/ndk/28.2.13676358"
+          printf 'NDK_HOME=%s\nANDROID_NDK_HOME=%s\n' "$ndk" "$ndk" >> "$GITHUB_ENV"
+          rustup toolchain install 1.99.0 --profile minimal --target wasm32-unknown-unknown --target aarch64-linux-android
+      - name: Build the frontend with the verified KoreEngine package
+        env:
+          KE_REQUIRE_PACKAGE: '1'
+        run: |
+          node scripts/kore-local.mjs --import-package "$RUNNER_TEMP/native-ke/package" --release-metadata "$RUNNER_TEMP/native-ke/release.json"
+          pnpm build:native
+          node scripts/kore-local.mjs --verify-dist dist-native --release-metadata "$RUNNER_TEMP/native-ke/release.json"
+      - name: Build the unsigned APK
+        id: apk
+        working-directory: native
+        env:
+          NATIVE_UPDATER_PUBLIC_KEY: ${{ vars.NATIVE_UPDATER_PUBLIC_KEY }}
+        run: |
+          source_count=$(git rev-list --count "$NATIVE_COMMIT")
+          version_code=$((100000000 + source_count))
+          (( version_code > 100000000 && version_code <= 2100000000 )) || { echo 'Android versionCode is out of range.' >&2; exit 1; }
+          echo "version-code=$version_code" >> "$GITHUB_OUTPUT"
+          config="$RUNNER_TEMP/android-release.json"
+          pubkey=$(jq -rn --arg key "$NATIVE_UPDATER_PUBLIC_KEY" '$key | gsub("^\\s+|\\s+$"; "")')
+          [[ "$pubkey" =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || { echo 'Set NATIVE_UPDATER_PUBLIC_KEY to the contents of the Tauri signer .pub file.' >&2; exit 1; }
+          jq -n --arg version "$NATIVE_VERSION" --argjson code "$version_code" --arg pubkey "$pubkey" \
+            '{version:$version,build:{beforeBuildCommand:null},bundle:{android:{versionCode:$code}},plugins:{updater:{pubkey:$pubkey}}}' > "$config"
+          pnpm dlx @tauri-apps/cli@2.12.5 android build --ci --apk --split-per-abi --target aarch64 --config "$config" -- --locked
+      - name: Sign and verify the release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_SIGNER_SHA256: ${{ vars.ANDROID_SIGNER_SHA256 }}
+          ANDROID_VERSION_CODE: ${{ steps.apk.outputs.version-code }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [[ -n "${!name}" ]] || { echo "Missing $name in the production environment." >&2; exit 1; }
+          done
+          [[ "$ANDROID_SIGNER_SHA256" =~ ^[a-f0-9]{64}$ ]] || { echo 'Missing or invalid ANDROID_SIGNER_SHA256.' >&2; exit 1; }
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          unsigned=native/src-tauri/gen/android/app/build/outputs/apk/arm64/release/app-arm64-release-unsigned.apk
+          aligned="$RUNNER_TEMP/android-aligned.apk"
+          "$tools/zipalign" -P 16 -f 4 "$unsigned" "$aligned"
+          keystore=$(mktemp "$RUNNER_TEMP/android.XXXXXXXX.p12")
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          mkdir "$RUNNER_TEMP/android-release"
+          cd "$RUNNER_TEMP/android-release"
+          apk="LRO-Client-$NATIVE_VERSION-android-arm64.apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --v4-signing-enabled false --out "$apk" "$aligned"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          certs=$("$tools/apksigner" verify --verbose --print-certs "$apk")
+          grep -Fx 'Number of signers: 1' <<< "$certs"
+          fingerprint=$(sed -nE 's/^(Signer #[0-9]+|V3\.0 Signer:) certificate SHA-256 digest: ([a-f0-9]{64})$/\2/p' <<< "$certs")
+          [[ "$fingerprint" == "$ANDROID_SIGNER_SHA256" ]]
+          badging=$("$tools/aapt" dump badging "$apk")
+          grep -F "package: name='com.ioft.lroclient' versionCode='$ANDROID_VERSION_CODE' versionName='$NATIVE_VERSION'" <<< "$badging"
+          grep -Fx "sdkVersion:'26'" <<< "$badging"
+          grep -Fx "native-code: 'arm64-v8a'" <<< "$badging"
+          if grep -q '^application-debuggable' <<< "$badging"; then exit 1; fi
+          sha256sum "$apk" > "$apk.sha256"
+      - name: Sign the APK for the Android updater
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          : "${TAURI_SIGNING_PRIVATE_KEY:?Missing Tauri update signing key in the production environment}"
+          apk="$RUNNER_TEMP/android-release/LRO-Client-$NATIVE_VERSION-android-arm64.apk"
+          pnpm dlx @tauri-apps/cli@2.12.5 signer sign --app-version "$NATIVE_VERSION" "$apk" > /dev/null
+          test -s "$apk.sig"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: android-apk-${{ needs.prepare.outputs.version }}
+          path: ${{ runner.temp }}/android-release/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  publish-android:
+    name: Publish Android to R2 and GitHub
+    needs: [prepare, android]
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: write
+    timeout-minutes: 20
+    env:
+      NATIVE_VERSION: ${{ needs.prepare.outputs.version }}
+      NATIVE_COMMIT: ${{ needs.prepare.outputs.commit }}
+      ANDROID_VERSION_CODE: ${{ needs.android.outputs.version-code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: android-apk-${{ needs.prepare.outputs.version }}
+          path: ${{ runner.temp }}/android-release
+      - name: Check the Android release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="android-$NATIVE_VERSION"
+          if result=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" 2>&1); then
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" == "$NATIVE_COMMIT" ]] || {
+              echo "Refusing to publish Android release with a mismatched tag: $tag." >&2
+              exit 1
+            }
+          elif [[ "$result" != *'(HTTP 404)'* ]]; then
+            echo "$result" >&2
+            exit 1
+          fi
+      - name: Publish the immutable APK and advance the Android update feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_UPDATER_PUBLIC_KEY: ${{ vars.NATIVE_UPDATER_PUBLIC_KEY }}
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID || secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || secrets.R2_BUCKET }}
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT || secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          current_main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$current_main" == "$NATIVE_COMMIT" ]] || { echo 'Refusing stale main Android release.' >&2; exit 1; }
+          apk="LRO-Client-$NATIVE_VERSION-android-arm64.apk"
+          (cd "$RUNNER_TEMP/android-release" && sha256sum --check "$apk.sha256")
+          node scripts/publish-native-r2.mjs --android-apk "$RUNNER_TEMP/android-release/$apk" \
+            --version "$NATIVE_VERSION" --version-code "$ANDROID_VERSION_CODE" --commit "$NATIVE_COMMIT"
+      - name: Confirm the public Android update feed matches the release
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          import { join } from 'node:path';
+          import { setTimeout as delay } from 'node:timers/promises';
+          const expected = await readFile(join(process.env.RUNNER_TEMP, 'android-release', 'android.json'));
+          let lastError;
+          for (let attempt = 0; attempt < 5; attempt++) {
+            if (attempt) await delay(2000);
+            try {
+              const response = await fetch('https://client.ltsd.ro/native/android.json', {
+                headers: { 'cache-control': 'no-cache' }, redirect: 'error', signal: AbortSignal.timeout(10000),
+              });
+              if (!response.ok) throw Error(`HTTP ${response.status}`);
+              if (!Buffer.from(await response.arrayBuffer()).equals(expected)) throw Error('response differs from the published JSON');
+              lastError = undefined;
+              break;
+            } catch (error) { lastError = error; }
+          }
+          if (lastError) throw Error('Native android.json is not visible at the public CDN', { cause: lastError });
+          console.log('Verified public Native android.json');
+          NODE
+      - name: Publish the matching GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          current_main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$current_main" == "$NATIVE_COMMIT" ]] || { echo 'Refusing stale main Android release.' >&2; exit 1; }
+          tag="android-$NATIVE_VERSION"
+          apk="LRO-Client-$NATIVE_VERSION-android-arm64.apk"
+          cd "$RUNNER_TEMP/android-release"
+          if release=$(gh release view "$tag" --json isDraft,targetCommitish 2>&1); then
+            [[ "$(jq -r .targetCommitish <<< "$release")" == "$NATIVE_COMMIT" ]]
+            if [[ "$(jq -r .isDraft <<< "$release")" == false ]]; then
+              gh release download "$tag" --dir "$RUNNER_TEMP/android-published" --pattern "$apk" --pattern "$apk.sha256"
+              cmp "$apk" "$RUNNER_TEMP/android-published/$apk"
+              cmp "$apk.sha256" "$RUNNER_TEMP/android-published/$apk.sha256"
+            fi
+          elif [[ "$release" == 'release not found' ]]; then
+            gh release create "$tag" --target "$NATIVE_COMMIT" --title "Android $NATIVE_VERSION" --generate-notes --draft --latest=false
+            release='{"isDraft":true}'
+          else
+            echo "$release" >&2
+            exit 1
+          fi
+          if [[ "$(jq -r .isDraft <<< "$release")" == true ]]; then
+            gh release upload "$tag" "$apk" "$apk.sha256" --clobber
+            gh release edit "$tag" --draft=false --latest=false
+          fi
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" == "$NATIVE_COMMIT" ]]
 
   publish:
     name: Publish Native to R2 and GitHub

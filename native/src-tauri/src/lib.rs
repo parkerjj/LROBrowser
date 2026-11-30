@@ -1,8 +1,14 @@
+#[cfg(any(target_os = "android", test))]
+mod android_update_package;
+#[cfg(target_os = "android")]
+mod android_updater;
 mod net;
 mod policy;
 mod resource_protocol;
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 mod updater;
+#[cfg(target_os = "android")]
+use android_updater as updater;
 #[cfg(desktop)]
 mod window_size;
 mod windows;
@@ -48,7 +54,12 @@ pub fn run() {
             #[cfg(desktop)]
             app.manage(window_size::WindowSizes::load(app.handle()));
             windows::create_main_window(app.handle())?;
-            #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+            #[cfg(any(
+                target_os = "android",
+                target_os = "linux",
+                target_os = "windows",
+                target_os = "macos"
+            ))]
             updater::start(app.handle());
             Ok(())
         })
@@ -73,7 +84,12 @@ pub fn run() {
             windows::open_game_window,
             open_ke_ltsd_url,
             native_update_version,
-            #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+            #[cfg(any(
+                target_os = "android",
+                target_os = "linux",
+                target_os = "windows",
+                target_os = "macos"
+            ))]
             updater::native_check_update,
         ])
         .build(tauri::generate_context!())

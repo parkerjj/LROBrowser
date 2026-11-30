@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">"LRO进阶客户端"</string>
+    <string name="main_activity_title">"LRO进阶客户端"</string>
+    <string name="android_update_install_permission_title">允许安装客户端更新</string>
+    <string name="android_update_install_permission_message">请在 Android 设置中为 LRO 进阶客户端开启“允许来自此来源的应用”，然后返回客户端，在系统安装界面确认更新。</string>
+    <string name="android_update_open_settings">打开设置</string>
+</resources>
