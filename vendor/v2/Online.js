@@ -167700,6 +167700,8 @@ var init_Background = __esmMin(() => {
     width: "100%",
     height: "100%",
     backgroundColor: "black",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
   });
   _canvas = document.createElement("canvas");
   Object.assign(_canvas.style, {
@@ -167753,8 +167755,9 @@ var init_Background = __esmMin(() => {
      *
      * @param {string|Array<string>} filename
      * @param {function} callback once the image is loaded (optional)
+     * @param {string} backgroundSize sizing for a single image
      */
-    static setImage(filename, callback) {
+    static setImage(filename, callback, backgroundSize = "contain") {
       const exist = !!_container.parentNode;
       _progress = -1;
       _container.innerHTML = "";
@@ -167801,7 +167804,7 @@ var init_Background = __esmMin(() => {
           (url) => {
             Object.assign(_container.style, {
               backgroundImage: `url(${url})`,
-              backgroundSize: "100% 100%",
+              backgroundSize,
             });
             if (exist && callback) callback();
           },
@@ -167845,7 +167848,7 @@ var init_Background = __esmMin(() => {
      * @param {function} callback once the background is display (optional)
      */
     static setLoginBackground(callback) {
-      Background.setImage(Background.getLoginBackgroundName(), callback);
+      Background.setImage(Background.getLoginBackgroundName(), callback, "100% 100%");
     }
     /**
      * Add loading background
@@ -189347,7 +189350,7 @@ function renderLevel(text, canvas) {
 function intersectEntities(event) {
   SkillTargetSelection.remove();
   if (!Mouse.intersect) return false;
-  if (event && event.which !== 1) return true;
+  if (event && (event.which ? event.which !== 1 : event.button !== 0)) return true;
   if (event) {
     event.stopImmediatePropagation();
     event.preventDefault();
@@ -227001,9 +227004,16 @@ var init_Camera = __esmMin(() => {
      * Process action when right click is down
      */
     static processMouseAction() {
-      if (KEYS.SHIFT) {
-        this.angleFinal[0] +=
-          ((Mouse.screen.y - this.action.y) / Mouse.screen.height) * 300;
+      const { x, y } = Mouse.screen;
+      const deltaX = x - this.action.x, deltaY = y - this.action.y;
+      this.action.x = x;
+      this.action.y = y;
+      this.drag(deltaX, deltaY, KEYS.SHIFT, KEYS.CTRL);
+    }
+    /** Apply the same camera drag to mouse and touchscreen movement. */
+    static drag(deltaX, deltaY, tilt, zoom = false) {
+      if (tilt) {
+        this.angleFinal[0] += (deltaY / Mouse.screen.height) * 300;
         if (DB.isIndoor(this.currentMap)) {
           this.angleFinal[0] = Math.max(
             this.angleFinal[0],
@@ -227017,10 +227027,8 @@ var init_Camera = __esmMin(() => {
           this.angleFinal[0] = Math.max(this.angleFinal[0], this.MIN_V_ANGLE);
           this.angleFinal[0] = Math.min(this.angleFinal[0], this.MAX_V_ANGLE);
         }
-      } else if (KEYS.CTRL) {
-        this.zoomFinal -=
-          (Mouse.screen.y - this.action.y) *
-          ((this.zoomStep * this.zoomStepMult) / 10);
+      } else if (zoom) {
+        this.zoomFinal -= deltaY * ((this.zoomStep * this.zoomStepMult) / 10);
         if (DB.isIndoor(this.currentMap))
           this.zoomFinal = Math.min(
             this.zoomFinal,
@@ -227036,8 +227044,7 @@ var init_Camera = __esmMin(() => {
           Math.abs(this.altitudeRange) * this.MIN_ZOOM,
         );
       } else {
-        this.angleFinal[1] -=
-          ((Mouse.screen.x - this.action.x) / Mouse.screen.width) * 720;
+        this.angleFinal[1] -= (deltaX / Mouse.screen.width) * 720;
         if (this.angle[1] > 180 && this.angleFinal[1] > 180) {
           this.angle[1] -= 360;
           this.angleFinal[1] -= 360;
@@ -227062,14 +227069,11 @@ var init_Camera = __esmMin(() => {
           this.state == this.states.first_person ||
           this.state == this.states.third_person
         ) {
-          this.angleFinal[0] +=
-            ((Mouse.screen.y - this.action.y) / Mouse.screen.height) * 300;
+          this.angleFinal[0] += (deltaY / Mouse.screen.height) * 300;
           this.angleFinal[0] = Math.max(this.angleFinal[0], this.MIN_V_ANGLE);
           this.angleFinal[0] = Math.min(this.angleFinal[0], this.MAX_V_ANGLE);
         }
       }
-      this.action.x = +Mouse.screen.x;
-      this.action.y = +Mouse.screen.y;
       this.updateState();
       this.save();
     }
@@ -286896,28 +286900,35 @@ function setupJoystick() {
   const root = MobileUI.getRoot();
   _joystickBase = root.querySelector("#joystickBase");
   _joystickThumb = root.querySelector("#joystickThumb");
-  maxDistance = _joystickBase.offsetWidth / 2;
   _joystickThumb.addEventListener("mousedown", startDrag);
   _joystickThumb.addEventListener("touchstart", startDrag);
 }
 function startDrag(event) {
   event.preventDefault();
-  const touch = event.touches ? event.touches[0] : event;
+  if (movementTimer) return;
+  const point = event.changedTouches ? event.changedTouches[0] : event;
   const rect = _joystickBase.getBoundingClientRect();
+  if (!point || !rect.width) return;
+  joystickTouchId = point.identifier ?? null;
+  maxDistance = rect.width / 2;
   centerX = rect.left + rect.width / 2;
   centerY = rect.top + rect.height / 2;
   document.addEventListener("mousemove", moveJoystick);
   document.addEventListener("mouseup", stopDrag);
   document.addEventListener("touchmove", moveJoystick);
   document.addEventListener("touchend", stopDrag);
-  moveJoystick(touch);
+  document.addEventListener("touchcancel", stopDrag);
+  moveJoystick(point);
   startMovement();
 }
 function moveJoystick(event) {
   const deadZone = 15;
-  const touch = event.touches ? event.touches[0] : event;
-  const deltaX = touch.clientX - centerX;
-  const deltaY = touch.clientY - centerY;
+  const point = event.touches
+    ? Array.from(event.touches).find(touch => touch.identifier === joystickTouchId)
+    : event;
+  if (!point || (event.type === "mousemove" && joystickTouchId !== null)) return;
+  const deltaX = point.clientX - centerX;
+  const deltaY = point.clientY - centerY;
   const distance = Math.min(Math.sqrt(deltaX ** 2 + deltaY ** 2), maxDistance);
   const angle = Math.atan2(deltaY, deltaX);
   const offsetX = Math.cos(angle) * distance;
@@ -286931,7 +286942,13 @@ function moveJoystick(event) {
   normalizedX = offsetX / maxDistance;
   normalizedY = -offsetY / maxDistance;
 }
-function stopDrag() {
+function stopDrag(event) {
+  if (event?.changedTouches) {
+    if (!Array.from(event.changedTouches).some(touch => touch.identifier === joystickTouchId)) return;
+  } else if (event && joystickTouchId !== null) {
+    return;
+  }
+  joystickTouchId = null;
   _joystickThumb.style.transform = "translate(0, 0)";
   normalizedX = 0;
   normalizedY = 0;
@@ -286940,6 +286957,7 @@ function stopDrag() {
   document.removeEventListener("mouseup", stopDrag);
   document.removeEventListener("touchmove", moveJoystick);
   document.removeEventListener("touchend", stopDrag);
+  document.removeEventListener("touchcancel", stopDrag);
 }
 function startMovement() {
   const tileSize = 3;
@@ -287076,6 +287094,7 @@ var vec2,
   rotate,
   targetPos,
   movementTimer,
+  joystickTouchId,
   MobileUI,
   _preferences$17,
   showButtons,
@@ -287114,6 +287133,7 @@ var init_MobileUI = __esmMin(() => {
   rotate = mat2.create();
   targetPos = [0, 0];
   movementTimer = null;
+  joystickTouchId = null;
   MobileUI = new GUIComponent("MobileUI", MobileUI_default$1);
   MobileUI.render = () => MobileUI_default$2;
   _preferences$17 = Preferences.get(
@@ -287128,7 +287148,6 @@ var init_MobileUI = __esmMin(() => {
     },
     1,
   );
-  showButtons = false;
   C_AUTOTARGET_DELAY = 500;
   C_TOUCH_CLICK_GUARD = 750;
   maxDistance = 0;
@@ -287272,8 +287291,7 @@ var init_MobileUI = __esmMin(() => {
    * Apply preferences once append to body
    */
   MobileUI.onAppend = function onAppend() {
-    if (SessionStorage_default.isTouchDevice)
-      this._host.style.display = "block";
+    if (SessionStorage_default.isTouchDevice) this.show();
     else this._host.style.display = "none";
     this._host.style.top = "0px";
     this._host.style.left = "0px";
@@ -287307,6 +287325,7 @@ var init_MobileUI = __esmMin(() => {
    * Removes MobileUI
    */
   MobileUI.onRemove = function onRemove() {
+    if (movementTimer) stopDrag();
     _preferences$17.y = 0;
     _preferences$17.x = 0;
     _preferences$17.zIndex = 1e3;
@@ -287319,117 +287338,156 @@ var init_MobileUI = __esmMin(() => {
    * Shows MobileUI
    */
   MobileUI.show = function show() {
+    if (!this._host) return;
     this._host.style.display = "block";
+    if (showButtons === undefined) toggleButtons();
   };
   MobileUI_default = UIManager.addComponent(MobileUI);
 });
 //#endregion
 //#region src/Core/Mobile.js
-/**
- * Return distance between touches
- *
- * @param {TouchList} touches
- * @return {number} distance
- */
-function touchDistance(touches) {
-  const x = touches[0].pageX - touches[1].pageX;
-  const y = touches[0].pageY - touches[1].pageY;
-  return Math.sqrt(x * x + y * y);
+function canUseMapTouch() {
+  return SessionStorage_default.Playing && !SessionStorage_default.FreezeUI && !MapRenderer.loading;
 }
-/**
- * Get angle from touches
- *
- * @param {TouchList} touches
- * @return {number} rotation angle
- */
-function touchAngle(touches) {
-  const x = touches[0].pageX - touches[1].pageX;
-  const y = touches[0].pageY - touches[1].pageY;
-  return (Math.atan2(y, x) * 180) / Math.PI;
+function updateTouchPointer(touch) {
+  Mouse.screen.x = touch.pageX;
+  Mouse.screen.y = touch.pageY;
 }
-/**
- * Get translation size (width)
- *
- * @param {TouchList} old touches
- * @param {TouchList} new touches
- */
-function touchTranslationX(oldTouches, touches) {
-  const x1 = touches[0].pageX - oldTouches[0].pageX;
-  const x2 = touches[1].pageX - oldTouches[1].pageX;
-  if (x1 && x2 && x1 < 0 === x2 < 0 && Math.abs(1 - x1 / x2) < 0.25)
-    return (x1 + x2) >> 1;
-  return 0;
+function dispatchMapTouchMouse(type, touch) {
+  updateTouchPointer(touch);
+  const canvas = Renderer.canvas;
+  canvas.dispatchEvent(new MouseEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    view: canvas.ownerDocument.defaultView,
+    button: 0,
+    buttons: type === "mousedown" ? 1 : 0,
+    clientX: touch.clientX,
+    clientY: touch.clientY,
+  }));
 }
-/**
- * Get translation size (height)
- *
- * @param {TouchList} old touches
- * @param {TouchList} new touches
- */
-function touchTranslationY(oldTouches, touches) {
-  const y1 = touches[0].pageY - oldTouches[0].pageY;
-  const y2 = touches[1].pageY - oldTouches[1].pageY;
-  if (y1 && y2 && y1 < 0 === y2 < 0 && Math.abs(1 - y1 / y2) < 0.25)
-    return (y1 + y2) >> 1;
-  return 0;
+function pressMapTouch(press, touch) {
+  if (!canUseMapTouch() || press.map !== MapRenderer.currentMap) return;
+  press.active = true;
+  Mouse.intersect = true;
+  dispatchMapTouchMouse("mousedown", touch);
 }
-/**
- * Hook touch end to know when a gesture end
- * process OnMouseUp if no gesture detected
- */
-function onTouchEnd(event) {
-  if (_processGesture) {
-    _processGesture = false;
-    KEYS.SHIFT = false;
-    Camera.rotate(false);
-    return;
-  }
-  if (_timer$1 > -1) {
-    _intersect = false;
-    return;
-  }
-  if (Mobile.onTouchEnd) Mobile.onTouchEnd();
+function finishMapTouchPress(touch, tap = false) {
+  const press = mapTouchPress;
+  if (!press) return;
+  mapTouchPress = null;
+  if (press.timer !== null) Events.clearTimeout(press.timer);
+  const point = touch ?? press.touch;
+  if (tap && !press.active) pressMapTouch(press, point);
+  if (press.active) dispatchMapTouchMouse("mouseup", point);
   Mouse.intersect = false;
 }
-/**
- * Process gesture (scale, rotate)
- * Else move.
- */
-function onTouchMove(event) {
-  event.stopImmediatePropagation();
-  const touches = event.touches;
-  Mouse.screen.x = touches[0].pageX;
-  Mouse.screen.y = touches[0].pageY;
-  if (!_processGesture) return;
-  const scale = touchDistance(touches) - _scale;
-  const x = Math.abs(touchTranslationX(_touches, touches));
-  const y = Math.abs(touchTranslationY(_touches, touches));
-  if (!Camera.action.active && (x > 10 || y > 10)) {
-    KEYS.SHIFT = y > x;
-    Camera.rotate(true);
+function cancelMapTouch() {
+  finishMapTouchPress();
+  mapTouchGesture = null;
+}
+function measureMapTouchGesture([first, second]) {
+  return {
+    x: (first.pageX + second.pageX) / 2,
+    y: (first.pageY + second.pageY) / 2,
+    span: Math.hypot(first.pageX - second.pageX, first.pageY - second.pageY),
+  };
+}
+function setMapTouchZoom(base, spanChange) {
+  const maxZoom = Math.abs(Camera.altitudeTo - Camera.altitudeFrom) * Camera.MAX_ZOOM;
+  Camera.zoomFinal = Math.max(2, Math.min(maxZoom, base - spanChange * 0.1));
+}
+function moveMapTouchGesture(touches) {
+  const gesture = mapTouchGesture;
+  const position = measureMapTouchGesture(touches);
+  const dx = position.x - gesture.position.x;
+  const dy = position.y - gesture.position.y;
+  const spanChange = position.span - gesture.position.span;
+  if (gesture.mode === null) {
+    const translation = Math.hypot(dx, dy);
+    const pinch = Math.abs(spanChange) / 2;
+    const motion = Math.max(translation, pinch);
+    const anchored = touches.some(touch => gesture.startTouches.some(start =>
+      start.identifier === touch.identifier && Math.hypot(start.pageX - touch.pageX, start.pageY - touch.pageY) < 3,
+    ));
+    const ambiguous = anchored && Math.abs(translation - pinch) < 2;
+    // A single contact can report first. Preview an anchored pinch until both contacts reveal the motion.
+    if (motion < 6 || ambiguous) {
+      if (gesture.zoomPreviewed || (ambiguous && motion >= 16)) {
+        setMapTouchZoom(gesture.initialZoom, spanChange);
+        gesture.zoomPreviewed = true;
+      }
+      return;
+    }
+    if (gesture.zoomPreviewed) Camera.zoomFinal = gesture.initialZoom;
+    gesture.mode = pinch >= translation ? "zoom" : Math.abs(dy) > Math.abs(dx) ? "tilt" : "rotate";
+  }
+  gesture.position = position;
+  if (gesture.mode === "zoom") {
+    setMapTouchZoom(Camera.zoomFinal, spanChange);
+  } else if (dx || dy) {
+    Camera.drag(dx, dy, gesture.mode === "tilt");
+  }
+}
+function onTouchStart(event) {
+  const touches = Array.from(event.touches);
+  if (!touches.length) return;
+  updateTouchPointer(touches[0]);
+  if (event.target !== Renderer?.canvas || !canUseMapTouch()) {
+    cancelMapTouch();
     return;
   }
-  if (Math.abs(scale) > 10) {
-    Camera.zoomFinal -= scale * 0.1;
-    Camera.zoomFinal = Math.min(
-      Camera.zoomFinal,
-      Math.abs(Camera.altitudeTo - Camera.altitudeFrom) * Camera.MAX_ZOOM,
-    );
-    Camera.zoomFinal = Math.max(Camera.zoomFinal, 2);
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  cancelMapTouch();
+  if (touches.length === 2 && touches.every(touch => touch.target === Renderer.canvas)) {
+    mapTouchGesture = {
+      position: measureMapTouchGesture(touches),
+      startTouches: touches,
+      initialZoom: Camera.zoomFinal,
+      zoomPreviewed: false,
+      mode: null,
+      map: MapRenderer.currentMap,
+    };
+  } else if (touches.length === 1) {
+    const press = { touch: touches[0], map: MapRenderer.currentMap, active: false, timer: null };
+    mapTouchPress = press;
+    Mouse.intersect = true;
+    // A second finger can join before a hold is sent to the map.
+    press.timer = Events.setTimeout(() => {
+      press.timer = null;
+      pressMapTouch(press, press.touch);
+    }, 200);
   }
+}
+function onTouchMove(event) {
+  const first = event.touches[0];
+  if (first) updateTouchPointer(first);
+  const input = mapTouchGesture ?? mapTouchPress;
+  if (!input) return;
+  if (!canUseMapTouch() || input.map !== MapRenderer.currentMap) {
+    cancelMapTouch();
+    return;
+  }
+  event.stopImmediatePropagation();
+  if (mapTouchGesture && event.touches.length === 2) {
+    moveMapTouchGesture(Array.from(event.touches));
+  } else if (mapTouchPress && first?.identifier === mapTouchPress.touch.identifier) {
+    mapTouchPress.touch = first;
+  }
+}
+function onTouchEnd(event) {
+  if (mapTouchGesture && (event.type === "touchcancel" || event.touches.length < 2)) mapTouchGesture = null;
+  if (!mapTouchPress) return;
+  const touch = Array.from(event.changedTouches).find(point => point.identifier === mapTouchPress.touch.identifier);
+  if (touch) finishMapTouchPress(touch, event.type === "touchend" && event.touches.length === 0);
 }
 function touchDevice() {
   SessionStorage_default.isTouchDevice = true;
   if (SessionStorage_default.Playing) MobileUI_default.show();
 }
-var _processGesture,
-  _scale,
-  _touches,
-  _intersect,
-  _timer$1,
-  Mobile,
-  remoteAutoFocus,
-  onTouchStart;
+var mapTouchPress, mapTouchGesture, Mobile;
 var init_Mobile = __esmMin(() => {
   init_Context();
   init_Events();
@@ -287438,56 +287496,15 @@ var init_Mobile = __esmMin(() => {
   init_MouseEventHandler();
   init_KeyEventHandler();
   init_MobileUI();
-  _processGesture = false;
-  _timer$1 = -1;
   Mobile = class {
     /**
      * Initialize
      */
-    static init() {}
-  };
-  remoteAutoFocus = (function removeAutoFocusClosure() {
-    let _done = false;
-    return function removeAutoFocus() {
-      if (_done) return;
-      _done = true;
-    };
-  })();
-  onTouchStart = (function onTouchStartClosure() {
-    function delayedClick() {
-      if (!_processGesture) {
-        _timer$1 = -1;
-        if (Mobile.onTouchStart) Mobile.onTouchStart();
-        if (!_intersect) {
-          if (Mobile.onTouchEnd) Mobile.onTouchEnd();
-        }
-        Mouse.intersect = _intersect;
-      }
+    static init() {
+      if (navigator.maxTouchPoints > 0 && window.matchMedia?.("(pointer: coarse)").matches)
+        SessionStorage_default.isTouchDevice = true;
     }
-    return function (event) {
-      remoteAutoFocus();
-      _touches = event.touches;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (_timer$1 > -1) {
-        Events.clearTimeout(_timer$1);
-        _timer$1 = -1;
-      }
-      if (_touches.length > 1) {
-        _scale = touchDistance(_touches);
-        touchAngle(_touches);
-        _processGesture = true;
-        return;
-      }
-      Mouse.screen.x = _touches[0].pageX;
-      Mouse.screen.y = _touches[0].pageY;
-      if (!SessionStorage_default.FreezeUI) {
-        Mouse.intersect = true;
-        _intersect = true;
-      }
-      _timer$1 = Events.setTimeout(delayedClick, 200);
-    };
-  })();
+  };
   if (Math.max(screen.availHeight, screen.availWidth) <= 800)
     window.addEventListener("touchstart", () => {
       if (!Context.isFullScreen()) Context.requestFullScreen();
@@ -287495,7 +287512,10 @@ var init_Mobile = __esmMin(() => {
   window.addEventListener("touchstart", touchDevice, { once: true });
   window.addEventListener("touchstart", onTouchStart, { passive: false });
   window.addEventListener("touchend", onTouchEnd);
+  window.addEventListener("touchcancel", onTouchEnd);
   window.addEventListener("touchmove", onTouchMove);
+  window.addEventListener("blur", cancelMapTouch);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cancelMapTouch(); });
 });
 //#endregion
 //#region src/Vendors/html2canvas.js
@@ -290003,10 +290023,10 @@ var init_ScreenShot = __esmMin(() => {
 });
 //#endregion
 // lastro-movement-input-installed
-const refreshLastroGroundInput = function refreshLastroGroundInput(event, { mouse, canvas, ready, pick, getHeight, refreshEntity, onError }) {
+const refreshLastroGroundInput = function refreshLastroGroundInput(event, { mouse, canvas, ready, pick, getHeight, refreshEntity, onError, pickSkillTarget = false }) {
   const action = event?.which || (event?.button === 2 ? 3 : 1);
   const ground = event?.composedPath?.().includes(canvas) || event?.target === canvas;
-  if (action !== 1 || !canvas || !ground || !ready || mouse.state === mouse.MOUSE_STATE.USESKILL) return false;
+  if (action !== 1 || !canvas || !ground || !ready || (mouse.state === mouse.MOUSE_STATE.USESKILL && !pickSkillTarget)) return false;
   if (Number.isFinite(event.pageX) && Number.isFinite(event.pageY)) {
     mouse.screen.x = event.pageX; mouse.screen.y = event.pageY;
   }
@@ -290015,6 +290035,7 @@ const refreshLastroGroundInput = function refreshLastroGroundInput(event, { mous
   try {
     if (!pick(point)) {
       mouse.world.x = mouse.world.y = mouse.world.z = -1;
+      if (pickSkillTarget) mouse.intersect = false;
       refreshEntity?.();
       return false;
     }
@@ -290023,6 +290044,7 @@ const refreshLastroGroundInput = function refreshLastroGroundInput(event, { mous
     return true;
   } catch (error) {
     mouse.world.x = mouse.world.y = mouse.world.z = -1;
+    if (pickSkillTarget) mouse.intersect = false;
     try { onError?.(error); } catch { /* An input diagnostic must not break the event chain. */ }
     return false;
   }
@@ -290046,14 +290068,9 @@ function onMouseDown(event) {
   // A click that went through a window belongs to that window and must never
   // move the character, whatever the enter/leave bookkeeping currently says.
   if (event?.composedPath?.().some((node) => node?.hasAttribute?.("data-lastro-stop"))) return false;
-  if ((event.which || (event.button === 2 ? 3 : 1)) === 1 && lastroVendingShoppingActive()) return false;
-  const action = (event && event.which) || 1;
+  const action = event?.which || (event?.button === 2 ? 3 : 1);
+  if (action === 1 && lastroVendingShoppingActive()) return false;
   if (action === 1) MapControl._lastroMovementInput?.cancel();
-  if (
-    Mouse.state === Mouse.MOUSE_STATE.USESKILL &&
-    SkillTargetSelection_default.onMapMouseDown(event)
-  )
-    return;
   refreshLastroGroundInput(event, {
     mouse: Mouse, canvas: Renderer.canvas,
     ready: !MapRenderer.loading && !!MapRenderer.currentMap && !!SessionStorage_default.Entity && !SessionStorage_default.FreezeUI
@@ -290062,7 +290079,13 @@ function onMouseDown(event) {
     getHeight: (x, y) => Altitude.getCellHeight(x, y),
     refreshEntity: () => EntityManager.setOverEntity(EntityManager.intersect()),
     onError: error => console.warn("[LastRO] Ground picker recovered from an error", error),
+    pickSkillTarget: SessionStorage_default.isTouchDevice && Mouse.state === Mouse.MOUSE_STATE.USESKILL,
   });
+  if (
+    Mouse.state === Mouse.MOUSE_STATE.USESKILL &&
+    SkillTargetSelection_default.onMapMouseDown(event)
+  )
+    return;
   if (!Mouse.intersect) return;
   const entityFocus = EntityManager.getFocusEntity();
   const entityOver = EntityManager.getOverEntity();
@@ -290371,8 +290394,6 @@ var init_MapControl = __esmMin(() => {
       window.addEventListener("blur", () => MapControl._lastroMovementInput?.cancel());
       document.addEventListener("visibilitychange", () => { if (document.hidden) MapControl._lastroMovementInput?.cancel(); });
       Mobile.init();
-      Mobile.onTouchStart = onMouseDown.bind(this);
-      Mobile.onTouchEnd = onMouseUp.bind(this);
       Renderer.canvas.addEventListener("wheel", onMouseWheel);
       Renderer.canvas.addEventListener("dragover", onDragOver);
       Renderer.canvas.addEventListener("drop", onDrop$6.bind(this));

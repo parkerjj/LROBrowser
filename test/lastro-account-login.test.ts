@@ -382,6 +382,20 @@ describe('LastRO login version badge', () => {
     expect(check.disabled).toBe(false);
   });
 
+  it('shows the installed Android version without the desktop updater action', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36' });
+    vi.stubGlobal('LastRONativeBuild', true);
+    const invoke = vi.fn(async () => '1.12.261119');
+    vi.stubGlobal('__TAURI__', { core: { invoke } });
+    const { box, badge, root } = mount('0.1.0');
+    await vi.waitFor(() => expect(badge.textContent).toBe('v1.12.261119'));
+    expect(box.hidden).toBe(false);
+    const check = root.querySelector<HTMLButtonElement>('[data-lastro-action="check-native-update"]')!;
+    expect(check.hidden).toBe(true);
+    check.click();
+    expect(invoke.mock.calls).toEqual([['native_update_version']]);
+  });
+
   it.each([
     { result: 'update-offered', message: '请查看更新提示' },
     { result: 'busy', message: '正在检查或安装更新' },

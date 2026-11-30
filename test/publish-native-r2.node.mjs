@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { URL } from 'node:url';
-import { publishNativeRelease } from '../scripts/publish-native-r2.mjs';
+import { publishAndroidRelease, publishNativeRelease } from '../scripts/publish-native-r2.mjs';
 
 const directories = [];
 const commit = 'a'.repeat(40);
@@ -219,4 +219,28 @@ describe('Native R2 publisher', () => {
     assert.equal(r2.manifest(desktopKey).version, prior.version);
     assert.equal(r2.manifest(linuxKey).version, prior.version);
   });
+});
+
+it('keeps a published Android APK and its checksum immutable across retries', async () => {
+  const { directory, bucket, version } = await fixture();
+  const filename = `LRO-Client-${version}-android-arm64.apk`;
+  const file = path.join(directory, filename);
+  const bytes = Buffer.from('signed APK');
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  const r2 = mockR2();
+  const key = `native/${version}/${filename}`;
+  const url = `https://client.ltsd.ro/${key}`;
+  const checks = [];
+  await writeFile(file, bytes);
+  const options = { client: r2.client, bucket, file, version, verifyArtifact: info => checks.push(info) };
+  assert.deepEqual(await publishAndroidRelease(options), { version, url, sha256: hash });
+  assert.deepEqual(r2.writes, [key, `${key}.sha256`]);
+  const checksum = `${hash}  ${filename}\n`;
+  assert.deepEqual(r2.store.get(key)?.Body, bytes);
+  assert.equal(String(r2.store.get(`${key}.sha256`)?.Body), checksum);
+  assert.deepEqual(checks, [{ url, size: bytes.length }, { url: `${url}.sha256`, size: checksum.length }]);
+  await publishAndroidRelease(options);
+  await writeFile(file, 'changed APK');
+  await assert.rejects(publishAndroidRelease(options), /Immutable Native release conflict/);
+  assert.deepEqual(r2.writes, [key, `${key}.sha256`]);
 });

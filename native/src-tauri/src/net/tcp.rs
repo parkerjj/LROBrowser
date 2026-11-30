@@ -4,7 +4,7 @@ use std::{
     sync::{Arc, LazyLock},
 };
 
-use rustls::{ClientConfig, RootCertStore, pki_types::ServerName};
+use rustls::pki_types::ServerName;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::{TcpStream, lookup_host},
@@ -13,7 +13,7 @@ use tokio_rustls::{TlsConnector, client::TlsStream};
 
 use crate::policy::is_public_ip;
 
-use super::{ByteStream, Writes};
+use super::{ByteStream, Writes, public_tls_config};
 
 pub(super) async fn connect_tcp_unchecked(addr: SocketAddr) -> Result<TcpStream, String> {
     let stream = TcpStream::connect(addr)
@@ -45,14 +45,8 @@ pub(super) async fn connect_public(host: &str, port: u16) -> Result<TcpStream, S
 }
 
 pub(super) async fn connect_tls(host: &str, port: u16) -> Result<TlsStream<TcpStream>, String> {
-    static TLS: LazyLock<TlsConnector> = LazyLock::new(|| {
-        let roots = RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        TlsConnector::from(Arc::new(
-            ClientConfig::builder()
-                .with_root_certificates(roots)
-                .with_no_client_auth(),
-        ))
-    });
+    static TLS: LazyLock<TlsConnector> =
+        LazyLock::new(|| TlsConnector::from(Arc::new(public_tls_config())));
     let server_name =
         ServerName::try_from(host.to_ascii_lowercase()).map_err(|error| error.to_string())?;
     let stream = connect_public(host, port).await?;

@@ -74,6 +74,7 @@ export function decorateLastROLoginTemplate(name, htmlText) {
   if (closingIndex === -1) return cleaned;
   const directModeButton = globalThis.LastROWebBuild === true ? '' : '<button type="button" data-connection-mode="direct">直连</button>';
   const panel = '<section class="lastro-login-panel" data-lastro-login-panel>'
+    + '<div class="lastro-login-brand"><img src="/icons/icon-64.png" alt="" width="32" height="32"><span>LRO进阶客户端</span></div>'
     + '<section class="lastro-login-modes"><h3>连接模式</h3>'
     + '<div class="lastro-mode-list"><button type="button" data-connection-mode="relay">传统</button>'
     + directModeButton + '</div>'
@@ -104,7 +105,6 @@ export function decorateLastROLoginTemplate(name, htmlText) {
     + '<button type="button" class="lastro-primary" data-lastro-action="save">保存</button>'
     + '</div></form>'
     + '<p class="lastro-login-message" data-lastro-login-message role="status"></p>'
-    + '<div class="lastro-login-brand"><img src="/icons/icon-64.png" alt="" width="32" height="32"><span>LRO进阶客户端</span></div>'
     + '<footer class="lastro-login-dedication">'
     + '<span class="lastro-dedication-heart" aria-hidden="true">♥</span>'
     + '<span class="lastro-dedication-text"><span>此项目献给最珍爱的</span> <strong>北京Sara服 · 寳包</strong></span>'
@@ -196,8 +196,10 @@ export function decorateLastROLoginStyles(name, cssText) {
   :host { top: 16px; left: calc(50% - 140px); }
   #WinLogin { top: 0; }
   .lastro-login-panel { top: calc(100% + 12px); left: 50%; transform: translateX(-50%); width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 164px); }
+  .lastro-login-brand { position: static; width: fit-content; margin-bottom: 12px; }
   .lastro-mode-description { white-space: normal; }
   .lastro-login-dedication { position: static; transform: none; width: 100%; max-width: none; margin-top: 16px; padding: 10px 12px; gap: 10px; font-size: 14px; }
+  .lastro-version { position: static; margin-top: 8px; }
 }`;
 }
 
@@ -658,9 +660,9 @@ async function showNativeVersion(box, badge, detail) {
   const core = globalThis.__TAURI__?.core;
   if (!check || !status || typeof core?.invoke !== 'function') return;
   box.hidden = false;
-  check.hidden = false;
+  check.hidden = /\bAndroid\b/.test(globalThis.navigator?.userAgent ?? '');
   check.addEventListener('click', async () => {
-    if (check.disabled) return;
+    if (check.hidden || check.disabled) return;
     check.disabled = true;
     detail.hidden = false;
     status.textContent = '正在检查客户端更新…';

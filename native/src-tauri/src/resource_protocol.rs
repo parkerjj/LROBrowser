@@ -157,15 +157,18 @@ pub fn register<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder
 fn resource_client(https_only: bool) -> Result<reqwest::Client, reqwest::Error> {
     // reqwest's rustls-no-provider feature shares the ring backend with game TLS.
     let _ = rustls::crypto::ring::default_provider().install_default();
-    reqwest::Client::builder()
+    let builder = reqwest::Client::builder()
         .https_only(https_only)
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .user_agent(CHROME_UA)
         .connect_timeout(Duration::from_secs(8))
         .read_timeout(Duration::from_secs(30))
-        .timeout(Duration::from_secs(300))
-        .build()
+        .timeout(Duration::from_secs(300));
+    // Android's platform verifier needs a JNI component. Use the same public roots as game TLS.
+    #[cfg(target_os = "android")]
+    let builder = builder.tls_backend_preconfigured(crate::net::public_tls_config());
+    builder.build()
 }
 
 fn is_allowed_request(request: &Request<Vec<u8>>) -> bool {

@@ -1,4 +1,4 @@
-# Native 桌面发布
+# Native 发布
 
 合入 `main` 后，IWA 与 Web 使用既有工作流。IWA 签名发布成功后，Native 发布复用该次运行的版本和已验证的 KoreEngine 包，构建 Windows x64 NSIS、macOS universal DMG 和 updater 归档，以及 Linux x86_64 和 aarch64 的 DEB／RPM。手动触发 Native 时传入同一提交的 `iwa_run_id`，该次 IWA 运行的产物需仍在保留期内。
 
@@ -32,3 +32,11 @@ Windows 安装包沿用既定的不做 Authenticode 签名方案，供更新的�
 - IWA 登录页提示安装桌面客户端，提供 Windows EXE 和 macOS DMG。安装后使用原游戏账号登录。
 - Native 登录页可手动检查更新。应用启动时也会检查，运行期间每六小时再检查。找到新版时，应用会提示下载，验签通过后可安装并重启。
 - 发布首版 N 后，用每个平台的正式安装包验证启动和游戏。下一版 N+1 发布后，在各平台已安装 N 的电脑上验证检查、下载、更新、重启和账号数据保留。Linux 验收覆盖 DEB 与 RPM。
+
+## Android APK
+
+Android 使用同一次 IWA 发布验证过的 KoreEngine 包和版本号。发布包为 Android 8.0（API 26）及以上的 `arm64-v8a` APK，应用 ID 为 `com.ioft.lroclient`。Android 的 `versionCode` 为 `100000000 + main 提交总数`。
+
+工作流构建并验证签名后，将 `LRO-Client-<version>-android-arm64.apk` 和 SHA-256 校验文件发布到 GitHub Release `android-<version>` 以及 `https://client.ltsd.ro/native/<version>/`。发布失败时，重跑失败的发布任务可复用已签名的 APK。下载新版正式包后可以直接覆盖旧版正式包。已安装同应用 ID 的调试包时，需要卸载调试包才能安装正式包，卸载会清除该包的本地数据。
+
+专用 Android 密钥仅保存在 GitHub Actions 的 `production` 环境。Secrets 为 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS` 和 `ANDROID_KEY_PASSWORD`。Variable `ANDROID_SIGNER_SHA256` 为签名证书的小写十六进制 SHA-256 指纹。后续版本须沿用同一签名证书。

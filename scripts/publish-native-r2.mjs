@@ -222,6 +222,26 @@ export async function publishNativeRelease({ client, bucket, verifyArtifact, ...
   return { version: release.version, files: assets.length, feeds: [desktopKey, linuxKey] };
 }
 
+export async function publishAndroidRelease({ client, bucket, file, version, verifyArtifact }) {
+  if (typeof bucket !== 'string' || !bucket.trim()) throw new Error('Missing Native release R2 bucket');
+  versionParts(version);
+  const filename = `LRO-Client-${version}-android-arm64.apk`;
+  const objectKey = `native/${version}/${filename}`;
+  const bytes = await readPackage(file);
+  const hash = sha256(bytes);
+  const checksum = Buffer.from(`${hash}  ${filename}\n`);
+  await putImmutable(client, bucket, { objectKey, bytes, hash, type: 'application/vnd.android.package-archive' });
+  await putImmutable(client, bucket, { objectKey: `${objectKey}.sha256`, bytes: checksum, type: textType });
+  const url = new URL(objectKey, cdn).href;
+  if (verifyArtifact) {
+    await Promise.all([
+      verifyArtifact({ url, size: bytes.length }),
+      verifyArtifact({ url: `${url}.sha256`, size: checksum.length }),
+    ]);
+  }
+  return { version, url, sha256: hash };
+}
+
 async function verifyPublicArtifact({ url, size }) {
   let lastError;
   for (const wait of [0, 1500, 3000, 6000, 12000]) {
@@ -243,21 +263,33 @@ async function verifyPublicArtifact({ url, size }) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: {
-    'release-dir': { type: 'string' }, version: { type: 'string' }, commit: { type: 'string' },
+    'release-dir': { type: 'string' }, 'android-apk': { type: 'string' },
+    version: { type: 'string' }, commit: { type: 'string' },
     'notes-file': { type: 'string' }, 'published-at': { type: 'string' },
   } });
-  if (!values['release-dir'] || !values.version || !/^[a-f0-9]{40}$/.test(values.commit ?? '')) {
+  const androidApk = values['android-apk'];
+  if (androidApk && (values['release-dir'] || !values.version)) {
+    throw new Error('--android-apk requires --version and cannot be combined with --release-dir');
+  }
+  if (!androidApk && (!values['release-dir'] || !values.version || !/^[a-f0-9]{40}$/.test(values.commit ?? ''))) {
     throw new Error('--release-dir, --version and --commit are required');
   }
-  for (const name of ['R2_ACCOUNT_ID', 'R2_BUCKET', 'R2_ENDPOINT', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'NATIVE_UPDATER_PUBLIC_KEY']) {
+  const required = ['R2_ACCOUNT_ID', 'R2_BUCKET', 'R2_ENDPOINT', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'];
+  if (!androidApk) required.push('NATIVE_UPDATER_PUBLIC_KEY');
+  for (const name of required) {
     if (!process.env[name]?.trim()) throw new Error(`${name} is required`);
   }
-  const publishedAt = values['published-at'] ?? execFileSync('git', ['show', '--no-patch', '--format=%cI', values.commit], { encoding: 'utf8' }).trim();
-  const notes = values['notes-file'] ? await readFile(values['notes-file'], 'utf8') : undefined;
   const client = createR2Client({ accountId: process.env.R2_ACCOUNT_ID, endpoint: process.env.R2_ENDPOINT,
     accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY });
-  const result = await publishNativeRelease({ client, bucket: process.env.R2_BUCKET, directory: values['release-dir'],
-    version: values.version, commit: values.commit, publishedAt, notes, publicKey: process.env.NATIVE_UPDATER_PUBLIC_KEY,
-    verifyArtifact: verifyPublicArtifact });
+  const options = { client, bucket: process.env.R2_BUCKET, version: values.version, verifyArtifact: verifyPublicArtifact };
+  let result;
+  if (androidApk) {
+    result = await publishAndroidRelease({ ...options, file: androidApk });
+  } else {
+    const publishedAt = values['published-at'] ?? execFileSync('git', ['show', '--no-patch', '--format=%cI', values.commit], { encoding: 'utf8' }).trim();
+    const notes = values['notes-file'] ? await readFile(values['notes-file'], 'utf8') : undefined;
+    result = await publishNativeRelease({ ...options, directory: values['release-dir'], commit: values.commit,
+      publishedAt, notes, publicKey: process.env.NATIVE_UPDATER_PUBLIC_KEY });
+  }
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }

@@ -17,6 +17,13 @@ use tokio::io::{AsyncRead, AsyncWrite};
 
 use crate::policy::{validate_relay_url, validate_tcp_target, validate_tls_target};
 
+pub(crate) fn public_tls_config() -> rustls::ClientConfig {
+    let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    rustls::ClientConfig::builder()
+        .with_root_certificates(roots)
+        .with_no_client_auth()
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum NetKind {
