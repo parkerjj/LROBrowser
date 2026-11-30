@@ -2,6 +2,8 @@
 mod android_update_package;
 #[cfg(target_os = "android")]
 mod android_updater;
+#[cfg(desktop)]
+mod display_scale;
 mod net;
 mod policy;
 mod resource_protocol;
