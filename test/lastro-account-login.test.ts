@@ -382,18 +382,19 @@ describe('LastRO login version badge', () => {
     expect(check.disabled).toBe(false);
   });
 
-  it('shows the installed Android version without the desktop updater action', async () => {
+  it('shows the installed Android version and checks for updates through Tauri', async () => {
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36' });
     vi.stubGlobal('LastRONativeBuild', true);
-    const invoke = vi.fn(async () => '1.12.261119');
+    const invoke = vi.fn(async (command: string) => command === 'native_update_version' ? '1.12.261119' : 'up-to-date');
     vi.stubGlobal('__TAURI__', { core: { invoke } });
-    const { box, badge, root } = mount('0.1.0');
+    const { box, badge, detail, root } = mount('0.1.0');
     await vi.waitFor(() => expect(badge.textContent).toBe('v1.12.261119'));
     expect(box.hidden).toBe(false);
     const check = root.querySelector<HTMLButtonElement>('[data-lastro-action="check-native-update"]')!;
-    expect(check.hidden).toBe(true);
+    expect(check.hidden).toBe(false);
     check.click();
-    expect(invoke.mock.calls).toEqual([['native_update_version']]);
+    await vi.waitFor(() => expect(detail.textContent).toContain('已是最新版本'));
+    expect(invoke.mock.calls).toEqual([['native_update_version'], ['native_check_update']]);
   });
 
   it.each([

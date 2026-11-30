@@ -660,9 +660,9 @@ async function showNativeVersion(box, badge, detail) {
   const core = globalThis.__TAURI__?.core;
   if (!check || !status || typeof core?.invoke !== 'function') return;
   box.hidden = false;
-  check.hidden = /\bAndroid\b/.test(globalThis.navigator?.userAgent ?? '');
+  check.hidden = false;
   check.addEventListener('click', async () => {
-    if (check.hidden || check.disabled) return;
+    if (check.disabled) return;
     check.disabled = true;
     detail.hidden = false;
     status.textContent = '正在检查客户端更新…';

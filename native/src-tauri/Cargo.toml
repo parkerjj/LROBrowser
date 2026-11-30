@@ -29,6 +29,13 @@ tokio-tungstenite = { version = "0.29", default-features = false, features = ["c
 url = "2"
 webpki-roots = "1"
 
+[target.'cfg(target_os = "android")'.dependencies]
+base64 = "0.22"
+minisign = "0.10"
+sha2 = "0.10"
+tempfile = "3"
+tokio = { version = "1", features = ["fs"] }
+
 [target.'cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))'.dependencies]
 tauri-plugin-dialog = "=2.8.4"
 tauri-plugin-single-instance = "2"
@@ -37,4 +44,5 @@ tauri-plugin-updater = "=2.14.1"
 [target.'cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))'.dev-dependencies]
 base64 = "0.22"
 minisign = "0.10"
+sha2 = "0.10"
 tauri = { version = "=2.12.5", features = ["test"] }

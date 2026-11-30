@@ -13,6 +13,11 @@ import { createR2Client } from './publish-r2.mjs';
 const cdn = 'https://client.ltsd.ro/';
 const desktopKey = 'native/latest.json';
 const linuxKey = 'native/linux.json';
+const androidKey = 'native/android.json';
+const androidVersionOffset = 100_000_000;
+const androidMaxVersionCode = 2_100_000_000;
+const androidMaxApkBytes = 256 * 1024 * 1024;
+const androidMaxManifestBytes = 64 * 1024;
 const textType = 'text/plain; charset=utf-8';
 const jsonType = 'application/json; charset=utf-8';
 const assetCache = 'public, max-age=31536000, immutable';
@@ -94,10 +99,20 @@ function checkTauriSignature({ signature, bytes, publicKey, version, filename })
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const jsonBytes = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
 
-async function readPackage(file) {
+function checkAndroidVersionCode(versionCode) {
+  if (!Number.isInteger(versionCode) || versionCode <= androidVersionOffset || versionCode > androidMaxVersionCode) {
+    throw new Error('Invalid Android versionCode');
+  }
+}
+
+async function readPackage(file, maxSize = Infinity) {
   const stat = await lstat(file);
   if (!stat.isFile() || !stat.size) throw new Error(`Missing or empty Native release file: ${path.basename(file)}`);
-  return readFile(file);
+  const sizeError = () => new Error(`Invalid Native release file size: ${path.basename(file)}`);
+  if (stat.size > maxSize) throw sizeError();
+  const bytes = await readFile(file);
+  if (!bytes.length || bytes.length > maxSize) throw sizeError();
+  return bytes;
 }
 
 async function prepareRelease({ directory, version, commit, notes, publishedAt, publicKey }) {
@@ -171,7 +186,7 @@ async function readFeed(client, bucket, key) {
     const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     if (!object.ETag || !object.Body) throw new Error(`Missing ETag or body for ${key}`);
     const body = await object.Body.transformToString();
-    return { etag: object.ETag, version: JSON.parse(body).version, body };
+    return { etag: object.ETag, manifest: JSON.parse(body), body };
   } catch (error) {
     if (missingObject(error)) return null;
     throw error;
@@ -180,11 +195,21 @@ async function readFeed(client, bucket, key) {
 
 function feedCanAdvance(previous, manifest, body, key) {
   if (!previous) return true;
-  const order = compareVersions(manifest.version, previous.version);
-  if (order < 0) throw new Error(`Refusing older Native release for ${key}`);
-  if (order > 0) return true;
-  if (previous.body !== body.toString('utf8')) throw new Error(`Native release version conflict for ${key}`);
-  return false;
+  const order = compareVersions(manifest.version, previous.manifest.version);
+  if (order === 0) {
+    if (previous.body !== body.toString('utf8')) throw new Error(`Native release version conflict for ${key}`);
+    return false;
+  }
+  if (key === androidKey) {
+    const previousCode = previous.manifest.versionCode;
+    checkAndroidVersionCode(previousCode);
+    if (manifest.versionCode <= previousCode) {
+      throw new Error(`Refusing Android versionCode ${manifest.versionCode} at or below ${previousCode}`);
+    }
+  } else if (order < 0) {
+    throw new Error(`Refusing older Native release for ${key}`);
+  }
+  return true;
 }
 
 async function publishFeed(client, bucket, key, manifest, bytes) {
@@ -222,41 +247,76 @@ export async function publishNativeRelease({ client, bucket, verifyArtifact, ...
   return { version: release.version, files: assets.length, feeds: [desktopKey, linuxKey] };
 }
 
-export async function publishAndroidRelease({ client, bucket, file, version, verifyArtifact }) {
+export async function publishAndroidRelease({ client, bucket, file, version, versionCode, publicKey, publishedAt,
+  notes = `LRO进阶客户端 ${version}`, verifyArtifact = verifyPublicArtifact }) {
   if (typeof bucket !== 'string' || !bucket.trim()) throw new Error('Missing Native release R2 bucket');
   versionParts(version);
+  checkAndroidVersionCode(versionCode);
+  if (typeof publishedAt !== 'string' || Number.isNaN(Date.parse(publishedAt)) || new Date(publishedAt).toISOString() !== publishedAt) {
+    throw new Error('Invalid Android release timestamp');
+  }
+  if (typeof notes !== 'string') throw new Error('Invalid Android release notes');
   const filename = `LRO-Client-${version}-android-arm64.apk`;
   const objectKey = `native/${version}/${filename}`;
-  const bytes = await readPackage(file);
+  const bytes = await readPackage(file, androidMaxApkBytes);
+  const signature = (await readPackage(`${file}.sig`, androidMaxManifestBytes)).toString('utf8').trim();
+  checkTauriSignature({ signature, bytes, publicKey: loadPublicKey(publicKey), version, filename });
   const hash = sha256(bytes);
   const checksum = Buffer.from(`${hash}  ${filename}\n`);
+  const url = new URL(objectKey, cdn).href;
+  const manifest = { version, versionCode, url, sha256: hash, size: bytes.length, minOs: 26, notes, publishedAt, signature };
+  const manifestBytes = jsonBytes(manifest);
+  if (manifestBytes.length > androidMaxManifestBytes) throw new Error('Invalid Android update manifest size');
+
+  feedCanAdvance(await readFeed(client, bucket, androidKey), manifest, manifestBytes, androidKey);
+  await writeFile(path.join(path.dirname(file), 'android.json'), manifestBytes);
   await putImmutable(client, bucket, { objectKey, bytes, hash, type: 'application/vnd.android.package-archive' });
   await putImmutable(client, bucket, { objectKey: `${objectKey}.sha256`, bytes: checksum, type: textType });
-  const url = new URL(objectKey, cdn).href;
-  if (verifyArtifact) {
-    await Promise.all([
-      verifyArtifact({ url, size: bytes.length }),
-      verifyArtifact({ url: `${url}.sha256`, size: checksum.length }),
-    ]);
-  }
+  await Promise.all([
+    verifyArtifact({ url, size: bytes.length, sha256: hash }),
+    verifyArtifact({ url: `${url}.sha256`, size: checksum.length, sha256: sha256(checksum) }),
+  ]);
+  await publishFeed(client, bucket, androidKey, manifest, manifestBytes);
   return { version, url, sha256: hash };
 }
 
-async function verifyPublicArtifact({ url, size }) {
+async function hashPublicArtifact(body, size) {
+  const hash = createHash('sha256');
+  let received = 0;
+  for await (const chunk of body) {
+    received += chunk.byteLength;
+    if (received > size) throw new Error(`Content exceeds expected size ${size}`);
+    hash.update(chunk);
+  }
+  if (received !== size) throw new Error(`Received ${received} bytes, expected ${size}`);
+  return hash.digest('hex');
+}
+
+async function verifyPublicArtifact({ url, size, sha256: expectedHash }) {
   let lastError;
   for (const wait of [0, 1500, 3000, 6000, 12000]) {
     if (wait) await delay(wait);
+    let actualHash;
     try {
       const response = await globalThis.fetch(url, {
-        method: 'HEAD', redirect: 'error', signal: globalThis.AbortSignal.timeout(7500),
+        method: expectedHash ? 'GET' : 'HEAD', redirect: 'error',
+        signal: globalThis.AbortSignal.timeout(expectedHash ? 120_000 : 7500),
         headers: { 'accept-encoding': 'identity' },
       });
       const length = response.headers.get('content-length');
-      if (response.status === 200 && length === String(size)) return;
-      lastError = `HTTP ${response.status}, Content-Length ${length ?? 'missing'}, expected ${size}`;
+      if (response.status !== 200 || (length !== String(size) && (!expectedHash || length !== null))) {
+        lastError = `HTTP ${response.status}, Content-Length ${length ?? 'missing'}, expected ${size}`;
+        await response.body?.cancel();
+        continue;
+      }
+      if (!expectedHash) return;
+      actualHash = await hashPublicArtifact(response.body, size);
     } catch (error) {
       lastError = error.message;
+      continue;
     }
+    if (actualHash === expectedHash) return;
+    throw new Error(`Public Native release artifact SHA-256 differs from the signed release: ${url}`);
   }
   throw new Error(`Native release artifact is not publicly downloadable: ${url} (${lastError})`);
 }
@@ -265,31 +325,40 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { values } = parseArgs({ options: {
     'release-dir': { type: 'string' }, 'android-apk': { type: 'string' },
     version: { type: 'string' }, commit: { type: 'string' },
-    'notes-file': { type: 'string' }, 'published-at': { type: 'string' },
+    'notes-file': { type: 'string' }, 'published-at': { type: 'string' }, 'version-code': { type: 'string' },
   } });
   const androidApk = values['android-apk'];
-  if (androidApk && (values['release-dir'] || !values.version)) {
-    throw new Error('--android-apk requires --version and cannot be combined with --release-dir');
+  const validCommit = /^[a-f0-9]{40}$/.test(values.commit ?? '');
+  if (androidApk && (values['release-dir'] !== undefined || values['published-at'] !== undefined || !values.version
+    || !values['version-code'] || !validCommit)) {
+    throw new Error('--android-apk requires --version, --version-code and --commit and excludes --release-dir and --published-at');
   }
-  if (!androidApk && (!values['release-dir'] || !values.version || !/^[a-f0-9]{40}$/.test(values.commit ?? ''))) {
+  if (!androidApk && (!values['release-dir'] || !values.version || !validCommit)) {
     throw new Error('--release-dir, --version and --commit are required');
   }
-  const required = ['R2_ACCOUNT_ID', 'R2_BUCKET', 'R2_ENDPOINT', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'];
-  if (!androidApk) required.push('NATIVE_UPDATER_PUBLIC_KEY');
+  const required = ['R2_ACCOUNT_ID', 'R2_BUCKET', 'R2_ENDPOINT', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'NATIVE_UPDATER_PUBLIC_KEY'];
   for (const name of required) {
     if (!process.env[name]?.trim()) throw new Error(`${name} is required`);
   }
   const client = createR2Client({ accountId: process.env.R2_ACCOUNT_ID, endpoint: process.env.R2_ENDPOINT,
     accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY });
-  const options = { client, bucket: process.env.R2_BUCKET, version: values.version, verifyArtifact: verifyPublicArtifact };
+  const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();
+  const publishedAt = values['published-at'] ?? git(['show', '--no-patch', '--format=%cI', values.commit]);
+  const notes = values['notes-file'] ? await readFile(values['notes-file'], 'utf8') : undefined;
+  const options = { client, bucket: process.env.R2_BUCKET, version: values.version, verifyArtifact: verifyPublicArtifact,
+    notes, publicKey: process.env.NATIVE_UPDATER_PUBLIC_KEY };
   let result;
   if (androidApk) {
-    result = await publishAndroidRelease({ ...options, file: androidApk });
+    if (git(['rev-parse', '--is-shallow-repository']) !== 'false') {
+      throw new Error('Full source history is required to compute the Android versionCode');
+    }
+    const versionCode = androidVersionOffset + Number(git(['rev-list', '--count', values.commit]));
+    if (String(versionCode) !== values['version-code']) {
+      throw new Error('The verified APK versionCode differs from 100000000 + source commit count');
+    }
+    result = await publishAndroidRelease({ ...options, file: androidApk, versionCode, publishedAt: new Date(publishedAt).toISOString() });
   } else {
-    const publishedAt = values['published-at'] ?? execFileSync('git', ['show', '--no-patch', '--format=%cI', values.commit], { encoding: 'utf8' }).trim();
-    const notes = values['notes-file'] ? await readFile(values['notes-file'], 'utf8') : undefined;
-    result = await publishNativeRelease({ ...options, directory: values['release-dir'], commit: values.commit,
-      publishedAt, notes, publicKey: process.env.NATIVE_UPDATER_PUBLIC_KEY });
+    result = await publishNativeRelease({ ...options, directory: values['release-dir'], commit: values.commit, publishedAt });
   }
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }
