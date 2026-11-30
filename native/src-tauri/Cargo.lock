@@ -2234,6 +2234,7 @@ dependencies = [
  "base64 0.22.1",
  "futures-util",
  "minisign",
+ "objc2",
  "percent-encoding",
  "reqwest",
  "rustls",

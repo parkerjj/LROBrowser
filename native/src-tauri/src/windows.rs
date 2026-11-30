@@ -14,7 +14,7 @@ use tauri::{
 };
 
 #[cfg(desktop)]
-use crate::window_size;
+use crate::{display_scale, window_size};
 
 fn game_window_config(app: &AppHandle) -> std::io::Result<&WindowConfig> {
     app.config()
@@ -63,6 +63,8 @@ fn build_game_window(app: &AppHandle, config: &WindowConfig) -> tauri::Result<()
         builder
     };
     let window = builder.build()?;
+    #[cfg(desktop)]
+    display_scale::apply_to_new_window(&window);
     #[cfg(target_os = "windows")]
     if let Some(size) = saved_size {
         if let Err(error) = window_size::restore_with_menu(&window, size) {
@@ -133,11 +135,17 @@ pub(crate) fn configure(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<t
             let windows = SubmenuBuilder::new(app, "窗口")
                 .text(NEW_GAME_WINDOW, "新开窗口")
                 .build()?;
-            MenuBuilder::new(app).item(&windows).build()
+            let display_scale = display_scale::build_menu(app)?;
+            MenuBuilder::new(app)
+                .item(&windows)
+                .item(&display_scale)
+                .build()
         })
         .on_menu_event(|app, event| {
             if event.id() == NEW_GAME_WINDOW {
                 open_in_background(app);
+            } else {
+                display_scale::handle_menu_event(app, &event);
             }
         })
 }
