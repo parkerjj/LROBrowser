@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DirectTcpSocket } from '../src/network/direct-tcp-socket';
+import type { LegacyClientSocket } from '../src/network/client-socket';
 import { patchRuntimeCharacterSwitch, patchRuntimeNetworkHandoffCleanup } from '../scripts/lastro-character-switch.mjs';
 // @ts-expect-error The reviewed LastRO card protocol helpers have no declaration file.
 import * as cardProtocol from '../vendor/v2/lastro-card-collection.mjs';
@@ -69,7 +70,7 @@ function runtime(source = patched) {
   const sent: unknown[] = [];
   const charInit = vi.fn(() => timeline.push('character.init'));
   const background = vi.fn((callback: () => void) => { timeline.push('background'); callback(); });
-  const packetCrypt = { init: vi.fn(), reset: vi.fn() };
+  const packetCrypt = { init: vi.fn(), reset: vi.fn(), process: vi.fn() };
   class FakeTcpSocket {
     readonly openGate = deferred<{ readable: ReadableStream<Uint8Array>; writable: WritableStream<Uint8Array> }>();
     readonly closeGate = deferred<void>();
@@ -141,12 +142,14 @@ function runtime(source = patched) {
   vm.runInContext(region('src/Utils/BinaryReader.js'), context);
   context.init_BinaryReader();
   vm.runInContext([
-    declarations(region('src/Renderer/Entity/EntityWalk.js'), ['lastroCancelMovement']),
+    declarations(region('src/Renderer/Entity/EntityWalk.js'), ['lastroCancelMovement', 'lastroMovementUnavailable']),
     declarations(region('src/Network/NetworkManager.js', source), [
       'connect', 'createReceiveState', 'getReceiveState', 'clearReceiveState',
       'receive', 'read$1', 'onClose$9', 'close', 'setPing', 'expectZoneClose', 'cancelExpectedZoneClose',
+      'sendPacket', 'send',
     ]),
-    declarations(region('src/Engine/MapEngine.js', source), ['onRestartAnswer', 'onRestart', 'onRestartRequest']),
+    declarations(region('src/Engine/MapEngine.js', source), ['onRestartAnswer', 'onRestart', 'onRestartRequest', 'onReassemblyAuth']),
+    declarations(region('src/Engine/CharEngine.js'), ['onConnectRequest', 'onCharListNotify']),
     `class CharEngine { static init() { fixtureCharacterInit(); } ${nativeReload} }
       var CharEngine_exports = { default: CharEngine };
       var Network = { connect, close, read: read$1, expectZoneClose, cancelExpectedZoneClose,
@@ -204,6 +207,228 @@ function batchFrames(count: number, tail = new Uint8Array(0)) {
 }
 const accepted = new Uint8Array([0xb3, 0, 1]);
 const refused = new Uint8Array([0xb3, 0, 0]);
+
+describe('resumable character transport', () => {
+  it('keeps selection available during recovery and services replayed character-list notifications', () => {
+    const h = fixture();
+    const send = vi.fn(() => true);
+    const socket: LegacyClientSocket = { connected: false, close: vi.fn(), send };
+    h.context._socketFactory = () => socket;
+    h.context.connect('fixture.invalid', 1, vi.fn(), false);
+    socket.connected = true;
+    socket.onComplete?.(true);
+    socket.onState?.({ phase: 'connected', protocol: 'resume' });
+    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
+
+    const buffer = new ArrayBuffer(3);
+    class CharPacket {
+      build() { return { buffer, view: new DataView(buffer) }; }
+    }
+    h.context.PACKET.CH = { SELECT_CHAR: CharPacket, CHARLIST_REQ: CharPacket };
+    h.context.Network.sendPacket = h.context.sendPacket;
+    const remove = vi.fn(), append = vi.fn();
+    h.context.Controller$2 = { getUI: () => ({ remove }) };
+    h.context.UIManager.getComponent = () => ({ append });
+    h.context.SoundManager = { play: vi.fn() };
+    h.context.Player = class Player {
+      constructor(readonly entity: { CharNum: number }) {}
+    };
+    const character = { CharNum: 1 };
+    h.context.onConnectRequest(character);
+    expect(send).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+    expect(append).not.toHaveBeenCalled();
+    expect(h.context.SessionStorage_default.Entity).toBeUndefined();
+
+    h.context.onCharListNotify({ TotalCnt: 2 });
+    expect(send.mock.calls).toEqual([[buffer, true], [buffer, true]]);
+    socket.onState?.({ phase: 'connected', protocol: 'resume', recoveryCount: 1 });
+    h.context.onConnectRequest(character);
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(remove).toHaveBeenCalledOnce();
+    expect(append).toHaveBeenCalledOnce();
+    expect(h.context.SessionStorage_default.Entity).toMatchObject({ entity: character });
+  });
+});
+
+describe('resumable map transport at the game packet boundary', () => {
+  it('sends a replayed map challenge reply through the ordered recovery queue', () => {
+    const h = fixture();
+    const send = vi.fn(() => true);
+    const socket: LegacyClientSocket = { connected: false, close: vi.fn(), send };
+    h.context._socketFactory = () => socket;
+    h.context.connect('fixture.invalid', 1, vi.fn(), true);
+    socket.connected = true;
+    socket.onComplete?.(true);
+    socket.onState?.({ phase: 'connected', protocol: 'resume' });
+    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
+
+    const buffer = new ArrayBuffer(3);
+    class Challenge {}
+    class Response {
+      build() { return { buffer, view: new DataView(buffer) }; }
+    }
+    h.context.Network.sendPacket = h.context.sendPacket;
+    h.context.packetMap = new Map([[Challenge, Response]]);
+    h.context.onReassemblyAuth(new Challenge());
+    expect(send).toHaveBeenCalledExactlyOnceWith(buffer, true);
+    expect(h.packetCrypt.process).toHaveBeenCalledOnce();
+  });
+
+  it('restores movement after a long recovery with an outstanding map heartbeat', () => {
+    const h = fixture();
+    const socket: LegacyClientSocket = { connected: false, close: vi.fn(), send: vi.fn() };
+    h.context._socketFactory = () => socket;
+    h.context.connect('fixture.invalid', 1, vi.fn(), true);
+    socket.connected = true;
+    socket.onComplete?.(true);
+    socket.onState?.({ phase: 'connected', protocol: 'resume' });
+    h.context.SessionStorage_default.Playing = true;
+    h.context.SessionStorage_default.ping = { returned: false, _lastroUnansweredSince: h.clock.now };
+
+    socket.onState?.({ phase: 'reconnecting', protocol: 'resume' });
+    h.clock.now += 60_000;
+    expect(h.context.lastroMovementUnavailable()).toBe(true);
+    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
+    expect(h.context.lastroMovementUnavailable()).toBe(true);
+    socket.onState?.({ phase: 'connected', protocol: 'resume', recoveryCount: 1 });
+    expect(h.context.lastroMovementUnavailable()).toBe(false);
+  });
+
+  it.each([
+    { paused: true, closeCode: 4001, switches: false },
+    { paused: true, closeCode: 1000, switches: false },
+    { paused: false, closeCode: 4001, switches: false },
+    { paused: false, closeCode: 1000, switches: true },
+  ])('reports the final map close after a restart request ($paused, $closeCode)', async ({ paused, closeCode, switches }) => {
+    const h = fixture();
+    const send = vi.fn(() => true);
+    const socket: LegacyClientSocket = { connected: false, close: vi.fn(), send };
+    h.context._socketFactory = () => socket;
+    h.context.connect('fixture.invalid', 1, vi.fn(), true);
+    socket.connected = true;
+    socket.onComplete?.(true);
+    socket.onState?.({ phase: 'connected', protocol: 'resume' });
+    if (paused) socket.onState?.({ phase: 'reconnecting', protocol: 'resume' });
+
+    const buffer = new ArrayBuffer(3);
+    h.context.PACKET.CZ.RESTART = class {
+      type = 0;
+      build() { return { buffer, view: new DataView(buffer) }; }
+    };
+    h.context.Network.sendPacket = h.context.sendPacket;
+    h.context.onRestartRequest();
+    expect(send).toHaveBeenCalledTimes(paused ? 0 : 1);
+    expect(h.packetCrypt.process).toHaveBeenCalledTimes(paused ? 0 : 1);
+
+    socket.onState?.({ phase: 'closed', protocol: 'resume' });
+    socket.connected = false;
+    socket.onClose?.({ code: closeCode });
+    await microtasks();
+    expect(h.charInit).toHaveBeenCalledTimes(switches ? 1 : 0);
+    expect(h.messages).toEqual(switches ? [] : ['Disconnected from Server.']);
+  });
+
+  it('gates raw sends and item, NPC and transaction packets before building and encrypting, then drains replay', async () => {
+    const h = fixture();
+    const kore = { beginMapConnection: vi.fn(() => 7), mirrorMapData: vi.fn(), setRelayNetworkState: vi.fn() };
+    h.context.KoreEngine = kore;
+    const socket: LegacyClientSocket = { connected: false, close: vi.fn(), send: vi.fn(() => true) };
+    h.context._socketFactory = () => socket;
+    const complete = vi.fn();
+    h.context.connect('fixture.invalid', 1, complete, true);
+    socket.connected = true;
+    socket.onComplete?.(true);
+    socket.onState?.({ phase: 'connected', protocol: 'resume' });
+
+    const buffer = dataFrame(0x7fff, 2).buffer;
+    const build = vi.fn(() => ({ buffer, view: new DataView(buffer) }));
+    class UseItem { build = build; }
+    class NpcMenu { build = build; }
+    class BuyItem { build = build; }
+    class SellItem { build = build; }
+    class TradeItem { build = build; }
+    h.context.sendPacket(new UseItem());
+    expect(h.packetCrypt.process).toHaveBeenCalledOnce();
+    expect(socket.send).toHaveBeenCalledOnce();
+
+    socket.onState?.({ phase: 'reconnecting', protocol: 'resume' });
+    for (const packet of [new UseItem(), new NpcMenu(), new BuyItem(), new SellItem(), new TradeItem()]) {
+      expect(h.context.sendPacket(packet)).toBe(false);
+    }
+    expect(h.context.send(buffer)).toBe(false);
+    expect(build).toHaveBeenCalledOnce();
+    expect(h.packetCrypt.process).toHaveBeenCalledOnce();
+    expect(socket.send).toHaveBeenCalledOnce();
+
+    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
+    const replay = batchFrames(40).slice().buffer;
+    socket.onMessage?.(replay);
+    expect(h.decoded).toHaveLength(32);
+    socket.onState?.({ phase: 'connected', protocol: 'resume', recoveryCount: 1 });
+    expect(h.context.sendPacket(new UseItem())).toBe(false);
+    expect(kore.setRelayNetworkState).toHaveBeenCalledTimes(3);
+
+    await h.flushReceiveTimers();
+    expect(h.decoded).toHaveLength(40);
+    expect(kore.mirrorMapData).toHaveBeenCalledExactlyOnceWith(7, replay, { aligned: true });
+    expect(kore.setRelayNetworkState).toHaveBeenLastCalledWith(7, expect.objectContaining({ phase: 'connected', recoveryCount: 1 }));
+    h.context.sendPacket(new UseItem());
+    expect(h.packetCrypt.process).toHaveBeenCalledTimes(2);
+    expect(socket.send).toHaveBeenCalledTimes(2);
+    expect(h.packetCrypt.init).toHaveBeenCalledOnce();
+    expect(h.packetCrypt.reset).not.toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledExactlyOnceWith(true);
+    expect(h.messages).toEqual([]);
+    h.context.close();
+  });
+
+  it('retires old relay sessions on handoff and cancels a late replacement on exit', () => {
+    const h = fixture();
+    const first = { connected: false, close: vi.fn(), send: vi.fn() } as LegacyClientSocket;
+    const second = { connected: false, close: vi.fn(), send: vi.fn() } as LegacyClientSocket;
+    const third = { connected: false, close: vi.fn(), send: vi.fn() } as LegacyClientSocket;
+    h.context._socketFactory = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second).mockReturnValueOnce(third);
+
+    h.context.connect('fixture.invalid', 1, vi.fn(), false);
+    first.connected = true;
+    first.onComplete?.(true);
+    first.onState?.({ phase: 'connected', protocol: 'resume' });
+    h.context.connect('fixture.invalid', 2, vi.fn(), true);
+    second.connected = true;
+    second.onComplete?.(true);
+    second.onState?.({ phase: 'connected', protocol: 'resume' });
+    expect(first.close).toHaveBeenCalledOnce();
+    expect(h.context._socket).toBe(second);
+
+    const complete = vi.fn();
+    h.context.connect('fixture.invalid', 3, complete, true);
+    h.context.close();
+    third.onComplete?.(true);
+    expect(second.close).toHaveBeenCalledOnce();
+    expect(third.close).toHaveBeenCalledOnce();
+    expect(h.context._socket).toBeNull();
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it('publishes restored state if another delivery drained the saved bytes before the parser timer', async () => {
+    const h = fixture();
+    const socket = { connected: false, close: vi.fn(), send: vi.fn() } as LegacyClientSocket;
+    const report = h.context.LastROReportRelayState = vi.fn();
+    h.context._socketFactory = () => socket;
+    h.context.connect('fixture.invalid', 1, vi.fn(), true);
+    socket.connected = true;
+    socket.onComplete?.(true);
+    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
+    socket.onMessage?.(batchFrames(33).slice().buffer);
+    socket.onMessage?.(batchFrames(1).slice().buffer);
+    const recovered = { phase: 'connected', protocol: 'resume' } as const;
+    socket.onState?.(recovered);
+    await h.flushReceiveTimers();
+    expect(h.decoded).toHaveLength(34);
+    expect(report).toHaveBeenLastCalledWith(recovered);
+  });
+});
 
 describe('character switch with the real native network lifecycle', () => {
   it('reproduces EOF reporting a disconnect before the native asynchronous character reload', async () => {

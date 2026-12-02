@@ -1,3 +1,5 @@
+import type { NetworkSocketState } from '../network/client-socket';
+
 export const KORE_CONFIG_FILES: readonly string[];
 export interface ExecutableFile { path: string; bytes: number; sha256: string; kind: string }
 export interface ExecutableManifest { files: ExecutableFile[] }
@@ -46,6 +48,7 @@ export interface KoreState {
   status: 'absent' | 'loading' | 'restarting' | 'runtime-ready' | 'failed' | 'unavailable' | 'disposed';
   packageId: string | null; mode: 'debug' | 'release' | null; runtimeGeneration: number;
   profile: 'lastro-20211103' | 'lastro-2x'; gameSessionId: string | null; connectionGeneration: number | null;
+  connectionNetworkState?: Readonly<Required<Pick<NetworkSocketState, 'phase' | 'protocol'>>> | null;
   streamStatus: 'idle' | 'awaiting-connection' | 'awaiting-sync' | 'world-ready' | 'degraded';
   currentMapView?: { runtimeSessionId: string; gameSessionId: string; connectionGeneration: number; mapRevision: number; mapName: string; width: number; height: number; cells: number[] } | null;
   worldReady: boolean; mapResourceState: 'idle' | 'loading' | 'retrying' | 'ready' | 'degraded';
@@ -86,6 +89,7 @@ export interface KoreIntegration {
   beginGameSession(characterGid: number, mapName: string, identity?: { aid?: number; cid?: number; nid?: number;
     name?: string; baseLevel?: number; jobLevel?: number; jobId?: number; zeny?: number }): string | null;
   beginMapConnection(): number | null;
+  setRelayNetworkState(connectionGeneration: number, networkState: NetworkSocketState): boolean;
   mirrorMapData(connectionGeneration: number, data: ArrayBuffer | ArrayBufferView, options?: { aligned?: boolean }): boolean;
   degradeConnection(reason?: string, details?: { code?: number; reason?: string; wasClean?: boolean } | null): boolean;
   mirrorSentBytes(bytes: number, gameSessionId?: string | null, packetId?: number | null): boolean;

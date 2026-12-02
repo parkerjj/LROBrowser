@@ -70,6 +70,9 @@ async function addFile(entries, destinations, source, destination, kind, output)
     if (path.basename(destination) === 'lastro-account-login.mjs') {
       text = text.replaceAll('../accounts/account-storage.mjs', './account-storage.mjs');
     }
+    if (path.basename(destination) === 'login-preferences.mjs') {
+      text = text.replaceAll('../network/relay-resume-protocol.mjs', './relay-resume-protocol.mjs');
+    }
     if (path.basename(destination) === 'lastro-guild-emblem-request.mjs') {
       text = patchGuildEmblemRequestCallbacks(text);
     }

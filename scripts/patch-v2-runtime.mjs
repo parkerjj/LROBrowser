@@ -1652,6 +1652,7 @@ function sendKoreEnginePacket(action, packet) {
 }
 globalThis.KoreEngineNativeAction = (action) => {
   if (!action) return false;
+  if (typeof _socket !== "undefined" && (_socket?._lastroRelayPaused || _socket?.canSend?.() === false)) return false;
   if (action.type === "MoveTo") {
     const packet = PacketVerManager_default.value >= 20180307
       ? new PACKET.CZ.REQUEST_MOVE2()
@@ -1938,9 +1939,8 @@ ${normalizedSource}`;
       } catch { /* keep the built-in proxy */ }
     }
     const relayUrl = relayBase + targetHost + ":" + port;
-    // 官方中转只放行官网 Origin；IWA 原生 WebSocket 的 Origin 是 isolated-app://，改走 Direct TCP + TLS 握手。
-    if (typeof globalThis.LastRORelaySocketFactory === "function") return globalThis.LastRORelaySocketFactory(relayUrl);
-    return new Socket$1(relayUrl);
+    if (typeof globalThis.LastRORelaySocketFactory !== "function") throw new Error("官方中转连接不可用");
+    return globalThis.LastRORelaySocketFactory(relayUrl, Configs.get("relayProtocol", "auto"));
   }
   if (Configs.get("id") !== "lastro-app") throw new Error("直连暂时仅App服可用");
   if (typeof globalThis.LastRODirectSocketFactory !== "function") throw new Error("Direct TCP factory unavailable");
@@ -1966,6 +1966,7 @@ ${normalizedSource}`;
   output = patchRuntimeNetworkDiagnostics(output);
   output = patchRuntimeLastROBatteryPower(output);
   output = replaceOnce(output, 'init_NodeSocket();', '');
+  output = replaceOnce(output, 'init_WebSocket();', '');
   output = replaceWorkerCreation(output);
   output = replacePathFindingWorkerCreation(output);
   output = patchLegacyScriptSinks(output);
@@ -2043,7 +2044,7 @@ ${normalizedSource}`;
     ['          return Function(importsKeys, sourceURL + "return " + source).apply(\n            undefined,\n            importsValues,\n          );',
       '          throw new Error("Dynamic templates are disabled in the IWA runtime");'],
   ]);
-  output = removeRegion(output, ['NodeSocket']);
+  output = removeRegion(output, ['NodeSocket', 'WebSocket']);
   output = output.replace(/\/\*\*(?:(?!\*\/)[\s\S])*?Default socket factory(?:(?!\*\/)[\s\S])*?\*\/\r?\nfunction defaultSocketFactory/, 'function defaultSocketFactory');
   output = replaceOnceAny(output, [
     ['new GUIComponent(\n    name,\n    enhanceWinLoginStyles(name, cssText),\n  )',

@@ -1,5 +1,8 @@
+import { normalizeRelayProtocol } from '../network/relay-resume-protocol.mjs';
+export { normalizeRelayProtocol };
+
 const STORAGE_KEY = 'lastro-login-preferences';
-const DEFAULT_SELECTION = Object.freeze({ connectionMode: 'relay', serverProfileId: 'lastro-2x' });
+const DEFAULT_SELECTION = Object.freeze({ connectionMode: 'relay', serverProfileId: 'lastro-2x', relayProtocol: 'auto' });
 const SERVER_IDS = new Set(['lastro-2x', 'lastro-3x', 'lastro-app']);
 
 function normalize(selection) {
@@ -8,7 +11,7 @@ function normalize(selection) {
   const connectionMode = selection.connectionMode;
   const serverProfileId = connectionMode === 'direct' ? 'lastro-app'
     : selection.serverProfileId === 'lastro-app' ? 'lastro-2x' : selection.serverProfileId;
-  return { connectionMode, serverProfileId };
+  return { connectionMode, serverProfileId, relayProtocol: normalizeRelayProtocol(selection.relayProtocol) };
 }
 
 export function readLoginPreferences() {

@@ -268,12 +268,13 @@ async fn relay_handshake_and_binary_frames_are_preserved() {
     });
 
     let registry = ConnectionRegistry::default();
-    let (id, mut events) = start(&registry, "main", async move {
-        relay::connect_relay_with(&url, &relay::RelayHeaders::OFFICIAL)
-            .await
-            .map(Transport::relay)
-    });
-    assert_eq!(next(&mut events).await, Some(NetEvent::Open));
+    let (id, mut events) = start_legacy(&registry, url);
+    assert!(matches!(
+        next(&mut events).await,
+        Some(NetEvent::State { state })
+            if state.phase == super::RelayPhase::Connected
+                && state.protocol == super::SelectedRelay::Legacy
+    ));
     for bytes in [vec![0, 1, 255], vec![17]] {
         registry.send("main", id, bytes.clone()).await.unwrap();
         assert_eq!(next(&mut events).await, Some(NetEvent::Data(bytes)));
@@ -310,16 +311,29 @@ async fn relay_handshake_403_is_reported_as_failed() {
         .await;
     });
     let registry = ConnectionRegistry::default();
-    let (_id, mut events) = start(&registry, "main", async move {
-        relay::connect_relay_with(&url, &relay::RelayHeaders::OFFICIAL)
-            .await
-            .map(Transport::relay)
-    });
+    let (_, mut events) = start_legacy(&registry, url);
     assert!(
         matches!(next(&mut events).await, Some(NetEvent::Failed { message }) if message.contains("403"))
     );
     assert_eq!(next(&mut events).await, None);
     timeout(TIMEOUT, server).await.unwrap().unwrap();
+}
+
+fn start_legacy(
+    registry: &ConnectionRegistry,
+    url: String,
+) -> (u64, tokio::sync::mpsc::UnboundedReceiver<NetEvent>) {
+    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+    let id = super::start_relay(
+        registry,
+        "main",
+        url,
+        super::RelayProtocol::Legacy,
+        super::relay_resume::Timing::default(),
+        move |event| tx.send(event).map_err(|error| error.to_string()),
+    )
+    .unwrap();
+    (id, rx)
 }
 
 #[tokio::test]
@@ -329,13 +343,15 @@ async fn live_relay_returns_101() {
     }
     let mut ws = timeout(
         Duration::from_secs(15),
-        relay::connect_relay_with(
+        relay::connect(
             "wss://port.lastro.cn/103.8.222.164:26569",
             &relay::RelayHeaders::OFFICIAL,
+            false,
         ),
     )
     .await
     .unwrap()
+    .map_err(relay::ConnectError::message)
     .unwrap();
     ws.close(None).await.unwrap();
 }

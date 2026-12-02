@@ -105,7 +105,8 @@ function mapReady(f: ReturnType<typeof fixture>) {
     'Controller$5', 'BasicInfoController', 'InventoryController', 'EquipmentController', 'Controller$4', 'controller', 'WinStatsController', 'Controller$3',
   ].map(name => [name, { getUI: () => ui }]));
   const load = runInNewContext(`(${mapLoadSource})`, {
-    ...components, ...controllers, pkt: { xPos: 25, yPos: 41 }, resetEntityForMapEntry() {}, EntityManager: { add() {} },
+    ...components, ...controllers, pkt: { xPos: 25, yPos: 41 }, mapSocket: null,
+    resetEntityForMapEntry() {}, EntityManager: { add() {} },
     SessionStorage_default: { Entity: { effectState: 0, aura: { free() {}, load() {} } } },
     StatusState_default: { EffectState: { FALCON: 1, WUG: 2 } }, EffectManager: {}, MapRenderer: { currentMap: 'prontera.gat' },
     DB: { getAllSignboardsForMap: () => null }, Camera: { setTarget() {}, init() {} },

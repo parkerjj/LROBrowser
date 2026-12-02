@@ -4,6 +4,7 @@
   "runtimeFiles": [
     "src/runtime/lastro-account-login.mjs",
     "src/runtime/login-preferences.mjs",
+    "src/network/relay-resume-protocol.mjs",
     "src/runtime/lastro-trusted-dom.mjs",
     "src/accounts/account-storage.mjs",
     "src/assistant/lro-assistant.mjs",

@@ -1,4 +1,5 @@
-import type { LegacyClientSocket } from '../network/client-socket';
+import type { LegacyClientSocket, NetworkSocketState } from '../network/client-socket';
+import type { RelayProtocol } from '../network/relay-resume-protocol.mjs';
 import type { LastROLoginPhase } from '../network/lastro-login-http';
 import type { AvailableServerProfile } from '../servers/server-profile';
 import { buildClientConfig, type ClientCredentials, type V2ClientConfig } from './client-config';
@@ -33,7 +34,9 @@ declare global {
   var LastROStartupDiagnostics: StartupDiagnostics | undefined;
   var ROConfig: V2ClientConfig | undefined;
   var LastRODirectSocketFactory: ((host: string, port: number) => LegacyClientSocket) | undefined;
-  var LastRORelaySocketFactory: ((url: string) => LegacyClientSocket) | undefined;
+  var LastRORelaySocketFactory: ((url: string, protocol?: RelayProtocol) => LegacyClientSocket) | undefined;
+  var LastROReportRelayState: ((state?: NetworkSocketState) => void) | undefined;
+  var LastRORelayNetworkState: NetworkSocketState | undefined;
   var LastROLoginRegistration: ((phase: LastROLoginPhase, nid: number, username: string, password: string) => void) | undefined;
   var LastROPartyHttpRequest: ((nid: number, action: 'list' | 'get' | 'info' | 'search' | 'add' | 'del', form: FormData) => Promise<Record<string, unknown>>) | undefined;
   var LastRODirectSocketsSupported: boolean | undefined;
@@ -71,6 +74,32 @@ async function loadExecutableManifest(): Promise<ExecutableAssetManifest> {
   return parseExecutableAssetManifest(response);
 }
 
+function reportRelayState(state?: NetworkSocketState): void {
+  const previous = globalThis.LastRORelayNetworkState;
+  globalThis.LastRORelayNetworkState = state;
+  const recovering = state?.phase === 'reconnecting' || state?.phase === 'recovering';
+  const wasRecovering = previous?.phase === 'reconnecting' || previous?.phase === 'recovering';
+  if (recovering && wasRecovering) return;
+  let status = document.getElementById('lastro-relay-status');
+  const message = recovering ? '网络连接中断，正在尝试恢复……'
+    : wasRecovering && state?.phase === 'connected' ? '网络连接已恢复'
+      : wasRecovering && state?.phase === 'closed' ? '连接恢复失败，请重新连接游戏服务器。' : '';
+  if (message && !status) {
+    status = document.createElement('p');
+    status.id = 'lastro-relay-status';
+    status.setAttribute('role', 'status');
+    document.body.append(status);
+  }
+  if (!status) return;
+  status.textContent = message;
+  status.hidden = !message;
+  if (message && !recovering) {
+    setTimeout(() => {
+      if (globalThis.LastRORelayNetworkState === state) status.hidden = true;
+    }, 3500);
+  }
+}
+
 export async function bootstrapV2Client(options: BootstrapOptions): Promise<void> {
   if (options.runtimeUrl !== undefined && options.runtimeUrl !== '/runtime/Online.js') throw new Error('只能加载客户端内置运行程序');
   globalThis.LastROWebBuild = IS_WEB_BUILD;
@@ -80,6 +109,8 @@ export async function bootstrapV2Client(options: BootstrapOptions): Promise<void
   globalThis.LastRODirectSocketsSupported = IS_WEB_BUILD ? false : undefined;
   globalThis.LastRODirectSocketFactory = undefined;
   globalThis.LastRORelaySocketFactory = undefined;
+  globalThis.LastROReportRelayState = reportRelayState;
+  globalThis.LastRORelayNetworkState = undefined;
   globalThis.LastROFetchNativeUpdateManifest = undefined;
   globalThis.LastROPartyHttpRequest = undefined;
   installDebugAccessGuard(window);
@@ -128,7 +159,7 @@ export async function bootstrapV2Client(options: BootstrapOptions): Promise<void
       globalThis.LastRODirectSocketFactory = options.socketFactory ?? socketFactory.createDirectSocket;
       // The official relay rejects the isolated-app:// Origin of browser WebSockets.
       if (globalThis.LastRODirectSocketsSupported) {
-        globalThis.LastRORelaySocketFactory = url => relaySocket.createRelaySocket(url);
+        globalThis.LastRORelaySocketFactory = (url, relayProtocol) => relaySocket.createRelaySocket(url, { relayProtocol });
         const fetchUpdate = createDirectHttpFetch({ allowNativeUpdateManifest: true });
         globalThis.LastROFetchNativeUpdateManifest = () => fetchUpdate(NATIVE_UPDATE_MANIFEST_URL);
       }
@@ -150,6 +181,8 @@ export async function bootstrapV2Client(options: BootstrapOptions): Promise<void
     // Fetch Yii2's CSRF cookie/token before the login packet is sent.
     if (prepareLastROLoginSession) void prepareLastROLoginSession().catch(() => undefined);
   } else {
+    const relay = await import('../network/browser-relay-websocket');
+    globalThis.LastRORelaySocketFactory = relay.createBrowserRelaySocket;
     globalThis.LastROLoginRegistration = undefined;
   }
   globalThis.LastROResourceRoots = IS_WEB_BUILD ? WEB_RESOURCE_ROOTS : IWA_RESOURCE_ROOTS;

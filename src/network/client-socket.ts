@@ -1,3 +1,12 @@
+export interface NetworkSocketState {
+  phase: 'connecting' | 'connected' | 'reconnecting' | 'recovering' | 'closed';
+  protocol?: 'resume' | 'legacy';
+  recoveryCount?: number;
+  recoveryMs?: number;
+  pendingFrames?: number;
+  pendingBytes?: number;
+}
+
 export interface LegacyClientSocket {
   connected: boolean;
   isZone?: boolean;
@@ -5,6 +14,8 @@ export interface LegacyClientSocket {
   onComplete?: (success: boolean) => void;
   onMessage?: (buffer: ArrayBuffer) => void;
   onClose?: (error?: unknown) => void;
-  send(buffer: ArrayBuffer): void;
+  onState?: (state: NetworkSocketState) => void;
+  canSend?(bytes?: number, duringRecovery?: boolean): boolean;
+  send(buffer: ArrayBuffer, duringRecovery?: boolean): boolean | void;
   close(): void;
 }

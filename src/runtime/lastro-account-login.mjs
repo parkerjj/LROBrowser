@@ -1,5 +1,5 @@
 import { createEncryptedAccountStorage, validateAccountCredentials } from '../accounts/account-storage.mjs';
-import { saveLoginPreferences } from './login-preferences.mjs';
+import { normalizeRelayProtocol, saveLoginPreferences } from './login-preferences.mjs';
 
 const UNAVAILABLE_REASON = 'App服协议参数尚未完成验证';
 const NATIVE_UPDATE_MANIFEST = 'https://client.ltsd.ro/native/latest.json';
@@ -78,7 +78,10 @@ export function decorateLastROLoginTemplate(name, htmlText) {
     + '<section class="lastro-login-modes"><h3>连接模式</h3>'
     + '<div class="lastro-mode-list"><button type="button" data-connection-mode="relay">传统</button>'
     + directModeButton + '</div>'
-    + '<p class="lastro-mode-description" data-lastro-mode-description></p></section>'
+    + '<p class="lastro-mode-description" data-lastro-mode-description></p>'
+    + '<label class="lastro-relay-setting" data-lastro-relay-setting>中转连接协议'
+    + '<select data-lastro-relay-protocol><option value="auto">新版优先（推荐，默认）</option>'
+    + '<option value="resume">强制新版</option><option value="legacy">兼容旧版</option></select></label></section>'
     + '<section class="lastro-login-servers"><h3>服务器</h3><div class="lastro-server-list" data-lastro-server-list></div></section>'
     + '<section class="lastro-account-view" data-lastro-view="list">'
     + '<h3>快捷登录</h3>'
@@ -136,6 +139,8 @@ export function decorateLastROLoginStyles(name, cssText) {
 .lastro-login-message { margin: 8px 0 0; }
 .lastro-login-modes, .lastro-login-servers { margin-bottom: 12px; }
 .lastro-mode-description { margin: 5px 0 0; color: #7a8ba0; font-size: 11px; white-space: nowrap; }
+.lastro-relay-setting:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.lastro-relay-setting select { min-height: 28px; padding: 3px 6px; border: 1px solid #d7e0ea; border-radius: 6px; background: #fff; color: #243447; font: inherit; }
 .lastro-mode-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .lastro-server-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .lastro-login-panel button { box-sizing: border-box; min-height: 28px; padding: 4px 10px; overflow: hidden; border: 1px solid #d7e0ea; border-radius: 6px; background: #fff; color: #243447; font: 12px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
@@ -233,6 +238,8 @@ export function installLastROLogin({ root, component, configs, onAssistantProfil
   if (!panel) return;
   if (installed.has(panel)) return;
   const modeDescription = panel.querySelector('[data-lastro-mode-description]');
+  const relaySetting = panel.querySelector('[data-lastro-relay-setting]');
+  const relaySelect = panel.querySelector('[data-lastro-relay-protocol]');
   const message = panel.querySelector('[data-lastro-login-message]');
   const serverList = panel.querySelector('[data-lastro-server-list]');
   const listView = panel.querySelector('[data-lastro-view="list"]');
@@ -258,6 +265,7 @@ export function installLastROLogin({ root, component, configs, onAssistantProfil
   let selectedAccount;
   let selectedProfileId = currentId;
   let connectionMode = globalThis.LastROWebBuild === true ? 'relay' : (configs?.get?.('connectionMode', 'relay') === 'direct' ? 'direct' : 'relay');
+  let relayProtocol = normalizeRelayProtocol(configs?.get?.('relayProtocol', 'auto'));
   let revision = 0;
   let mutationBusy = false;
   let visible = true;
@@ -478,11 +486,23 @@ export function installLastROLogin({ root, component, configs, onAssistantProfil
     }
     const blocked = connectionMode === 'direct' && globalThis.LastRODirectSocketsSupported === false;
     if (nativeConnect) nativeConnect.disabled = blocked;
+    if (relaySetting) relaySetting.hidden = connectionMode !== 'relay';
+    if (relaySelect) {
+      relaySelect.value = relayProtocol;
+      relaySelect.disabled = mutationBusy || connectionMode !== 'relay';
+    }
     modeDescription.textContent = connectionMode === 'relay'
-      ? '传统：采用与LRO旧版客户端相同的工作模式。'
+      ? '通过官方中转连接二转服或三转服。'
       : '直连：直连游戏服务器，响应更快速。(此被GM暂时关闭仅App服可用）';
-    saveLoginPreferences({ connectionMode, serverProfileId: selectedProfileId });
+    saveLoginPreferences({ connectionMode, serverProfileId: selectedProfileId, relayProtocol });
   }
+
+  relaySelect?.addEventListener('change', () => {
+    if (mutationBusy || connectionMode !== 'relay') return;
+    relayProtocol = normalizeRelayProtocol(relaySelect.value);
+    configs.set('relayProtocol', relayProtocol);
+    saveLoginPreferences({ connectionMode, serverProfileId: selectedProfileId, relayProtocol });
+  });
 
   function applyProfile(profile) {
     component.onServerSelect?.(globalThis.LastROResolveServerConnection?.(profile) || profile);
