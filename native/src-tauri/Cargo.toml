@@ -16,6 +16,7 @@ tauri-build = { version = "=2.7.4", features = [] }
 
 [dependencies]
 futures-util = { version = "0.3", features = ["sink"] }
+hyper = "1"
 percent-encoding = "2"
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "gzip", "stream"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }

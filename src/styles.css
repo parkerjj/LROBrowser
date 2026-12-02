@@ -52,3 +52,18 @@ button.primary:hover:not(:disabled) { background: #20563c; }
   .login-controls { border-right: 0; border-bottom: 1px solid #dce2de; padding: 20px; }
   #game-mount { min-height: 50dvh; }
 }
+#lastro-relay-status {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 10000;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 7px 12px;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: #1b2836;
+  color: #fff;
+  font: 13px/1.5 system-ui, sans-serif;
+  pointer-events: none;
+}

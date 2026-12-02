@@ -82,6 +82,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             net::net_open,
             net::net_send,
+            net::net_receive,
             net::net_close,
             windows::open_game_window,
             open_ke_ltsd_url,

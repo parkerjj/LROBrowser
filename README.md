@@ -4,17 +4,19 @@ KoreEngine M0 为可选本机接入。默认安装、测试和 Web/IWA 构建无
 
 接入与 prepare 共用 `generated/ke/.staging.lock`。重叠调用会报告未开始，不改变另一调用的结果；进程崩溃留下锁时，查看锁中的 PID，确认进程已停止后才删除该锁并重试。构建失败、坏包或版本不兼容会撤销 KE，后续普通构建仍可继续。宿主只校验并加载当前包的同源 module Worker，初始化和运行故障只关闭 KE，不等待它完成原客户端启动。M0 仅显示运行状态和有界日志，没有 AI、游戏数据或配置功能。
 
-这是独立的 LastRO V2 Isolated Web App 客户端。游戏连接支持在登录面板显式选择官方 WSS 传统模式或 Direct TCP / `TCPSocket` 直连。当前直连仅 App服可用，二转和三转使用传统模式。
+这是独立的 LastRO V2 客户端，支持普通 Web、IWA 和 Tauri 原生版本。Relay 默认优先协商可恢复中转协议，也可在登录面板选择强制新版或兼容旧版。IWA 和原生版本保留 Direct TCP 连接选项，当前直连仅 App服可用。
 
-连接模式位于服务器选择上方，三个服务器按钮同排显示，只显示当前模式的一行说明。切换模式或服务器即时生效，无需重新载入页面。传统模式下 App服按钮置灰；切到直连自动选择 App服，切回传统自动选择2转。模式和服务器选择保存在本地，刷新后恢复；没有有效记录时默认传统 + 2转。账号仍按服务器 profile 管理，切换连接模式不改变已保存账号信息。
+连接模式位于服务器选择上方，三个服务器按钮同排显示，只显示当前模式的一行说明。中转协议选项在 Relay 模式下显示。强制新版、兼容旧版和 Direct TCP / Relay 设置彼此独立。新设置作用于下一条游戏连接，当前 Login/Char/Map 会话会继续使用其创建时选择的协议。旧用户记录默认使用新版优先，不要求重新配置账号。
 
-WSS 路由以官方 `Online_new.js` 为准：入口为 `wss://port.lastro.cn/`，二转目标为 `45.248.10.247:26569`，三转目标为 `45.248.10.247:28569`，目标地址和端口放在 URL 路径中。选角、进图及换图也通过同一入口转发到相应端口。
+WSS 路由以官方 `Online_new.js` 为准：入口为 `wss://port.lastro.cn/`，二转目标为 `45.248.10.247:26569`，三转目标为 `45.248.10.247:28569`，目标地址和端口放在 URL 路径中。选角、进图及换图也通过同一入口转发到相应端口。恢复期间不会重新登录或重置 Map PacketCrypt，新手动和 KE 游戏操作会在封包构造及加密前暂停。
+
+可恢复会话的分平台传输、设置及已验证的服务端行为见 [可恢复 WebSocket 中转会话 v1](docs/resumable-relay-v1.md)。
 
 Phase A 支持本地构建、审计、unsigned Web Bundle 和被 Git 忽略的本地 disposable test key 签名。账号密码由用户在 IWA IndexedDB 中按服务器 profile 管理。可用服务器为 `lastro-3x`、`lastro-2x` 和 `lastro-app`。App服使用 `45.248.8.68:27569`，协议参数沿用 2转服，`lastroNid=6`。
 
 ## 纯 Web 构建与部署
 
-`pnpm build:web` 生成普通 HTTPS 静态站点到 `dist-web/`。Web 构建只使用 `https://rodata.ltsd.ro/ro/client_re/` 资源源和 `wss://port.lastro.cn/` 传统连接，隐藏 Direct TCP 控件，不输出 IWA manifest；`200.html` 用于 Surge 的深层 URL 回退。现有 `pnpm build` 仍生成 IWA 输出并保留 Direct TCP 能力。
+`pnpm build:web` 生成普通 HTTPS 静态站点到 `dist-web/`。Web 构建只使用 `https://rodata.ltsd.ro/ro/client_re/` 资源源和 `wss://port.lastro.cn/` 中转连接，隐藏 Direct TCP 控件，不输出 IWA manifest；`200.html` 用于 Surge 的深层 URL 回退。现有 `pnpm build` 仍生成 IWA 输出并保留 Direct TCP 能力。
 
 `.github/workflows/ci-release.yml` 统一所有校验与发布：PR、`Development` 和普通分支只运行一次并行的 lint/typecheck 与全量测试，并构建未签名 IWA 包（artifact 保留 14 天，不签名、不外发）；`main` push、`v*` tag 或手动触发时额外构建 `dist-web`，通过 `production-web` Environment 使用固定版本 `surge@0.24.6` 部署到 `game.ltsd.ro`，`main` push 或手动触发时还会签名 IWA 并发布到 R2。仅从 GitHub Secrets 读取可选的 `SURGE_TOKEN`、`SURGE_LOGIN` 及生产发布密钥，仓库不包含任何凭据。Surge 项目约定记录在 `surge.json`。
 

@@ -131,6 +131,33 @@ function fixture(source: string, initialFailure: 'card-prepare' | 'tools-append'
 }
 
 describe.each([['native', native], ['prepared', prepared]])('%s map initialization', (_kind, source) => {
+  it('tracks map heartbeats only after the transport accepts them', () => {
+    const f = fixture(source);
+    const setPing = vi.fn<(callback: () => void) => void>();
+    let now = 1_000_000;
+    let paused = true;
+    f.context.Date = { now: () => now };
+    f.context.shouldSendMapTimeSync = () => true;
+    f.context.getMapTimeSyncInterval = () => 15_000;
+    f.context.Network.setPing = setPing;
+    f.context.Network.sendPacket = (packet: { label: string }) => {
+      if (packet.label === 'REQUEST_TIME2' && paused) return false;
+    };
+    Object.assign(f.session.ping, { returned: true });
+    f.start();
+    f.connections[0]!(true);
+    const tick = setPing.mock.calls[0]![0];
+
+    now += 15_000;
+    tick();
+    expect(f.session.ping).toEqual({ returned: true });
+
+    paused = false;
+    now += 15_000;
+    tick();
+    expect(f.session.ping).toMatchObject({ returned: false, _lastroUnansweredSince: now, lastroSentAt: now });
+  });
+
   it('prepares the card panel and installs real status, inventory and shortcut callbacks before connecting completes', () => {
     const f = fixture(source); f.start();
     for (const name of ['ACCEPT_ENTER', 'PAR_CHANGE', 'LONGPAR_CHANGE', 'LONGLONGPAR_CHANGE', 'STATUS',

@@ -11,14 +11,14 @@ function pageFor(fixture: ReturnType<typeof packageFixture>) {
   });
 }
 
-async function readyHost() {
+async function readyHost(capabilities: Record<string, unknown> = {}) {
   const fixture = packageFixture('lastro-20211103', {}, 2);
   const worker = new FakeWorker();
   const page = pageFor(fixture);
   const host = createKoreIntegration({ page, manifest: fixture.executable, createWorker: () => worker });
   await host.start();
   const init = worker.messages[0]!;
-  worker.reply({ runtimeSessionId: init.runtimeSessionId, requestId: init.requestId, type: 'ready', packageId: fixture.manifest.packageId, worldReady: false, capabilities: { mapStream: true } });
+  worker.reply({ runtimeSessionId: init.runtimeSessionId, requestId: init.requestId, type: 'ready', packageId: fixture.manifest.packageId, worldReady: false, capabilities: { mapStream: true, ...capabilities } });
   return { fixture, worker, page, host };
 }
 
@@ -532,6 +532,80 @@ test('bootstrap and game data remain raw bridge transport', async () => {
     .toMatchObject({ mapName: 'prontera.gat', serverFieldsFolder: 'EP15.1', resourceCycle: 1 });
 });
 
+test('relay replay keeps its game stream and sends ordered watermarks to a capable worker', async () => {
+  const { host, worker } = await readyHost({ networkStateVersion: 1 });
+  const gameSessionId = host.beginGameSession(77, 'prontera.gat');
+  const connectionGeneration = host.beginMapConnection()!;
+  const recovering = { phase: 'recovering', protocol: 'resume', endpoint: 'ignored', pendingFrames: 2 } as const;
+  expect(host.mirrorMapData(connectionGeneration, new Uint8Array([0x73, 0]))).toBe(true);
+  expect(host.setRelayNetworkState(connectionGeneration, { phase: 'reconnecting', protocol: 'resume' })).toBe(true);
+  expect(host.setRelayNetworkState(connectionGeneration, recovering)).toBe(true);
+  expect(host.state.connectionNetworkState).toEqual({ phase: 'recovering', protocol: 'resume' });
+  expect(host.mirrorMapData(connectionGeneration, new Uint8Array([1, 2, 3]))).toBe(true);
+  expect(host.setRelayNetworkState(connectionGeneration, { phase: 'connected', protocol: 'resume' })).toBe(true);
+  const records = worker.messages.filter(message => message.type === 'queue').map(bridgeRecord);
+  expect(records.slice(2)).toMatchObject([
+    { kind: 'gameData', sequence: 0, byteOffset: 0 },
+    { kind: 'connectionNetworkState', version: 1, phase: 'reconnecting', protocol: 'resume', nextGameSequence: 1, nextGameByteOffset: 2 },
+    { kind: 'connectionNetworkState', version: 1, phase: 'recovering', protocol: 'resume', nextGameSequence: 1, nextGameByteOffset: 2 },
+    { kind: 'gameData', sequence: 1, byteOffset: 2 },
+    { kind: 'connectionNetworkState', version: 1, phase: 'connected', protocol: 'resume', nextGameSequence: 2, nextGameByteOffset: 5 },
+  ]);
+  for (const record of records.slice(2)) {
+    expect(record.context).toMatchObject({ gameSessionId, connectionGeneration });
+    expect(record).not.toHaveProperty('endpoint');
+    expect(record).not.toHaveProperty('pendingFrames');
+  }
+});
+
+test.each([undefined, 1, 2])('relay recovery rejects actions before native packet creation (worker capability %s)', async networkStateVersion => {
+  const { host, worker, page } = await readyHost(networkStateVersion === undefined ? {} : { networkStateVersion });
+  const native = vi.fn(() => true);
+  Object.assign(page, { KoreEngineNativeAction: native });
+  const runtimeSessionId = worker.messages[0]!.runtimeSessionId;
+  const gameSessionId = host.beginGameSession(77, 'prontera.gat');
+  const connectionGeneration = host.beginMapConnection()!;
+  const sendAction = (requestId: number) => worker.reply({ runtimeSessionId, type: 'outputs', outputs: [{ kind: 'action', action: {
+    requestId, runtimeSessionId, gameSessionId, connectionGeneration, controlGeneration: 0, taskIntentGeneration: 1, type: 'Attack', targetGid: 7,
+  } }] });
+  host.setRelayNetworkState(connectionGeneration, { phase: 'reconnecting', protocol: 'resume' });
+  sendAction(1);
+  host.setRelayNetworkState(connectionGeneration, { phase: 'recovering', protocol: 'resume' });
+  sendAction(2);
+  expect(native).not.toHaveBeenCalled();
+  host.setRelayNetworkState(connectionGeneration, { phase: 'connected', protocol: 'resume' });
+  expect(native).not.toHaveBeenCalled();
+  sendAction(3);
+  expect(native).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ requestId: 3 }));
+  const records = worker.messages.filter(message => message.type === 'queue').map(bridgeRecord);
+  expect(records.filter(record => record.kind === 'actionResult')).toMatchObject([
+    { requestId: 1, accepted: false, reason: 'native-action-rejected' },
+    { requestId: 2, accepted: false, reason: 'native-action-rejected' },
+    { requestId: 3, accepted: true, reason: null },
+  ]);
+  expect(records.filter(record => record.kind === 'connectionNetworkState')).toHaveLength(networkStateVersion === 1 ? 3 : 0);
+});
+
+test('new map and character sessions ignore relay state from older map generations', async () => {
+  const { host } = await readyHost({ networkStateVersion: 1 });
+  host.beginGameSession(77, 'prontera.gat');
+  const first = host.beginMapConnection()!;
+  const recovering = { phase: 'recovering', protocol: 'resume' } as const;
+  expect(host.setRelayNetworkState(first, recovering)).toBe(true);
+  const second = host.beginMapConnection()!;
+  expect(host.state.connectionNetworkState).toBeNull();
+  expect(host.setRelayNetworkState(first, recovering)).toBe(false);
+  expect(host.setRelayNetworkState(second, recovering)).toBe(true);
+  host.endGameSession();
+  expect(host.state.connectionNetworkState).toBeNull();
+  host.beginGameSession(88, 'payon.gat');
+  const third = host.beginMapConnection()!;
+  expect(host.setRelayNetworkState(first, recovering)).toBe(false);
+  expect(host.setRelayNetworkState(second, recovering)).toBe(false);
+  expect(host.state.connectionNetworkState).toBeNull();
+  expect(host.setRelayNetworkState(third, { phase: 'connected', protocol: 'legacy' })).toBe(true);
+});
+
 test('resident backpressure does not advance received bytes for a rejected chunk', async () => {
   const { host, worker } = await readyHost();
   host.beginGameSession(77, 'prontera.gat');
@@ -541,6 +615,17 @@ test('resident backpressure does not advance received bytes for a rejected chunk
   expect(host.state.receivedBytes).toBe(512);
   const firstGame = worker.messages.find(message => message.type === 'queue' && bridgeRecord(message).kind === 'gameData');
   expect(bridgeRecord(firstGame!)).toMatchObject({ sequence: 0, byteOffset: 0 });
+});
+
+test('resumable map mirror stops when replay exceeds the KE queue', async () => {
+  const { host } = await readyHost({ networkStateVersion: 1 });
+  host.beginGameSession(77, 'prontera.gat');
+  const generation = host.beginMapConnection()!;
+  host.setRelayNetworkState(generation, { phase: 'recovering', protocol: 'resume' });
+  for (let index = 0; index < 512; index++) expect(host.mirrorMapData(generation, Uint8Array.of(index))).toBe(true);
+  expect(host.mirrorMapData(generation, Uint8Array.of(1))).toBe(false);
+  expect(host.state).toMatchObject({ streamStatus: 'degraded', degradedReason: 'relay-game-queue-full', receivedBytes: 512 });
+  expect(host.setRelayNetworkState(generation, { phase: 'connected', protocol: 'resume' })).toBe(false);
 });
 
 test('resident connection degradation survives a full ingress buffer', async () => {
