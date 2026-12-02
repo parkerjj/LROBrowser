@@ -82,4 +82,4 @@ jobs:
         working-directory: native
         run: pnpm dlx @tauri-apps/cli@2.12.5 build --debug --no-bundle --ci --target universal-apple-darwin -- --locked
       - name: Verify the executable architectures
-        run: lipo -verify_arch arm64 x86_64 native/src-tauri/target/universal-apple-darwin/debug/lro_client
+        run: lipo native/src-tauri/target/universal-apple-darwin/debug/lro_client -verify_arch arm64 x86_64
