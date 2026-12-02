@@ -66,3 +66,20 @@ jobs:
       - name: Build the Windows executable
         working-directory: native
         run: pnpm dlx @tauri-apps/cli@2.12.5 build --debug --no-bundle --runner cargo-xwin --target x86_64-pc-windows-msvc -- --locked
+
+  macos:
+    name: Build macOS Universal
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install 1.99.0 --profile minimal --target wasm32-unknown-unknown --target aarch64-apple-darwin --target x86_64-apple-darwin
+      - name: Build the macOS executable
+        working-directory: native
+        run: pnpm dlx @tauri-apps/cli@2.12.5 build --debug --no-bundle --ci --target universal-apple-darwin -- --locked
+      - name: Verify the executable architectures
+        run: lipo -verify_arch arm64 x86_64 native/src-tauri/target/universal-apple-darwin/debug/lro_client
