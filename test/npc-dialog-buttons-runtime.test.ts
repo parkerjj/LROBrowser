@@ -138,6 +138,55 @@ function fixture(source = patched, mode: 'immediate' | 'delayed' | 'failed' = 'd
 }
 
 describe('NPC terminal button protocol state', () => {
+  it('keeps next and close available after a paused send and accepts each once after recovery', () => {
+    const f = fixture();
+    const send = f.context.Network.sendPacket;
+    f.context.Network.sendPacket = () => false;
+    f.packet('SAY_DIALOG');
+    f.packet('WAIT_DIALOG');
+    f.button('next').click();
+    expect(f.button('next').style.display).toBe('block');
+    expect(f.sent).toEqual([]);
+
+    f.context.Network.sendPacket = send;
+    f.button('next').click();
+    expect(f.button('next').style.display).toBe('none');
+    f.packet('SAY_DIALOG');
+    f.packet('CLOSE_DIALOG');
+    f.context.Network.sendPacket = () => false;
+    f.button('close').click();
+    expect(f.npc.__active).toBe(true);
+    expect(f.button('close').style.display).toBe('block');
+
+    f.context.Network.sendPacket = send;
+    f.button('close').click();
+    expect(f.npc.__active).toBe(false);
+    expect(f.sent.map(packet => packet.name)).toEqual(['PACKET_CZ_REQ_NEXT_SCRIPT', 'PACKET_CZ_CLOSE_DIALOG']);
+  });
+
+  it('keeps the NPC menu and number input open for another attempt after recovery', () => {
+    const f = fixture();
+    const removeMenu = vi.fn(), removeInput = vi.fn();
+    Object.assign(f.menu, { append: vi.fn(), setMenu: vi.fn(), remove: removeMenu });
+    Object.assign(f.input, { append: vi.fn(), setType: vi.fn(), remove: removeInput });
+    f.context.PACKET.ZC = { OPEN_EDITDLGSTR: class {} };
+    Object.assign(f.context.PACKET.CZ, { CHOOSE_MENU: class {}, INPUT_EDITDLG: class {} });
+    f.packet('MENU_LIST');
+    f.packet('OPEN_EDITDLG');
+    f.context.Network.sendPacket = () => false;
+    f.context.NpcMenu_default.onSelectMenu(42, 1);
+    f.context.InputBox_default.onSubmitRequest(2);
+    expect(removeMenu).not.toHaveBeenCalled();
+    expect(removeInput).not.toHaveBeenCalled();
+
+    f.context.Network.sendPacket = vi.fn();
+    f.context.NpcMenu_default.onSelectMenu(42, 1);
+    f.context.InputBox_default.onSubmitRequest(2);
+    expect(removeMenu).toHaveBeenCalledOnce();
+    expect(removeInput).toHaveBeenCalledOnce();
+    expect(f.context.Network.sendPacket.mock.calls).toEqual([[{ NAID: 42, num: 1 }], [{ NAID: 42, value: 2 }]]);
+  });
+
   it('reproduces the native layout-dependent CLOSE_DIALOG loss with a connected active dialog', () => {
     const f = fixture(upstreamNpc);
     f.packet('SAY_DIALOG');

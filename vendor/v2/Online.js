@@ -166747,7 +166747,10 @@ function connect(host, port, callback, isZone) {
       return;
     }
     if (receiveState) receiveState.relayStateAfterDrain = null;
-    socket._lastroRelay = true;
+    if (state.phase === "connected" && socket._lastroRelayPaused && socket.isZone && SessionStorage_default.ping) {
+      SessionStorage_default.ping._lastroUnansweredSince = undefined;
+    }
+    socket._lastroRelayProtocol = state.protocol;
     socket._lastroRelayPaused = state.phase !== "connected";
     globalThis.LastROReportRelayState?.(state);
     if (koreConnectionGeneration !== null) {
@@ -166782,7 +166785,7 @@ function connect(host, port, callback, isZone) {
       _sockets.push((_socket = socket));
       if (isZone) PacketCrypt_default.init();
       globalThis.LastROReportRelayState?.();
-      if (previous?._lastroRelay && previous !== socket) {
+      if (previous?._lastroRelayProtocol && previous !== socket) {
         clearReceiveState(previous);
         previous.close();
       }
@@ -166811,7 +166814,7 @@ function sendPacket(Packet, duringRecovery = false) {
   if (/REQUEST_MOVE2?$/.test(Packet.constructor?.name || "") && !lastroCheckMovementConnection()) return false;
   if (!socket || socket.connected === false) return false;
   if ((!duringRecovery && socket._lastroRelayPaused) || socket.canSend?.(undefined, duringRecovery) === false) {
-    if (duringRecovery && socket._lastroRelay) socket.close();
+    if (duringRecovery && socket._lastroRelayProtocol) socket.close();
     return false;
   }
   const traceNavigation =
@@ -166848,7 +166851,7 @@ function sendPacket(Packet, duringRecovery = false) {
   if (packetDump) console.log("%c[Network] Send:", "color:#007070", Packet);
   if (_socket !== socket || (!duringRecovery && socket._lastroRelayPaused)
       || socket.canSend?.(pkt.buffer.byteLength, duringRecovery) === false) {
-    if (duringRecovery && _socket === socket && socket._lastroRelay) socket.close();
+    if (duringRecovery && _socket === socket && socket._lastroRelayProtocol) socket.close();
     return false;
   }
   const lastroSentPacketId = pkt.buffer.byteLength >= 2 ? new DataView(pkt.buffer).getUint16(0, true) : null;
@@ -167300,6 +167303,7 @@ function onClose$9(event) {
     this.isZone &&
     !this.handoffPending &&
     Date.now() < _zoneCloseExpectedUntil &&
+    (this._lastroRelayProtocol !== "resume" || event == null || event.code === 1000) &&
     typeof onRestartAnswer === "function"
   ) {
     // Requested "return to character select": finish the switch the ACK would
@@ -211599,19 +211603,19 @@ var init_NpcBox = __esmMin(() => {
    * Press "next" button
    */
   NpcBox.next = function next() {
+    if (this.onNextPressed(NpcBox.ownerID) === false) return;
     _needCleanUp = true;
     const nextBtn = NpcBox.getRoot().querySelector(".next");
     if (nextBtn) nextBtn.style.display = "none";
-    this.onNextPressed(NpcBox.ownerID);
   };
   /**
    * Press "close" button
    */
   NpcBox.close = function close() {
+    if (this.onClosePressed(NpcBox.ownerID) === false || !NpcBox.__active) return;
     _needCleanUp = true;
     const closeBtn = NpcBox.getRoot().querySelector(".close");
     if (closeBtn) closeBtn.style.display = "none";
-    this.onClosePressed(NpcBox.ownerID);
   };
   /**
    * Callback
@@ -302126,12 +302130,12 @@ function onMenuAppear(pkt) {
   NpcMenu_default.append();
   NpcMenu_default.setMenu(pkt.msg, pkt.NAID);
   NpcMenu_default.onSelectMenu = function onSelectMenu(NAID, index) {
-    NpcMenu_default.remove();
-    if (index === 255) NpcBox_default.remove();
     const _pkt = new PACKET.CZ.CHOOSE_MENU();
     _pkt.NAID = NAID;
     _pkt.num = index;
-    Network.sendPacket(_pkt);
+    if (Network.sendPacket(_pkt) === false) return;
+    NpcMenu_default.remove();
+    if (index === 255) NpcBox_default.remove();
   };
 }
 /**
@@ -302143,7 +302147,6 @@ function onInputAppear(pkt) {
   const type = pkt instanceof PACKET.ZC.OPEN_EDITDLGSTR ? "text" : "number";
   const id = pkt.NAID;
   InputBox_default.onSubmitRequest = function OnSubmitRequest(data) {
-    InputBox_default.remove();
     let _pkt;
     switch (type) {
       case "text":
@@ -302156,7 +302159,7 @@ function onInputAppear(pkt) {
         _pkt.value = data;
     }
     _pkt.NAID = id;
-    Network.sendPacket(_pkt);
+    if (Network.sendPacket(_pkt) !== false) InputBox_default.remove();
   };
   InputBox_default.append();
   InputBox_default.setType(type, true);
@@ -302400,7 +302403,7 @@ var init_NPC = __esmMin(() => {
   NpcBox_default.onNextPressed = function onNextPressed(NAID) {
     const pkt = new PACKET.CZ.REQ_NEXT_SCRIPT();
     pkt.NAID = NAID;
-    Network.sendPacket(pkt);
+    return Network.sendPacket(pkt);
   };
   /**
    * Close button pressed
@@ -302410,7 +302413,7 @@ var init_NPC = __esmMin(() => {
   NpcBox_default.onClosePressed = function onClosePressed(NAID) {
     const pkt = new PACKET.CZ.CLOSE_DIALOG();
     pkt.NAID = NAID;
-    Network.sendPacket(pkt);
+    if (Network.sendPacket(pkt) === false) return false;
     NpcBox_default.remove();
   };
 });
@@ -316564,8 +316567,7 @@ function onExitSuccess() {
 function onRestartRequest() {
   const pkt = new PACKET.CZ.RESTART();
   pkt.type = 1;
-  Network.expectZoneClose();
-  Network.sendPacket(pkt);
+  if (Network.sendPacket(pkt) !== false) Network.expectZoneClose();
 }
 /**
  * Go back to save point request
@@ -316976,7 +316978,7 @@ function onReassemblyAuth(pkt) {
   for (const [ZC, CZ] of packetMap.entries())
     if (pkt instanceof ZC) {
       console.warn(`Reassembly Auth ${ZC.id} => ${CZ.id}`);
-      Network.sendPacket(new CZ());
+      Network.sendPacket(new CZ(), true);
       return;
     }
 }
@@ -317188,6 +317190,7 @@ var init_MapEngine = __esmMin(() => {
                 if (is_sec_hbt) Network.sendPacket(hbt);
                 if (!sendMapTimeSync) return;
                 ping.clientTime = Date.now() - startTick;
+                if (Network.sendPacket(ping) === false) return;
                 if (!SP.returned && SP.pingTime)
                   console.warn(
                     "[Network] The server did not answer the previous PING!",
@@ -317196,7 +317199,6 @@ var init_MapEngine = __esmMin(() => {
                 SP.lastroSentAt = Date.now();
                 if (SP.returned || !Number.isFinite(SP._lastroUnansweredSince)) SP._lastroUnansweredSince = Date.now();
                 SP.returned = false;
-                Network.sendPacket(ping);
               },
               getMapTimeSyncInterval({
                 lastroProtocol: Configs.get("lastroProtocol", false),
@@ -321242,13 +321244,13 @@ function onPincodeCheckSuccess(pkt) {
  * @param {object} entity to connect with
  */
 function onConnectRequest(entity) {
+  const pkt = new PACKET.CH.SELECT_CHAR();
+  pkt.CharNum = entity.CharNum;
+  if (Network.sendPacket(pkt) === false) return;
   SoundManager.play("¹öÆ°¼Ò¸®.wav");
   Controller$2.getUI().remove();
   UIManager.getComponent("WinLoading").append();
   SessionStorage_default.Entity = new Player(entity);
-  const pkt = new PACKET.CH.SELECT_CHAR();
-  pkt.CharNum = entity.CharNum;
-  Network.sendPacket(pkt);
 }
 /**
  * Server send char list info, ask for char list
@@ -321259,7 +321261,7 @@ function onCharListNotify(charListInfo) {
   const total = Math.max(charListInfo.TotalCnt, 1);
   for (let i = 0; i < total; i++) {
     const pkt = new PACKET.CH.CHARLIST_REQ();
-    Network.sendPacket(pkt);
+    if (Network.sendPacket(pkt, true) === false) break;
   }
 }
 function onReceiveMapInfo(pkt) {
