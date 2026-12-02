@@ -45,7 +45,8 @@ export class ResumableRelaySession {
   get snapshot() {
     return { phase: this.#phase, opened: this.#opened, attempt: this.#attempt, sent: this.#sent, received: this.#received, acknowledged: this.#acknowledged, pendingFrames: this.#pending.length, pendingBytes: this.#pendingBytes, deadline: this.#deadline };
   }
-  // now is a monotonic millisecond clock supplied by the transport.
+  // Count each physical attempt before opening the transport. Send the returned
+  // control only after the subprotocol is confirmed; use a monotonic clock.
   beginAttempt(now) {
     if (this.#phase !== 'new' && this.#phase !== 'waiting') throw new RelayProtocolError('Unexpected relay attempt');
     if (this.#deadline !== null && now >= this.#deadline) throw new RelayProtocolError('Relay recovery expired');
