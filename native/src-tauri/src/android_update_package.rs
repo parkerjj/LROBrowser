@@ -5,6 +5,7 @@ use minisign::{PublicKey, PublicKeyBox, SignatureBox};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
+#[cfg(target_os = "android")]
 pub(crate) const ANDROID_FEED: &str = "https://client.ltsd.ro/native/android.json";
 pub(crate) const MAX_MANIFEST_BYTES: usize = 64 * 1024;
 const MAX_APK_BYTES: u64 = 256 * 1024 * 1024;
@@ -151,6 +152,7 @@ mod tests {
         let (_, mut manifest) = fixture(VERSION);
         let update = offered(&manifest, VERSION_CODE - 1, 26).unwrap().unwrap();
         assert_eq!(update.version, VERSION);
+        assert_eq!(update.notes, "Android update");
         assert_eq!(update.version_code, VERSION_CODE);
         assert!(offered(&manifest, VERSION_CODE, 37).unwrap().is_none());
         assert!(offered(&manifest, VERSION_CODE + 1, 37).unwrap().is_none());

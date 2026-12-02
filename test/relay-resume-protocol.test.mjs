@@ -18,6 +18,11 @@ function protocolCases() {
     s.replayQueued(1);
     return s;
   };
+  const offer = (session, payload) => {
+    const frame = session.enqueue(payload);
+    session.markOffered(frame);
+    return frame;
+  };
   return [
     ['normalizes absent/unknown settings to new-first', () => {
       eq([normalizeRelayProtocol(), normalizeRelayProtocol('invalid'), normalizeRelayProtocol('legacy'), normalizeRelayProtocol('resume')], ['auto','auto','legacy','resume']);
@@ -34,9 +39,9 @@ function protocolCases() {
     }],
     ['copies outbound frame and maintains cumulative ACK', () => {
       const s = newReady();
-      const f = s.enqueue(bytes(7));
+      const f = offer(s, bytes(7));
       f[4] = 8;
-      s.enqueue(bytes(9,10));
+      offer(s, bytes(9,10));
       eq(s.snapshot.pendingBytes, 11);
       s.receiveText('{"type":"ack","ack":1}', 2);
       s.receiveText('{"type":"ack","ack":1}', 3);
@@ -49,7 +54,7 @@ function protocolCases() {
     }],
     ['replays only outstanding original sequence numbers', () => {
       const s = newReady();
-      s.enqueue(bytes(7)); const f = s.enqueue(bytes(8)); f[4] = 0;
+      offer(s, bytes(7)); const f = offer(s, bytes(8)); f[4] = 0;
       s.receiveBinary(bytes(0,0,0,1,42), 4, () => true);
       s.interrupt(10);
       throws(() => s.enqueue(bytes(9)));
@@ -58,6 +63,9 @@ function protocolCases() {
       eq(result.resumed, true);
       eq(result.frames.map(x => Array.from(x)), [[0,0,0,2,8]]);
       s.replayQueued(1011);
+      throws(() => s.enqueue(bytes(9)));
+      eq(s.snapshot.deadline,65010);
+      s.finishRecovery(1300);
       eq(Array.from(s.enqueue(bytes(9))), [0,0,0,3,9]);
       eq(s.snapshot.deadline, null);
     }],
@@ -106,11 +114,15 @@ function protocolCases() {
     }],
     ['rejects invalid controls without changing ACK state', () => {
       const s = newReady(); s.enqueue(bytes(1));
-      for (const msg of ['null','[]','{','{"type":"ack","ack":0.5}','{"type":"ack","ack":"1"}','{"type":"ready","ack":1}','{"type":"unknown"}',' '.repeat(4097)]) throws(() => s.receiveText(msg,2));
+      for (const msg of ['null','[]','{','{"type":"ack","ack":0.5}','{"type":"ack","ack":"1"}',
+        '{"type":"ack","ack":0,"token":"unexpected"}','{"type":"ready","ack":0,"token":"unexpected"}',
+        '{"type":"ping","token":"unexpected"}','{"type":"ready","ack":1}','{"type":"unknown"}',' '.repeat(4097)]) {
+        throws(() => s.receiveText(msg,2));
+      }
       eq(s.snapshot.pendingFrames,1);
     }],
     ['bounds pending bytes and count, permits exact limits', () => {
-      const s = newReady(); s.enqueue(new Uint8Array(RESUME_LIMITS.pendingBytes - 4));
+      const s = newReady(); offer(s, new Uint8Array(RESUME_LIMITS.pendingBytes - 4));
       throws(() => s.enqueue(bytes(1))); eq(s.snapshot.pendingBytes,RESUME_LIMITS.pendingBytes);
       s.receiveText('{"type":"ack","ack":1}',2);
       for (let i=0;i<RESUME_LIMITS.pendingFrames;i++) s.enqueue(bytes(1));
@@ -126,7 +138,16 @@ function protocolCases() {
     ['logical sessions are independent', () => {
       const a = newReady(); const b = newReady(); a.enqueue(bytes(1));
       eq(b.snapshot.sent,0); eq(b.snapshot.pendingBytes,0);
-    }]
+    }],
+    ['never drops queued bytes based on an ACK for a frame never offered', () => {
+      const s = newReady();
+      s.enqueue(bytes(3));
+      throws(() => s.receiveText('{"type":"ack","ack":1}', 2));
+      s.interrupt(3);
+      s.beginAttempt(1003);
+      throws(() => s.receiveText('{"type":"ready","ack":1}', 1004));
+      eq(s.snapshot.pendingFrames, 1);
+    }],
   ];
 }
 

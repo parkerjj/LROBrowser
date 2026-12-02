@@ -166721,23 +166721,51 @@ function clearReceiveState(socket) {
  * @param {boolean} is zone server ?
  */
 function connect(host, port, callback, isZone) {
+  const pending = connect.pendingSocket;
+  connect.pendingSocket = null;
+  pending?.close();
   // During a server handoff the previous socket may close normally before the
   // replacement socket opens. Keep that close from being reported as a
   // session-wide disconnect.
   if (_socket) _socket.handoffPending = true;
-  const socket = _socketFactory
-    ? _socketFactory(host, port)
-    : defaultSocketFactory(host, port);
+  let socket;
+  try {
+    socket = _socketFactory ? _socketFactory(host, port) : defaultSocketFactory(host, port);
+  } catch {
+    if (_socket) _socket.handoffPending = false;
+    queueMicrotask(() => callback(false));
+    return;
+  }
+  connect.pendingSocket = socket;
   socket.isZone = !!isZone;
   let koreConnectionGeneration = null;
+  socket.onState = function onState(state) {
+    if (_socket !== socket || !state.protocol) return;
+    const receiveState = getReceiveState(socket);
+    if (state.phase === "connected" && socket._lastroRelayPaused && receiveState?.yieldPending) {
+      receiveState.relayStateAfterDrain = state;
+      return;
+    }
+    if (receiveState) receiveState.relayStateAfterDrain = null;
+    socket._lastroRelay = true;
+    socket._lastroRelayPaused = state.phase !== "connected";
+    globalThis.LastROReportRelayState?.(state);
+    if (koreConnectionGeneration !== null) {
+      try { globalThis.KoreEngine?.setRelayNetworkState?.(koreConnectionGeneration, state); }
+      catch { /* Optional KE failures must not change native receive. */ }
+    }
+  };
   socket.onClose = onClose$9;
   socket.onComplete = function onComplete(success) {
+    if (connect.pendingSocket !== socket) return;
+    connect.pendingSocket = null;
     let msg = "Fail";
     let color = "red";
     if (success) {
       msg = "Success";
       color = "green";
-      if (_socket && _socket.ping) clearInterval(_socket.ping);
+      const previous = _socket;
+      if (previous?.ping) clearInterval(previous.ping);
       getReceiveState(socket);
       if (isZone) {
         try { koreConnectionGeneration = globalThis.KoreEngine?.beginMapConnection?.() ?? null; }
@@ -166753,7 +166781,12 @@ function connect(host, port, callback, isZone) {
       } else socket.onMessage = receive.bind(socket);
       _sockets.push((_socket = socket));
       if (isZone) PacketCrypt_default.init();
-    }
+      globalThis.LastROReportRelayState?.();
+      if (previous?._lastroRelay && previous !== socket) {
+        clearReceiveState(previous);
+        previous.close();
+      }
+    } else if (_socket) _socket.handoffPending = false;
     if (packetDump)
       console.log(
         "%c[Network] " + msg + " to connect to " + host + ":" + port,
@@ -166767,14 +166800,20 @@ function connect(host, port, callback, isZone) {
  *
  * @param Packet
  */
-function sendPacket(Packet) {
+function sendPacket(Packet, duringRecovery = false) {
   if ((Packet.constructor === PACKET.CZ.REQUEST_MOVE || Packet.constructor === PACKET.CZ.REQUEST_MOVE2)
       && lastroVendingShoppingActive()) {
     SessionStorage_default.FreezeUI = true;
     Mouse.intersect = false;
     return false;
   }
+  const socket = _socket;
   if (/REQUEST_MOVE2?$/.test(Packet.constructor?.name || "") && !lastroCheckMovementConnection()) return false;
+  if (!socket || socket.connected === false) return false;
+  if ((!duringRecovery && socket._lastroRelayPaused) || socket.canSend?.(undefined, duringRecovery) === false) {
+    if (duringRecovery && socket._lastroRelay) socket.close();
+    return false;
+  }
   const traceNavigation =
     globalThis.roNaviDebug?.active &&
     /REQUEST_MOVE2?$|PRIVATE_AIRSHIP_REQUEST$/.test(
@@ -166807,10 +166846,15 @@ function sendPacket(Packet) {
     );
   }
   if (packetDump) console.log("%c[Network] Send:", "color:#007070", Packet);
+  if (_socket !== socket || (!duringRecovery && socket._lastroRelayPaused)
+      || socket.canSend?.(pkt.buffer.byteLength, duringRecovery) === false) {
+    if (duringRecovery && _socket === socket && socket._lastroRelay) socket.close();
+    return false;
+  }
   const lastroSentPacketId = pkt.buffer.byteLength >= 2 ? new DataView(pkt.buffer).getUint16(0, true) : null;
-  if (_socket && _socket.isZone) PacketCrypt_default.process(pkt.view);
-  send(pkt.buffer);
-  if (_socket && globalThis.KoreEngine?.mirrorSentBytes) {
+  if (socket.isZone) PacketCrypt_default.process(pkt.view);
+  if (send(pkt.buffer, socket, duringRecovery) === false) return false;
+  if (globalThis.KoreEngine?.mirrorSentBytes) {
     try { globalThis.KoreEngine.mirrorSentBytes(pkt.buffer.byteLength, undefined, lastroSentPacketId); } catch { /* Optional KE accounting must not affect the client. */ }
   }
   if (traceNavigation)
@@ -166824,8 +166868,12 @@ function sendPacket(Packet) {
  *
  * @param {ArrayBuffer} buffer
  */
-function send(buffer) {
-  if (_socket) _socket.send(buffer);
+function send(buffer, preparedSocket, duringRecovery = false) {
+  const socket = _socket;
+  if (!socket || socket.connected === false || (!duringRecovery && socket._lastroRelayPaused)) return false;
+  // Packet sends check capacity before advancing PacketCrypt.
+  if (preparedSocket ? socket !== preparedSocket : socket.canSend?.(buffer.byteLength) === false) return false;
+  return (duringRecovery ? socket.send(buffer, true) : socket.send(buffer)) !== false;
 }
 /**
  * Register a Packet
@@ -166964,11 +167012,15 @@ function receive(buf) {
           }
         } else _receive_yield_pending = false;
         const pending = state ? state.saveBuffer : _save_buffer;
-        if (!pending) return;
-        if (state) state.saveBuffer = null;
-        else _save_buffer = null;
-        if (ownerSocket) receive.call(ownerSocket, pending);
-        else receive(pending);
+        if (pending) {
+          if (state) state.saveBuffer = null;
+          else _save_buffer = null;
+          if (ownerSocket) receive.call(ownerSocket, pending);
+          else receive(pending);
+        }
+        if (state && !state.yieldPending && !state.closed && state.relayStateAfterDrain) {
+          ownerSocket.onState?.(state.relayStateAfterDrain);
+        }
       }, 0);
     }
     return true;
@@ -167313,10 +167365,16 @@ function cancelExpectedZoneClose() {
  * Is this needed ?
  */
 function close() {
+  if (typeof connect !== "undefined" && connect.pendingSocket) {
+    const pending = connect.pendingSocket;
+    connect.pendingSocket = null;
+    pending.close();
+  }
   let idx;
   if (_socket) {
     const s = _socket;
     _socket = null;
+    globalThis.LastROReportRelayState?.();
     clearReceiveState(s);
     s.close();
     if (s.isZone) {
@@ -275001,15 +275059,15 @@ function onRequestAddItem(index, count) {
     );
     return;
   }
+  if (Trade.reqAddItem(index, count) === false) return false;
   _tmpCount[index] = count;
-  Trade.reqAddItem(index, count);
 }
 /**
  * Cancel the deal
  */
 function onCancel() {
+  if (Trade.onCancel() === false) return;
   Trade.remove();
-  Trade.onCancel();
 }
 /**
  * Conclude our part
@@ -275018,14 +275076,14 @@ function onConclude() {
   const zenySend = Trade.getRoot().querySelector(".zeny.send");
   let zeny = parseInt(zenySend ? zenySend.value : "0", 10) || 0;
   zeny = Math.min(Math.max(0, zeny), SessionStorage_default.zeny);
-  onRequestAddItem(0, zeny);
+  if (onRequestAddItem(0, zeny) === false) return;
   Trade.onConclude();
 }
 /**
  * Let's finish the trade
  */
 function onTrade() {
-  Trade.onTradeSubmit();
+  if (Trade.onTradeSubmit() === false) return;
   const root = Trade.getRoot();
   const tradeEnabled = root.querySelector(".trade.enabled");
   const tradeDisabled = root.querySelector(".trade.disabled");
@@ -278458,6 +278516,7 @@ function lastroCancelMovement(entity, invalidate = true) {
 function lastroMovementUnavailable() {
   if (!SessionStorage_default.Playing || typeof _socket === 'undefined') return false;
   if (!_socket || !_socket.isZone || !_socket.connected || _socket.handoffPending) return true;
+  if (_socket._lastroRelayPaused) return true;
   const ping = SessionStorage_default.ping;
   // A whole approved route normally needs no more position packets. Only
   // known disconnection or a persistently unanswered heartbeat proves a stall.
@@ -314182,28 +314241,28 @@ var init_Trade = __esmMin(() => {
     const pkt = new PACKET.CZ.ADD_EXCHANGE_ITEM();
     pkt.index = index;
     pkt.count = count;
-    Network.sendPacket(pkt);
+    return Network.sendPacket(pkt);
   };
   /**
    * Reject deal
    */
   Trade_default.onCancel = function onCancel() {
     const pkt = new PACKET.CZ.CANCEL_EXCHANGE_ITEM();
-    Network.sendPacket(pkt);
+    return Network.sendPacket(pkt);
   };
   /**
    * Conclude the deal
    */
   Trade_default.onConclude = function onConclude() {
     const pkt = new PACKET.CZ.CONCLUDE_EXCHANGE_ITEM();
-    Network.sendPacket(pkt);
+    return Network.sendPacket(pkt);
   };
   /**
    * Submit the trade
    */
   Trade_default.onTradeSubmit = function onTradeSubmit() {
     const pkt = new PACKET.CZ.EXEC_EXCHANGE_ITEM();
-    Network.sendPacket(pkt);
+    return Network.sendPacket(pkt);
   };
   /**
    * Request to start a deal with another player
@@ -316043,7 +316102,7 @@ function onPong(pkt) {
  */
 function onPingLive(pkt) {
   const pong_pkt = new PACKET.CZ.PING_LIVE();
-  Network.sendPacket(pong_pkt);
+  Network.sendPacket(pong_pkt, true);
 }
 /**
  * Receive user config from server
@@ -316152,7 +316211,7 @@ function onLastROSecondCheck(pkt) {
   const response = new PACKET.CZ.CHECK_BIN();
   response.AID = pkt.AID;
   response.pinCode = calculateLastROPinCode(pkt.AID, pkt.pincode);
-  Network.sendPacket(response);
+  Network.sendPacket(response, true);
 }
 /**
  * Map accept us to enter the map
@@ -316246,6 +316305,7 @@ function onMapChange(pkt) {
   lastroCloseVendingShopping();
   lastroCancelMovement(SessionStorage_default.Entity);
   MapControl._lastroMovementInput?.cancel();
+  const mapSocket = typeof _socket !== "undefined" ? _socket : null;
   MapRenderer.onLoad = () => {
     resetEntityForMapEntry(
       SessionStorage_default.Entity,
@@ -316361,7 +316421,7 @@ function onMapChange(pkt) {
     )
       CheckAttendance_default.append();
     Plugins.init();
-    Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT());
+    if (!mapSocket || _socket === mapSocket) Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT(), true);
     if (Configs.get("lastroCustomPackets", false))
       LastROTools.onMapChanged();
     if (SessionStorage_default.ratesInfo) {

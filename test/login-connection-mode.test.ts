@@ -73,7 +73,8 @@ describe('login connection mode and live server selection', () => {
     expect(Array.from(root.querySelectorAll('[data-connection-mode]')).map(b => b.textContent)).toEqual(['传统', '直连']);
     expect(root.querySelector('[data-lastro-login-environment]')).toBeNull();
     expect(root.querySelectorAll('[data-lastro-mode-description]')).toHaveLength(1);
-    expect(root.querySelector('[data-lastro-mode-description]')!.textContent).toBe('传统：采用与LRO旧版客户端相同的工作模式。');
+    expect(root.querySelector('[data-lastro-mode-description]')!.textContent).toBe('通过官方中转连接二转服或三转服。');
+    expect(panel.querySelector('[data-lastro-mode-description] + [data-lastro-relay-setting] > [data-lastro-relay-protocol]')).not.toBeNull();
     const style = document.createElement('style');
     style.textContent = decorateLastROLoginStyles('WinLogin', '');
     document.head.append(style);
@@ -196,7 +197,7 @@ describe('login connection mode and live server selection', () => {
   it('restores the selected mode and server when bootstrapping a fresh login panel', async () => {
     const { server, mode } = await setup();
     server('lastro-3x').click();
-    expect(readLoginPreferences()).toEqual({ connectionMode: 'relay', serverProfileId: 'lastro-3x' });
+    expect(readLoginPreferences()).toEqual({ connectionMode: 'relay', serverProfileId: 'lastro-3x', relayProtocol: 'auto' });
     mode('direct').click();
     const saved = readLoginPreferences();
     const { configs, select } = runtimeConfig(saved.serverProfileId);
@@ -209,6 +210,17 @@ describe('login connection mode and live server selection', () => {
     expect(configs.get('connectionMode')).toBe('direct');
     expect(root.querySelector<HTMLElement>('[data-connection-mode="direct"]')!.dataset.selected).toBe('true');
     expect(root.querySelector<HTMLElement>('[data-server-profile="lastro-app"]')!.dataset.selected).toBe('true');
+  });
+
+  it('stores the chosen relay protocol and restores it after bootstrap', async () => {
+    const { root, configs } = await setup();
+    const selector = root.querySelector<HTMLSelectElement>('[data-lastro-relay-protocol]')!;
+    expect(selector.value).toBe('auto');
+    selector.value = 'legacy';
+    selector.dispatchEvent(new Event('change'));
+    expect(configs.get('relayProtocol')).toBe('legacy');
+    expect(readLoginPreferences().relayProtocol).toBe('legacy');
+    expect(buildClientConfig(getAvailableServerProfile('lastro-2x'), { username: '', password: '' }).relayProtocol).toBe('legacy');
   });
 
   it('waits for assistant storage rebinding before changing server without reloading', async () => {

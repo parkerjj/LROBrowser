@@ -21,6 +21,8 @@ const MAX_RESIDENT_BUFFERED_EVENTS = 768;
 const RESIDENT_PRIORITY_EVENTS = new Set([
   'gameSessionStarted', 'mapConnectionStarted', 'connectionDegraded', 'gameSessionEnded', 'mapResource', 'actionResult',
 ]);
+const RELAY_NETWORK_PHASES = new Set(['connecting', 'connected', 'reconnecting', 'recovering', 'closed']);
+const NETWORK_STATE_VERSION = 1;
 const HEARTBEAT_INTERVAL_MS = 1000;
 const WORKER_BUSY_MS = 300;
 const validU8 = value => Number.isSafeInteger(value) && value >= 0 && value <= 0xff;
@@ -185,7 +187,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
   if (!QUEUE_MODES.includes(queueMode)) throw new RangeError('invalid-queue-mode');
   const state = {
     status: 'absent', packageId: null, mode: null, runtimeGeneration: 0,
-    profile: KORE_PROTOCOL_PROFILE, gameSessionId: null, connectionGeneration: null,
+    profile: KORE_PROTOCOL_PROFILE, gameSessionId: null, connectionGeneration: null, connectionNetworkState: null,
     streamStatus: 'idle', worldReady: false, mapResourceState: 'idle', currentMapView: null,
     receivedBytes: 0, sentBytes: 0, degradedReason: null, queueMode: null, logs: [], errorLog: [],
     runtimeStatus: null, lastDiagnostic: null, lastCommandResult: null,
@@ -236,6 +238,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
   let worker = null;
   let session = null;
   let coreReady = false;
+  let workerNetworkStateVersion = null;
   let bootReady = false;
   let runtimeGeneration = 0;
   let packageInfo = null;
@@ -243,6 +246,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     'profile-unavailable', 'cache-fallback', 'quota-exceeded', 'rebuilding-instance', 'waiting-bind', 'binding-character', 'error']);
   let gameSession = null;
   let connection = null;
+  let nextConnectionGeneration = 0;
   let nextRequestId = 0;
   let bridgeSequence = 0;
   let gameSequence = 0;
@@ -403,8 +407,15 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     const bytes = fields.bytes instanceof Uint8Array ? fields.bytes.slice() : fields.bytes;
     const byteLength = bytes?.byteLength ?? 0;
     const atCapacity = ingressPending.length + ingressInFlight.size >= MAX_RESIDENT_BUFFERED_EVENTS;
-    if (atCapacity && queue === 'game') return null;
-    if (atCapacity && queue !== 'game' && !dropPendingGame() && !RESIDENT_PRIORITY_EVENTS.has(kind)) return null;
+    if (atCapacity) {
+      if (queue === 'game') return null;
+      // Each relay watermark covers every preceding game byte in this generation.
+      if (connection?.relayNetworkState?.protocol === 'resume') {
+        if (kind !== 'connectionDegraded') return null;
+      } else if (!dropPendingGame() && !RESIDENT_PRIORITY_EVENTS.has(kind)) {
+        return null;
+      }
+    }
     if (queue === 'game' && (residentIngressGameChunks + ingressPending.filter(entry => entry.queue === 'game').length >= MAX_PENDING_GAME_CHUNKS
         || residentIngressGameBytes + ingressPending.filter(entry => entry.queue === 'game').reduce((total, entry) => total + entry.byteLength, 0) + byteLength > MAX_PENDING_GAME_BYTES)) {
       return null;
@@ -412,6 +423,20 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     ingressPending.push({ queue, event: { kind, ...fields, ...(bytes ? { bytes } : {}) }, context, byteLength });
     flushIngress();
     return context.bridgeSequence;
+  };
+  const postRelayNetworkState = () => {
+    if (workerNetworkStateVersion !== NETWORK_STATE_VERSION || !connection?.relayNetworkState || connection.degraded) return true;
+    const queued = postEvent('connectionNetworkState', {
+      version: NETWORK_STATE_VERSION, ...connection.relayNetworkState,
+      nextGameSequence: gameSequence, nextGameByteOffset: gameByteOffset,
+    });
+    if (queued !== null) return true;
+    api.degradeConnection('relay-state-queue-full');
+    return false;
+  };
+  const relayActionsPaused = () => {
+    const relay = connection?.relayNetworkState;
+    return relay && (connection.degraded || relay.phase !== 'connected');
   };
   const postActionResult = (action, accepted, reason, sentAtMs) => {
     if (!Number.isSafeInteger(action?.requestId) || action.requestId <= 0) return;
@@ -503,7 +528,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     let accepted = false;
     let reason = null;
     try {
-      accepted = page.KoreEngineNativeAction?.(action) === true;
+      accepted = !relayActionsPaused() && page.KoreEngineNativeAction?.(action) === true;
       if (!accepted) reason = 'native-action-rejected';
     } catch (error) {
       reason = String(error?.message ?? error);
@@ -1031,7 +1056,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     if (stallTimer !== null) timerClear(stallTimer);
     stallTimer = null;
     try { worker?.terminate?.(); } catch { /* best effort */ }
-    worker = null; session = null; coreReady = false; bootReady = false;
+    worker = null; session = null; coreReady = false; bootReady = false; workerNetworkStateVersion = null;
     resetCharacterTransfer(); bindReplies.clear();
     ingressPending = []; ingressInFlight.clear(); residentIngressGameChunks = 0; residentIngressGameBytes = 0;
     pendingCommands.clear(); activeResourceRequestId = null;
@@ -1094,7 +1119,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     log('info', 'Worker 已重建，等待收包流对齐到完整封包边界');
   };
   const resyncAfterAlignment = () => {
-    if (!recovery || recovery.stage !== 'awaiting-alignment') return;
+    if (!recovery || recovery.stage !== 'awaiting-alignment' || relayActionsPaused()) return;
     const here = currentMapName();
     const destination = here === 'prontera' ? 'payon' : 'prontera';
     let accepted = false;
@@ -1134,7 +1159,9 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       if (!compatible || (message.packageId !== undefined && message.packageId !== packageInfo.manifest.packageId)) {
         teardownWorker(); failWorker('incompatible-map-capabilities', { retryable: false }); return;
       }
+      const firstReady = !coreReady;
       coreReady = true;
+      workerNetworkStateVersion = capabilities.networkStateVersion === NETWORK_STATE_VERSION ? NETWORK_STATE_VERSION : null;
       state.status = 'runtime-ready';
       // 旧 Worker 的 ready 里没有 queueMode，它只会使用共享队列。
       state.queueMode = capabilities?.queueMode === 'plain' ? 'plain' : 'shared';
@@ -1142,6 +1169,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       state.mode = packageInfo?.manifest?.mode ?? null;
       state.worldReady = message.worldReady === true;
       resumeAfterRestart();
+      if (firstReady) postRelayNetworkState();
       flushIngress();
       changed();
       return;
@@ -1358,7 +1386,8 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       gameSession = null; connection = null; activeResourceRequestId = null;
       state.bootSession = null;
       void resources?.close?.(); void configStore.close?.();
-      state.gameSessionId = null; state.connectionGeneration = null; state.worldReady = false; state.currentMapView = null; state.streamStatus = 'idle'; state.mapResourceState = 'idle';
+      state.gameSessionId = null; state.connectionGeneration = null; state.connectionNetworkState = null;
+      state.worldReady = false; state.currentMapView = null; state.streamStatus = 'idle'; state.mapResourceState = 'idle';
       try { onWorkerReleased(); } catch { /* best effort */ }
       state.status = 'disposed'; changed();
     },
@@ -1370,7 +1399,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       gameSession = { id, characterGid, mapName, aid: identity.aid ?? null, cid: identity.cid ?? null, nid: identity.nid ?? null,
         name: identity.name ?? null, baseLevel: identity.baseLevel ?? null, jobLevel: identity.jobLevel ?? null, jobId: identity.jobId ?? null };
       connection = null; gameSequence = 0; gameByteOffset = 0;
-      state.gameSessionId = id; state.connectionGeneration = null;
+      state.gameSessionId = id; state.connectionGeneration = null; state.connectionNetworkState = null;
       state.configIdentity = identity.aid > 0 && identity.cid > 0 && identity.nid > 0
         ? { aid: identity.aid, cid: identity.cid, nid: identity.nid } : null;
       state.streamStatus = 'awaiting-connection'; state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'idle';
@@ -1387,13 +1416,27 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     },
     beginMapConnection() {
       if (!worker || !session || !gameSession) return null;
-      const generation = (connection?.generation ?? 0) + 1;
-      connection = { generation, degraded: false }; gameSequence = 0; gameByteOffset = 0;
+      const generation = ++nextConnectionGeneration;
+      connection = { generation, degraded: false, relayNetworkState: null }; gameSequence = 0; gameByteOffset = 0;
       traffic.sends.length = 0; traffic.lastReceiveAt = null; traffic.connectedAt = trafficNow(); state.disconnect = null;
-      state.connectionGeneration = generation; state.streamStatus = 'awaiting-sync'; state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'loading';
+      state.connectionGeneration = generation; state.connectionNetworkState = null;
+      state.streamStatus = 'awaiting-sync'; state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'loading';
       resourceCycle += 1; state.mapResourceState = 'loading';
       postEvent('mapConnectionStarted', { mapName: gameSession.mapName, ...(embeddedMaps() ? {} : { serverFieldsFolder, resourceCycle }) }, 'control', { gameSessionId: gameSession.id, connectionGeneration: generation });
       changed(); return generation;
+    },
+    setRelayNetworkState(connectionGeneration, networkState) {
+      if (!connection || connection.generation !== connectionGeneration || connection.degraded) return false;
+      const { phase, protocol } = networkState ?? {};
+      if (!RELAY_NETWORK_PHASES.has(phase) || (protocol !== 'resume' && protocol !== 'legacy')) return false;
+      if (connection.relayNetworkState?.phase === phase && connection.relayNetworkState.protocol === protocol) return true;
+      connection.relayNetworkState = Object.freeze({ phase, protocol });
+      state.connectionNetworkState = connection.relayNetworkState;
+      if (!postRelayNetworkState()) return false;
+      if (phase === 'connected' && recovery?.stage === 'awaiting-alignment' && !connection.awaitingAlignment) {
+        timerSet(resyncAfterAlignment, policy.resyncDelayMs);
+      }
+      changed(); return true;
     },
     mirrorMapData(connectionGeneration, data, options = {}) {
       if (!worker || !session || !gameSession || connection?.generation !== connectionGeneration || connection.degraded) return false;
@@ -1408,7 +1451,10 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       const bytes = data instanceof Uint8Array ? data.slice() : new Uint8Array(data instanceof ArrayBuffer ? data : data.buffer, data.byteOffset ?? 0, data.byteLength ?? data.length);
       const event = { sequence: gameSequence, byteOffset: gameByteOffset, receivedAtMs: (page.performance ?? globalThis.performance).now(), bytes };
       const queued = postEvent('gameData', event, 'game', { gameSessionId: gameSession.id, connectionGeneration });
-      if (queued === null) return false;
+      if (queued === null) {
+        if (connection.relayNetworkState?.protocol === 'resume') api.degradeConnection('relay-game-queue-full');
+        return false;
+      }
       gameSequence += 1; gameByteOffset += bytes.byteLength; state.receivedBytes += bytes.byteLength;
       changed(); return true;
     },
@@ -1430,8 +1476,9 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
         const d = state.disconnect;
         log('warn', `连接断开 ${d.reason} code=${d.closeCode ?? '?'} clean=${d.wasClean ?? '?'} 连接时长=${d.socketAgeMs ?? '?'}ms 距上次发包=${d.lastSendAgoMs ?? '?'}ms 距上次收包=${d.lastReceiveAgoMs ?? '?'}ms 近1s/10s/60s发包=${d.sendsLast1s}/${d.sendsLast10s}/${d.sendsLast60s} 峰值=${d.peakSendsPerSecond}/s`);
       }
+      const wasDegraded = connection.degraded;
       connection.degraded = true; state.worldReady = false; state.currentMapView = null; state.streamStatus = 'degraded'; state.mapResourceState = 'degraded'; state.degradedReason = String(reason);
-      const queued = postEvent('connectionDegraded', { reason: String(reason) }, 'control', { gameSessionId: gameSession.id, connectionGeneration: connection.generation }) !== null;
+      const queued = wasDegraded || postEvent('connectionDegraded', { reason: String(reason) }, 'control', { gameSessionId: gameSession.id, connectionGeneration: connection.generation }) !== null;
       changed(); return queued;
     },
     endGameSession() {
@@ -1440,7 +1487,8 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       postEvent('gameSessionEnded', {}, 'control', { gameSessionId: ended, connectionGeneration: connection?.generation ?? 0 });
       pendingCommands.clear();
       resetCharacterTransfer();
-      gameSession = null; connection = null; state.gameSessionId = null; state.connectionGeneration = null; state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'idle'; state.streamStatus = 'idle';
+      gameSession = null; connection = null; state.gameSessionId = null; state.connectionGeneration = null; state.connectionNetworkState = null;
+      state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'idle'; state.streamStatus = 'idle';
       // 退出到选角/登录页后，上一个角色的就绪或错误状态不再适用；新角色进入时会重新绑定。
       if (state.authorization.user && GAME_BOUND_PHASES.has(state.authorization.phase)) {
         updateAuthorization({ phase: 'waiting-character', error: null, detail: null, configCached: false });

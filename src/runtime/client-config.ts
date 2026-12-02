@@ -2,6 +2,7 @@ import type { AvailableServerProfile } from '../servers/server-profile';
 import { getAvailableServerProfile, LASTRO_SERVER_PROFILES } from '../servers/server-profiles';
 import { validateAccountCredentials } from '../accounts/account-storage.mjs';
 import { readLoginPreferences } from './login-preferences.mjs';
+import type { RelayProtocol } from '../network/relay-resume-protocol.mjs';
 import { IS_WEB_BUILD } from './build-target';
 import { resolveOfficialServerProfile } from '../servers/online-profile-cache';
 
@@ -12,6 +13,7 @@ export interface ClientCredentials {
 
 export interface V2ClientConfig {
   readonly connectionMode: 'direct' | 'relay';
+  readonly relayProtocol: RelayProtocol;
   readonly lroAssistantEnabled: boolean;
   readonly enableAdventurerAgency: true;
   readonly lroAssistantProfile: string;
@@ -96,8 +98,10 @@ export function buildClientConfig(profile: AvailableServerProfile, credentials: 
       : Object.freeze({ id: original.id, label: original.displayName, availability: original.availability,
         unavailableReason: original.unavailableReason }),
   )]);
+  const preferences = readLoginPreferences();
   return Object.freeze({
-    connectionMode: IS_WEB_BUILD ? 'relay' : readLoginPreferences().connectionMode,
+    connectionMode: IS_WEB_BUILD ? 'relay' : preferences.connectionMode,
+    relayProtocol: preferences.relayProtocol,
     lroAssistantEnabled: options.assistantEnabled !== false,
     enableAdventurerAgency: true,
     lroAssistantProfile: available.id,

@@ -334,7 +334,13 @@ export async function openEncryptedHttpStreams(
   native: DirectTcpConnection,
   opened: OpenedDirectSocket,
   host: string,
-  options: { tlsClientFactory?: typeof makeTLSClient; timeoutMs: number; signal?: AbortSignal; verifyServerCertificate?: boolean },
+  options: {
+    tlsClientFactory?: typeof makeTLSClient;
+    timeoutMs: number;
+    signal?: AbortSignal;
+    verifyServerCertificate?: boolean;
+    maxBufferedBytes?: number;
+  },
 ): Promise<OpenedDirectSocket> {
   const networkReader = opened.readable.getReader();
   const networkWriter = opened.writable.getWriter();
@@ -364,6 +370,9 @@ export async function openEncryptedHttpStreams(
       terminated = true;
       void releaseNative();
     },
+  }, options.maxBufferedBytes === undefined ? undefined : {
+    highWaterMark: options.maxBufferedBytes,
+    size: bytes => bytes.byteLength,
   });
   const fail = (error: Error) => {
     if (terminated || streamCancelled) return;
@@ -389,7 +398,12 @@ export async function openEncryptedHttpStreams(
       resolveHandshake();
     },
     onApplicationData(data) {
-      if (!terminated) controller.enqueue(data.slice());
+      if (terminated) return;
+      if (options.maxBufferedBytes !== undefined && data.byteLength > (controller.desiredSize ?? 0)) {
+        fail(new RangeError('TLS receive queue exceeded'));
+        return;
+      }
+      controller.enqueue(data.slice());
     },
     onTlsEnd(error) {
       if (error) fail(error);

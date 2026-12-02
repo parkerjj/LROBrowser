@@ -199,7 +199,7 @@ export default defineConfig(({ mode }) => {
       headers: REQUIRED_HEADERS,
     },
     test: {
-      include: ['test/**/*.test.ts'],
+      include: ['test/**/*.test.{ts,mjs}'],
       // Native-bundle AST fixtures are slow under CI parallel workers; allow 60s per test.
       testTimeout: 60000,
       // Public GitHub ubuntu-24.04 runners have 4 vCPUs / 16 GB RAM.

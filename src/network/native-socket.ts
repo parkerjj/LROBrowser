@@ -1,14 +1,18 @@
-import type { LegacyClientSocket } from './client-socket';
+import type { LegacyClientSocket, NetworkSocketState } from './client-socket';
+import { RESUME_LIMITS, type RelayProtocol } from './relay-resume-protocol.mjs';
 
 export type NativeNetEvent =
   | { type: 'open' }
+  | { type: 'state'; state: NetworkSocketState }
   | { type: 'failed'; message: string }
   | { type: 'data'; bytes: ArrayBuffer }
+  | { type: 'capacity'; frames: number; bytes: number }
   | { type: 'closed'; error?: string };
 
 export interface NativeSocketDependencies {
   invoke(cmd: string, args?: Record<string, unknown>): Promise<unknown>;
   createChannel(onMessage: (event: NativeNetEvent) => void): unknown;
+  subscribeRelay?(onMessage: (event: NativeNetEvent) => void): { onEvent: unknown; unsubscribe(): void };
   schedule?: (callback: () => void) => void;
   reportError?: (error: unknown) => void;
 }
@@ -17,12 +21,50 @@ interface NativeSocketTarget {
   kind: 'tcp' | 'tls' | 'relay';
   host: string;
   port: number;
+  relayProtocol?: RelayProtocol;
 }
 
 type TauriNetEvent = NativeNetEvent | ArrayBuffer | { type: 'closed'; error: null };
+type RelayChannelEvent = ArrayBuffer | { route: number; event: Exclude<TauriNetEvent, ArrayBuffer> };
 interface TauriCore {
   invoke: NativeSocketDependencies['invoke'];
-  Channel: new (onMessage: (event: TauriNetEvent) => void) => unknown;
+  Channel: new <T>(onMessage: (event: T) => void) => { toJSON(): string };
+}
+
+const relayChannels = new WeakMap<TauriCore, {
+  channel: string;
+  route: number;
+  listeners: Map<number, (event: NativeNetEvent) => void>;
+}>();
+
+function deliverNativeEvent(event: TauriNetEvent, onMessage: (event: NativeNetEvent) => void): void {
+  if (event instanceof ArrayBuffer) onMessage({ type: 'data', bytes: event });
+  else if (event.type === 'closed' && event.error === null) onMessage({ type: 'closed' });
+  else onMessage(event);
+}
+
+function subscribeToRelay(core: TauriCore, onMessage: (event: NativeNetEvent) => void) {
+  let state = relayChannels.get(core);
+  if (!state) {
+    const listeners = new Map<number, (event: NativeNetEvent) => void>();
+    const channel = new core.Channel((envelope: RelayChannelEvent) => {
+      if (envelope instanceof ArrayBuffer) {
+        if (envelope.byteLength <= 4) return;
+        const receive = listeners.get(new DataView(envelope).getUint32(0));
+        if (receive) deliverNativeEvent(envelope.slice(4), receive);
+      } else {
+        const receive = listeners.get(envelope.route);
+        if (receive) deliverNativeEvent(envelope.event, receive);
+      }
+    });
+    state = { channel: channel.toJSON(), route: 0, listeners };
+    relayChannels.set(core, state);
+  }
+  if (state.route === 0xffff_ffff) throw new Error('Native relay channel routes exhausted');
+  const route = ++state.route;
+  const { channel, listeners } = state;
+  listeners.set(route, onMessage);
+  return { onEvent: { channel, route }, unsubscribe: () => { listeners.delete(route); } };
 }
 
 function tauriDependencies(): NativeSocketDependencies {
@@ -32,11 +74,8 @@ function tauriDependencies(): NativeSocketDependencies {
   }
   return {
     invoke: (cmd, args) => core.invoke(cmd, args),
-    createChannel: onMessage => new core.Channel(event => {
-      if (event instanceof ArrayBuffer) onMessage({ type: 'data', bytes: event });
-      else if (event.type === 'closed' && event.error === null) onMessage({ type: 'closed' });
-      else onMessage(event);
-    }),
+    createChannel: onMessage => new core.Channel((event: TauriNetEvent) => deliverNativeEvent(event, onMessage)),
+    subscribeRelay: onMessage => subscribeToRelay(core, onMessage),
   };
 }
 
@@ -51,28 +90,62 @@ export class NativeSocket implements LegacyClientSocket {
   onComplete?: (success: boolean) => void;
   onMessage?: (buffer: ArrayBuffer) => void;
   onClose?: (error?: unknown) => void;
+  onState?: (state: NetworkSocketState) => void;
 
   private state: 'opening' | 'open' | 'closed' = 'opening';
+  private status: NetworkSocketState = { phase: 'connecting' };
   private id?: number;
   private failure?: Error;
   private pendingEvents: NativeNetEvent[] = [];
   private writeTail: Promise<void> = Promise.resolve();
   private cancelWrite?: (error: Error) => void;
+  private reservedWriteFrames = 0;
+  private reservedWriteBytes = 0;
+  private received = 0;
+  private credited = 0;
+  private creditPending = false;
+  private unsubscribeRelay?: () => void;
+  private readonly pageHide = () => this.close();
 
   constructor(private readonly target: NativeSocketTarget, private deps?: NativeSocketDependencies) {
+    if (target.kind === 'relay') globalThis.addEventListener?.('pagehide', this.pageHide);
     const schedule = deps?.schedule ?? (callback => globalThis.queueMicrotask(callback));
     schedule(() => { void this.initialize(); });
   }
 
   get openError(): Error | undefined { return this.failure; }
 
-  send(buffer: ArrayBuffer): void {
-    void this.sendAsync(buffer).catch(() => undefined);
+  canSend(bytes = 1, duringRecovery = false): boolean {
+    if (!this.connected || (!duringRecovery && this.status.phase !== 'connected')) return false;
+    if (this.status.protocol !== 'resume') return true;
+    return this.reservedWriteFrames < RESUME_LIMITS.pendingFrames
+      && bytes > 0 && bytes + 4 <= RESUME_LIMITS.pendingBytes - this.reservedWriteBytes;
   }
 
-  /** Resolve only after the native write is acknowledged. */
+  send(buffer: ArrayBuffer): boolean {
+    const pending = this.stageWrite(buffer);
+    if (!pending) return false;
+    void pending.catch(() => undefined);
+    return true;
+  }
+
+  /** Resolve after the native write or, for resume, acceptance into replay storage. */
   sendAsync(buffer: ArrayBuffer | Uint8Array): Promise<void> {
-    if (this.state !== 'open') return Promise.reject(this.failure ?? new Error('Native socket is not open'));
+    return this.stageWrite(buffer) ?? Promise.reject(this.failure ?? new Error('Native socket is not open'));
+  }
+
+  private stageWrite(buffer: ArrayBuffer | Uint8Array): Promise<void> | undefined {
+    if (this.state !== 'open') return;
+    if (this.status.protocol === 'resume') {
+      const size = buffer.byteLength + 4;
+      if (buffer.byteLength === 0 || this.reservedWriteFrames >= RESUME_LIMITS.pendingFrames || size > RESUME_LIMITS.pendingBytes - this.reservedWriteBytes) {
+        this.finish(new Error('Native relay write queue exceeded'));
+        return;
+      }
+      // Reservations cover both the JS queue and the unacknowledged native replay queue.
+      this.reservedWriteFrames++;
+      this.reservedWriteBytes += size;
+    }
     const bytes = new Uint8Array(buffer instanceof ArrayBuffer ? buffer.slice(0) : buffer);
     const pending = this.writeTail.then(() => this.write(bytes));
     this.writeTail = pending.catch(() => undefined);
@@ -90,9 +163,14 @@ export class NativeSocket implements LegacyClientSocket {
   private async initialize(): Promise<void> {
     // The legacy client installs its callbacks before this microtask runs.
     if (this.state !== 'opening') return;
+    this.notify(() => this.onState?.(this.status));
+    if (this.isFinished()) return;
     try {
       const deps = this.deps ??= tauriDependencies();
-      const onEvent = deps.createChannel(event => this.receive(event));
+      const receive = (event: NativeNetEvent) => this.receive(event);
+      const subscription = this.target.kind === 'relay' ? deps.subscribeRelay?.(receive) : undefined;
+      this.unsubscribeRelay = subscription?.unsubscribe;
+      const onEvent = subscription?.onEvent ?? deps.createChannel(receive);
       const id = await deps.invoke('net_open', { ...this.target, onEvent });
       if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 0) {
         throw new Error('Native socket returned an invalid connection ID');
@@ -124,13 +202,16 @@ export class NativeSocket implements LegacyClientSocket {
     }
     switch (event.type) {
       case 'open':
-        if (this.state !== 'opening') return;
-        this.state = 'open';
-        this.connected = true;
-        this.notify(() => this.onComplete?.(true));
+        if (this.state === 'opening') this.receiveState({ phase: 'connected' });
+        break;
+      case 'state':
+        this.receiveState(event.state);
         break;
       case 'data':
-        if (this.state === 'open') this.notify(() => this.onMessage?.(event.bytes));
+        if (this.state === 'open') this.receiveData(event.bytes);
+        break;
+      case 'capacity':
+        this.releaseCapacity(event.frames, event.bytes);
         break;
       case 'failed':
         this.finish(new Error(event.message), true);
@@ -139,6 +220,60 @@ export class NativeSocket implements LegacyClientSocket {
         this.finish(event.error === undefined ? undefined : new Error(event.error), true);
         break;
     }
+  }
+
+  private receiveState(status: NetworkSocketState): void {
+    if (this.state === 'opening' && status.phase !== 'connected') return;
+    this.status = status;
+    if (this.state === 'opening') {
+      this.state = 'open';
+      this.connected = true;
+      this.notify(() => this.onComplete?.(true));
+    }
+    if (!this.isFinished()) this.notify(() => this.onState?.(status));
+  }
+
+  private receiveData(bytes: ArrayBuffer): void {
+    if (this.status.protocol !== 'resume') {
+      this.notify(() => this.onMessage?.(bytes));
+      return;
+    }
+    try {
+      if (!this.onMessage) throw new Error('Native relay has no receive handler');
+      this.onMessage(bytes);
+    } catch (error) {
+      this.finish(socketError(error));
+      return;
+    }
+    if (this.isFinished()) return;
+    this.received++;
+    if (this.creditPending) return;
+    this.creditPending = true;
+    globalThis.queueMicrotask(() => { void this.creditData(); });
+  }
+
+  private async creditData(): Promise<void> {
+    try {
+      while (this.id !== undefined && !this.isFinished() && this.credited < this.received) {
+        const received = this.received;
+        await this.deps!.invoke('net_receive', { id: this.id, received });
+        this.credited = received;
+      }
+    } catch (error) {
+      this.finish(socketError(error));
+    } finally {
+      this.creditPending = false;
+    }
+  }
+
+  private releaseCapacity(frames: number, bytes: number): void {
+    if (!Number.isSafeInteger(frames) || frames < 1 || frames > this.reservedWriteFrames ||
+        !Number.isSafeInteger(bytes) || bytes < frames * 5 || bytes > this.reservedWriteBytes) {
+      this.finish(new Error('Invalid native relay write capacity'));
+      return;
+    }
+    this.reservedWriteFrames -= frames;
+    this.reservedWriteBytes -= bytes;
   }
 
   private async write(bytes: Uint8Array): Promise<void> {
@@ -161,7 +296,11 @@ export class NativeSocket implements LegacyClientSocket {
     if (this.isFinished()) return;
     const wasOpen = this.state === 'open';
     this.state = 'closed';
+    this.status = { ...this.status, phase: 'closed' };
     this.connected = false;
+    if (this.target.kind === 'relay') globalThis.removeEventListener?.('pagehide', this.pageHide);
+    this.unsubscribeRelay?.();
+    this.unsubscribeRelay = undefined;
     this.failure = error;
     this.pendingEvents = [];
     // A clean EOF can cross the reply to a successful write in IPC. Let
@@ -169,6 +308,7 @@ export class NativeSocket implements LegacyClientSocket {
     if (!fromPeer || error) this.cancelWrite?.(error ?? new Error('Native socket is closed'));
     if (fromPeer) this.id = undefined;
     else void this.closeNative();
+    this.notify(() => this.onState?.(this.status));
     if (wasOpen) {
       this.notify(() => this.onClose?.(error));
     } else {
@@ -200,10 +340,10 @@ export class NativeSocket implements LegacyClientSocket {
 
 export function createNativeSocketFactories(deps?: NativeSocketDependencies): {
   direct: (host: string, port: number) => LegacyClientSocket;
-  relay: (url: string) => LegacyClientSocket;
+  relay: (url: string, protocol?: RelayProtocol) => LegacyClientSocket;
 } {
   return {
     direct: (host, port) => new NativeSocket({ kind: 'tcp', host, port }, deps),
-    relay: url => new NativeSocket({ kind: 'relay', host: url, port: 0 }, deps),
+    relay: (url, relayProtocol = 'auto') => new NativeSocket({ kind: 'relay', host: url, port: 0, relayProtocol }, deps),
   };
 }

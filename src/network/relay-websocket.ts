@@ -1,58 +1,44 @@
 import type { makeTLSClient } from '@reclaimprotocol/tls';
-import type { LegacyClientSocket } from './client-socket';
-import { DirectTcpSocket } from './direct-tcp-socket';
 import { officialWebHeaders, openEncryptedHttpStreams } from '../resources/direct-http-resource';
+import { RELAY_RESUME_PROTOCOL, RESUME_LIMITS, type RelayProtocol } from './relay-resume-protocol.mjs';
+import {
+  RELAY_MAX_MESSAGE_BYTES, RELAY_WRITE_BUFFER_BYTES, RelaySessionSocket,
+  type RelayPhysical, type RelayPhysicalEvents, type RelayWireProtocol,
+} from './relay-session-socket';
 
-// 官方 WSS 中转只放行 Origin 为官网、UA 为浏览器的握手；IWA 里原生 WebSocket 的 Origin
-// 固定是 isolated-app://，因此在 Direct TCP + 校验证书的 TLS 上自行完成 WebSocket 握手与分帧。
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const DEFAULT_OPEN_TIMEOUT_MS = 8_000;
 const MAX_HANDSHAKE_BYTES = 16 * 1024;
-const MAX_MESSAGE_BYTES = 16 * 1024 * 1024;
-const OPCODE_CONTINUATION = 0x0;
-const OPCODE_BINARY = 0x2;
-const OPCODE_CLOSE = 0x8;
-const OPCODE_PING = 0x9;
-const OPCODE_PONG = 0xa;
+const MAX_QUEUE_FRAMES = 2 * RESUME_LIMITS.pendingFrames;
 
 export interface RelaySocketOptions {
   TCPSocket?: DirectTcpConstructor;
   userAgent?: string;
   openTimeoutMs?: number;
+  relayProtocol?: RelayProtocol;
   /** Test seam; production uses the bundled browser WebCrypto TLS client. */
   tlsClientFactory?: typeof makeTLSClient;
 }
 
-type Streams = { readable: ReadableStream<Uint8Array>; writable: WritableStream<Uint8Array> };
 type Reader = ReadableStreamDefaultReader<Uint8Array>;
 type Writer = WritableStreamDefaultWriter<Uint8Array>;
 
-function parseRelayUrl(value: string): URL {
-  const url = new URL(value);
-  if (url.protocol !== 'wss:' || !(url.hostname === 'lastro.cn' || url.hostname.endsWith('.lastro.cn'))
-    || url.username || url.password || url.search || url.hash) {
-    throw new Error('中转连接必须使用官方 WSS');
-  }
-  return url;
+class RelayWireError extends Error {
+  constructor(readonly code = 1002) { super('Invalid relay WebSocket input'); }
 }
 
-function concat(left: Uint8Array, right: Uint8Array): Uint8Array {
-  if (!left.byteLength) return right;
-  const bytes = new Uint8Array(left.byteLength + right.byteLength);
-  bytes.set(left);
-  bytes.set(right, left.byteLength);
+function join(parts: readonly Uint8Array[], length: number): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(length);
+  let offset = 0;
+  for (const part of parts) {
+    bytes.set(part, offset);
+    offset += part.byteLength;
+  }
   return bytes;
 }
 
 function base64(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes));
-}
-
-function waitFor<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(message)), timeoutMs);
-    promise.then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
-  });
 }
 
 /** Client frames are always masked (RFC 6455 5.3). */
@@ -67,175 +53,266 @@ export function encodeFrame(opcode: number, payload: Uint8Array): Uint8Array {
   else if (extended === 8) view.setBigUint64(2, BigInt(length));
   const maskOffset = 2 + extended;
   const mask = crypto.getRandomValues(frame.subarray(maskOffset, maskOffset + 4));
-  for (let index = 0; index < length; index += 1) frame[maskOffset + 4 + index] = payload[index]! ^ mask[index & 3]!;
+  for (let index = 0; index < length; index++) frame[maskOffset + 4 + index] = payload[index]! ^ mask[index & 3]!;
   return frame;
 }
 
-function decodeFrame(buffer: Uint8Array): { fin: boolean; opcode: number; payload: Uint8Array; size: number } | null {
-  if (buffer.byteLength < 2) return null;
-  if (buffer[0]! & 0x70) throw new Error('中转帧使用了未协商的扩展位');
-  if (buffer[1]! & 0x80) throw new Error('中转发送了带掩码的帧');
-  const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
-  let length = buffer[1]! & 0x7f;
-  let offset = 2;
-  if (length === 126) {
-    if (buffer.byteLength < 4) return null;
-    length = view.getUint16(2);
-    offset = 4;
-  } else if (length === 127) {
-    if (buffer.byteLength < 10) return null;
-    const size = view.getBigUint64(2);
-    if (size > BigInt(MAX_MESSAGE_BYTES)) throw new Error('中转帧过大');
-    length = Number(size);
-    offset = 10;
-  }
-  if (length > MAX_MESSAGE_BYTES) throw new Error('中转帧过大');
-  if (buffer.byteLength < offset + length) return null;
-  return { fin: (buffer[0]! & 0x80) !== 0, opcode: buffer[0]! & 0x0f, payload: buffer.subarray(offset, offset + length), size: offset + length };
+function utf8(payload: Uint8Array): string {
+  try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(payload); }
+  catch { throw new RelayWireError(1007); }
 }
 
-async function upgrade(reader: Reader, writer: Writer, url: URL, userAgent: string | undefined): Promise<Uint8Array> {
+class FrameReader {
+  constructor(private readonly reader: Reader, private buffered: Uint8Array) {}
+
+  private async bytes(count: number): Promise<Uint8Array<ArrayBuffer>> {
+    const bytes = new Uint8Array(count);
+    let offset = 0;
+    while (offset < count) {
+      if (!this.buffered.byteLength) {
+        const chunk = await this.reader.read();
+        if (chunk.done) throw new Error('Relay ended');
+        this.buffered = chunk.value;
+      }
+      const size = Math.min(count - offset, this.buffered.byteLength);
+      bytes.set(this.buffered.subarray(0, size), offset);
+      this.buffered = this.buffered.subarray(size);
+      offset += size;
+    }
+    return bytes;
+  }
+
+  async frame() {
+    const header = await this.bytes(2);
+    const first = header[0]!, second = header[1]!;
+    const opcode = first & 0x0f;
+    const fin = (first & 0x80) !== 0;
+    let length = second & 0x7f;
+    if ((first & 0x70) || (second & 0x80) || ![0, 1, 2, 8, 9, 10].includes(opcode)
+      || (opcode >= 8 && (!fin || length > 125))) throw new RelayWireError();
+    if (length === 126) {
+      length = new DataView((await this.bytes(2)).buffer).getUint16(0);
+      if (length < 126) throw new RelayWireError();
+    } else if (length === 127) {
+      const size = new DataView((await this.bytes(8)).buffer).getBigUint64(0);
+      if (size <= 0xffffn || (size >> 63n)) throw new RelayWireError();
+      if (size > BigInt(RELAY_MAX_MESSAGE_BYTES)) throw new RelayWireError(1009);
+      length = Number(size);
+    }
+    return { opcode, fin, payload: await this.bytes(length) };
+  }
+}
+
+async function upgrade(reader: Reader, writer: Writer, url: URL, protocol: RelayWireProtocol, userAgent?: string) {
   const key = base64(crypto.getRandomValues(new Uint8Array(16)));
-  await writer.write(new TextEncoder().encode([
-    `GET ${url.pathname} HTTP/1.1`,
-    `Host: ${url.host}`,
+  const headers = [
+    'GET ' + url.pathname + ' HTTP/1.1',
+    'Host: ' + url.host,
     'Upgrade: websocket',
     'Connection: Upgrade',
-    `Sec-WebSocket-Key: ${key}`,
+    'Sec-WebSocket-Key: ' + key,
     'Sec-WebSocket-Version: 13',
     ...officialWebHeaders(userAgent),
-    '',
-    '',
-  ].join('\r\n')));
-  let buffered: Uint8Array = new Uint8Array(0);
-  let end: number;
-  while ((end = new TextDecoder('latin1').decode(buffered).indexOf('\r\n\r\n')) < 0) {
-    if (buffered.byteLength > MAX_HANDSHAKE_BYTES) throw new Error('中转握手响应过大');
-    const result = await reader.read();
-    if (result.done) throw new Error('中转在握手完成前关闭');
-    buffered = concat(buffered, result.value);
+  ];
+  if (protocol === 'resume') headers.push('Sec-WebSocket-Protocol: ' + RELAY_RESUME_PROTOCOL);
+  await writer.write(new TextEncoder().encode(headers.join('\r\n') + '\r\n\r\n'));
+  let bytes: Uint8Array = new Uint8Array(0);
+  const decoder = new TextDecoder('latin1');
+  let end = -1;
+  while (end < 0) {
+    const next = await reader.read();
+    if (next.done) throw new Error('Relay ended during upgrade');
+    if (next.value.byteLength > RELAY_MAX_MESSAGE_BYTES + MAX_HANDSHAKE_BYTES - bytes.byteLength) throw new RelayWireError(4001);
+    bytes = join([bytes, next.value], bytes.byteLength + next.value.byteLength);
+    end = decoder.decode(bytes.subarray(0, MAX_HANDSHAKE_BYTES)).indexOf('\r\n\r\n');
+    if (end < 0 && bytes.byteLength >= MAX_HANDSHAKE_BYTES) throw new RelayWireError(4001);
   }
-  const [statusLine = '', ...lines] = new TextDecoder('latin1').decode(buffered.subarray(0, end)).split('\r\n');
-  if (!/^HTTP\/1\.1 101\b/.test(statusLine)) throw new Error(`中转拒绝握手：${statusLine.slice(0, 80)}`);
-  const accept = lines.find(line => /^sec-websocket-accept\s*:/i.test(line))?.replace(/^[^:]*:/, '').trim();
+  const [status = '', ...lines] = decoder.decode(bytes.subarray(0, end)).split('\r\n');
+  if (!/^HTTP\/1\.1 101(?: |$)/.test(status)) throw new RelayWireError(4001);
+  const fields = new Headers();
+  for (const line of lines) {
+    const header = /^([!#$%&'*+.^_\x60a-z|~0-9-]+):([\t\x20-\x7e]*)$/i.exec(line);
+    if (!header) throw new RelayWireError(4001);
+    fields.append(header[1]!, header[2]!);
+  }
   const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(key + WS_GUID));
-  if (accept !== base64(new Uint8Array(digest))) throw new Error('中转握手校验失败');
-  return buffered.slice(end + 4);
+  const connection = fields.get('connection')?.toLowerCase().split(',').map(value => value.trim());
+  if (fields.get('sec-websocket-accept') !== base64(new Uint8Array(digest))
+    || fields.get('upgrade')?.toLowerCase() !== 'websocket' || !connection?.includes('upgrade')
+    || fields.has('sec-websocket-extensions')) throw new RelayWireError(4001);
+  const selection = fields.get('sec-websocket-protocol');
+  let selected: RelayWireProtocol = 'legacy';
+  if (selection !== null) {
+    if (protocol !== 'resume' || selection !== RELAY_RESUME_PROTOCOL) throw new RelayWireError(4001);
+    selected = 'resume';
+  }
+  return { selected, reader: new FrameReader(reader, bytes.subarray(end + 4)) };
 }
 
-/** Expose binary message payloads as a byte stream, like a raw TCP socket. */
-function messageStreams(reader: Reader, writer: Writer, initial: Uint8Array, shutdown: () => void): Streams {
-  let buffered = initial;
-  let fragments: Uint8Array[] = [];
-  let fragmented = false;
-  let finished = false;
-  const finish = () => {
-    finished = true;
-    shutdown();
-  };
-  const readable = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      try {
-        while (!finished) {
-          const frame = decodeFrame(buffered);
-          if (!frame) {
-            const result = await reader.read();
-            if (finished) return;
-            if (result.done) { finish(); controller.close(); return; }
-            buffered = concat(buffered, result.value);
-            continue;
-          }
-          buffered = buffered.subarray(frame.size);
-          if (frame.opcode === OPCODE_PING) {
-            void writer.write(encodeFrame(OPCODE_PONG, frame.payload)).catch(() => undefined);
-            continue;
-          }
-          if (frame.opcode === OPCODE_PONG) continue;
-          if (frame.opcode === OPCODE_CLOSE) { finish(); controller.close(); return; }
-          if (frame.opcode !== OPCODE_BINARY && frame.opcode !== OPCODE_CONTINUATION) {
-            throw new Error(`中转发送了不支持的帧类型 ${frame.opcode}`);
-          }
-          if ((frame.opcode === OPCODE_CONTINUATION) !== fragmented) throw new Error('中转帧分片顺序无效');
-          if (!frame.fin) {
-            fragments.push(frame.payload);
-            fragmented = true;
-            if (fragments.reduce((total, part) => total + part.byteLength, 0) > MAX_MESSAGE_BYTES) throw new Error('中转消息过大');
-            continue;
-          }
-          const message = fragmented ? [...fragments, frame.payload].reduce(concat, new Uint8Array(0)) : frame.payload;
-          fragments = [];
-          fragmented = false;
-          if (message.byteLength) { controller.enqueue(message); return; }
-        }
-      } catch (error) {
-        if (finished) return;
-        finish();
-        controller.error(error);
-      }
-    },
-    cancel: finish,
-  });
-  const writable = new WritableStream<Uint8Array>({
-    async write(chunk) {
-      if (!finished) await writer.write(encodeFrame(OPCODE_BINARY, chunk));
-    },
-    close: finish,
-    abort: finish,
-  });
-  return { readable, writable };
+function closeStatus(payload: Uint8Array): number {
+  if (payload.byteLength === 0) return 1005;
+  if (payload.byteLength < 2) throw new RelayWireError();
+  const code = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getUint16(0);
+  if (!(code >= 3000 && code <= 4999) && !(code >= 1000 && code <= 1014 && ![1004, 1005, 1006].includes(code))) {
+    throw new RelayWireError();
+  }
+  utf8(payload.subarray(2));
+  return code;
 }
 
-/** A DirectTcpConnection whose byte streams carry WebSocket binary messages over the official relay. */
-class RelayWebSocketConnection implements DirectTcpConnection {
-  readonly opened: Promise<Streams>;
-  readonly closed: Promise<void>;
+class IwaRelayPhysical implements RelayPhysical {
   private readonly native: DirectTcpConnection;
-  private shutdown?: () => void;
+  private readonly abort = new AbortController();
+  private reader?: Reader;
+  private writer?: Writer;
+  private opened = false;
+  private closed = false;
+  private timer?: ReturnType<typeof setTimeout>;
+  private queuedBytes = 0;
+  private queuedFrames = 0;
+  private writeTail = Promise.resolve();
 
-  constructor(url: URL, options: RelaySocketOptions) {
-    const constructorForSocket = options.TCPSocket ?? globalThis.TCPSocket;
-    if (!constructorForSocket) throw new Error('Direct TCP 不受当前环境支持');
-    this.native = new constructorForSocket(url.hostname, Number(url.port || 443), { noDelay: true, keepAliveDelay: 60_000 });
-    this.closed = this.native.closed;
-    this.opened = this.open(url, options);
-  }
-
-  async close(): Promise<void> {
-    this.shutdown?.();
-    await this.native.close().catch(() => undefined);
-  }
-
-  private async open(url: URL, options: RelaySocketOptions): Promise<Streams> {
-    const timeoutMs = Math.max(1, options.openTimeoutMs ?? DEFAULT_OPEN_TIMEOUT_MS);
-    const connection = await this.native.opened;
-    // Login packets carry the account password: always authenticate the relay certificate.
-    const tls = await openEncryptedHttpStreams(this.native, connection, url.hostname, {
-      timeoutMs,
-      tlsClientFactory: options.tlsClientFactory,
-      verifyServerCertificate: true,
-    });
-    const reader = tls.readable.getReader();
-    const writer = tls.writable.getWriter();
-    let released = false;
-    const shutdown = () => {
-      if (released) return;
-      released = true;
-      void reader.cancel().catch(() => undefined);
-      void writer.abort().catch(() => undefined);
+  constructor(url: URL, options: RelaySocketOptions, protocol: RelayWireProtocol, private readonly events: RelayPhysicalEvents) {
+    const Socket = options.TCPSocket ?? globalThis.TCPSocket;
+    if (!Socket) throw new Error('Direct TCP 不受当前环境支持');
+    this.native = new Socket(url.hostname, Number(url.port || 443), { noDelay: true, keepAliveDelay: 60_000 });
+    const onSocketEnd = () => {
+      // After upgrade, the TLS reader drains already-buffered frames before EOF.
+      if (!this.opened) this.stop(1006);
     };
-    this.shutdown = shutdown;
+    void this.native.closed.then(onSocketEnd, onSocketEnd);
+    const timeout = Math.max(1, options.openTimeoutMs ?? DEFAULT_OPEN_TIMEOUT_MS);
+    this.timer = setTimeout(() => this.stop(1006), timeout);
+    void this.start(url, options, protocol, timeout);
+  }
+
+  canSend(bytes: number): boolean {
+    return this.opened && !this.closed && this.queuedFrames < MAX_QUEUE_FRAMES
+      && bytes + 14 <= RELAY_WRITE_BUFFER_BYTES - this.queuedBytes;
+  }
+
+  send(data: Uint8Array | string): boolean {
+    const text = typeof data === 'string';
+    return this.writeFrame(text ? 1 : 2, text ? new TextEncoder().encode(data) : data);
+  }
+
+  close(code: number): void {
+    this.stop(code, false, undefined, true);
+  }
+
+  private writeFrame(opcode: number, payload: Uint8Array): boolean {
+    if (!this.canSend(payload.byteLength)) return false;
+    const frame = encodeFrame(opcode, payload);
+    this.queuedBytes += frame.byteLength;
+    this.queuedFrames++;
+    this.writeTail = this.writeTail.then(async () => {
+      if (!this.closed) await this.writer?.write(frame);
+    }).catch(() => this.stop(1006)).finally(() => {
+      this.queuedBytes -= frame.byteLength;
+      this.queuedFrames--;
+    });
+    return true;
+  }
+
+  private async start(url: URL, options: RelaySocketOptions, protocol: RelayWireProtocol, timeoutMs: number): Promise<void> {
     try {
-      const initial = await waitFor(upgrade(reader, writer, url, options.userAgent), timeoutMs, '中转握手超时');
-      return messageStreams(reader, writer, initial, shutdown);
+      const tcp = await this.native.opened;
+      if (this.closed) {
+        void tcp.readable.cancel().catch(() => undefined);
+        void tcp.writable.abort().catch(() => undefined);
+        this.release();
+        return;
+      }
+      const tls = await openEncryptedHttpStreams(this.native, tcp, url.hostname, {
+        timeoutMs,
+        signal: this.abort.signal,
+        tlsClientFactory: options.tlsClientFactory,
+        verifyServerCertificate: true,
+        maxBufferedBytes: RELAY_MAX_MESSAGE_BYTES,
+      });
+      this.reader = tls.readable.getReader();
+      this.writer = tls.writable.getWriter();
+      if (this.closed) { this.release(); return; }
+      const upgraded = await upgrade(this.reader, this.writer, url, protocol, options.userAgent);
+      if (this.closed) return;
+      clearTimeout(this.timer);
+      this.opened = true;
+      this.events.open(upgraded.selected);
+      await this.read(upgraded.reader);
     } catch (error) {
-      shutdown();
-      throw error;
+      this.stop(error instanceof RelayWireError ? error.code : 1006, error instanceof RelayWireError);
     }
   }
+
+  private async read(reader: FrameReader): Promise<void> {
+    const fragments: Uint8Array[] = [];
+    let fragmentedOpcode = 0;
+    let length = 0;
+    while (!this.closed) {
+      const { opcode, fin, payload } = await reader.frame();
+      if (this.closed) return;
+      if (opcode === 8) {
+        this.stop(closeStatus(payload), false, payload);
+        return;
+      }
+      if (opcode === 9) {
+        this.events.activity?.();
+        if (!this.writeFrame(10, payload)) this.stop(1006);
+        continue;
+      }
+      if (opcode === 10) {
+        this.events.activity?.();
+        continue;
+      }
+      if ((opcode === 0) !== (fragmentedOpcode !== 0)) throw new RelayWireError();
+      const messageOpcode = opcode || fragmentedOpcode;
+      length += payload.byteLength;
+      if (length > RELAY_MAX_MESSAGE_BYTES || fragments.length >= RESUME_LIMITS.pendingFrames) throw new RelayWireError(1009);
+      if (!fin) {
+        fragmentedOpcode = messageOpcode;
+        fragments.push(payload);
+        continue;
+      }
+      const message = fragments.length ? join([...fragments, payload], length) : payload;
+      fragments.length = 0;
+      fragmentedOpcode = length = 0;
+      this.events.message(messageOpcode === 1 ? utf8(message) : message);
+    }
+  }
+
+  private stop(code: number, terminal = false, response?: Uint8Array, local = false): void {
+    if (this.closed) return;
+    this.closed = true;
+    clearTimeout(this.timer);
+    this.abort.abort();
+    const writer = this.writer;
+    // A close bypasses the stale application queue and waits briefly for the current write.
+    if (this.opened && writer && code !== 1006) {
+      const payload = response ?? Uint8Array.of(code >> 8, code & 0xff);
+      const closeTimer = setTimeout(() => this.release(), 500);
+      void writer.write(encodeFrame(8, payload)).catch(() => undefined).finally(() => {
+        clearTimeout(closeTimer);
+        this.release();
+      });
+    } else this.release();
+    if (!local) this.events.close(code, terminal);
+  }
+
+  private release(): void {
+    const reader = this.reader;
+    const writer = this.writer;
+    this.reader = this.writer = undefined;
+    void reader?.cancel().catch(() => undefined);
+    void writer?.abort().catch(() => undefined);
+    void this.native.close().catch(() => undefined);
+  }
 }
 
-export function createRelaySocket(url: string, options: RelaySocketOptions = {}): LegacyClientSocket {
-  const endpoint = parseRelayUrl(url);
-  const Connection = RelayWebSocketConnection.bind(null, endpoint, options);
-  return new DirectTcpSocket(endpoint.hostname, Number(endpoint.port || 443), { TCPSocket: Connection });
+export function createRelaySocket(value: string, options: RelaySocketOptions = {}): RelaySessionSocket {
+  const url = new URL(value);
+  if (url.protocol !== 'wss:' || !(url.hostname === 'lastro.cn' || url.hostname.endsWith('.lastro.cn'))
+    || url.port || url.username || url.password || url.search || url.hash) {
+    throw new Error('中转连接必须使用官方 WSS');
+  }
+  return new RelaySessionSocket((protocol, events) => new IwaRelayPhysical(url, options, protocol, events), options.relayProtocol);
 }
