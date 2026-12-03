@@ -237,16 +237,13 @@ function parseResponse(bytes: Uint8Array, maxHeaderBytes: number, maxBodyBytes: 
   };
 }
 
-const nativeCloseTasks = new WeakMap<DirectTcpConnection, Promise<void>>();
+const nativeCloseTasks = new WeakMap<DirectTcpConnection, Promise<boolean>>();
 
 /** Cancelling both sides of a TLS stream must not close one Direct Socket repeatedly. */
-function closeNative(native: DirectTcpConnection): Promise<void> {
+function closeNative(native: DirectTcpConnection): Promise<boolean> {
   const existing = nativeCloseTasks.get(native);
   if (existing) return existing;
-  const closing = Promise.resolve().then(() => native.close()).then(
-    () => undefined,
-    () => undefined, // best effort; error is already surfaced through the fetch path
-  );
+  const closing = Promise.resolve().then(() => native.close()).then(() => true, () => false);
   nativeCloseTasks.set(native, closing);
   return closing;
 }
@@ -329,6 +326,7 @@ const SILENT_TLS_LOGGER = {
 };
 
 type OpenedDirectSocket = { readable: ReadableStream<Uint8Array>; writable: WritableStream<Uint8Array> };
+type EncryptedDirectStreams = OpenedDirectSocket & { release?(): Promise<boolean> };
 
 export async function openEncryptedHttpStreams(
   native: DirectTcpConnection,
@@ -341,25 +339,31 @@ export async function openEncryptedHttpStreams(
     verifyServerCertificate?: boolean;
     maxBufferedBytes?: number;
   },
-): Promise<OpenedDirectSocket> {
+): Promise<EncryptedDirectStreams> {
   const networkReader = opened.readable.getReader();
   const networkWriter = opened.writable.getWriter();
   let controller!: ReadableStreamDefaultController<Uint8Array>;
   let terminated = false;
   let streamCancelled = false;
   let handshakeFinished = false;
+  let nativeRelease: Promise<boolean> | undefined;
   let resolveHandshake!: () => void;
   let rejectHandshake!: (reason: Error) => void;
   const handshake = new Promise<void>((resolve, reject) => {
     resolveHandshake = resolve;
     rejectHandshake = reject;
   });
-  // TCPSocket.close() rejects while its streams are locked by the TLS loop;
-  // cancelling the native reader and aborting the writer releases the socket.
-  const releaseNative = () => {
+  // TCPSocket.close() requires unlocked streams. An abort can wait for an
+  // in-flight write, so release the locks as soon as cancellation starts.
+  const releaseNative = (): Promise<boolean> => {
+    if (nativeRelease) return nativeRelease;
+    terminated = true;
     void networkReader.cancel().catch(() => undefined);
     void networkWriter.abort().catch(() => undefined);
-    return closeNative(native);
+    networkReader.releaseLock();
+    networkWriter.releaseLock();
+    nativeRelease = closeNative(native);
+    return nativeRelease;
   };
   // A closed/cancelled plaintext stream also closes the underlying native
   // socket. readResponse's existing finally block handles all other cleanup.
@@ -420,6 +424,7 @@ export async function openEncryptedHttpStreams(
     try {
       while (!terminated) {
         const result = await networkReader.read();
+        if (terminated) break;
         if (result.done) {
           if (!handshakeFinished) fail(new Error('TLS socket closed before handshake'));
           else if (!terminated && !streamCancelled) { terminated = true; controller.close(); }
@@ -435,16 +440,16 @@ export async function openEncryptedHttpStreams(
     }
   })();
   try {
-    await waitFor(client.startHandshake().then(() => handshake), options.timeoutMs, options.signal, 'open');
+    await waitFor(Promise.all([handshake, client.startHandshake()]), options.timeoutMs, options.signal, 'open');
   } catch (error) {
-    await releaseNative();
+    void releaseNative();
     throw error;
   }
   const writable = new WritableStream<Uint8Array>({
     async write(bytes) { await client.write(bytes); },
     abort() { void releaseNative(); },
   });
-  return { readable, writable };
+  return { readable, writable, release: releaseNative };
 }
 
 /** A reused connection that died before returning any byte: the request is safe to replay. */
@@ -668,20 +673,18 @@ export function createDirectHttpFetch(options: DirectHttpOptions = {}): typeof g
   const openPooled = async (signal: AbortSignal | undefined): Promise<PooledConnection> => {
     const native = new constructorForSocket!('game.lastro.cn', 443, { noDelay: true, keepAliveDelay: 60_000 });
     void native.closed.catch(() => undefined);
-    try {
-      const connection = await waitFor(native.opened, openTimeoutMs, signal, 'open');
-      // Keep TLS bundled in the IWA worker, never load code from a remote URL.
-      const encrypted = await openEncryptedHttpStreams(native, connection, 'game.lastro.cn', {
-        tlsClientFactory: options.tlsClientFactory,
-        timeoutMs: openTimeoutMs,
-        verifyServerCertificate: false,
-        signal,
-      });
-      return { native, reader: encrypted.readable.getReader(), writer: encrypted.writable.getWriter(), served: 0 };
-    } catch (error) {
+    const connection = await waitFor(native.opened, openTimeoutMs, signal, 'open').catch(async error => {
       await closeNative(native);
       throw error;
-    }
+    });
+    // Keep TLS bundled in the IWA worker, never load code from a remote URL.
+    const encrypted = await openEncryptedHttpStreams(native, connection, 'game.lastro.cn', {
+      tlsClientFactory: options.tlsClientFactory,
+      timeoutMs: openTimeoutMs,
+      verifyServerCertificate: false,
+      signal,
+    });
+    return { native, reader: encrypted.readable.getReader(), writer: encrypted.writable.getWriter(), served: 0 };
   };
   const pool = new ConnectionPool(maxConnections, idleTimeoutMs, openPooled);
   const fetchPooled = async (pathname: string, signal: AbortSignal | undefined, onProgress?: () => void): Promise<DirectHttpResponseParts> => {

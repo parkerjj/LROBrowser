@@ -14,7 +14,7 @@ class WebSocketPeer {
   closedCode?: number;
   onopen?: () => void;
   onmessage?: (event: { data: string | ArrayBuffer }) => void;
-  onclose?: (event: { code: number }) => void;
+  onclose?: (event: { code: number; wasClean: boolean }) => void;
   sent: (string | Uint8Array)[] = [];
   send = vi.fn((message: string | Uint8Array) => { this.sent.push(message); });
   close = vi.fn((code: number) => { this.closedCode = code; this.readyState = 3; });
@@ -26,9 +26,9 @@ class WebSocketPeer {
     this.onopen?.();
   }
   receive(data: string | ArrayBuffer) { this.onmessage?.({ data }); }
-  drop(code = 1006) {
+  drop(code = 1006, wasClean = code !== 1006) {
     this.readyState = 3;
-    this.onclose?.({ code });
+    this.onclose?.({ code, wasClean });
   }
   control(index = 0): Greeting { return JSON.parse(String(this.sent[index])); }
 }
@@ -108,6 +108,51 @@ afterEach(() => {
 });
 
 describe('browser relay production transport', () => {
+  it('waits for the peer to close a resumable connection after sending a normal close', async () => {
+    const { socket, first } = await harness('resume');
+    new MockRelay().attach(first);
+    first.close.mockImplementationOnce(() => { first.readyState = 2; });
+
+    const finished = vi.fn();
+    const closing = Promise.resolve(socket.close()).then(finished);
+    await Promise.resolve();
+    expect(first.close).toHaveBeenCalledExactlyOnceWith(1000);
+    expect(finished).not.toHaveBeenCalled();
+
+    first.drop(1000);
+    await closing;
+    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it('reports an unconfirmed shutdown if the browser relay never answers the close', async () => {
+    const { socket, first } = await harness('resume');
+    new MockRelay().attach(first);
+    first.close.mockImplementationOnce(() => { first.readyState = 2; });
+
+    const finished = vi.fn();
+    const closing = Promise.resolve(socket.close()).then(finished);
+    await vi.runAllTimersAsync();
+    await closing;
+    expect(finished).toHaveBeenCalledExactlyOnceWith(false);
+    expect(first.onclose).toBeNull();
+  });
+
+  it('reports an unconfirmed shutdown if the physical connection was lost before local close', async () => {
+    const { socket, first } = await harness('resume');
+    new MockRelay().attach(first);
+    first.drop(1006);
+
+    expect(await socket.close()).toBe(false);
+  });
+
+  it('requires a clean browser close event before confirming an already-finished session', async () => {
+    const { socket, first } = await harness('resume');
+    new MockRelay().attach(first);
+    first.drop(1000, false);
+
+    expect(await socket.close()).toBe(false);
+  });
+
   it('offers resume by default and waits for an application Ready', async () => {
     const { socket, complete, first } = await harness();
     const server = new MockRelay();
@@ -243,7 +288,7 @@ describe('browser relay production transport', () => {
     server.acceptClientFrame(final.sent[1]);
 
     lateMessage?.({ data: frame(2, 0xff) });
-    lateClose?.({ code: 4001 });
+    lateClose?.({ code: 4001, wasClean: false });
     server.replay(final, 0);
     server.sendServerFrame(final, 3, 4);
     await Promise.resolve();

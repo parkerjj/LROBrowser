@@ -252,6 +252,40 @@ describe('resumable character transport', () => {
 });
 
 describe('resumable map transport at the game packet boundary', () => {
+  it.each([
+    { acknowledgements: accepted, cancelled: false, confirmed: true, scenario: 'one acknowledgement' },
+    { acknowledgements: new Uint8Array([...accepted, ...accepted]), cancelled: false, confirmed: true, scenario: 'duplicate acknowledgement' },
+    { acknowledgements: accepted, cancelled: true, confirmed: true, scenario: 'cancelled switch' },
+    { acknowledgements: accepted, cancelled: false, confirmed: false, scenario: 'unconfirmed shutdown' },
+  ])('requires confirmed map shutdown before character login ($scenario)', async ({ acknowledgements, cancelled, confirmed }) => {
+    const h = fixture();
+    const shutdown = deferred<boolean>();
+    const socket: LegacyClientSocket = { connected: false, close: vi.fn(() => shutdown.promise), send: vi.fn() };
+    const returnToLogin = vi.fn();
+    const notice = h.context.UIManager.showMessageBox = vi.fn();
+    h.context.onExitSuccess = returnToLogin;
+    h.context._socketFactory = () => socket;
+    h.context.connect('fixture.invalid', 1, vi.fn(), true);
+    socket.connected = true;
+    socket.onComplete?.(true);
+    socket.onState?.({ phase: 'connected', protocol: 'resume' });
+
+    h.context.onRestartRequest();
+    socket.onMessage?.(acknowledgements.slice().buffer);
+    await microtasks();
+    expect(h.context._socket).toBeNull();
+    expect(h.charInit).not.toHaveBeenCalled();
+
+    if (cancelled) h.context.close();
+    shutdown.resolve(confirmed);
+    await microtasks();
+    expect(h.charInit).toHaveBeenCalledTimes(!cancelled && confirmed ? 1 : 0);
+    if (!confirmed) {
+      expect(notice).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('请稍后重新登录'), 'ok', returnToLogin, true);
+    } else expect(notice).not.toHaveBeenCalled();
+    expect(h.messages).toEqual([]);
+  });
+
   it('sends a replayed map challenge reply through the ordered recovery queue', () => {
     const h = fixture();
     const send = vi.fn(() => true);

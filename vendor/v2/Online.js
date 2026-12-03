@@ -166721,6 +166721,7 @@ function clearReceiveState(socket) {
  * @param {boolean} is zone server ?
  */
 function connect(host, port, callback, isZone) {
+  connect.afterClose = null;
   const pending = connect.pendingSocket;
   connect.pendingSocket = null;
   pending?.close();
@@ -167269,6 +167270,8 @@ function receive(buf) {
         length,
       );
     }
+    // A packet handler may close this socket during a server handoff.
+    if (state?.closed) return;
     if (length) fp.seek(offset, SEEK_SET);
     processedPackets++;
     if (
@@ -167368,19 +167371,21 @@ function cancelExpectedZoneClose() {
  * Close connection with server
  * Is this needed ?
  */
-function close() {
-  if (typeof connect !== "undefined" && connect.pendingSocket) {
+function close(afterClose) {
+  if (typeof connect !== "undefined") {
     const pending = connect.pendingSocket;
     connect.pendingSocket = null;
-    pending.close();
+    connect.afterClose = null;
+    pending?.close();
   }
   let idx;
+  let closed;
   if (_socket) {
     const s = _socket;
     _socket = null;
     globalThis.LastROReportRelayState?.();
     clearReceiveState(s);
-    s.close();
+    closed = s.close();
     if (s.isZone) {
       PacketCrypt_default.reset();
       _zoneCloseExpectedUntil = 0;
@@ -167389,6 +167394,14 @@ function close() {
     idx = _sockets.indexOf(s);
     if (idx !== -1) _sockets.splice(idx, 1);
   }
+  if (typeof afterClose !== "function") return;
+  const finish = (confirmed) => {
+    if (connect.afterClose !== finish) return;
+    connect.afterClose = null;
+    afterClose(confirmed);
+  };
+  connect.afterClose = finish;
+  void Promise.resolve(closed).then(finish, () => finish(false));
 }
 /**
  * Define a ping
@@ -316960,7 +316973,11 @@ function onConfigUpdate(type, val) {
 /**
  * Go back from map-server to char-server
  */
-function onRestart() {
+function onRestart(relayClosed) {
+  if (relayClosed === false) {
+    UIManager.showMessageBox("地图中转未确认关闭，请稍后重新登录。", "ok", onExitSuccess, true);
+    return;
+  }
   __vitePreload(
     () =>
       Promise.resolve()
