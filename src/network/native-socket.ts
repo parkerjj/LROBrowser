@@ -106,6 +106,7 @@ export class NativeSocket implements LegacyClientSocket {
   private creditPending = false;
   private unsubscribeRelay?: () => void;
   private readonly pageHide = () => this.close();
+  private closing?: Promise<boolean>;
 
   constructor(private readonly target: NativeSocketTarget, private deps?: NativeSocketDependencies) {
     if (target.kind === 'relay') globalThis.addEventListener?.('pagehide', this.pageHide);
@@ -152,12 +153,11 @@ export class NativeSocket implements LegacyClientSocket {
     return pending;
   }
 
-  close(): void {
+  close(): void | Promise<boolean> {
     if (this.isFinished()) {
       this.cancelWrite?.(this.failure ?? new Error('Native socket is closed'));
-      return;
-    }
-    this.finish();
+    } else this.finish();
+    if (this.status.protocol === 'resume') return this.closing;
   }
 
   private async initialize(): Promise<void> {
@@ -217,7 +217,7 @@ export class NativeSocket implements LegacyClientSocket {
         this.finish(new Error(event.message), true);
         break;
       case 'closed':
-        this.finish(event.error === undefined ? undefined : new Error(event.error), true);
+        this.finish(event.error == null ? undefined : new Error(event.error), true);
         break;
     }
   }
@@ -306,8 +306,10 @@ export class NativeSocket implements LegacyClientSocket {
     // A clean EOF can cross the reply to a successful write in IPC. Let
     // that write settle so the caller can read the buffered response.
     if (!fromPeer || error) this.cancelWrite?.(error ?? new Error('Native socket is closed'));
-    if (fromPeer) this.id = undefined;
-    else void this.closeNative();
+    if (fromPeer) {
+      this.id = undefined;
+      if (this.status.protocol === 'resume') this.closing = Promise.resolve(!error);
+    } else this.closing = this.closeNative();
     this.notify(() => this.onState?.(this.status));
     if (wasOpen) {
       this.notify(() => this.onClose?.(error));
@@ -317,14 +319,15 @@ export class NativeSocket implements LegacyClientSocket {
     }
   }
 
-  private async closeNative(): Promise<void> {
+  private async closeNative(): Promise<boolean> {
     const id = this.id;
-    if (id === undefined) return;
+    if (id === undefined) return false;
     this.id = undefined;
     try {
-      await this.deps!.invoke('net_close', { id });
+      return await this.deps!.invoke('net_close', { id }) === true;
     } catch (error) {
       this.report(error);
+      return false;
     }
   }
 

@@ -201,6 +201,26 @@ describe('NativeSocket', () => {
     expect(socket.onClose).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: 'receive failed' }));
   });
 
+  it('waits for native shutdown of a resumable relay after detaching its callbacks', async () => {
+    const { socket, invoke, emit } = harness({ kind: 'relay', host: 'wss://port.lastro.cn/', port: 0 });
+    await Promise.resolve();
+    emit({ type: 'state', state: { phase: 'connected', protocol: 'resume' } });
+    await vi.waitFor(() => expect(socket.connected).toBe(true));
+    let finishNativeClose!: (confirmed: boolean) => void;
+    invoke.mockReturnValueOnce(new Promise<boolean>(resolve => { finishNativeClose = resolve; }));
+
+    const finished = vi.fn();
+    const closing = Promise.resolve(socket.close()).then(finished);
+    await Promise.resolve();
+    expect(socket.connected).toBe(false);
+    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12 });
+    expect(finished).not.toHaveBeenCalled();
+
+    finishNativeClose(true);
+    await closing;
+    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
   it('closes before accepting a write that overflows the native staging queue', async () => {
     const { socket, invoke, emit } = harness({ kind: 'relay', host: 'wss://port.lastro.cn/', port: 0 });
     await Promise.resolve();

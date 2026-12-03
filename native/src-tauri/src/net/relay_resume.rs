@@ -26,7 +26,7 @@ const INITIAL: Duration = Duration::from_secs(15);
 const HANDSHAKE: Duration = Duration::from_secs(5);
 const IDLE: Duration = Duration::from_secs(15);
 const RECOVERY: Duration = Duration::from_secs(65);
-const CLOSE_FLUSH: Duration = Duration::from_secs(1);
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(1);
 
 pub(super) struct Timing {
     pub retry_delay: Duration,
@@ -226,7 +226,7 @@ pub(super) async fn run(
     io: &mut RelayIo<'_>,
     opened: &mut bool,
     socket: &mut Option<RelaySocket>,
-) -> Result<(), String> {
+) -> Result<SelectedRelay, String> {
     let initial_deadline = Instant::now() + INITIAL;
     let offer = mode != RelayProtocol::Legacy;
     let initial = timeout_at(
@@ -271,7 +271,8 @@ pub(super) async fn run(
         return relay::run(socket.as_mut().unwrap(), &mut io.writes, |bytes| {
             io.registry.data(id, bytes, io.emit)
         })
-        .await;
+        .await
+        .map(|()| SelectedRelay::Legacy);
     }
     let mut session = Session::new()?;
     match resumed(
@@ -285,17 +286,14 @@ pub(super) async fn run(
     )
     .await
     {
-        Ok(()) | Err(LinkEnd::Clean) => {
-            close(socket, 1000).await;
-            Ok(())
-        }
+        Ok(()) | Err(LinkEnd::Clean) => Ok(SelectedRelay::Resume),
         Err(LinkEnd::Retry(message)) => Err(message),
         Err(LinkEnd::Expired) => {
             *socket = None;
             Err("relay recovery expired".into())
         }
         Err(LinkEnd::Terminal(message)) => {
-            close(socket, 4001).await;
+            close(socket, 4001, false).await;
             Err(message)
         }
     }
@@ -334,7 +332,7 @@ async fn resumed(
             session.state(io, RelayPhase::Reconnecting, Some(start))?;
             let retry_at = (Instant::now() + timing.retry_delay).min(deadline);
             // Retire the old link within the same recovery window.
-            let _ = timeout_at(deadline, close(socket, 4000)).await;
+            let _ = timeout_at(deadline, close(socket, 4000, false)).await;
             session
                 .stage_while(io, async {
                     sleep_until(retry_at).await;
@@ -574,20 +572,34 @@ async fn pong(socket: &mut RelaySocket) -> Result<(), Error> {
     socket.send(Message::text(r#"{"type":"pong"}"#)).await
 }
 
-pub(super) async fn close(socket: &mut Option<RelaySocket>, code: u16) {
-    if let Some(mut socket) = socket.take() {
-        let frame = CloseFrame {
-            code: CloseCode::from(code),
-            reason: "".into(),
-        };
-        let _ = timeout(CLOSE_FLUSH, async {
-            if matches!(
-                socket.close(Some(frame)).await,
-                Err(Error::Protocol(ProtocolError::SendAfterClosing))
-            ) {
-                let _ = socket.flush().await;
+pub(super) async fn close(
+    socket: &mut Option<RelaySocket>,
+    code: u16,
+    wait_for_peer: bool,
+) -> bool {
+    let Some(mut socket) = socket.take() else {
+        return !wait_for_peer;
+    };
+    let frame = CloseFrame {
+        code: CloseCode::from(code),
+        reason: "".into(),
+    };
+    timeout(CLOSE_TIMEOUT, async {
+        match socket.close(Some(frame)).await {
+            Ok(()) if wait_for_peer => {
+                while let Some(Ok(message)) = socket.next().await {
+                    if let Message::Close(frame) = message {
+                        return frame.is_some_and(|frame| frame.code == CloseCode::Normal);
+                    }
+                }
+                false
             }
-        })
-        .await;
-    }
+            Err(Error::Protocol(ProtocolError::SendAfterClosing)) => {
+                socket.flush().await.is_ok() && !wait_for_peer
+            }
+            result => result.is_ok(),
+        }
+    })
+    .await
+    .unwrap_or(false)
 }

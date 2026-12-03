@@ -4,19 +4,20 @@ import { RESUME_LIMITS, ResumableRelaySession, normalizeRelayProtocol, type Rela
 export type RelayWireProtocol = 'resume' | 'legacy';
 export const RELAY_MAX_MESSAGE_BYTES = 16 * 1024 * 1024;
 export const RELAY_WRITE_BUFFER_BYTES = 2 * RESUME_LIMITS.pendingBytes;
+export const RELAY_CLOSE_WAIT_MS = 1_000;
 
 export interface RelayPhysicalEvents {
   open(protocol: RelayWireProtocol): void;
   message(data: Uint8Array | string): void;
   activity?(): void;
-  close(code: number, terminal?: boolean): void;
+  close(code: number, terminal?: boolean, confirmed?: boolean): void;
 }
 
 export interface RelayPhysical {
   canSend(bytes: number): boolean;
   // Accept into a bounded FIFO. The adapter reports asynchronous write failure via close().
   send(data: Uint8Array | string): boolean;
-  close(code: number): void;
+  close(code: number, waitForPeer?: boolean): void | Promise<boolean>;
 }
 
 function relayError(code: number, message: string): Error & { code: number } {
@@ -40,6 +41,7 @@ export class RelaySessionSocket implements LegacyClientSocket {
   private wire?: RelayPhysical;
   private generation = 0;
   private closed = false;
+  private closing: void | Promise<boolean> = undefined;
   private attemptAt = 0;
   private watchdog?: ReturnType<typeof setInterval>;
   private retry?: ReturnType<typeof setTimeout>;
@@ -99,8 +101,9 @@ export class RelaySessionSocket implements LegacyClientSocket {
     }
   }
 
-  close(): void {
+  close(): void | Promise<boolean> {
     this.finish(undefined, 1000, true);
+    return this.closing;
   }
 
   private readonly pageHide = () => this.close();
@@ -126,9 +129,9 @@ export class RelaySessionSocket implements LegacyClientSocket {
         activity: () => {
           if (current() && this.session && this.checkTimeout()) this.session.noteInboundActivity(performance.now());
         },
-        close: (code, terminal) => {
+        close: (code, terminal, confirmed) => {
           greeting = undefined;
-          if (current()) this.interrupt(code, terminal);
+          if (current()) this.interrupt(code, terminal, confirmed);
         },
       });
     } catch {
@@ -229,10 +232,10 @@ export class RelaySessionSocket implements LegacyClientSocket {
     return false;
   }
 
-  private interrupt(code: number, terminal = false): void {
+  private interrupt(code: number, terminal = false, confirmed?: boolean): void {
     if (!this.session || !this.connected || terminal || terminalCodes.has(code)) {
       const message = this.recoveryAt === null ? '中转连接已关闭' : '连接恢复失败，请重新连接游戏服务器。';
-      this.finish(relayError(code, message), code === 4001 ? 4001 : 1000);
+      this.finish(relayError(code, message), code === 4001 ? 4001 : 1000, false, confirmed);
       return;
     }
     const now = performance.now();
@@ -295,14 +298,14 @@ export class RelaySessionSocket implements LegacyClientSocket {
     }));
   }
 
-  private retireWire(code: number): void {
+  private retireWire(code: number, waitForPeer = false): void | Promise<boolean> {
     ++this.generation;
     const wire = this.wire;
     this.wire = undefined;
-    try { wire?.close(code); } catch { /* This generation is already detached. */ }
+    try { return wire?.close(code, waitForPeer); } catch { /* This generation is already detached. */ }
   }
 
-  private finish(error?: Error, wireCode = 1000, cancelled = false): void {
+  private finish(error?: Error & { code: number }, wireCode = 1000, cancelled = false, confirmed?: boolean): void {
     if (this.closed) return;
     this.closed = true;
     const opened = this.connected;
@@ -310,7 +313,10 @@ export class RelaySessionSocket implements LegacyClientSocket {
     clearInterval(this.watchdog);
     clearTimeout(this.retry);
     globalThis.removeEventListener?.('pagehide', this.pageHide);
-    this.retireWire(wireCode);
+    const resumable = opened && this.protocol === 'resume';
+    const waitForPeer = cancelled && resumable && (this.phase === 'connected' || this.phase === 'recovering');
+    const closing = this.retireWire(wireCode, waitForPeer);
+    if (resumable) this.closing = closing ?? Promise.resolve(confirmed === true);
     this.session?.close();
     if (!cancelled) this.drain(true);
     this.input.length = 0;

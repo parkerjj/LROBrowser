@@ -68,19 +68,31 @@ function upgradeResponse(request: string, options: { accept?: string; extraHeade
 function harness(options: {
   relayProtocol?: RelayProtocol;
   deferOpen?: boolean;
+  rejectCloseWhileOpening?: boolean;
   openTimeoutMs?: number;
   write?: (chunk: Uint8Array) => void | Promise<void>;
+  close?: () => void | Promise<void>;
 } = {}) {
   const constructorArgs: unknown[][] = [];
   const attempts: FakeTcp[] = [];
   class FakeTcp {
     readonly writes: Uint8Array[] = [];
     readonly released = { readable: false, writable: false };
+    readonly lockedCloses: boolean[] = [];
     readonly opened: Promise<{ readable: ReadableStream<Uint8Array>; writable: WritableStream<Uint8Array> }>;
     readonly closed = new Promise<void>(() => undefined);
+    readable?: ReadableStream<Uint8Array>;
+    writable?: WritableStream<Uint8Array>;
     server!: ReadableStreamDefaultController<Uint8Array>;
     open: () => void;
-    close = vi.fn(async () => undefined);
+    private opening = true;
+    close = vi.fn(async () => {
+      if (this.opening && options.rejectCloseWhileOpening) throw new DOMException('TCP is still opening', 'InvalidStateError');
+      const locked = Boolean(this.readable?.locked || this.writable?.locked);
+      this.lockedCloses.push(locked);
+      if (locked) throw new TypeError('TCP streams are still locked');
+      await options.close?.();
+    });
     constructor(...args: unknown[]) {
       constructorArgs.push(args);
       attempts.push(this);
@@ -92,9 +104,14 @@ function harness(options: {
         write: chunk => { this.writes.push(chunk.slice()); return options.write?.(chunk); },
         abort: () => { this.released.writable = true; },
       });
+      this.readable = readable;
+      this.writable = writable;
       const { promise, resolve } = deferred<{ readable: typeof readable; writable: typeof writable }>();
       this.opened = promise;
-      this.open = () => resolve({ readable, writable });
+      this.open = () => {
+        this.opening = false;
+        resolve({ readable, writable });
+      };
       if (!options.deferOpen) this.open();
     }
   }
@@ -117,6 +134,7 @@ function harness(options: {
     socket, attempts, constructorArgs, request, messages,
     get writes() { return attempts[0]!.writes; },
     get released() { return attempts[0]!.released; },
+    get lockedCloses() { return attempts[0]!.lockedCloses; },
     send: (bytes: Uint8Array, attempt = 0) => attempts[attempt]!.server.enqueue(bytes),
   };
 }
@@ -184,6 +202,107 @@ describe('official relay WebSocket over Direct TCP + TLS', () => {
     expect(clientFrame(h.writes[2]!)).toEqual({ fin: true, opcode: 10, payload: [42] });
     expect(clientFrame(h.writes[3]!)).toEqual({ fin: true, opcode: 1, payload: [...ascii('{"type":"ack","ack":1}')] });
     h.socket.close();
+  });
+
+  it('keeps the resumable transport open until the normal close response arrives', async () => {
+    const h = harness({ relayProtocol: 'resume' });
+    h.send(upgradeResponse(await h.request(), selectedResume));
+    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
+    await vi.waitFor(() => expect(h.socket.connected).toBe(true));
+
+    const finished = vi.fn();
+    const closing = Promise.resolve(h.socket.close()).then(finished);
+    await vi.waitFor(() => expect(clientFrame(h.writes.at(-1)!)).toMatchObject({ opcode: 8, payload: [3, 232] }));
+    expect(finished).not.toHaveBeenCalled();
+    expect(h.released.readable).toBe(false);
+
+    h.send(serverFrame(8, [3, 232]));
+    await closing;
+    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+    expect(h.released.readable).toBe(true);
+    expect(h.lockedCloses).toEqual([false]);
+  });
+
+  it('waits for the unlocked native TCP socket to close before confirming shutdown', async () => {
+    const nativeClosed = deferred<void>();
+    const h = harness({ relayProtocol: 'resume', close: () => nativeClosed.promise });
+    h.send(upgradeResponse(await h.request(), selectedResume));
+    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
+    await vi.waitFor(() => expect(h.socket.connected).toBe(true));
+
+    const finished = vi.fn();
+    const closing = Promise.resolve(h.socket.close()).then(finished);
+    await vi.waitFor(() => expect(clientFrame(h.writes.at(-1)!)).toMatchObject({ opcode: 8, payload: [3, 232] }));
+    h.send(serverFrame(8, [3, 232]));
+    try {
+      await vi.waitFor(() => expect(h.lockedCloses).toEqual([false]));
+      expect(finished).not.toHaveBeenCalled();
+    } finally {
+      nativeClosed.resolve();
+    }
+    await closing;
+    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it('reports an unconfirmed shutdown when the final relay ACK blocks the close frame', async () => {
+    const blocked = deferred<void>();
+    const h = harness({ relayProtocol: 'resume', write: bytes => {
+      if (bytes[0] === 0x81 && text(Uint8Array.from(clientFrame(bytes).payload)) === '{"type":"ack","ack":1}') {
+        return blocked.promise;
+      }
+    } });
+    h.send(upgradeResponse(await h.request(), selectedResume));
+    h.send(concatBytes(serverFrame(1, ascii('{"type":"ready","ack":0}')), serverFrame(2, [0, 0, 0, 1, 7])));
+    await vi.waitFor(() => expect(h.messages()).toEqual([[7]]));
+
+    try {
+      expect(await h.socket.close()).toBe(false);
+      expect(h.released.readable).toBe(true);
+      expect(h.writes.slice(1).map(bytes => clientFrame(bytes).opcode)).toEqual([1, 1]);
+    } finally {
+      blocked.resolve();
+    }
+  });
+
+  it.each(['before', 'during'])('waits for the local Close write when the peer closes %s local shutdown', async timing => {
+    const blocked = deferred<void>();
+    const h = harness({ relayProtocol: 'resume', write: bytes => bytes[0] === 0x88 ? blocked.promise : undefined });
+    h.send(upgradeResponse(await h.request(), selectedResume));
+    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
+    await vi.waitFor(() => expect(h.socket.connected).toBe(true));
+
+    const finished = vi.fn();
+    const close = () => Promise.resolve(h.socket.close()).then(finished);
+    let closing = timing === 'during' ? close() : undefined;
+    try {
+      h.send(serverFrame(8, [3, 232]));
+      await vi.waitFor(() => expect(clientFrame(h.writes.at(-1)!)).toMatchObject({ opcode: 8, payload: [3, 232] }));
+      closing ??= close();
+      await Promise.resolve();
+      expect(finished).not.toHaveBeenCalled();
+    } finally {
+      blocked.resolve();
+    }
+    await closing;
+    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it.each([1000, 4001])('ends the relay session on peer Close %i even if the reply write fails', async code => {
+    const h = harness({ relayProtocol: 'resume', write: bytes => {
+      if (bytes[0] === 0x88) throw new Error('TCP write failed');
+    } });
+    h.send(upgradeResponse(await h.request(), selectedResume));
+    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
+    await vi.waitFor(() => expect(h.socket.connected).toBe(true));
+
+    try {
+      h.send(serverFrame(8, [code >> 8, code & 0xff]));
+      await vi.waitFor(() => expect(h.socket.onClose).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ code })));
+      expect(await h.socket.close()).toBe(false);
+      expect(h.attempts).toHaveLength(1);
+    } finally {
+      h.socket.close();
+    }
   });
 
   it('redials legacy after a verified upgrade omits the resume selection', async () => {
@@ -299,9 +418,10 @@ describe('official relay WebSocket over Direct TCP + TLS', () => {
   });
 
   it('times out a pending TCP open and disposes its late streams', async () => {
-    const h = harness({ deferOpen: true, openTimeoutMs: 40 });
+    const h = harness({ deferOpen: true, rejectCloseWhileOpening: true, openTimeoutMs: 40 });
     await vi.waitFor(() => expect(h.socket.onComplete).toHaveBeenCalledExactlyOnceWith(false));
     h.attempts[0]!.open();
+    await vi.waitFor(() => expect(h.lockedCloses).toEqual([false]));
     await vi.waitFor(() => expect(h.released).toEqual({ readable: true, writable: true }));
     expect(h.writes).toEqual([]);
   });
@@ -338,7 +458,7 @@ describe('official relay WebSocket over Direct TCP + TLS', () => {
       h.socket.send(Uint8Array.of(1).buffer);
       await vi.waitFor(() => expect(h.writes).toHaveLength(2));
       h.socket.close();
-      await vi.waitFor(() => expect(h.released.readable).toBe(true));
+      await vi.waitFor(() => expect(h.released.readable).toBe(true), { timeout: 2_000 });
     } finally {
       blocked.resolve();
     }

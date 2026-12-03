@@ -219,6 +219,40 @@ describe('Direct HTTP resource transport', () => {
     expect(h.close).toHaveBeenCalledOnce();
   });
 
+  it('times out a blocked TLS handshake write and closes TCP after unlocking its streams', async () => {
+    const blockedWrite = deferred<void>();
+    const nativeClosed = deferred<void>();
+    const readable = new ReadableStream<Uint8Array>();
+    const writable = new WritableStream<Uint8Array>({ write: () => blockedWrite.promise });
+    const close = vi.fn(() => {
+      if (readable.locked || writable.locked) throw new TypeError('TCP streams are still locked');
+      return nativeClosed.promise;
+    });
+    class Native {
+      opened = Promise.resolve({ readable, writable });
+      closed = nativeClosed.promise;
+      close = close;
+    }
+    const tlsClientFactory: typeof makeTLSClient = opts => ({
+      ...transparentTls(opts),
+      async startHandshake() {
+        await opts.write({ header: Uint8Array.of(22), content: new Uint8Array() }, { type: 'plaintext' });
+        opts.onHandshake?.();
+      },
+    });
+    const fetch = createDirectHttpFetch({ TCPSocket: Native, tlsClientFactory, openTimeoutMs: 10 });
+    const fail = vi.fn();
+    const request = fetch('https://game.lastro.cn/ro/client_re/data/slow.gat').catch(fail);
+    try {
+      await vi.waitFor(() => expect(fail).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: 'Direct HTTP open timeout' })), { timeout: 400 });
+      expect(close).toHaveReturnedWith(nativeClosed.promise);
+    } finally {
+      blockedWrite.resolve();
+      nativeClosed.resolve();
+      await request;
+    }
+  });
+
   it('closes the native socket when the caller aborts an in-flight request', async () => {
     const h = harness({ holdResponse: true });
     h.opened.resolve({ readable: h.readable, writable: h.writable });

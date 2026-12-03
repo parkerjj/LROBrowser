@@ -10,7 +10,7 @@ mod tests;
 
 use std::{future::Future, time::Duration};
 
-use registry::{ConnectionRegistry, Writes};
+use registry::{CloseHandle, ConnectionRegistry, Writes};
 use serde::{Deserialize, Serialize};
 use tauri::{
     State, WebviewWindow,
@@ -179,7 +179,8 @@ fn start_relay(
     emit: impl Fn(NetEvent) -> Result<(), String> + Send + Sync + 'static,
 ) -> Result<u64, String> {
     let (credited, credit) = tokio::sync::watch::channel(0);
-    let (id, writes, mut cancelled) = registry.insert_relay(owner, credited)?;
+    let (finished, closed) = tokio::sync::watch::channel(None);
+    let (id, writes, mut cancelled) = registry.insert_relay(owner, credited, closed)?;
     let registry = registry.clone();
     tauri::async_runtime::spawn(async move {
         let mut io = relay_resume::RelayIo {
@@ -191,21 +192,34 @@ fn start_relay(
         };
         let mut opened = false;
         let mut socket = None;
-        let event = tokio::select! {
+        let (event, confirmed) = tokio::select! {
             biased;
             _ = &mut cancelled => {
-                relay_resume::close(&mut socket, 1000).await;
-                None
+                let ready = registry.resume_link_ready(id);
+                let closed = relay_resume::close(&mut socket, 1000, ready == Some(true)).await;
+                (None, closed && ready != Some(false))
             }
             result = relay_resume::run(&url, mode, &timing, &mut io, &mut opened, &mut socket) => {
-                match (opened, result) {
+                // Finish a peer-initiated shutdown even if net_close arrives during the reply.
+                let result = match result {
+                    Ok(SelectedRelay::Resume) if !relay_resume::close(&mut socket, 1000, false).await => {
+                        Err("relay close handshake not confirmed".into())
+                    }
+                    result => result,
+                };
+                let confirmed = opened && result.is_ok();
+                let event = match (opened, result) {
                     (false, Err(message)) => Some(NetEvent::Failed { message }),
-                    (false, Ok(())) => Some(NetEvent::Failed { message: "relay closed before ready".into() }),
+                    (false, Ok(_)) => Some(NetEvent::Failed { message: "relay closed before ready".into() }),
                     (true, result) => Some(NetEvent::Closed { error: result.err() }),
-                }
+                };
+                (event, confirmed)
             }
         };
+        drop(socket);
         registry.finish(id, event, &emit);
+        // Wake net_close callers after the relay task has released the socket.
+        finished.send_replace(Some(confirmed));
     });
     Ok(id)
 }
@@ -322,10 +336,16 @@ pub(crate) async fn net_send(
 }
 
 #[tauri::command]
-pub(crate) fn net_close(
+pub(crate) async fn net_close(
     window: WebviewWindow,
     registry: State<'_, ConnectionRegistry>,
     id: u64,
-) -> Result<(), String> {
-    registry.close(window.label(), id)
+) -> Result<bool, String> {
+    match registry.close(window.label(), id)? {
+        CloseHandle::Immediate(confirmed) => Ok(confirmed),
+        CloseHandle::Wait(mut closed) => Ok(closed
+            .wait_for(Option::is_some)
+            .await
+            .is_ok_and(|result| *result == Some(true))),
+    }
 }
