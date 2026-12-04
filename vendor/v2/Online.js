@@ -318206,6 +318206,14 @@ function createCharSelect(config) {
     (gridLayout ? moveCursorToGrid : moveCursorToPaginated)(index);
     refreshServerPickNote();
   };
+  function rememberSelectedSlot() {
+    _preferences.index = _index;
+    try {
+      _preferences.save();
+    } catch {
+      // Saving the cursor position must not interrupt character login or UI removal.
+    }
+  }
   /**
    * Initialize UI
    */
@@ -318334,14 +318342,12 @@ function createCharSelect(config) {
         _bgInterval = null;
       }
       stopCountdownInterval();
-      _preferences.index = _index;
-      _preferences.save();
+      rememberSelectedSlot();
       Renderer.stop();
       return;
     }
     const root = this.getRoot();
-    _preferences.index = _index;
-    _preferences.save();
+    rememberSelectedSlot();
     if (deleteReservation)
       root.querySelectorAll(".timedelete").forEach((el) => {
         el.style.display = "none";
@@ -318770,20 +318776,11 @@ function createCharSelect(config) {
    * Select Player, connect
    */
   function connect() {
-    if (_disable_UI === false) {
-      if (gridLayout) {
-        if (_slots[_index] && !_slots[_index].DeleteDate) {
-          _preferences.index = _index;
-          _preferences.save();
-          Component.onConnectRequest(_slots[_index]);
-          stopCountdownInterval();
-        }
-      } else if (_slots[_index]) {
-        _preferences.index = _index;
-        _preferences.save();
-        Component.onConnectRequest(_slots[_index]);
-      }
-    }
+    const character = _slots[_index];
+    if (_disable_UI || !character || (gridLayout && character.DeleteDate)) return;
+    rememberSelectedSlot();
+    Component.onConnectRequest(character);
+    if (gridLayout) stopCountdownInterval();
   }
   /**
    * Request to delete a character
