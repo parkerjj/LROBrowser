@@ -4,6 +4,7 @@ import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DirectTcpSocket } from '../src/network/direct-tcp-socket';
 import type { LegacyClientSocket } from '../src/network/client-socket';
+import { NativeSocket, type NativeNetEvent } from '../src/network/native-socket';
 import { patchRuntimeCharacterSwitch, patchRuntimeNetworkHandoffCleanup } from '../scripts/lastro-character-switch.mjs';
 // @ts-expect-error The reviewed LastRO card protocol helpers have no declaration file.
 import * as cardProtocol from '../vendor/v2/lastro-card-collection.mjs';
@@ -252,6 +253,41 @@ describe('resumable character transport', () => {
 });
 
 describe('resumable map transport at the game packet boundary', () => {
+  it('credits the Tauri map restart ACK before waiting for native relay shutdown', async () => {
+    const h = fixture();
+    const shutdown = deferred<boolean>();
+    let emit!: (event: NativeNetEvent) => void;
+    const invoke = vi.fn(async (command: string, args?: Record<string, unknown>) => {
+      if (command === 'net_open') return 12;
+      if (command === 'net_close') return args?.received === 1 ? shutdown.promise : false;
+      throw new Error(`Unexpected native command ${command}`);
+    });
+    const socket = new NativeSocket({ kind: 'relay', host: 'wss://port.lastro.cn/45.248.10.247:26569', port: 0 }, {
+      invoke,
+      createChannel(receive) { emit = receive; return 'test-channel'; },
+      reportError: error => h.reported.push(error),
+    });
+    const notice = h.context.UIManager.showMessageBox = vi.fn();
+    h.context.onExitSuccess = vi.fn();
+    h.context._socketFactory = () => socket;
+    h.context.connect('fixture.invalid', 1, vi.fn(), true);
+    await microtasks();
+    emit({ type: 'state', state: { phase: 'connected', protocol: 'resume' } });
+    h.context.onRestartRequest();
+    emit({ type: 'data', bytes: accepted.slice().buffer });
+    await microtasks();
+
+    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12, received: 1 });
+    expect(h.context._socket).toBeNull();
+    expect(h.charInit).not.toHaveBeenCalled();
+    expect(notice).not.toHaveBeenCalled();
+
+    shutdown.resolve(true);
+    await microtasks();
+    expect(h.charInit).toHaveBeenCalledOnce();
+    expect(h.reported).toEqual([]);
+  });
+
   it.each([
     { acknowledgements: accepted, cancelled: false, confirmed: true, scenario: 'one acknowledgement' },
     { acknowledgements: new Uint8Array([...accepted, ...accepted]), cancelled: false, confirmed: true, scenario: 'duplicate acknowledgement' },

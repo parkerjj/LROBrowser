@@ -188,6 +188,7 @@ fn start_relay(
             id,
             writes,
             credit,
+            queued_ack: 0,
             emit: &emit,
         };
         let mut opened = false;
@@ -196,13 +197,17 @@ fn start_relay(
             biased;
             _ = &mut cancelled => {
                 let ready = registry.resume_link_ready(id);
-                let closed = relay_resume::close(&mut socket, 1000, ready == Some(true)).await;
+                let wait_for_peer = ready == Some(true);
+                let received = *io.credit.borrow();
+                // The cancel branch can overtake the relay's normal credit handler.
+                let final_ack = (wait_for_peer && received > io.queued_ack).then_some(received);
+                let closed = relay_resume::close(&mut socket, 1000, wait_for_peer, final_ack).await;
                 (None, closed && ready != Some(false))
             }
             result = relay_resume::run(&url, mode, &timing, &mut io, &mut opened, &mut socket) => {
                 // Finish a peer-initiated shutdown even if net_close arrives during the reply.
                 let result = match result {
-                    Ok(SelectedRelay::Resume) if !relay_resume::close(&mut socket, 1000, false).await => {
+                    Ok(SelectedRelay::Resume) if !relay_resume::close(&mut socket, 1000, false, None).await => {
                         Err("relay close handshake not confirmed".into())
                     }
                     result => result,
@@ -340,8 +345,9 @@ pub(crate) async fn net_close(
     window: WebviewWindow,
     registry: State<'_, ConnectionRegistry>,
     id: u64,
+    received: Option<u32>,
 ) -> Result<bool, String> {
-    match registry.close(window.label(), id)? {
+    match registry.close(window.label(), id, received)? {
         CloseHandle::Immediate(confirmed) => Ok(confirmed),
         CloseHandle::Wait(mut closed) => Ok(closed
             .wait_for(Option::is_some)

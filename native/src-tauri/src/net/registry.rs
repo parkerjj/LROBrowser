@@ -31,6 +31,26 @@ struct Connection {
     resumable: bool,
 }
 
+impl Connection {
+    fn credit(&self, received: u32) -> Result<(), String> {
+        if !self.resumable {
+            return Err("connection does not use receive credit".into());
+        }
+        let relay = self.relay.as_ref().ok_or("relay credit unavailable")?;
+        if received > relay.delivered || received < *relay.credited.borrow() {
+            return Err("invalid relay receive credit".into());
+        }
+        relay.credited.send_if_modified(|previous| {
+            if *previous == received {
+                return false;
+            }
+            *previous = received;
+            true
+        });
+        Ok(())
+    }
+}
+
 struct RelayConnection {
     delivered: u32,
     credited: watch::Sender<u32>,
@@ -187,11 +207,21 @@ impl ConnectionRegistry {
         written.await.map_err(|_| "connection is closed")?
     }
 
-    pub(super) fn close(&self, owner: &str, id: u64) -> Result<CloseHandle, String> {
+    pub(super) fn close(
+        &self,
+        owner: &str,
+        id: u64,
+        received: Option<u32>,
+    ) -> Result<CloseHandle, String> {
         let mut connections = self.0.lock().unwrap();
         if let Some(connection) = connections.entries.get_mut(&id) {
             if connection.owner != owner {
                 return Err("connection belongs to another window".into());
+            }
+            if connection.cancel.is_some()
+                && let Some(received) = received
+            {
+                connection.credit(received)?;
             }
             if let Some(cancel) = connection.cancel.take() {
                 let _ = cancel.send(());
@@ -294,24 +324,7 @@ impl ConnectionRegistry {
         if connection.cancel.is_none() {
             return Ok(());
         }
-        if !connection.resumable {
-            return Err("connection does not use receive credit".into());
-        }
-        let receive = connection
-            .relay
-            .as_ref()
-            .ok_or("relay credit unavailable")?;
-        if received > receive.delivered || received < *receive.credited.borrow() {
-            return Err("invalid relay receive credit".into());
-        }
-        receive.credited.send_if_modified(|previous| {
-            if *previous == received {
-                return false;
-            }
-            *previous = received;
-            true
-        });
-        Ok(())
+        connection.credit(received)
     }
 
     pub(super) fn state(&self, id: u64, state: RelayState, emit: Emit<'_>) -> Result<(), String> {

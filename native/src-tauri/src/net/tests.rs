@@ -135,7 +135,7 @@ async fn registry_rejects_operations_from_another_window() {
     let (id, _events, mut peer) = pair(&registry, "main").await;
     assert_eq!(registry.owner(id).as_deref(), Some("main"));
     assert!(registry.send("game-1", id, vec![8]).await.is_err());
-    assert!(registry.close("game-1", id).is_err());
+    assert!(registry.close("game-1", id, None).is_err());
     registry.send("main", id, vec![9]).await.unwrap();
     assert_eq!(peer.read_u8().await.unwrap(), 9);
 }
@@ -144,8 +144,8 @@ async fn registry_rejects_operations_from_another_window() {
 async fn registry_close_is_idempotent_and_releases_the_tcp_connection() {
     let registry = ConnectionRegistry::default();
     let (id, mut events, mut peer) = pair(&registry, "main").await;
-    registry.close("main", id).unwrap();
-    registry.close("main", id).unwrap();
+    registry.close("main", id, None).unwrap();
+    registry.close("main", id, None).unwrap();
     assert_eq!(
         next(&mut events).await,
         Some(NetEvent::Closed { error: None })
@@ -158,14 +158,14 @@ async fn registry_close_is_idempotent_and_releases_the_tcp_connection() {
             .unwrap(),
         0
     );
-    registry.close("main", id).unwrap();
+    registry.close("main", id, None).unwrap();
 }
 
 #[tokio::test]
 async fn registry_close_cancels_opening_without_reporting_success() {
     let registry = ConnectionRegistry::default();
     let (id, mut events) = start(&registry, "main", pending());
-    registry.close("main", id).unwrap();
+    registry.close("main", id, None).unwrap();
     assert_eq!(next(&mut events).await, None);
     assert_eq!(registry.owner(id), None);
 }
@@ -179,7 +179,7 @@ async fn registry_close_cancels_a_write_waiting_on_backpressure() {
     let send = registry.send("main", id, vec![1, 2]);
     let mut send = std::pin::pin!(send);
     assert!(futures_util::poll!(&mut send).is_pending());
-    registry.close("main", id).unwrap();
+    registry.close("main", id, None).unwrap();
     assert!(timeout(TIMEOUT, send).await.unwrap().is_err());
     assert_eq!(
         next(&mut events).await,

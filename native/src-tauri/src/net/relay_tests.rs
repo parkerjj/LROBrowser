@@ -124,7 +124,15 @@ async fn relay_finishes_local_shutdown_after_the_peer_replies_to_close() {
     ready(&mut peer, 0).await;
     state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
 
-    let mut closed = match registry.close("main", id).unwrap() {
+    peer.send(wire(1, &[10])).await.unwrap();
+    assert_eq!(
+        timeout(TIMEOUT, events.recv()).await.unwrap(),
+        Some(NetEvent::Data(vec![10]))
+    );
+    registry.credit("main", id, 1).unwrap();
+    assert_eq!(read_json(&mut peer).await, json!({"type":"ack", "ack":1}));
+
+    let mut closed = match registry.close("main", id, None).unwrap() {
         super::registry::CloseHandle::Wait(closed) => closed,
         super::registry::CloseHandle::Immediate(_) => panic!("active relay close handle"),
     };
@@ -148,6 +156,42 @@ async fn relay_finishes_local_shutdown_after_the_peer_replies_to_close() {
 }
 
 #[tokio::test]
+async fn relay_acknowledges_the_delivered_restart_packet_before_closing() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let registry = ConnectionRegistry::default();
+    let (id, mut events) = start(&registry, &listener, RelayProtocol::Resume);
+    let mut peer = upgrade(&listener, true, true).await;
+    assert_eq!(read_json(&mut peer).await["type"], "open");
+    ready(&mut peer, 0).await;
+    state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
+
+    let restart_ack = [0xb3, 0, 1];
+    peer.send(wire(1, &restart_ack)).await.unwrap();
+    assert_eq!(
+        timeout(TIMEOUT, events.recv()).await.unwrap(),
+        Some(NetEvent::Data(restart_ack.to_vec()))
+    );
+    assert!(registry.close("other-window", id, Some(1)).is_err());
+    assert!(registry.close("main", id, Some(2)).is_err());
+    let mut closed = match registry.close("main", id, Some(1)).unwrap() {
+        super::registry::CloseHandle::Wait(closed) => closed,
+        super::registry::CloseHandle::Immediate(_) => panic!("active relay close handle"),
+    };
+
+    assert_eq!(
+        receive(&mut peer).await,
+        Message::text(json!({"type":"ack", "ack":1}).to_string())
+    );
+    assert!(
+        matches!(receive(&mut peer).await, Message::Close(Some(frame)) if frame.code == CloseCode::Normal)
+    );
+    assert!(!closed.has_changed().unwrap());
+    peer.flush().await.unwrap();
+    assert!(timeout(TIMEOUT, closed.changed()).await.unwrap().is_ok());
+    assert_eq!(*closed.borrow(), Some(true));
+}
+
+#[tokio::test]
 async fn relay_preserves_the_peer_shutdown_outcome_for_a_late_local_close() {
     for (code, confirmed) in [(1000, true), (4001, false)] {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -158,15 +202,21 @@ async fn relay_preserves_the_peer_shutdown_outcome_for_a_late_local_close() {
         ready(&mut peer, 0).await;
         state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
 
+        let restart_ack = [0xb3, 0, 1];
+        peer.send(wire(1, &restart_ack)).await.unwrap();
         close(&mut peer, code).await;
+        assert_eq!(
+            timeout(TIMEOUT, events.recv()).await.unwrap(),
+            Some(NetEvent::Data(restart_ack.to_vec()))
+        );
         let Some(NetEvent::Closed { error }) = timeout(TIMEOUT, events.recv()).await.unwrap()
         else {
             panic!("relay close event");
         };
         assert_eq!(error.is_none(), confirmed);
-        assert!(registry.close("other-window", id).is_err());
+        assert!(registry.close("other-window", id, None).is_err());
 
-        let mut closed = match registry.close("main", id).unwrap() {
+        let mut closed = match registry.close("main", id, Some(1)).unwrap() {
             super::registry::CloseHandle::Wait(closed) => closed,
             super::registry::CloseHandle::Immediate(_) => panic!("terminal relay outcome"),
         };
@@ -176,7 +226,7 @@ async fn relay_preserves_the_peer_shutdown_outcome_for_a_late_local_close() {
             .unwrap();
         assert_eq!(*outcome, Some(confirmed));
         assert!(matches!(
-            registry.close("main", id).unwrap(),
+            registry.close("main", id, None).unwrap(),
             super::registry::CloseHandle::Immediate(false)
         ));
     }
@@ -192,7 +242,7 @@ async fn relay_reports_unconfirmed_shutdown_after_the_close_deadline() {
     ready(&mut peer, 0).await;
     state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
 
-    let mut closed = match registry.close("main", id).unwrap() {
+    let mut closed = match registry.close("main", id, None).unwrap() {
         super::registry::CloseHandle::Wait(closed) => closed,
         super::registry::CloseHandle::Immediate(_) => panic!("active relay close handle"),
     };
@@ -209,7 +259,7 @@ async fn relay_legacy_shutdown_does_not_wait_for_a_close_reply() {
     let mut peer = upgrade(&listener, false, false).await;
     state(&mut events, RelayPhase::Connected, SelectedRelay::Legacy).await;
 
-    registry.close("main", id).unwrap();
+    registry.close("main", id, None).unwrap();
     assert!(matches!(receive(&mut peer).await, Message::Close(_)));
     assert!(matches!(
         timeout(Duration::from_millis(300), events.recv())

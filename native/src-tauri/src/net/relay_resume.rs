@@ -47,6 +47,7 @@ pub(super) struct RelayIo<'a> {
     pub id: u64,
     pub writes: Writes,
     pub credit: watch::Receiver<u32>,
+    pub queued_ack: u32,
     pub emit: &'a (dyn Fn(NetEvent) -> Result<(), String> + Send + Sync),
 }
 
@@ -293,7 +294,7 @@ pub(super) async fn run(
             Err("relay recovery expired".into())
         }
         Err(LinkEnd::Terminal(message)) => {
-            close(socket, 4001, false).await;
+            close(socket, 4001, false, None).await;
             Err(message)
         }
     }
@@ -332,7 +333,7 @@ async fn resumed(
             session.state(io, RelayPhase::Reconnecting, Some(start))?;
             let retry_at = (Instant::now() + timing.retry_delay).min(deadline);
             // Retire the old link within the same recovery window.
-            let _ = timeout_at(deadline, close(socket, 4000, false)).await;
+            let _ = timeout_at(deadline, close(socket, 4000, false, None)).await;
             session
                 .stage_while(io, async {
                     sleep_until(retry_at).await;
@@ -419,6 +420,7 @@ async fn handshake(
             .unwrap_or_else(|_| Err(LinkEnd::Retry("relay handshake timed out".into())))
         })
         .await?;
+    io.queued_ack = session.credited;
     session.acknowledge(ack, io)
 }
 
@@ -460,7 +462,10 @@ async fn link_loop(
             changed = io.credit.changed() => {
                 changed.map_err(|_| LinkEnd::Clean)?;
                 if session.collect_credit(io) {
-                    wire_until(deadline, socket.send(ack_frame(session.credited))).await?;
+                    wire_until(deadline, socket.feed(ack_frame(session.credited))).await?;
+                    // A close will flush queued frames even if it interrupts this flush.
+                    io.queued_ack = session.credited;
+                    wire_until(deadline, socket.flush()).await?;
                 }
             }
             write = io.writes.recv() => session.stage(write.ok_or(LinkEnd::Clean)?)?,
@@ -576,6 +581,7 @@ pub(super) async fn close(
     socket: &mut Option<RelaySocket>,
     code: u16,
     wait_for_peer: bool,
+    final_ack: Option<u32>,
 ) -> bool {
     let Some(mut socket) = socket.take() else {
         return !wait_for_peer;
@@ -585,6 +591,11 @@ pub(super) async fn close(
         reason: "".into(),
     };
     timeout(CLOSE_TIMEOUT, async {
+        if let Some(ack) = final_ack
+            && socket.send(ack_frame(ack)).await.is_err()
+        {
+            return false;
+        }
         match socket.close(Some(frame)).await {
             Ok(()) if wait_for_peer => {
                 while let Some(Ok(message)) = socket.next().await {
