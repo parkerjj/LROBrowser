@@ -241,13 +241,12 @@ export class NativeSocket implements LegacyClientSocket {
     try {
       if (!this.onMessage) throw new Error('Native relay has no receive handler');
       this.onMessage(bytes);
+      this.received++;
     } catch (error) {
       this.finish(socketError(error));
       return;
     }
-    if (this.isFinished()) return;
-    this.received++;
-    if (this.creditPending) return;
+    if (this.isFinished() || this.creditPending) return;
     this.creditPending = true;
     globalThis.queueMicrotask(() => { void this.creditData(); });
   }
@@ -309,6 +308,9 @@ export class NativeSocket implements LegacyClientSocket {
     if (fromPeer) {
       this.id = undefined;
       if (this.status.protocol === 'resume') this.closing = Promise.resolve(!error);
+    } else if (!error && this.status.protocol === 'resume') {
+      // The map restart handler can close while onMessage is delivering its ACK.
+      this.closing = Promise.resolve().then(() => this.closeNative());
     } else this.closing = this.closeNative();
     this.notify(() => this.onState?.(this.status));
     if (wasOpen) {
@@ -324,7 +326,8 @@ export class NativeSocket implements LegacyClientSocket {
     if (id === undefined) return false;
     this.id = undefined;
     try {
-      return await this.deps!.invoke('net_close', { id }) === true;
+      const args = this.received > this.credited ? { id, received: this.received } : { id };
+      return await this.deps!.invoke('net_close', args) === true;
     } catch (error) {
       this.report(error);
       return false;
