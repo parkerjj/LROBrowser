@@ -153,10 +153,11 @@ export class NativeSocket implements LegacyClientSocket {
     return pending;
   }
 
-  close(): void | Promise<boolean> {
+  close(mapRestart = false): void | Promise<boolean> {
     if (this.isFinished()) {
       this.cancelWrite?.(this.failure ?? new Error('Native socket is closed'));
-    } else this.finish();
+      if (mapRestart && this.failure && this.id !== undefined) this.closing = this.closeNative(true);
+    } else this.finish(undefined, false, mapRestart);
     if (this.status.protocol === 'resume') return this.closing;
   }
 
@@ -291,7 +292,7 @@ export class NativeSocket implements LegacyClientSocket {
     }
   }
 
-  private finish(error?: Error, fromPeer = false): void {
+  private finish(error?: Error, fromPeer = false, mapRestart = false): void {
     if (this.isFinished()) return;
     const wasOpen = this.state === 'open';
     this.state = 'closed';
@@ -306,11 +307,13 @@ export class NativeSocket implements LegacyClientSocket {
     // that write settle so the caller can read the buffered response.
     if (!fromPeer || error) this.cancelWrite?.(error ?? new Error('Native socket is closed'));
     if (fromPeer) {
-      this.id = undefined;
-      if (this.status.protocol === 'resume') this.closing = Promise.resolve(!error);
+      const resumable = this.status.protocol === 'resume';
+      // A delivered map packet can still be waiting in the game parser's queue.
+      if (!resumable || !error) this.id = undefined;
+      if (resumable) this.closing = Promise.resolve(!error);
     } else if (!error && this.status.protocol === 'resume') {
       // The map restart handler can close while onMessage is delivering its ACK.
-      this.closing = Promise.resolve().then(() => this.closeNative());
+      this.closing = Promise.resolve().then(() => this.closeNative(mapRestart));
     } else this.closing = this.closeNative();
     this.notify(() => this.onState?.(this.status));
     if (wasOpen) {
@@ -321,12 +324,14 @@ export class NativeSocket implements LegacyClientSocket {
     }
   }
 
-  private async closeNative(): Promise<boolean> {
+  private async closeNative(mapRestart = false): Promise<boolean> {
     const id = this.id;
     if (id === undefined) return false;
     this.id = undefined;
     try {
-      const args = this.received > this.credited ? { id, received: this.received } : { id };
+      const args: Record<string, unknown> = { id };
+      if (this.received > this.credited) args.received = this.received;
+      if (mapRestart) args.mapRestart = true;
       return await this.deps!.invoke('net_close', args) === true;
     } catch (error) {
       this.report(error);

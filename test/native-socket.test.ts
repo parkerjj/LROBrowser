@@ -221,6 +221,21 @@ describe('NativeSocket', () => {
     expect(finished).toHaveBeenCalledExactlyOnceWith(true);
   });
 
+  it('can confirm a previously delivered map reply after the native relay has closed', async () => {
+    const { socket, invoke, emit } = harness({ kind: 'relay', host: 'wss://port.lastro.cn/', port: 0 });
+    await Promise.resolve();
+    emit({ type: 'state', state: { phase: 'connected', protocol: 'resume' } });
+    await vi.waitFor(() => expect(socket.connected).toBe(true));
+    emit({ type: 'data', bytes: packet(0xb3, 0, 1) });
+    emit({ type: 'closed', error: 'relay rejected the session' });
+
+    expect(await socket.close()).toBe(false);
+    expect(invoke).toHaveBeenCalledOnce();
+    invoke.mockResolvedValueOnce(true);
+    expect(await socket.close(true)).toBe(true);
+    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12, received: 1, mapRestart: true });
+  });
+
   it('closes before accepting a write that overflows the native staging queue', async () => {
     const { socket, invoke, emit } = harness({ kind: 'relay', host: 'wss://port.lastro.cn/', port: 0 });
     await Promise.resolve();

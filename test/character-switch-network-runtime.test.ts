@@ -253,13 +253,13 @@ describe('resumable character transport', () => {
 });
 
 describe('resumable map transport at the game packet boundary', () => {
-  it('credits the Tauri map restart ACK before waiting for native relay shutdown', async () => {
+  it('carries the accepted game reply through native shutdown when the relay sends Close 4001', async () => {
     const h = fixture();
     const shutdown = deferred<boolean>();
     let emit!: (event: NativeNetEvent) => void;
     const invoke = vi.fn(async (command: string, args?: Record<string, unknown>) => {
       if (command === 'net_open') return 12;
-      if (command === 'net_close') return args?.received === 1 ? shutdown.promise : false;
+      if (command === 'net_close') return args?.received === 1 && args.mapRestart === true ? shutdown.promise : false;
       throw new Error(`Unexpected native command ${command}`);
     });
     const socket = new NativeSocket({ kind: 'relay', host: 'wss://port.lastro.cn/45.248.10.247:26569', port: 0 }, {
@@ -277,7 +277,7 @@ describe('resumable map transport at the game packet boundary', () => {
     emit({ type: 'data', bytes: accepted.slice().buffer });
     await microtasks();
 
-    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12, received: 1 });
+    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12, received: 1, mapRestart: true });
     expect(h.context._socket).toBeNull();
     expect(h.charInit).not.toHaveBeenCalled();
     expect(notice).not.toHaveBeenCalled();
