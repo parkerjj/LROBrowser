@@ -23,6 +23,10 @@ concurrency:
 jobs:
   prepare:
     name: Resolve the production IWA source and version
+    permissions:
+      actions: read
+      checks: read
+      contents: read
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
@@ -53,12 +57,16 @@ jobs:
           ' <<< "$run") || { echo 'Expected a completed same-repository main IWA release run.' >&2; exit 1; }
           current_main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           [[ "$commit" =~ ^[0-9a-f]{40}$ && "$commit" == "$GITHUB_SHA" && "$commit" == "$current_main" ]] || { echo 'Refusing stale or mismatched main Native release.' >&2; exit 1; }
-          # An unrelated web deployment failure does not prevent Native publishing.
-          jobs=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$IWA_RUN_ID/jobs?filter=all&per_page=100")
-          jq -e --arg commit "$commit" '
-            [.[].jobs[] | select(.name == "Sign & publish IWA release" and .head_sha == $commit)]
-            | max_by(.completed_at, .id) | .conclusion == "success"
-          ' <<< "$jobs" > /dev/null || { echo 'The selected run did not publish the IWA release.' >&2; exit 1; }
+          # Check the signing job directly so an unrelated web deployment failure is allowed.
+          suite_id=$(jq -er '.check_suite_id' <<< "$run")
+          [[ "$suite_id" =~ ^[1-9][0-9]*$ ]] || { echo 'Expected an IWA check suite ID.' >&2; exit 1; }
+          job_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$IWA_RUN_ID/job/"
+          checks=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/check-suites/$suite_id/check-runs?filter=all&per_page=100")
+          jq -e --arg commit "$commit" --arg job_url "$job_url" '
+            [.[].check_runs[] | select(.name == "Sign & publish IWA release" and .head_sha == $commit and
+              .app.slug == "github-actions" and ((.details_url // "") | startswith($job_url)))]
+            | max_by(.completed_at, .id) | .status == "completed" and .conclusion == "success"
+          ' <<< "$checks" > /dev/null || { echo 'The selected run did not publish the IWA release.' >&2; exit 1; }
           artifact_id() {
             local name="$1" id
             id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$IWA_RUN_ID/artifacts?name=$name" --jq '.artifacts[] | select(.expired == false) | .id')
