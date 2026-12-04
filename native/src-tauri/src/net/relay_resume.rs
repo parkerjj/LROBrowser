@@ -66,11 +66,36 @@ struct Session {
     recovery_count: u32,
 }
 
-enum LinkEnd {
+pub(super) enum LinkEnd {
     Clean,
+    PeerRejected,
     Retry(String),
     Expired,
     Terminal(String),
+}
+
+impl LinkEnd {
+    pub(super) fn message(self) -> String {
+        match self {
+            Self::Clean => "relay closed before ready".into(),
+            Self::PeerRejected => "relay rejected the session".into(),
+            Self::Retry(message) | Self::Terminal(message) => message,
+            Self::Expired => "relay recovery expired".into(),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum CloseOutcome {
+    Confirmed,
+    PeerRejected,
+    Unconfirmed,
+}
+
+impl CloseOutcome {
+    pub(super) fn allows_close(self, map_restart: bool) -> bool {
+        self == Self::Confirmed || (map_restart && self == Self::PeerRejected)
+    }
 }
 
 impl From<String> for LinkEnd {
@@ -227,7 +252,7 @@ pub(super) async fn run(
     io: &mut RelayIo<'_>,
     opened: &mut bool,
     socket: &mut Option<RelaySocket>,
-) -> Result<SelectedRelay, String> {
+) -> LinkResult<SelectedRelay> {
     let initial_deadline = Instant::now() + INITIAL;
     let offer = mode != RelayProtocol::Legacy;
     let initial = timeout_at(
@@ -235,7 +260,7 @@ pub(super) async fn run(
         relay::connect(url, &RelayHeaders::OFFICIAL, offer),
     )
     .await
-    .map_err(|_| "relay handshake timed out")?;
+    .map_err(|_| invalid("relay handshake timed out"))?;
     let legacy = match initial {
         Ok(link) => {
             *socket = Some(link);
@@ -247,12 +272,12 @@ pub(super) async fn run(
                 relay::connect(url, &RelayHeaders::OFFICIAL, false),
             )
             .await
-            .map_err(|_| "relay handshake timed out")?
+            .map_err(|_| invalid("relay handshake timed out"))?
             .map_err(ConnectError::message)?;
             *socket = Some(link);
             true
         }
-        Err(error) => return Err(error.message()),
+        Err(error) => return Err(error.message().into()),
     };
     if legacy {
         io.registry.state(
@@ -273,7 +298,8 @@ pub(super) async fn run(
             io.registry.data(id, bytes, io.emit)
         })
         .await
-        .map(|()| SelectedRelay::Legacy);
+        .map(|()| SelectedRelay::Legacy)
+        .map_err(Into::into);
     }
     let mut session = Session::new()?;
     match resumed(
@@ -288,15 +314,15 @@ pub(super) async fn run(
     .await
     {
         Ok(()) | Err(LinkEnd::Clean) => Ok(SelectedRelay::Resume),
-        Err(LinkEnd::Retry(message)) => Err(message),
         Err(LinkEnd::Expired) => {
             *socket = None;
-            Err("relay recovery expired".into())
+            Err(LinkEnd::Expired)
         }
         Err(LinkEnd::Terminal(message)) => {
             close(socket, 4001, false, None).await;
-            Err(message)
+            Err(LinkEnd::Terminal(message))
         }
+        Err(error) => Err(error),
     }
 }
 
@@ -562,9 +588,8 @@ fn close_end(close: Option<CloseFrame>) -> LinkEnd {
     // Return the classification before flushing the automatically queued reply.
     match close.map(|frame| u16::from(frame.code)) {
         Some(1000) => LinkEnd::Clean,
-        Some(1002 | 1003 | 1007 | 1008 | 1009 | 1010 | 4001) => {
-            invalid("relay rejected the session")
-        }
+        Some(4001) => LinkEnd::PeerRejected,
+        Some(1002 | 1003 | 1007 | 1008 | 1009 | 1010) => invalid("relay rejected the session"),
         _ => LinkEnd::Retry("relay connection lost".into()),
     }
 }
@@ -582,9 +607,14 @@ pub(super) async fn close(
     code: u16,
     wait_for_peer: bool,
     final_ack: Option<u32>,
-) -> bool {
+) -> CloseOutcome {
+    use CloseOutcome::{Confirmed, PeerRejected, Unconfirmed};
     let Some(mut socket) = socket.take() else {
-        return !wait_for_peer;
+        return if wait_for_peer {
+            Unconfirmed
+        } else {
+            Confirmed
+        };
     };
     let frame = CloseFrame {
         code: CloseCode::from(code),
@@ -594,23 +624,32 @@ pub(super) async fn close(
         if let Some(ack) = final_ack
             && socket.send(ack_frame(ack)).await.is_err()
         {
-            return false;
+            return Unconfirmed;
         }
         match socket.close(Some(frame)).await {
             Ok(()) if wait_for_peer => {
                 while let Some(Ok(message)) = socket.next().await {
                     if let Message::Close(frame) = message {
-                        return frame.is_some_and(|frame| frame.code == CloseCode::Normal);
+                        return match frame.map(|frame| u16::from(frame.code)) {
+                            Some(1000) => Confirmed,
+                            Some(4001) => PeerRejected,
+                            _ => Unconfirmed,
+                        };
                     }
                 }
-                false
+                Unconfirmed
             }
-            Err(Error::Protocol(ProtocolError::SendAfterClosing)) => {
-                socket.flush().await.is_ok() && !wait_for_peer
+            Ok(()) => Confirmed,
+            Err(Error::Protocol(ProtocolError::SendAfterClosing)) if !wait_for_peer => {
+                if socket.flush().await.is_ok() {
+                    Confirmed
+                } else {
+                    Unconfirmed
+                }
             }
-            result => result.is_ok(),
+            Err(_) => Unconfirmed,
         }
     })
     .await
-    .unwrap_or(false)
+    .unwrap_or(Unconfirmed)
 }

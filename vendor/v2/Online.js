@@ -167371,7 +167371,7 @@ function cancelExpectedZoneClose() {
  * Close connection with server
  * Is this needed ?
  */
-function close(afterClose) {
+function close(afterClose, mapRestart = false) {
   if (typeof connect !== "undefined") {
     const pending = connect.pendingSocket;
     connect.pendingSocket = null;
@@ -167385,7 +167385,7 @@ function close(afterClose) {
     _socket = null;
     globalThis.LastROReportRelayState?.();
     clearReceiveState(s);
-    closed = s.close();
+    closed = mapRestart && s.isZone ? s.close(true) : s.close();
     if (s.isZone) {
       PacketCrypt_default.reset();
       _zoneCloseExpectedUntil = 0;

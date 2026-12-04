@@ -26,7 +26,7 @@ export function patchRuntimeCharacterSwitch(source) {
   const position = start + accepted.getStart(file) + 1;
   const restart = accepted.statements[expected.length - 1];
   return source.slice(0, position)
-    + '\n    // Detach the map socket now, then wait for relay shutdown before reconnecting.\n    Network.close(onRestart);'
+    + '\n    // Only the decoded server reply authorizes a map restart after a terminal relay close.\n    Network.close(onRestart, pkt instanceof PACKET.ZC.RESTART_ACK);'
     + source.slice(position, start + restart.getFullStart()) + source.slice(start + restart.end);
 }
 

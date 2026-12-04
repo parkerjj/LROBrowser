@@ -18,5 +18,5 @@ export interface LegacyClientSocket {
   canSend?(bytes?: number, duringRecovery?: boolean): boolean;
   send(buffer: ArrayBuffer, duringRecovery?: boolean): boolean | void;
   // A resumable relay reports whether its bounded close handshake was confirmed.
-  close(): void | Promise<boolean>;
+  close(mapRestart?: boolean): void | Promise<boolean>;
 }

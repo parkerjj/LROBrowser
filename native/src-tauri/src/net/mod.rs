@@ -11,6 +11,7 @@ mod tests;
 use std::{future::Future, time::Duration};
 
 use registry::{CloseHandle, ConnectionRegistry, Writes};
+use relay_resume::{CloseOutcome, LinkEnd};
 use serde::{Deserialize, Serialize};
 use tauri::{
     State, WebviewWindow,
@@ -193,7 +194,7 @@ fn start_relay(
         };
         let mut opened = false;
         let mut socket = None;
-        let (event, confirmed) = tokio::select! {
+        let (event, outcome) = tokio::select! {
             biased;
             _ = &mut cancelled => {
                 let ready = registry.resume_link_ready(id);
@@ -202,29 +203,40 @@ fn start_relay(
                 // The cancel branch can overtake the relay's normal credit handler.
                 let final_ack = (wait_for_peer && received > io.queued_ack).then_some(received);
                 let closed = relay_resume::close(&mut socket, 1000, wait_for_peer, final_ack).await;
-                (None, closed && ready != Some(false))
+                (None, if ready == Some(false) { CloseOutcome::Unconfirmed } else { closed })
             }
             result = relay_resume::run(&url, mode, &timing, &mut io, &mut opened, &mut socket) => {
                 // Finish a peer-initiated shutdown even if net_close arrives during the reply.
-                let result = match result {
-                    Ok(SelectedRelay::Resume) if !relay_resume::close(&mut socket, 1000, false, None).await => {
-                        Err("relay close handshake not confirmed".into())
+                let (error, outcome) = match result {
+                    Ok(SelectedRelay::Resume) => {
+                        let closed = relay_resume::close(&mut socket, 1000, false, None).await;
+                        let error = (closed != CloseOutcome::Confirmed).then(|| "relay close handshake not confirmed".into());
+                        (error, closed)
                     }
-                    result => result,
+                    Ok(SelectedRelay::Legacy) => (None, CloseOutcome::Confirmed),
+                    Err(LinkEnd::PeerRejected) => {
+                        let closed = relay_resume::close(&mut socket, 4001, false, None).await;
+                        let outcome = if closed == CloseOutcome::Confirmed {
+                            CloseOutcome::PeerRejected
+                        } else {
+                            CloseOutcome::Unconfirmed
+                        };
+                        (Some(LinkEnd::PeerRejected.message()), outcome)
+                    }
+                    Err(error) => (Some(error.message()), CloseOutcome::Unconfirmed),
                 };
-                let confirmed = opened && result.is_ok();
-                let event = match (opened, result) {
-                    (false, Err(message)) => Some(NetEvent::Failed { message }),
-                    (false, Ok(_)) => Some(NetEvent::Failed { message: "relay closed before ready".into() }),
-                    (true, result) => Some(NetEvent::Closed { error: result.err() }),
+                let event = if opened {
+                    NetEvent::Closed { error }
+                } else {
+                    NetEvent::Failed { message: error.unwrap_or_else(|| "relay closed before ready".into()) }
                 };
-                (event, confirmed)
+                (Some(event), if opened { outcome } else { CloseOutcome::Unconfirmed })
             }
         };
         drop(socket);
         registry.finish(id, event, &emit);
         // Wake net_close callers after the relay task has released the socket.
-        finished.send_replace(Some(confirmed));
+        finished.send_replace(Some(outcome));
     });
     Ok(id)
 }
@@ -346,12 +358,14 @@ pub(crate) async fn net_close(
     registry: State<'_, ConnectionRegistry>,
     id: u64,
     received: Option<u32>,
+    map_restart: Option<bool>,
 ) -> Result<bool, String> {
     match registry.close(window.label(), id, received)? {
         CloseHandle::Immediate(confirmed) => Ok(confirmed),
-        CloseHandle::Wait(mut closed) => Ok(closed
-            .wait_for(Option::is_some)
-            .await
-            .is_ok_and(|result| *result == Some(true))),
+        CloseHandle::Wait(mut closed) => {
+            Ok(closed.wait_for(Option::is_some).await.is_ok_and(|result| {
+                result.is_some_and(|outcome| outcome.allows_close(map_restart == Some(true)))
+            }))
+        }
     }
 }

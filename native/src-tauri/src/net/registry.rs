@@ -6,7 +6,10 @@ use std::{
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tokio::sync::{mpsc, oneshot, watch};
 
-use super::{NetEvent, RelayPhase, RelayState, SelectedRelay, relay_resume};
+use super::{
+    NetEvent, RelayPhase, RelayState, SelectedRelay,
+    relay_resume::{self, CloseOutcome},
+};
 
 const MAX_CONNECTION_ID: u64 = (1 << 53) - 1;
 const MAX_FINISHED_RELAYS: usize = 64;
@@ -54,7 +57,7 @@ impl Connection {
 struct RelayConnection {
     delivered: u32,
     credited: watch::Sender<u32>,
-    closed: watch::Receiver<Option<bool>>,
+    closed: watch::Receiver<Option<CloseOutcome>>,
     phase: Option<RelayPhase>,
 }
 
@@ -69,12 +72,12 @@ struct Connections {
 
 struct FinishedRelay {
     owner: String,
-    closed: watch::Receiver<Option<bool>>,
+    closed: watch::Receiver<Option<CloseOutcome>>,
 }
 
 pub(super) enum CloseHandle {
     Immediate(bool),
-    Wait(watch::Receiver<Option<bool>>),
+    Wait(watch::Receiver<Option<CloseOutcome>>),
 }
 
 #[derive(Clone, Default)]
@@ -128,7 +131,7 @@ impl ConnectionRegistry {
         &self,
         owner: &str,
         credited: watch::Sender<u32>,
-        closed: watch::Receiver<Option<bool>>,
+        closed: watch::Receiver<Option<CloseOutcome>>,
     ) -> Result<(u64, Writes, oneshot::Receiver<()>), String> {
         self.insert_connection(
             owner,
