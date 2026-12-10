@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createKoreIntegration } from '../src/kore/kore-integration.mjs';
+import { bridgeRecord, objectRecord, packageFixture, TestWorkerStub } from './kore-fixture';
 import { createBrowserRelaySocket } from '../src/network/browser-relay-websocket';
 import { RELAY_RESUME_PROTOCOL as SUBPROTOCOL, type RelayProtocol } from '../src/network/relay-resume-protocol.mjs';
 import { RELAY_WRITE_BUFFER_BYTES, type RelaySessionSocket } from '../src/network/relay-session-socket';
@@ -108,6 +110,66 @@ afterEach(() => {
 });
 
 describe('browser relay production transport', () => {
+  it('keeps KE usable after a valid replay burst completes while the Worker is busy', async () => {
+    const fixture = packageFixture('lastro-20211103', {}, 2);
+    const worker = new TestWorkerStub();
+    const page = Object.assign(new EventTarget(), {
+      location: { href: 'http://localhost/' }, fetch: fixture.fetch, crypto: globalThis.crypto,
+      performance: { now: () => performance.now() }, console: { log() {} },
+    });
+    const host = createKoreIntegration({ page, manifest: fixture.executable, createWorker: () => worker });
+    try {
+      await host.start();
+      const init = worker.messages[0]!;
+      worker.reply({
+        type: 'ready', runtimeSessionId: init.runtimeSessionId, packageId: fixture.manifest.packageId,
+        capabilities: { mapStream: true, networkStateVersion: 1, gameDataBatchVersion: 1 },
+      });
+      host.beginGameSession(77, 'prontera.gat');
+      const generation = host.beginMapConnection()!;
+      const { socket, first, close } = await harness('resume');
+      socket.onState = state => { host.setRelayNetworkState(generation, state); };
+      socket.onMessage = bytes => { host.mirrorMapData(generation, bytes); };
+      const server = new MockRelay();
+      server.attach(first);
+      first.drop();
+      await vi.advanceTimersByTimeAsync(1000);
+      const replacement = WebSocketPeer.peers[1]!;
+      server.attach(replacement);
+      for (let index = 0; index < 513; index++) {
+        server.sendServerFrame(replacement, 0x7f, 0, index & 0xff, index >> 8, 0, 0);
+      }
+      replacement.receive('{"type":"ping"}');
+      await vi.advanceTimersByTimeAsync(500);
+      expect(socket.canSend()).toBe(true);
+      expect(close).not.toHaveBeenCalled();
+      // Let the stub Worker consume all already queued records after the burst.
+      for (let index = 0; index < worker.messages.length; index++) {
+        const request = worker.messages[index]!;
+        if (request.type === 'queue') worker.reply({
+          type: 'eventAccepted', runtimeSessionId: init.runtimeSessionId, requestId: request.requestId,
+          result: { kind: 'accepted' },
+        });
+      }
+      expect.soft(host.state.connectionNetworkState?.phase, host.state.degradedReason ?? '').toBe('connected');
+      expect.soft(host.state.receivedBytes).toBe(513 * 6);
+      const records = worker.messages.filter(message => message.type === 'queue').map(bridgeRecord);
+      const batches = records.filter(record => record.kind === 'gameDataBatch');
+      expect(batches.length).toBeGreaterThan(0);
+      const chunks = records.flatMap(record => record.kind === 'gameDataBatch'
+        ? (record.chunks as unknown[]).map(objectRecord) : record.kind === 'gameData' ? [record] : []);
+      expect(chunks.map(chunk => chunk.sequence)).toEqual(Array.from({ length: 513 }, (_, index) => index));
+      expect(chunks.map(chunk => chunk.byteOffset)).toEqual(Array.from({ length: 513 }, (_, index) => index * 6));
+      expect(chunks.map(chunk => Array.from(chunk.bytes as Uint8Array))).toEqual(
+        Array.from({ length: 513 }, (_, index) => [0x7f, 0, index & 0xff, index >> 8, 0, 0]),
+      );
+      expect(records.at(-1)).toMatchObject({
+        kind: 'connectionNetworkState', phase: 'connected', nextGameSequence: 513, nextGameByteOffset: 513 * 6,
+      });
+      expect.soft(host.mirrorMapData(generation, Uint8Array.of(0x7f, 0, 0, 0, 0, 0))).toBe(true);
+    } finally { host.dispose(); }
+  });
+
   it('waits for the peer to close a resumable connection after sending a normal close', async () => {
     const { socket, first } = await harness('resume');
     new MockRelay().attach(first);
