@@ -14,12 +14,15 @@ const exactObject = (value, expected) => value && JSON.stringify(canonical(value
 const legacySchedulerCapabilities = ['fourQueues', 'oneShotDeadline', 'residentExecutor'];
 const schedulerCapabilities = [...legacySchedulerCapabilities, 'plainQueues'];
 const QUEUE_MODES = ['auto', 'shared', 'plain'];
-const MAX_PENDING_GAME_CHUNKS = 512;
+const MAX_PENDING_GAME_EVENTS = 512;
 const MAX_PENDING_GAME_BYTES = 2 * 1024 * 1024;
+const MAX_REPLAY_BATCH_CHUNKS = 64;
 const MAX_RESIDENT_IN_FLIGHT_EVENTS = 256;
 const MAX_RESIDENT_BUFFERED_EVENTS = 768;
+const MAX_RESIDENT_PRIORITY_EVENTS = 32;
 const RESIDENT_PRIORITY_EVENTS = new Set([
-  'gameSessionStarted', 'mapConnectionStarted', 'connectionDegraded', 'gameSessionEnded', 'mapResource', 'actionResult',
+  'gameSessionStarted', 'mapConnectionStarted', 'connectionNetworkState', 'connectionDegraded',
+  'gameSessionEnded', 'mapResource', 'actionResult',
 ]);
 const RELAY_NETWORK_PHASES = new Set(['connecting', 'connected', 'reconnecting', 'recovering', 'closed']);
 const NETWORK_STATE_VERSION = 1;
@@ -239,6 +242,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
   let session = null;
   let coreReady = false;
   let workerNetworkStateVersion = null;
+  let workerGameDataBatch = false;
   let bootReady = false;
   let runtimeGeneration = 0;
   let packageInfo = null;
@@ -251,7 +255,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
   let bridgeSequence = 0;
   let gameSequence = 0;
   let gameByteOffset = 0;
-  let residentIngressGameChunks = 0;
+  let residentIngressGameEvents = 0;
   let residentIngressGameBytes = 0;
   let resourceCycle = 0;
   let activeResourceRequestId = null;
@@ -378,7 +382,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       const requestId = ++nextRequestId;
       ingressInFlight.set(requestId, entry);
       if (entry.queue === 'game') {
-        residentIngressGameChunks += 1;
+        residentIngressGameEvents += 1;
         residentIngressGameBytes += entry.byteLength;
       }
       const record = { ...entry.event, context: entry.context, ...entry.context };
@@ -387,7 +391,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       } catch (error) {
         ingressInFlight.delete(requestId);
         if (entry.queue === 'game') {
-          residentIngressGameChunks = Math.max(0, residentIngressGameChunks - 1);
+          residentIngressGameEvents -= 1;
           residentIngressGameBytes = Math.max(0, residentIngressGameBytes - entry.byteLength);
         }
         failWorker(`Bridge queue failed: ${String(error?.message ?? error)}`);
@@ -396,31 +400,48 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     }
   };
   const dropPendingGame = () => {
-    const index = ingressPending.findIndex(entry => entry.queue === 'game');
+    const index = ingressPending.findIndex(entry => entry.queue === 'game' && !entry.lossless);
     if (index < 0) return false;
     ingressPending.splice(index, 1);
     return true;
   };
+  const hasPriorityCapacity = kind => ingressPending.length + ingressInFlight.size
+    < MAX_RESIDENT_BUFFERED_EVENTS + MAX_RESIDENT_PRIORITY_EVENTS + (kind === 'connectionDegraded' ? 1 : 0);
   const postEvent = (kind, fields = {}, queue = 'control', overrides = {}) => {
     if (!worker || !session) return null;
     const context = currentContext(overrides);
-    const bytes = fields.bytes instanceof Uint8Array ? fields.bytes.slice() : fields.bytes;
-    const byteLength = bytes?.byteLength ?? 0;
-    const atCapacity = ingressPending.length + ingressInFlight.size >= MAX_RESIDENT_BUFFERED_EVENTS;
-    if (atCapacity) {
-      if (queue === 'game') return null;
-      // Each relay watermark covers every preceding game byte in this generation.
-      if (connection?.relayNetworkState?.protocol === 'resume') {
-        if (kind !== 'connectionDegraded') return null;
-      } else if (!dropPendingGame() && !RESIDENT_PRIORITY_EVENTS.has(kind)) {
-        return null;
+    const byteLength = fields.bytes?.byteLength ?? 0;
+    const lossless = connection?.relayNetworkState?.protocol === 'resume';
+    const event = { kind, ...fields, ...(fields.bytes instanceof Uint8Array ? { bytes: fields.bytes.slice() } : {}) };
+    if (queue === 'game') {
+      const pendingGame = ingressPending.filter(entry => entry.queue === 'game');
+      const bufferedBytes = residentIngressGameBytes + pendingGame.reduce((total, entry) => total + entry.byteLength, 0);
+      if (bufferedBytes + byteLength > MAX_PENDING_GAME_BYTES) return null;
+      const tail = ingressPending.at(-1);
+      const phase = connection?.relayNetworkState?.phase;
+      if (workerGameDataBatch && lossless && (phase === 'reconnecting' || phase === 'recovering')
+        && tail?.queue === 'game' && tail.lossless
+        && tail.context.gameSessionId === context.gameSessionId && tail.context.connectionGeneration === context.connectionGeneration) {
+        const { kind: previousKind, ...previous } = tail.event;
+        const chunks = previousKind === 'gameDataBatch' ? previous.chunks : [{ ...previous, bridgeSequence: tail.context.bridgeSequence }];
+        if (chunks.length < MAX_REPLAY_BATCH_CHUNKS) {
+          chunks.push({ ...fields, bytes: event.bytes, bridgeSequence: context.bridgeSequence });
+          tail.event = { kind: 'gameDataBatch', chunks };
+          tail.byteLength += byteLength;
+          flushIngress();
+          return context.bridgeSequence;
+        }
       }
+      if (residentIngressGameEvents + pendingGame.length >= MAX_PENDING_GAME_EVENTS) return null;
     }
-    if (queue === 'game' && (residentIngressGameChunks + ingressPending.filter(entry => entry.queue === 'game').length >= MAX_PENDING_GAME_CHUNKS
-        || residentIngressGameBytes + ingressPending.filter(entry => entry.queue === 'game').reduce((total, entry) => total + entry.byteLength, 0) + byteLength > MAX_PENDING_GAME_BYTES)) {
+    const bufferedEvents = ingressPending.length + ingressInFlight.size;
+    if (RESIDENT_PRIORITY_EVENTS.has(kind)) {
+      // Keep space for evidence and transport state without evicting any accepted replay bytes.
+      if (!hasPriorityCapacity(kind)) return null;
+    } else if (bufferedEvents >= MAX_RESIDENT_BUFFERED_EVENTS && (queue === 'game' || lossless || !dropPendingGame())) {
       return null;
     }
-    ingressPending.push({ queue, event: { kind, ...fields, ...(bytes ? { bytes } : {}) }, context, byteLength });
+    ingressPending.push({ queue, event, context, byteLength, lossless });
     flushIngress();
     return context.bridgeSequence;
   };
@@ -430,14 +451,27 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       version: NETWORK_STATE_VERSION, ...connection.relayNetworkState,
       nextGameSequence: gameSequence, nextGameByteOffset: gameByteOffset,
     });
-    if (queued !== null) return true;
+    if (queued !== null) {
+      const { phase, protocol } = connection.relayNetworkState;
+      connection.relayResumeSequence = phase === 'connected' && protocol === 'resume' ? queued : null;
+      connection.relayAppliedSequence = null;
+      if (relayRecoveryPending()) state.worldReady = false;
+      return true;
+    }
     api.degradeConnection('relay-state-queue-full');
     return false;
   };
   const relayActionsPaused = () => {
     const relay = connection?.relayNetworkState;
-    return relay && (connection.degraded || relay.phase !== 'connected');
+    return connection?.degraded || (relay && relay.phase !== 'connected');
   };
+  const relayRecoveryPending = () => {
+    const relay = connection?.relayNetworkState;
+    return relay?.protocol === 'resume' && (relay.phase !== 'connected'
+      || (connection.relayResumeSequence != null && connection.relayResumeSequence !== connection.relayAppliedSequence));
+  };
+  const isCurrentConnection = ({ runtimeSessionId, gameSessionId, connectionGeneration }) =>
+    runtimeSessionId === session && gameSessionId === gameSession?.id && connectionGeneration === connection?.generation;
   const postActionResult = (action, accepted, reason, sentAtMs) => {
     if (!Number.isSafeInteger(action?.requestId) || action.requestId <= 0) return;
     const fields = { requestId: action?.requestId ?? null, routeId: action?.routeId ?? null, accepted: accepted === true, reason: reason ?? null };
@@ -447,9 +481,12 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       connectionGeneration: action?.connectionGeneration,
       controlGeneration: action?.controlGeneration,
     };
-    postEvent('actionResult', fields, 'control', overrides);
+    if (postEvent('actionResult', fields, 'control', overrides) === null
+      && isCurrentConnection(action) && connection.relayNetworkState?.protocol === 'resume' && !connection.degraded) {
+      api.degradeConnection('relay-action-result-queue-full');
+    }
   };
-  const ACTION_CONTEXT_KEYS = new Set(['type', 'requestId', 'routeId', 'runtimeSessionId', 'gameSessionId', 'connectionGeneration', 'controlGeneration', 'taskIntentGeneration', 'nextDeadlineMs', 'reportSentAtMs']);
+  const ACTION_CONTEXT_KEYS = new Set(['type', 'requestId', 'routeId', 'runtimeSessionId', 'gameSessionId', 'connectionGeneration', 'controlGeneration', 'taskIntentGeneration', 'nextDeadlineMs', 'reportSentAtMs', 'networkStateBridgeSequence']);
   const recordAction = (action, accepted, reason) => {
     const detail = Object.entries(action && typeof action === 'object' ? action : {})
       .filter(([key]) => !ACTION_CONTEXT_KEYS.has(key)).map(([key, value]) => `${key}=${value}`).join(' ');
@@ -526,10 +563,19 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       return;
     }
     let accepted = false;
-    let reason = null;
+    let reason = !isCurrentConnection(action) ? 'stale-map-connection' : null;
+    if (!reason && relayActionsPaused()) reason = 'native-action-rejected';
+    if (!reason && connection.relayResumeSequence != null && action.networkStateBridgeSequence !== connection.relayResumeSequence) {
+      reason = 'stale-relay-action';
+    }
+    if (!reason && connection.relayNetworkState?.protocol === 'resume' && !hasPriorityCapacity('actionResult')) {
+      reason = 'relay-action-result-queue-full';
+    }
     try {
-      accepted = !relayActionsPaused() && page.KoreEngineNativeAction?.(action) === true;
-      if (!accepted) reason = 'native-action-rejected';
+      if (!reason) {
+        accepted = page.KoreEngineNativeAction?.(action) === true;
+        if (!accepted) reason = 'native-action-rejected';
+      }
     } catch (error) {
       reason = String(error?.message ?? error);
     }
@@ -579,9 +625,11 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
         state.runtimeStatus = output;
         // 恢复期间新 Runtime 一律汇报 off，不能覆盖崩溃前记下的 AI 模式。
         if (!recovery && typeof output.aiMode === 'string') lastAiMode = output.aiMode;
-        state.worldReady = output.worldReady === true;
-        advanceRecovery();
-        if (typeof output.streamStatus === 'string') state.streamStatus = output.streamStatus;
+        if (!connection?.degraded) {
+          state.worldReady = output.worldReady === true && !relayRecoveryPending();
+          if (typeof output.streamStatus === 'string') state.streamStatus = output.streamStatus;
+          advanceRecovery();
+        }
         changed();
       } else if (kind === 'diagnostic') {
         recordDiagnostic(output);
@@ -1056,9 +1104,14 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     if (stallTimer !== null) timerClear(stallTimer);
     stallTimer = null;
     try { worker?.terminate?.(); } catch { /* best effort */ }
-    worker = null; session = null; coreReady = false; bootReady = false; workerNetworkStateVersion = null;
+    worker = null; session = null; coreReady = false; bootReady = false;
+    workerNetworkStateVersion = null; workerGameDataBatch = false;
+    if (connection) {
+      connection.relayResumeSequence = null;
+      connection.relayAppliedSequence = null;
+    }
     resetCharacterTransfer(); bindReplies.clear();
-    ingressPending = []; ingressInFlight.clear(); residentIngressGameChunks = 0; residentIngressGameBytes = 0;
+    ingressPending = []; ingressInFlight.clear(); residentIngressGameEvents = 0; residentIngressGameBytes = 0;
     pendingCommands.clear(); activeResourceRequestId = null;
     outputsSinceHeartbeat = false; outputsPendingAtHeartbeat = false;
     state.bootSession = null; state.heartbeat = null; state.worldReady = false; state.currentMapView = null; state.runtimeStatus = null;
@@ -1119,7 +1172,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     log('info', 'Worker 已重建，等待收包流对齐到完整封包边界');
   };
   const resyncAfterAlignment = () => {
-    if (!recovery || recovery.stage !== 'awaiting-alignment' || relayActionsPaused()) return;
+    if (!recovery || recovery.stage !== 'awaiting-alignment' || relayActionsPaused() || relayRecoveryPending()) return;
     const here = currentMapName();
     const destination = here === 'prontera' ? 'payon' : 'prontera';
     let accepted = false;
@@ -1162,12 +1215,13 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       const firstReady = !coreReady;
       coreReady = true;
       workerNetworkStateVersion = capabilities.networkStateVersion === NETWORK_STATE_VERSION ? NETWORK_STATE_VERSION : null;
+      workerGameDataBatch = workerNetworkStateVersion === NETWORK_STATE_VERSION && capabilities.gameDataBatchVersion === 1;
       state.status = 'runtime-ready';
       // 旧 Worker 的 ready 里没有 queueMode，它只会使用共享队列。
       state.queueMode = capabilities?.queueMode === 'plain' ? 'plain' : 'shared';
       state.packageId = message.packageId ?? packageInfo?.manifest?.packageId ?? null;
       state.mode = packageInfo?.manifest?.mode ?? null;
-      state.worldReady = message.worldReady === true;
+      state.worldReady = message.worldReady === true && !connection?.degraded && !relayRecoveryPending();
       resumeAfterRestart();
       if (firstReady) postRelayNetworkState();
       flushIngress();
@@ -1205,12 +1259,28 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       if (entry) {
         ingressInFlight.delete(message.requestId);
         if (entry.queue === 'game') {
-          residentIngressGameChunks = Math.max(0, residentIngressGameChunks - 1);
+          residentIngressGameEvents -= 1;
           residentIngressGameBytes = Math.max(0, residentIngressGameBytes - entry.byteLength);
         }
       }
-      if (message.result?.kind === 'error') log('warn', message.result.error?.message ?? 'Runtime rejected bridge event');
+      if (message.result?.kind === 'error') {
+        log('warn', message.result.error?.message ?? 'Runtime rejected bridge event');
+        if (entry?.lossless && isCurrentConnection(entry.context)
+          && (entry.queue === 'game' || entry.event.kind === 'connectionNetworkState')) {
+          api.degradeConnection('relay-bridge-event-rejected');
+        }
+      }
       flushIngress();
+      return;
+    }
+    if (message.type === 'connectionNetworkStateApplied') {
+      if (message.phase === 'connected' && !relayActionsPaused() && isCurrentConnection(message)
+        && connection.relayResumeSequence != null && message.bridgeSequence === connection.relayResumeSequence) {
+        connection.relayAppliedSequence = message.bridgeSequence;
+        if (recovery?.stage === 'awaiting-alignment' && !connection.awaitingAlignment) {
+          timerSet(resyncAfterAlignment, policy.resyncDelayMs);
+        }
+      }
       return;
     }
     if (message.type === 'outputAvailable') {
@@ -1381,7 +1451,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       heartbeatTimer = null; removeWorkerListener();
       try { if (worker && session) worker.postMessage({ runtimeSessionId: session, type: 'dispose', requestId: ++nextRequestId }); } catch { /* best effort */ }
       try { worker?.terminate?.(); } catch { /* best effort */ }
-      worker = null; session = null; coreReady = false; bootReady = false; ingressPending = []; ingressInFlight.clear(); residentIngressGameChunks = 0; residentIngressGameBytes = 0;
+      worker = null; session = null; coreReady = false; bootReady = false; ingressPending = []; ingressInFlight.clear(); residentIngressGameEvents = 0; residentIngressGameBytes = 0;
       pendingCommands.clear();
       gameSession = null; connection = null; activeResourceRequestId = null;
       state.bootSession = null;
@@ -1400,6 +1470,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
         name: identity.name ?? null, baseLevel: identity.baseLevel ?? null, jobLevel: identity.jobLevel ?? null, jobId: identity.jobId ?? null };
       connection = null; gameSequence = 0; gameByteOffset = 0;
       state.gameSessionId = id; state.connectionGeneration = null; state.connectionNetworkState = null;
+      state.degradedReason = null;
       state.configIdentity = identity.aid > 0 && identity.cid > 0 && identity.nid > 0
         ? { aid: identity.aid, cid: identity.cid, nid: identity.nid } : null;
       state.streamStatus = 'awaiting-connection'; state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'idle';
@@ -1420,6 +1491,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       connection = { generation, degraded: false, relayNetworkState: null }; gameSequence = 0; gameByteOffset = 0;
       traffic.sends.length = 0; traffic.lastReceiveAt = null; traffic.connectedAt = trafficNow(); state.disconnect = null;
       state.connectionGeneration = generation; state.connectionNetworkState = null;
+      state.degradedReason = null;
       state.streamStatus = 'awaiting-sync'; state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'loading';
       resourceCycle += 1; state.mapResourceState = 'loading';
       postEvent('mapConnectionStarted', { mapName: gameSession.mapName, ...(embeddedMaps() ? {} : { serverFieldsFolder, resourceCycle }) }, 'control', { gameSessionId: gameSession.id, connectionGeneration: generation });
@@ -1433,7 +1505,9 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       connection.relayNetworkState = Object.freeze({ phase, protocol });
       state.connectionNetworkState = connection.relayNetworkState;
       if (!postRelayNetworkState()) return false;
-      if (phase === 'connected' && recovery?.stage === 'awaiting-alignment' && !connection.awaitingAlignment) {
+      if (relayRecoveryPending()) state.worldReady = false;
+      if (phase === 'connected' && connection.relayResumeSequence == null
+        && recovery?.stage === 'awaiting-alignment' && !connection.awaitingAlignment) {
         timerSet(resyncAfterAlignment, policy.resyncDelayMs);
       }
       changed(); return true;

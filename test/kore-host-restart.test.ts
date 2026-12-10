@@ -17,7 +17,10 @@ async function setup(restartPolicy: Record<string, unknown> = FAST) {
   });
   await host.start();
   const sessionOf = (worker: WorkerStub) => worker.messages[0]!.runtimeSessionId as string;
-  const ready = (worker: WorkerStub) => worker.reply({ runtimeSessionId: sessionOf(worker), type: 'ready', packageId: fixture.manifest.packageId, worldReady: false, capabilities: { mapStream: true } });
+  const ready = (worker: WorkerStub, capabilities: Record<string, unknown> = {}) => worker.reply({
+    runtimeSessionId: sessionOf(worker), type: 'ready', packageId: fixture.manifest.packageId, worldReady: false,
+    capabilities: { mapStream: true, ...capabilities },
+  });
   ready(workers[0]!);
   return { fixture, workers, page, host, sessionOf, ready };
 }
@@ -127,6 +130,33 @@ test('the resync airship goes to prontera when the character is elsewhere', asyn
   ready(workers[1]!);
   host.mirrorMapData(generation, new Uint8Array([1]), { aligned: true });
   await vi.waitFor(() => expect(page.KoreEngineNativeAction).toHaveBeenCalledWith(expect.objectContaining({ destinationId: 'prontera' })));
+});
+
+test('a rebuilt relay worker waits for the current applied watermark before issuing its resync action', async () => {
+  const { host, workers, page, sessionOf, ready } = await setup();
+  try {
+    host.beginGameSession(77, 'prontera.gat');
+    const generation = host.beginMapConnection()!;
+    const first = workers[0]!;
+    host.setRelayNetworkState(generation, { phase: 'reconnecting', protocol: 'resume' });
+    first.reply({ runtimeSessionId: sessionOf(first), type: 'fault', message: 'unreachable', retryable: true });
+    await vi.waitFor(() => expect(workers).toHaveLength(2));
+    const second = workers[1]!;
+    ready(second, { networkStateVersion: 1 });
+    expect(records(second).map(record => record.kind)).toEqual([
+      'gameSessionStarted', 'mapConnectionStarted', 'connectionNetworkState',
+    ]);
+    host.mirrorMapData(generation, Uint8Array.of(1), { aligned: true });
+    host.setRelayNetworkState(generation, { phase: 'connected', protocol: 'resume' });
+    const request = second.messages.filter(message => message.record?.kind === 'connectionNetworkState').at(-1)!;
+    const context = request.record!.context!;
+    second.reply({ runtimeSessionId: sessionOf(second), type: 'eventAccepted', requestId: request.requestId, result: { kind: 'accepted' } });
+    second.reply({ ...context, type: 'connectionNetworkStateApplied', phase: 'connected', gameSessionId: 'stale-game' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(page.KoreEngineNativeAction).not.toHaveBeenCalled();
+    second.reply({ ...context, type: 'connectionNetworkStateApplied', phase: 'connected' });
+    await vi.waitFor(() => expect(page.KoreEngineNativeAction).toHaveBeenCalledOnce());
+  } finally { host.dispose(); }
 });
 
 test('a crash without an active map connection only re-announces the session', async () => {
