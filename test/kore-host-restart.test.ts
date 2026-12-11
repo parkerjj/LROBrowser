@@ -132,7 +132,7 @@ test('the resync airship goes to prontera when the character is elsewhere', asyn
   await vi.waitFor(() => expect(page.KoreEngineNativeAction).toHaveBeenCalledWith(expect.objectContaining({ destinationId: 'prontera' })));
 });
 
-test('a rebuilt relay worker waits for the current applied watermark before issuing its resync action', async () => {
+test.each([undefined, 1])('a rebuilt relay worker resyncs according to its replay batch version (%s)', async gameDataBatchVersion => {
   const { host, workers, page, sessionOf, ready } = await setup();
   try {
     host.beginGameSession(77, 'prontera.gat');
@@ -142,19 +142,21 @@ test('a rebuilt relay worker waits for the current applied watermark before issu
     first.reply({ runtimeSessionId: sessionOf(first), type: 'fault', message: 'unreachable', retryable: true });
     await vi.waitFor(() => expect(workers).toHaveLength(2));
     const second = workers[1]!;
-    ready(second, { networkStateVersion: 1 });
+    ready(second, { networkStateVersion: 1, gameDataBatchVersion });
     expect(records(second).map(record => record.kind)).toEqual([
       'gameSessionStarted', 'mapConnectionStarted', 'connectionNetworkState',
     ]);
     host.mirrorMapData(generation, Uint8Array.of(1), { aligned: true });
     host.setRelayNetworkState(generation, { phase: 'connected', protocol: 'resume' });
     const request = second.messages.filter(message => message.record?.kind === 'connectionNetworkState').at(-1)!;
-    const context = request.record!.context!;
     second.reply({ runtimeSessionId: sessionOf(second), type: 'eventAccepted', requestId: request.requestId, result: { kind: 'accepted' } });
-    second.reply({ ...context, type: 'connectionNetworkStateApplied', phase: 'connected', gameSessionId: 'stale-game' });
-    await new Promise(resolve => setTimeout(resolve, 0));
-    expect(page.KoreEngineNativeAction).not.toHaveBeenCalled();
-    second.reply({ ...context, type: 'connectionNetworkStateApplied', phase: 'connected' });
+    if (gameDataBatchVersion === 1) {
+      const context = request.record!.context!;
+      second.reply({ ...context, type: 'connectionNetworkStateApplied', phase: 'connected', gameSessionId: 'stale-game' });
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(page.KoreEngineNativeAction).not.toHaveBeenCalled();
+      second.reply({ ...context, type: 'connectionNetworkStateApplied', phase: 'connected' });
+    }
     await vi.waitFor(() => expect(page.KoreEngineNativeAction).toHaveBeenCalledOnce());
   } finally { host.dispose(); }
 });

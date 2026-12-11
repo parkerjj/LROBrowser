@@ -560,6 +560,37 @@ test('relay replay keeps its game stream and sends ordered watermarks to a capab
   }
 });
 
+test('a v1 network-state worker can act and report world readiness without replay acknowledgements', async () => {
+  const { host, worker, page } = await readyHost({ networkStateVersion: 1 });
+  const native = vi.fn(() => true);
+  Object.assign(page, { KoreEngineNativeAction: native });
+  const runtimeSessionId = worker.messages[0]!.runtimeSessionId;
+  const gameSessionId = host.beginGameSession(77, 'prontera.gat');
+  const connectionGeneration = host.beginMapConnection()!;
+  const send = (requestId: number) => worker.reply({ runtimeSessionId, type: 'outputs', outputs: [
+    { kind: 'status', worldReady: true, streamStatus: 'world-ready' },
+    { kind: 'action', action: { requestId, runtimeSessionId, gameSessionId, connectionGeneration,
+      controlGeneration: 0, taskIntentGeneration: 1, type: 'Attack', targetGid: 7 } },
+  ] });
+
+  host.setRelayNetworkState(connectionGeneration, { phase: 'connected', protocol: 'resume' });
+  send(1);
+  expect(host.state.worldReady).toBe(true);
+  expect(native).toHaveBeenCalledOnce();
+
+  host.setRelayNetworkState(connectionGeneration, { phase: 'recovering', protocol: 'resume' });
+  send(2);
+  expect(host.state.worldReady).toBe(false);
+  expect(native).toHaveBeenCalledOnce();
+
+  host.setRelayNetworkState(connectionGeneration, { phase: 'connected', protocol: 'resume' });
+  send(3);
+  expect(host.state.worldReady).toBe(true);
+  expect(native.mock.calls).toEqual([
+    [expect.objectContaining({ requestId: 1 })], [expect.objectContaining({ requestId: 3 })],
+  ]);
+});
+
 test.each([undefined, 1, 2])('relay recovery rejects actions before native packet creation (worker capability %s)', async networkStateVersion => {
   const { host, worker, page } = await readyHost(networkStateVersion === undefined ? {} : { networkStateVersion });
   const native = vi.fn(() => true);
@@ -567,9 +598,9 @@ test.each([undefined, 1, 2])('relay recovery rejects actions before native packe
   const runtimeSessionId = worker.messages[0]!.runtimeSessionId;
   const gameSessionId = host.beginGameSession(77, 'prontera.gat');
   const connectionGeneration = host.beginMapConnection()!;
-  const sendAction = (requestId: number, networkStateBridgeSequence?: number) => worker.reply({ runtimeSessionId, type: 'outputs', outputs: [{ kind: 'action', action: {
+  const sendAction = (requestId: number) => worker.reply({ runtimeSessionId, type: 'outputs', outputs: [{ kind: 'action', action: {
     requestId, runtimeSessionId, gameSessionId, connectionGeneration, controlGeneration: 0, taskIntentGeneration: 1,
-    networkStateBridgeSequence, type: 'Attack', targetGid: 7,
+    type: 'Attack', targetGid: 7,
   } }] });
   host.setRelayNetworkState(connectionGeneration, { phase: 'reconnecting', protocol: 'resume' });
   sendAction(1);
@@ -578,8 +609,7 @@ test.each([undefined, 1, 2])('relay recovery rejects actions before native packe
   expect(native).not.toHaveBeenCalled();
   host.setRelayNetworkState(connectionGeneration, { phase: 'connected', protocol: 'resume' });
   expect(native).not.toHaveBeenCalled();
-  const connected = worker.messages.filter(message => message.record?.kind === 'connectionNetworkState').at(-1);
-  sendAction(3, connected?.record?.bridgeSequence as number | undefined);
+  sendAction(3);
   expect(native).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ requestId: 3 }));
   const records = worker.messages.filter(message => message.type === 'queue').map(bridgeRecord);
   expect(records.filter(record => record.kind === 'actionResult')).toMatchObject([
@@ -591,7 +621,7 @@ test.each([undefined, 1, 2])('relay recovery rejects actions before native packe
 });
 
 test('only an action stamped after the latest applied recovery marker may cross the resumed connection', async () => {
-  const { host, worker, page } = await readyHost({ networkStateVersion: 1 });
+  const { host, worker, page } = await readyHost({ networkStateVersion: 1, gameDataBatchVersion: 1 });
   const native = vi.fn(() => true);
   Object.assign(page, { KoreEngineNativeAction: native });
   const runtimeSessionId = worker.messages[0]!.runtimeSessionId;
@@ -620,7 +650,7 @@ test('only an action stamped after the latest applied recovery marker may cross 
 });
 
 test('a late world-ready status cannot clear relay recovery before Rust applies the current watermark', async () => {
-  const { host, worker } = await readyHost({ networkStateVersion: 1 });
+  const { host, worker } = await readyHost({ networkStateVersion: 1, gameDataBatchVersion: 1 });
   host.beginGameSession(77, 'prontera.gat');
   const generation = host.beginMapConnection()!;
   const runtimeSessionId = worker.messages[0]!.runtimeSessionId;
@@ -667,7 +697,7 @@ test('new map and character sessions ignore relay state from older map generatio
 });
 
 test.each([false, true])('relay rejects an action queued before recovery or map replacement (replacement=%s)', async replacement => {
-  const { host, worker, page } = await readyHost({ networkStateVersion: 1 });
+  const { host, worker, page } = await readyHost({ networkStateVersion: 1, gameDataBatchVersion: 1 });
   const native = vi.fn(() => true);
   Object.assign(page, { KoreEngineNativeAction: native });
   const runtimeSessionId = worker.messages[0]!.runtimeSessionId;

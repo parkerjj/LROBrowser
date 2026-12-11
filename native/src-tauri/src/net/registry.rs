@@ -256,12 +256,10 @@ impl ConnectionRegistry {
         let connections = self.0.lock().unwrap();
         let connection = connections.entries.get(&id)?;
         let relay = connection.relay.as_ref()?;
-        connection.resumable.then(|| {
-            matches!(
-                relay.phase,
-                Some(RelayPhase::Connected | RelayPhase::Recovering)
-            )
-        })
+        connection.resumable.then_some(matches!(
+            relay.phase,
+            Some(RelayPhase::Connected | RelayPhase::Recovering)
+        ))
     }
 
     pub(crate) fn close_window(&self, owner: &str) {
