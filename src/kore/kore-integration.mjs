@@ -453,7 +453,8 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     });
     if (queued !== null) {
       const { phase, protocol } = connection.relayNetworkState;
-      connection.relayResumeSequence = phase === 'connected' && protocol === 'resume' ? queued : null;
+      // Workers with replay batching also acknowledge applied watermarks and stamp actions.
+      connection.relayResumeSequence = workerGameDataBatch && phase === 'connected' && protocol === 'resume' ? queued : null;
       connection.relayAppliedSequence = null;
       if (relayRecoveryPending()) state.worldReady = false;
       return true;
