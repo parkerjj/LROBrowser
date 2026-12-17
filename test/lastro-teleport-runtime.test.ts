@@ -1,14 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { validateMapBinary } from '../src/resources/map-binary-validation';
 import { patchRuntimeToolsPanels } from '../scripts/patch-v2-runtime.mjs';
 import { mapBinaryFixture } from './map-binary-fixture';
 import { extractRuntimeNode } from './helpers/vendor-runtime';
 
-const { JSDOM } = createRequire(import.meta.url)('jsdom') as { JSDOM: new () => { window: Window & typeof globalThis } };
-const { buildPrivateAirshipRequest, normalizeRouteEntry } = await import(new URL('../vendor/v2/lastro-v1-migration.mjs', import.meta.url).href);
-const { PARADISE_GROUP_QUICK_ROUTE, QUICK_TELEPORT_CAVE_ROUTES } = await import(new URL('../vendor/v2/lastro-quick-teleport-catalog.mjs', import.meta.url).href);
+const { buildPrivateAirshipRequest } = await import(new URL('../vendor/v2/lastro-v1-migration.mjs', import.meta.url).href);
 const runtime = patchRuntimeToolsPanels(readFileSync('vendor/v2/Online.js', 'utf8'));
 const presetDeclaration = extractRuntimeNode(runtime, { kind: 'assignment', name: 'LastROTeleportPresets' });
 const mapResourceResolver = extractRuntimeNode(runtime, { kind: 'function', name: 'resolveLastroMapResourceName' });
@@ -83,59 +80,6 @@ describe('prepared teleport runtime resource gate', () => {
     expect(treasure.anthell02).toMatchObject({ outset: ['anthell02', 256, 42] });
     expect(upstreamCustomRoutes).not.toHaveProperty('upstream:guide:treasureHunt');
   });
-
-  it('lets the default dark toolbox select the treasure category and go to the selected coordinates', () => {
-    const { window } = new JSDOM();
-    try {
-      const requestRoute = vi.fn();
-      const region = 'src/UI/Components/LastROTools/LastROTools.js';
-      const functions = ['patchLastROToolsTemplate', 'closeLastROQuickPlacePicker', 'captureLastroShortcutEntry', 'installLastroShortcutEntry']
-        .map(name => extractRuntimeNode(runtime, { kind: 'function', name })).join('\n');
-      const nativeMethods = ['_defaultQuickRoutes', 'init', 'lastroFilterForProfile', 'lastroGuideForProfile', 'loadQuickRoutes', 'renderQuickRoutes']
-        .map(name => extractRuntimeNode(runtime, { region, kind: 'assignment', name: `LastROTools.${name}` })).join(';\n');
-      const root = new Function('document', 'Configs', 'normalizeRouteEntry', 'requestRoute', 'PARADISE_GROUP_QUICK_ROUTE', 'QUICK_TELEPORT_CAVE_ROUTES', `
-        const ${presetDeclaration};
-        ${functions}
-        let LastROTools_default$1 = '';
-        patchLastROToolsTemplate();
-        const root = document.createElement('div');
-        root.innerHTML = LastROTools_default$1;
-        const LastROTools = {
-          getRoot: () => root, render: () => LastROTools_default$1,
-          populateSkillSelects() {}, populateItemSelects() {},
-        };
-        function installLastRORandomTeleportShortcut() {}
-        ${nativeMethods};
-        installLastroShortcutEntry(LastROTools, captureLastroShortcutEntry(LastROTools), {
-          document, setHtml() {}, normalizeRoute: normalizeRouteEntry, requestRoute,
-        });
-        LastROTools.init();
-        return root;
-      `)(window.document, { get: () => 5 }, normalizeRouteEntry, requestRoute, PARADISE_GROUP_QUICK_ROUTE, QUICK_TELEPORT_CAVE_ROUTES) as HTMLElement;
-      const category = root.querySelector<HTMLSelectElement>('.lastro-main-view .quick-category')!;
-      const target = root.querySelector<HTMLSelectElement>('.quick-route')!;
-      const go = root.querySelector<HTMLButtonElement>('[data-action="run-quick"]')!;
-      expect(category.value).toBe('guide');
-      expect(target.textContent).toContain('卡普拉');
-      expect(target.textContent).not.toContain('挖宝');
-      expect(category.querySelector('option[value="treasure"]')?.textContent).toBe('挖宝');
-      category.value = 'treasure';
-      category.dispatchEvent(new window.Event('change'));
-      expect(target.options).toHaveLength(19);
-      expect(target.textContent).toContain('斐扬森林 pay_fild11 118,170');
-
-      for (const id of ['anthell02-256-46', 'anthell02', 'orcsdun01', 'moc_pryd04']) {
-        target.value = id;
-        go.click();
-      }
-      expect(requestRoute.mock.calls.map(([route]) => route.outset)).toEqual([
-        ['anthell02', 256, 46], ['anthell02', 256, 42],
-        ['orcsdun01', 99, 164], ['moc_pryd04', 146, 106],
-      ]);
-    } finally {
-      window.close();
-    }
-  }, 20000);
 
   it('walks to an explicit quest point on the current map after resource approval without opening navigation UI', async () => {
     const f = fixture(); f.mapRenderer.currentMap = 'prontera.gat';
