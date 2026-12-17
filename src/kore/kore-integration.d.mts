@@ -88,11 +88,12 @@ export interface KoreIntegration {
   state: KoreState; start(): Promise<void>; dispose(): void;
   beginGameSession(characterGid: number, mapName: string, identity?: { aid?: number; cid?: number; nid?: number;
     name?: string; baseLevel?: number; jobLevel?: number; jobId?: number; zeny?: number }): string | null;
-  beginMapConnection(): number | null;
+  beginMapConnection(options?: { clientPacketObservation?: boolean }): number | null;
   setRelayNetworkState(connectionGeneration: number, networkState: NetworkSocketState): boolean;
   mirrorMapData(connectionGeneration: number, data: ArrayBuffer | ArrayBufferView, options?: { aligned?: boolean }): boolean;
   degradeConnection(reason?: string, details?: { code?: number; reason?: string; wasClean?: boolean } | null): boolean;
   mirrorSentBytes(bytes: number, gameSessionId?: string | null, packetId?: number | null): boolean;
+  mirrorClientPacket(connectionGeneration: number, clientPacketSequence: number, bytes: Uint8Array, requestId?: number): boolean;
   endGameSession(): boolean; clearConsole(): void; debugMapRetry(): boolean;
   saveConfigDocument(document: unknown): Promise<unknown>; getConfigDocuments(identity: unknown): Promise<unknown[]>;
   getConfigDefault(fileName: string): string | null;

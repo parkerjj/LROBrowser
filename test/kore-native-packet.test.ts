@@ -83,6 +83,56 @@ test('self-cast skills target the map actor id (AID), not the character-server C
   expect(sent.map(packet => [packet.SKID, packet.selectedLevel, packet.targetID])).toEqual([[28, 3, 2010367], [20, 3, 110031484]]);
 });
 
+test('auto poison sends one native selection for the matching menu and client packet sequence', async () => {
+  const runtime = await readFile('generated/runtime/Online.js', 'utf8');
+  const assignment = extractRuntimeNode(runtime, { kind: 'assignment', name: 'globalThis.KoreEngineNativeAction' });
+  const helper = extractRuntimeNode(runtime, { kind: 'function', name: 'sendKoreEnginePacket' });
+  const sendPacket = extractRuntimeNode(runtime, { kind: 'function', name: 'sendPacket' });
+  const socket = { connected: true, isZone: true, _koreMapGeneration: 3 };
+  const state = { koreItemMenuOpen: 2 as number | null, koreClientPacketSequence: 4, saveBuffer: null, yieldPending: false };
+  const mirrorClientPacket = vi.fn();
+  const remove = vi.fn();
+  const page = { KoreEngine: { mirrorClientPacket } };
+  const send = vi.fn((_buffer: ArrayBuffer) => false);
+  const crypt = { process: (view: DataView) => view.setUint16(0, 0x1234, true) };
+  class SelectItem {
+    id = 0;
+    build() {
+      const buffer = new ArrayBuffer(6);
+      const view = new DataView(buffer);
+      view.setUint16(0, 0x01ae, true);
+      view.setUint32(2, this.id, true);
+      return { buffer, view };
+    }
+  }
+  const createSender = new Function('globalThis', '_socket', 'PACKET', 'packetDump', 'PacketCrypt_default', 'send',
+    'getReceiveState', 'sendKoreNativePacket', 'MakeArrowSelection_default',
+    `${sendPacket}\nconst Network = { sendPacket };\n${helper}\n${assignment}\nreturn globalThis.KoreEngineNativeAction;`);
+  const nativeAction = createSender(page, socket, { CZ: { REQ_MAKINGARROW: SelectItem } }, false, crypt, send,
+    () => state, sendKoreNativePacket, { remove });
+  const action = { type: 'SelectPoison', itemId: 12721, requestId: 17, connectionGeneration: 3, menuSequence: 2, clientPacketSequence: 4 };
+
+  expect(nativeAction({ ...action, connectionGeneration: 2 })).toBe(false);
+  expect(nativeAction({ ...action, menuSequence: 1 })).toBe(false);
+  expect(nativeAction({ ...action, clientPacketSequence: 3 })).toBe(false);
+  state.yieldPending = true;
+  expect(nativeAction(action)).toBe(false);
+  state.yieldPending = false;
+  expect(send).not.toHaveBeenCalled();
+  expect(nativeAction(action)).toBe(false);
+  expect(state.koreClientPacketSequence).toBe(4);
+  expect(remove).not.toHaveBeenCalled();
+  expect(mirrorClientPacket).not.toHaveBeenCalled();
+
+  send.mockReturnValue(true);
+  expect(nativeAction(action)).toBe(true);
+  expect(new Uint8Array(send.mock.calls[1]![0])).toEqual(Uint8Array.from([0x34, 0x12, 0xb1, 0x31, 0, 0]));
+  expect(mirrorClientPacket).toHaveBeenCalledExactlyOnceWith(3, 5, Uint8Array.from([0xae, 1, 0xb1, 0x31, 0, 0]), 17);
+  expect(remove).toHaveBeenCalledOnce();
+  expect(nativeAction(action)).toBe(false);
+  expect(send).toHaveBeenCalledTimes(2);
+});
+
 test('normal attacks request continuous attack mode 7', async () => {
   const runtime = await readFile('generated/runtime/Online.js', 'utf8');
   const actionAssignment = extractRuntimeNode(runtime, {

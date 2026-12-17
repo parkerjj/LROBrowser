@@ -1647,7 +1647,9 @@ function sendKoreEnginePacket(action, packet) {
   }
   return sendKoreNativePacket(action, packet, {
     page: globalThis,
-    sendPacket: value => Network.sendPacket(value),
+    sendPacket: value => Number.isSafeInteger(action.requestId) && action.requestId > 0
+      ? Network.sendPacket(value, false, action.requestId)
+      : Network.sendPacket(value),
     socket: typeof _socket === "undefined" ? null : _socket,
     refusalReason,
   });
@@ -1703,6 +1705,18 @@ globalThis.KoreEngineNativeAction = (action) => {
     // 地图上的自身 actor ID 是 AID；SessionStorage.GID 是角色服务器的 CID，不能作为自身目标。
     packet.targetID = action.type === "UseSkillSelf" ? (SessionStorage_default.AID ?? 0) : action.targetGid;
     return sendKoreEnginePacket(action, packet);
+  }
+  if (action.type === "SelectPoison") {
+    const socket = typeof _socket === "undefined" ? null : _socket;
+    if (!socket?.isZone || socket.handoffPending || socket._koreMapGeneration !== action.connectionGeneration) return false;
+    const state = getReceiveState(socket);
+    if (state?.koreItemMenuOpen == null || state.koreItemMenuOpen !== action.menuSequence
+        || state.koreClientPacketSequence !== action.clientPacketSequence || state.saveBuffer || state.yieldPending) return false;
+    const packet = new PACKET.CZ.REQ_MAKINGARROW();
+    packet.id = action.itemId;
+    if (!sendKoreEnginePacket(action, packet)) return false;
+    MakeArrowSelection_default.remove();
+    return true;
   }
   if (action.type === "UseSkillAt") {
     const Ctor = PacketVerManager_default.value >= 20190904

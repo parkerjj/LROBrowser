@@ -22,7 +22,7 @@ const MAX_RESIDENT_BUFFERED_EVENTS = 768;
 const MAX_RESIDENT_PRIORITY_EVENTS = 32;
 const RESIDENT_PRIORITY_EVENTS = new Set([
   'gameSessionStarted', 'mapConnectionStarted', 'connectionNetworkState', 'connectionDegraded',
-  'gameSessionEnded', 'mapResource', 'actionResult',
+  'gameSessionEnded', 'mapResource', 'actionResult', 'clientPacketObservationStarted', 'clientPacketObserved',
 ]);
 const RELAY_NETWORK_PHASES = new Set(['connecting', 'connected', 'reconnecting', 'recovering', 'closed']);
 const NETWORK_STATE_VERSION = 1;
@@ -242,6 +242,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
   let session = null;
   let coreReady = false;
   let workerNetworkStateVersion = null;
+  let workerClientPacketObservation = false;
   let workerGameDataBatch = false;
   let bootReady = false;
   let runtimeGeneration = 0;
@@ -1107,7 +1108,9 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     try { worker?.terminate?.(); } catch { /* best effort */ }
     worker = null; session = null; coreReady = false; bootReady = false;
     workerNetworkStateVersion = null; workerGameDataBatch = false;
+    workerClientPacketObservation = false;
     if (connection) {
+      connection.clientPacketObservation = false;
       connection.relayResumeSequence = null;
       connection.relayAppliedSequence = null;
     }
@@ -1216,7 +1219,15 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       const firstReady = !coreReady;
       coreReady = true;
       workerNetworkStateVersion = capabilities.networkStateVersion === NETWORK_STATE_VERSION ? NETWORK_STATE_VERSION : null;
+      workerClientPacketObservation = capabilities.clientPacketObservationVersion === 1;
       workerGameDataBatch = workerNetworkStateVersion === NETWORK_STATE_VERSION && capabilities.gameDataBatchVersion === 1;
+      // Character binding normally loads the core after the map socket has opened.
+      // Retain observations from the start of that socket only for cores that accept them.
+      if (!workerClientPacketObservation) {
+        if (connection) connection.clientPacketObservation = false;
+        ingressPending = ingressPending.filter(entry =>
+          entry.event.kind !== 'clientPacketObservationStarted' && entry.event.kind !== 'clientPacketObserved');
+      }
       state.status = 'runtime-ready';
       // 旧 Worker 的 ready 里没有 queueMode，它只会使用共享队列。
       state.queueMode = capabilities?.queueMode === 'plain' ? 'plain' : 'shared';
@@ -1486,7 +1497,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       if (wasBoundElsewhere && state.authorization.user) updateAuthorization({ phase: 'waiting-bind', error: null, detail: null });
       changed(); sendCharacterToBoot(); return id;
     },
-    beginMapConnection() {
+    beginMapConnection({ clientPacketObservation = false } = {}) {
       if (!worker || !session || !gameSession) return null;
       const generation = ++nextConnectionGeneration;
       connection = { generation, degraded: false, relayNetworkState: null }; gameSequence = 0; gameByteOffset = 0;
@@ -1495,7 +1506,10 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       state.degradedReason = null;
       state.streamStatus = 'awaiting-sync'; state.worldReady = false; state.currentMapView = null; state.mapResourceState = 'loading';
       resourceCycle += 1; state.mapResourceState = 'loading';
-      postEvent('mapConnectionStarted', { mapName: gameSession.mapName, ...(embeddedMaps() ? {} : { serverFieldsFolder, resourceCycle }) }, 'control', { gameSessionId: gameSession.id, connectionGeneration: generation });
+      const mapStarted = postEvent('mapConnectionStarted', { mapName: gameSession.mapName, ...(embeddedMaps() ? {} : { serverFieldsFolder, resourceCycle }) }, 'control', { gameSessionId: gameSession.id, connectionGeneration: generation });
+      if (mapStarted !== null && clientPacketObservation && (!coreReady || workerClientPacketObservation)) {
+        connection.clientPacketObservation = postEvent('clientPacketObservationStarted', { version: 1 }) !== null;
+      }
       changed(); return generation;
     },
     setRelayNetworkState(connectionGeneration, networkState) {
@@ -1542,6 +1556,12 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
         traffic.sends = traffic.sends.filter(entry => entry.t >= cutoff).slice(-2000);
       }
       state.sentBytes += bytes; changed(); return true;
+    },
+    mirrorClientPacket(connectionGeneration, clientPacketSequence, bytes, requestId) {
+      if (!connection?.clientPacketObservation || connection.generation !== connectionGeneration || connection.degraded) return false;
+      if (postEvent('clientPacketObserved', { clientPacketSequence, bytes, requestId: requestId ?? null }) !== null) return true;
+      api.degradeConnection('client-packet-observation-queue-full');
+      return false;
     },
     degradeConnection(reason = 'connection-degraded', details = null) {
       if (!worker || !session || !gameSession || !connection) return false;
