@@ -93,7 +93,7 @@ test('auto poison sends one native selection for the matching menu and client pa
   const mirrorClientPacket = vi.fn();
   const remove = vi.fn();
   const page = { KoreEngine: { mirrorClientPacket } };
-  const send = vi.fn((_buffer: ArrayBuffer) => false);
+  const send = vi.fn<(buffer: ArrayBuffer) => boolean>().mockReturnValue(false);
   const crypt = { process: (view: DataView) => view.setUint16(0, 0x1234, true) };
   class SelectItem {
     id = 0;
