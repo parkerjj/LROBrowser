@@ -100,6 +100,25 @@ const legacyItemLayouts = [
 ] as const;
 
 describe('real native LastRO item packet layout and network compatibility', () => {
+  it('counts shared item menus once per complete frame and invalidates the open menu on map change', () => {
+    const h = runtime();
+    Object.assign(h.socket, { isZone: true });
+    const menu = Uint8Array.from([0xad, 1, 8, 0, 0xb1, 0x31, 0, 0]);
+    h.state.koreItemMenuOpen = 0;
+    h.send(menu.subarray(0, 5));
+    expect(h.state.koreItemMenuSequence).toBe(0);
+    h.send(menu.subarray(5));
+    expect(h.state.koreItemMenuSequence).toBe(1);
+    expect(h.state.koreItemMenuOpen).toBeNull();
+    expect(h.decoded[0]?.packet.arrowList).toEqual([{ index: 12721 }]);
+    h.send(Uint8Array.from([0xad, 1, 4, 0]));
+    expect(h.state.koreItemMenuSequence).toBe(2);
+    h.state.koreItemMenuOpen = 2;
+    h.send(frame(0x0091, 22));
+    expect(h.state.koreItemMenuOpen).toBeNull();
+    expect(h.state.koreItemMenuSequence).toBe(2);
+  });
+
   it.each(legacyItemLayouts)('decodes the published legacy layout for opcode %s under the configured newer client date', (id, legacyLength) => {
     const bytes = frame(id, legacyLength);
     for (let index = 2; index < bytes.length; index++) bytes[index] = (index * 13 + 7) & 255;

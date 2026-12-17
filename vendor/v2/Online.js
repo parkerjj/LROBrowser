@@ -166689,6 +166689,9 @@ function createReceiveState() {
   return {
     saveBuffer: null,
     yieldPending: false,
+    koreClientPacketSequence: 0,
+    koreItemMenuSequence: 0,
+    koreItemMenuOpen: null,
     readCallback: null,
     closed: false,
   };
@@ -166772,8 +166775,9 @@ function connect(host, port, callback, isZone) {
       if (previous?.ping) clearInterval(previous.ping);
       getReceiveState(socket);
       if (isZone) {
-        try { koreConnectionGeneration = globalThis.KoreEngine?.beginMapConnection?.() ?? null; }
+        try { koreConnectionGeneration = globalThis.KoreEngine?.beginMapConnection?.({ clientPacketObservation: true }) ?? null; }
         catch { koreConnectionGeneration = null; }
+        socket._koreMapGeneration = koreConnectionGeneration;
         socket.onMessage = function onMapMessage(buffer) {
           try {
             // aligned：本块数据从完整封包边界开始（原生接收缓冲里没有残留的半个包）。
@@ -166804,7 +166808,7 @@ function connect(host, port, callback, isZone) {
  *
  * @param Packet
  */
-function sendPacket(Packet, duringRecovery = false) {
+function sendPacket(Packet, duringRecovery = false, koreRequestId) {
   if ((Packet.constructor === PACKET.CZ.REQUEST_MOVE || Packet.constructor === PACKET.CZ.REQUEST_MOVE2)
       && lastroVendingShoppingActive()) {
     SessionStorage_default.FreezeUI = true;
@@ -166856,8 +166860,20 @@ function sendPacket(Packet, duringRecovery = false) {
     return false;
   }
   const lastroSentPacketId = pkt.buffer.byteLength >= 2 ? new DataView(pkt.buffer).getUint16(0, true) : null;
+  // Only mirror gameplay packets that use the shared item-selection exchange.
+  // Copy before PacketCrypt rewrites the header and publish after the native send accepts it.
+  const observed = socket._koreMapGeneration != null && socket.isZone
+    && [0x0438, 0x0af4, 0x01ae].includes(lastroSentPacketId)
+    ? new Uint8Array(pkt.buffer.slice(0)) : null;
   if (socket.isZone) PacketCrypt_default.process(pkt.view);
   if (send(pkt.buffer, socket, duringRecovery) === false) return false;
+  if (observed) {
+    const state = getReceiveState(socket);
+    if (lastroSentPacketId === 0x01ae) state.koreItemMenuOpen = null;
+    const sequence = ++state.koreClientPacketSequence;
+    try { globalThis.KoreEngine?.mirrorClientPacket?.(socket._koreMapGeneration, sequence, observed, koreRequestId); }
+    catch { /* Optional KE observation must not change native send. */ }
+  }
   if (globalThis.KoreEngine?.mirrorSentBytes) {
     try { globalThis.KoreEngine.mirrorSentBytes(pkt.buffer.byteLength, undefined, lastroSentPacketId); } catch { /* Optional KE accounting must not affect the client. */ }
   }
@@ -167192,6 +167208,12 @@ function receive(buf) {
       offset = fp.tell() - (packet_len < 0 ? 4 : 2);
       saveRemaining(offset, length);
       return;
+    }
+    if (state && this.isZone) {
+      if (id === 0x01ad) state.koreItemMenuSequence += 1;
+      if (id === 0x01ad || id === 0x0091 || id === 0x0092 || id === 0x0a4b || id === 0x0a4c) {
+        state.koreItemMenuOpen = null;
+      }
     }
     if (malformedPacket) {
       malformedPacket = false;
@@ -309393,6 +309415,8 @@ var init_MakeArrowSelection = __esmMin(() => {
    */
   MakeArrowSelection.onRemove = function onRemove() {
     this.index = 0;
+    const state = getReceiveState(_socket);
+    if (state) state.koreItemMenuOpen = null;
   };
   /**
    * Set new window name
@@ -310191,6 +310215,8 @@ function onMakingarrowList(pkt) {
   MakeArrowSelection_default.append();
   MakeArrowSelection_default.setList(pkt.arrowList);
   MakeArrowSelection_default.setTitle("LIST");
+  const state = getReceiveState(_socket);
+  if (state) state.koreItemMenuOpen = state.koreItemMenuSequence;
   MakeArrowSelection_default.onIndexSelected = function (index) {
     if (index >= -1) {
       const _pkt = new PACKET.CZ.REQ_MAKINGARROW();

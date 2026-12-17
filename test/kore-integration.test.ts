@@ -560,6 +560,48 @@ test('relay replay keeps its game stream and sends ordered watermarks to a capab
   }
 });
 
+test.each([undefined, 1])('client packets follow the negotiated connection and bridge order (%s)', async version => {
+  const { host, worker } = await readyHost({ clientPacketObservationVersion: version });
+  host.beginGameSession(77, 'prontera.gat');
+  const generation = host.beginMapConnection({ clientPacketObservation: true })!;
+  const raw = Uint8Array.from([0x38, 4, 5, 0, 0xeb, 7, 77, 0, 0, 0]);
+  expect(host.mirrorClientPacket(generation, 1, raw, 9)).toBe(version === 1);
+  host.mirrorMapData(generation, Uint8Array.from([0xad, 1, 8, 0, 0xb1, 0x31, 0, 0]));
+  const records = worker.messages.filter(message => message.type === 'queue').map(bridgeRecord);
+  const observed = records.filter(record => record.kind === 'clientPacketObservationStarted' || record.kind === 'clientPacketObserved');
+  expect(observed).toHaveLength(version === 1 ? 2 : 0);
+  if (version === 1) {
+    expect(observed[0]).toMatchObject({ kind: 'clientPacketObservationStarted', connectionGeneration: generation, version: 1 });
+    expect(observed[1]).toMatchObject({ kind: 'clientPacketObserved', clientPacketSequence: 1, bytes: raw, requestId: 9 });
+    const kinds = records.map(record => record.kind);
+    expect(kinds.indexOf('mapConnectionStarted')).toBeLessThan(kinds.indexOf('clientPacketObservationStarted'));
+    expect(kinds.indexOf('clientPacketObserved')).toBeLessThan(kinds.indexOf('gameData'));
+  }
+  host.beginMapConnection();
+  expect(host.mirrorClientPacket(generation, 2, raw)).toBe(false);
+});
+
+test.each([undefined, 1])('the first socket is observed from byte zero while the core waits on character binding (%s)', async version => {
+  const fixture = packageFixture('lastro-20211103', {}, 2);
+  const worker = new FakeWorker();
+  const host = createKoreIntegration({ page: pageFor(fixture), manifest: fixture.executable, createWorker: () => worker });
+  await host.start();
+  host.beginGameSession(77, 'prontera.gat');
+  const generation = host.beginMapConnection({ clientPacketObservation: true })!;
+  const raw = Uint8Array.from([0x38, 4, 5, 0, 0xeb, 7, 77, 0, 0, 0]);
+  expect(host.mirrorClientPacket(generation, 1, raw)).toBe(true);
+  host.mirrorMapData(generation, Uint8Array.from([0xad, 1, 8, 0, 0xb1, 0x31, 0, 0]));
+  expect(worker.messages.some(message => message.type === 'queue')).toBe(false);
+
+  const init = worker.messages[0]!;
+  worker.reply({ runtimeSessionId: init.runtimeSessionId, type: 'ready', packageId: fixture.manifest.packageId,
+    worldReady: false, capabilities: { mapStream: true, clientPacketObservationVersion: version } });
+  const kinds = worker.messages.filter(message => message.type === 'queue').map(message => bridgeRecord(message).kind);
+  expect(kinds).toEqual(version === 1
+    ? ['gameSessionStarted', 'mapConnectionStarted', 'clientPacketObservationStarted', 'clientPacketObserved', 'gameData']
+    : ['gameSessionStarted', 'mapConnectionStarted', 'gameData']);
+});
+
 test('a v1 network-state worker can act and report world readiness without replay acknowledgements', async () => {
   const { host, worker, page } = await readyHost({ networkStateVersion: 1 });
   const native = vi.fn(() => true);
