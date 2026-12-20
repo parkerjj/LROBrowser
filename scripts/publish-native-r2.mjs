@@ -105,6 +105,14 @@ function checkAndroidVersionCode(versionCode) {
   }
 }
 
+export function getAndroidVersionCode(version) {
+  // The verified IWA version includes the commit counts of both repositories.
+  const [, combinedCommitCount] = versionParts(version);
+  const versionCode = androidVersionOffset + combinedCommitCount;
+  checkAndroidVersionCode(versionCode);
+  return versionCode;
+}
+
 async function readPackage(file, maxSize = Infinity) {
   const stat = await lstat(file);
   if (!stat.isFile() || !stat.size) throw new Error(`Missing or empty Native release file: ${path.basename(file)}`);
@@ -349,12 +357,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     notes, publicKey: process.env.NATIVE_UPDATER_PUBLIC_KEY };
   let result;
   if (androidApk) {
-    if (git(['rev-parse', '--is-shallow-repository']) !== 'false') {
-      throw new Error('Full source history is required to compute the Android versionCode');
-    }
-    const versionCode = androidVersionOffset + Number(git(['rev-list', '--count', values.commit]));
+    const versionCode = getAndroidVersionCode(values.version);
     if (String(versionCode) !== values['version-code']) {
-      throw new Error('The verified APK versionCode differs from 100000000 + source commit count');
+      throw new Error('The verified APK versionCode differs from the code derived from the IWA version');
     }
     result = await publishAndroidRelease({ ...options, file: androidApk, versionCode, publishedAt: new Date(publishedAt).toISOString() });
   } else {

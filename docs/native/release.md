@@ -36,11 +36,11 @@ Windows 安装包沿用既定的不做 Authenticode 签名方案，供更新的�
 
 ## Android APK
 
-Android 使用同一次 IWA 发布验证过的 KoreEngine 包和版本号。发布包为 Android 8.0（API 26）及以上的 `arm64-v8a` APK，应用 ID 为 `com.ioft.lroclient`。Android 的 `versionCode` 为 `100000000 + main 提交总数`。
+Android 使用同一次 IWA 发布验证过的 KoreEngine 包和版本号。发布包为 Android 8.0（API 26）及以上的 `arm64-v8a` APK，应用 ID 为 `com.ioft.lroclient`。Android 的 `versionCode` 为 `100000000 + LROBrowser 提交数 + KoreEngine 提交数`，即在已验证 IWA 版本 `1.<提交总数>.<yyMMdd>` 的中间段加上 `100000000`。同一个 LROBrowser 提交重新打包更新后的 KoreEngine 时，`versionCode` 也会随之增长。
 
 工作流用 Android release keystore 签署 APK，验证包名、版本号、架构和证书指纹，再用与桌面相同的 Tauri 更新私钥为已签署的 APK 生成绑定版本号的 minisign 签名。APK 内嵌 `NATIVE_UPDATER_PUBLIC_KEY`，供应用内更新验签。
 
-`LRO-Client-<version>-android-arm64.apk` 和 SHA-256 校验文件发布到 GitHub Release `android-<version>` 以及 `https://client.ltsd.ro/native/<version>/`。发布任务从源提交重新计算 `versionCode` 并比对 APK 构建验证的值，使用该提交的提交者时间作为清单时间。任务下载公开 APK 核对大小与 SHA-256 后，才有条件地将 `native/android.json` 更新到更高的 `versionCode`。随后核对 CDN 返回的清单内容。发布失败时，重跑失败的发布任务可复用已签署的 APK 和签名。
+`LRO-Client-<version>-android-arm64.apk` 和 SHA-256 校验文件发布到 GitHub Release `android-<version>` 以及 `https://client.ltsd.ro/native/<version>/`。发布任务从已验证的 IWA 版本重新计算 `versionCode` 并比对 APK 构建验证的值，使用源提交的提交者时间作为清单时间。任务下载公开 APK 核对大小与 SHA-256 后，才有条件地将 `native/android.json` 更新到更高的 `versionCode`。随后核对 CDN 返回的清单内容。若已签署 APK 的版本码正确，重跑失败的发布任务可复用 APK 和签名。遇到版本码冲突时，需要重新构建并签署 APK。
 
 应用内更新校验 APK 后打开 Android 系统安装器。首次从应用安装更新时，可能需要在系统设置中授权安装未知应用。新版正式包可覆盖旧版正式包并保留账号数据。已安装同应用 ID 的调试包时，需要卸载调试包才能安装正式包，卸载会清除该包的本地数据。
 
