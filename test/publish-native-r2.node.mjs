@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, truncate, writeFile } from 'node:fs/promi
 import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { URL } from 'node:url';
-import { publishAndroidRelease, publishNativeRelease } from '../scripts/publish-native-r2.mjs';
+import { getAndroidVersionCode, publishAndroidRelease, publishNativeRelease } from '../scripts/publish-native-r2.mjs';
 
 const directories = [];
 const commit = 'a'.repeat(40);
@@ -229,6 +229,18 @@ describe('Native R2 publisher', () => {
 });
 
 describe('Android R2 publisher', () => {
+  it('advances the legacy feed and subsequent releases when only KoreEngine changes', async () => {
+    const prior = await androidFixture('1.1124.261217', 100_000_608);
+    const r2 = mockR2();
+    await publishAndroidRelease({ ...prior, client: r2.client });
+
+    for (const [version, expectedCode] of [['1.1127.261217', 100_001_127], ['1.1128.261217', 100_001_128]]) {
+      const release = await androidFixture(version, getAndroidVersionCode(version));
+      await publishAndroidRelease({ ...release, client: r2.client });
+      assert.equal(r2.manifest(androidKey).versionCode, expectedCode);
+    }
+  });
+
   it('publishes the signed Android feed only after the immutable APK and checksum are public', async () => {
     const release = await androidFixture();
     const { directory, file, version, versionCode } = release;
