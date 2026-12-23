@@ -8,7 +8,7 @@ define(
       var a = l(this);
       a.hasClass("skill") || (a = a.parent());
       a = d(parseInt(a.data("index"), 10));
-      z.uid === a.SKID ? z.remove() : (z.append(), z.setSkill(a.SKID));
+      y.uid === a.SKID ? y.remove() : (y.append(), y.setSkill(a.SKID));
     }
     function c() {
       var a = this.parentNode.parentNode.getAttribute("data-index");
@@ -33,7 +33,7 @@ define(
       var b = parseInt(this.getAttribute("data-flag"), 10);
       if (
         !a.isTrigger &&
-        (this.classList.contains("active") || (b && !(P & I[b])))
+        (this.classList.contains("active") || (b && !(Q & I[b])))
       )
         return !1;
       x.onGuildInfoRequest(b);
@@ -110,8 +110,8 @@ define(
       B = a("UI/UIComponent"),
       O = a("UI/Components/ContextMenu/ContextMenu"),
       C = a("UI/Components/ChatBox/ChatBox"),
-      y = a("UI/Components/InputBox/InputBox"),
-      z = a("UI/Components/SkillDescription/SkillDescription"),
+      z = a("UI/Components/InputBox/InputBox"),
+      y = a("UI/Components/SkillDescription/SkillDescription"),
       J = a("text!./Guild.html");
     a = a("text!./Guild.css");
     u.get("Guild", { x: 100, y: 100 }, 1);
@@ -124,17 +124,17 @@ define(
       G = [],
       H = [],
       K = 0,
-      P = 0,
+      Q = 0,
       N,
       S,
-      R,
+      P,
       ea = 0;
     x.init = function () {
       var a = this.ui;
       M = this.ui.find(".MemberView").remove();
       E = this.ui.find(".PositionView").remove();
       F = this.ui.find(".ExpelView").remove();
-      R = this.ui.find(".btn.levelup").detach().click(c);
+      P = this.ui.find(".btn.levelup").detach().click(c);
       this.ui.on("dblclick", ".skill .icon", e).on("contextmenu", ".skill", b);
       a.find(".titlebar .close").mousedown(m).click(x.toggle.bind(this));
       a.find(".tabs").on("click", "button", h);
@@ -209,22 +209,22 @@ define(
           a &&
             !t.isGuildMaster &&
             O.addElement(k.getMessage(508), function () {
-              y.append();
-              y.setType("text");
-              y.ui.find(".text").text(k.getMessage(523));
-              y.onSubmitRequest = function (a) {
-                y.remove();
+              z.append();
+              z.setType("text");
+              z.ui.find(".text").text(k.getMessage(523));
+              z.onSubmitRequest = function (a) {
+                z.remove();
                 x.onRequestLeave(b.AID, b.GID, a);
               };
             });
           t.guildRight & 16 &&
             !a &&
             O.addElement(k.getMessage(509), function () {
-              y.append();
-              y.setType("text");
-              y.ui.find(".text").text(k.getMessage(524));
-              y.onSubmitRequest = function (a) {
-                y.remove();
+              z.append();
+              z.setType("text");
+              z.ui.find(".text").text(k.getMessage(524));
+              z.onSubmitRequest = function (a) {
+                z.remove();
                 x.onRequestMemberExpel(b.AID, b.GID, a);
               };
             });
@@ -543,7 +543,7 @@ define(
           d.append(e));
     };
     x.setAccess = function (a) {
-      P = a;
+      Q = a;
     };
     x.setSkillsPoints = function (a) {
       var b, c;
@@ -570,7 +570,7 @@ define(
           this.updateSkill(a);
         else {
           var b = k.getSkillInfo(a.SKID),
-            c = R.clone(!0),
+            c = P.clone(!0),
             d = l(
               '\x3ctr class\x3d"skill id' +
                 a.SKID +

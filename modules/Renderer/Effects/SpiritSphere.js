@@ -80,8 +80,8 @@ define(
         var v = (h.angle[1] * Math.PI) / 180;
         n = (2 * m * Math.PI) / t.length;
         n -= (e / 64 / 180) * Math.PI;
-        var y = g.create();
-        g.rotateX(t[m].texMat, y, l);
+        var z = g.create();
+        g.rotateX(t[m].texMat, z, l);
         g.rotateY(t[m].texMat, t[m].texMat, v - n);
         l = t[m].posMat;
         g.identity(l);

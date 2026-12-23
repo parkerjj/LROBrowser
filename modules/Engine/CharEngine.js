@@ -10,14 +10,14 @@ define(
       J.connect(J.utils.longToIP(a.ip), a.port, function (a) {
         a
           ? ((a = new I.CH.ENTER()),
-            (a.AID = y.AID),
-            (a.AuthCode = y.AuthCode),
-            (a.userLevel = y.UserLevel),
-            (a.Sex = y.Sex),
-            (a.clientType = y.LangType),
+            (a.AID = z.AID),
+            (a.AuthCode = z.AuthCode),
+            (a.userLevel = z.UserLevel),
+            (a.Sex = z.Sex),
+            (a.clientType = z.LangType),
             J.sendPacket(a),
             J.read(function (a) {
-              y.AID = a.readLong();
+              z.AID = a.readLong();
             }))
           : x.showErrorBox(A.getMessage(1));
       });
@@ -37,12 +37,12 @@ define(
       J.hookPacket(I.HC.SECOND_PASSWD_LOGIN, v);
     }
     function c() {
-      P("Engine/LoginEngine").reload();
+      Q("Engine/LoginEngine").reload();
     }
     function d(a) {
-      a.sex = y.Sex;
+      a.sex = z.Sex;
       var b = new I.CZ.PING();
-      b.AID = y.AID;
+      b.AID = z.AID;
       J.setPing(function () {
         J.sendPacket(b);
       });
@@ -60,14 +60,14 @@ define(
     }
     function e(a) {
       var b = new I.CZ.PING();
-      b.AID = y.AID;
+      b.AID = z.AID;
       J.setPing(function () {
         J.sendPacket(b);
       });
       K.noMapsame = 1;
       K.clean();
       x.getComponent("WinLoading").remove();
-      y.Character = a.entity;
+      z.Character = a.entity;
     }
     function m(a) {
       x.showErrorBox(A.getMessage(3));
@@ -97,13 +97,13 @@ define(
             b();
           },
         );
-        k = document.createElement("canvas");
-        l = k.getContext("2d");
-        n = k.width = 240;
-        m = k.height = 15;
-        k.style.marginTop = "10px";
-        k.style.marginLeft = "20px";
-        e.ui.append(k);
+        l = document.createElement("canvas");
+        k = l.getContext("2d");
+        n = l.width = 240;
+        m = l.height = 15;
+        l.style.marginTop = "10px";
+        l.style.marginLeft = "20px";
+        e.ui.append(l);
         h = Date.now() + 1e4;
         d();
       }
@@ -120,18 +120,18 @@ define(
           : (e.ui
               .find(".text")
               .text(A.getMessage(296).replace("%d", Math.round(10 - b / 10))),
-            l.clearRect(0, 0, n, m),
-            (l.fillStyle = "rgb(0,255,255)"),
-            l.fillRect(0, 0, n, m),
-            (l.fillStyle = "rgb(140,140,140)"),
-            l.fillRect(1, 1, n - 2, m - 2),
-            (l.fillStyle = "rgb(66,99,165)"),
-            l.fillRect(2, 2, Math.round((b * (n - 4)) / 100), m - 4),
-            (l.fillStyle = "rgb(255,255,0)"),
-            l.fillText(b + "%", 0.5 * (n - l.measureText(b + "%").width), 12),
+            k.clearRect(0, 0, n, m),
+            (k.fillStyle = "rgb(0,255,255)"),
+            k.fillRect(0, 0, n, m),
+            (k.fillStyle = "rgb(140,140,140)"),
+            k.fillRect(1, 1, n - 2, m - 2),
+            (k.fillStyle = "rgb(66,99,165)"),
+            k.fillRect(2, 2, Math.round((b * (n - 4)) / 100), m - 4),
+            (k.fillStyle = "rgb(255,255,0)"),
+            k.fillText(b + "%", 0.5 * (n - k.measureText(b + "%").width), 12),
             (p = D.setTimeout(d, 30)));
       }
-      var e, f, g, h, k, l, n, m, p;
+      var e, f, g, h, l, k, n, m, p;
       e = x.showPromptBox(
         A.getMessage(19),
         "ok",
@@ -156,7 +156,7 @@ define(
     function g(a) {
       S = a;
       E.remove();
-      F.setAccountSex(y.Sex);
+      F.setAccountSex(z.Sex);
       F.onCharCreationRequest = t;
       F.onExitRequest = function () {
         F.remove();
@@ -164,7 +164,7 @@ define(
       };
       F.append();
     }
-    function t(a, b, c, d, e, f, g, h, l, k, n) {
+    function t(a, b, c, d, e, f, g, h, k, l, n) {
       var m;
       20120307 > L.value
         ? ((m = new I.CH.MAKE_CHAR()),
@@ -176,10 +176,10 @@ define(
           (m.Luk = g))
         : 20150401 > L.value
           ? (m = new I.CH.MAKE_CHAR2())
-          : ((m = new I.CH.MAKE_CHAR3()), (m.sex = k), (m.job = n));
+          : ((m = new I.CH.MAKE_CHAR3()), (m.sex = l), (m.job = n));
       m.name = a;
       m.head = h;
-      m.headPal = l;
+      m.headPal = k;
       m.CharNum = S;
       J.sendPacket(m);
     }
@@ -212,17 +212,17 @@ define(
       B.play("\u00b9\u00f6\u00c6\u00b0\u00bc\u00d2\u00b8\u00ae.wav");
       E.remove();
       x.getComponent("WinLoading").append();
-      y.Character = a;
+      z.Character = a;
       var b = new I.CH.SELECT_CHAR();
       b.CharNum = a.CharNum;
       J.sendPacket(b);
     }
     function p(a) {
-      y.GID = a.GID;
-      z.init(a.addr.ip, a.addr.port, a.mapName);
+      z.GID = a.GID;
+      y.init(a.addr.ip, a.addr.port, a.mapName);
     }
     function v(a) {
-      if (y.Character) return !1;
+      if (z.Character) return !1;
       H.ready = !1;
       if (localStorage.getItem("CdGId") == a.AID) return ((H.ready = !0), !1);
       H.remove();
@@ -259,7 +259,7 @@ define(
         0 == H.step
           ? (H.remove(),
             u("#body-cover").removeClass("open"),
-            P("Engine/LoginEngine").reload())
+            Q("Engine/LoginEngine").reload())
           : (H.remove(), H.append(), (H.step = 0), H.setType(1));
       };
       switch (b) {
@@ -312,8 +312,8 @@ define(
       B = a("Audio/SoundManager"),
       O = a("Audio/BGM"),
       C = a("Renderer/Renderer"),
-      y = a("Engine/SessionStorage"),
-      z = a("Engine/MapEngine"),
+      z = a("Engine/SessionStorage"),
+      y = a("Engine/MapEngine"),
       J = a("Network/NetworkManager"),
       I = a("Network/PacketStructure"),
       L = a("Network/PacketVerManager"),
@@ -324,7 +324,7 @@ define(
       G = a("UI/Components/InputBox/InputBox"),
       H = a("UI/Components/PincodeBox/PincodeBox"),
       K = a("UI/Components/vbk/vbk"),
-      P = a,
+      Q = a,
       N = null,
       S = 0;
     return {

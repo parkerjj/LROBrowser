@@ -21,7 +21,7 @@ define(
       );
     }
     function d() {
-      x.onConfigUpdate(0, P ? 0 : 1);
+      x.onConfigUpdate(0, Q ? 0 : 1);
     }
     function e(a) {
       var b = [];
@@ -150,15 +150,15 @@ define(
       B = a("Renderer/Renderer"),
       O = a("Renderer/Camera"),
       C = a("Renderer/SpriteRenderer"),
-      y = a("UI/UIManager"),
-      z = a("UI/UIComponent"),
+      z = a("UI/UIManager"),
+      y = a("UI/UIComponent"),
       J = a("UI/Components/ItemInfo/ItemInfo"),
       I = a("UI/Components/OnPushCart/OnPushCart"),
       L = a("text!./Equipment.html");
     a = a("text!./Equipment.css");
-    var x = new z("Equipment", L, a),
+    var x = new y("Equipment", L, a),
       M = x.clone("Equipment_");
-    y.addComponent(M);
+    z.addComponent(M);
     var E = A.get(
         "Equipment",
         { x: 480, y: 200, show: !1, reduce: !1, stats: !0 },
@@ -168,7 +168,7 @@ define(
       G = {},
       H,
       K,
-      P = !1,
+      Q = !1,
       N,
       S;
     x.init = function () {
@@ -180,7 +180,7 @@ define(
           N.detach();
           x.ui.show();
           x.ui.parent().append(x.ui);
-          x.ui.is(":visible") && B.render(R);
+          x.ui.is(":visible") && B.render(P);
         });
       this.ui.find(".titlebar .base").mousedown(b);
       this.ui.find(".titlebar .mini").click(function () {
@@ -252,7 +252,7 @@ define(
               .css("backgroundImage", "url(" + a + ")");
           }.bind(this),
         ));
-      this.ui.find("canvas").is(":visible") && B.render(R);
+      this.ui.find("canvas").is(":visible") && B.render(P);
     };
     x.onRemove = function () {
       N.detach();
@@ -272,8 +272,8 @@ define(
     x.toggle = function () {
       this.ui.toggle();
       this.ui.is(":visible")
-        ? (B.render(R), N.detach(), this.focus())
-        : B.stop(R);
+        ? (B.render(P), N.detach(), this.focus())
+        : B.stop(P);
     };
     x.onShortCut = function (a) {
       switch (a.cmd) {
@@ -282,7 +282,7 @@ define(
       }
     };
     x.setEquipConfig = function (a) {
-      P = a;
+      Q = a;
       u.loadFile(
         f.INTERFACE_PATH + "checkbox_" + (a ? "1" : "0") + ".bmp",
         function (a) {
@@ -394,7 +394,7 @@ define(
     x.onLevelUp = function () {
       N.appendTo("body");
     };
-    var R = (function () {
+    var P = (function () {
       var a = 0,
         b = new Float32Array([1, 1, 1, 1]),
         c = new Float32Array(4),
@@ -485,6 +485,6 @@ define(
     x.onConfigUpdate = function () {};
     x.onEquipItem = function () {};
     x.onRemoveCart = function () {};
-    return y.addComponent(x);
+    return z.addComponent(x);
   },
 );

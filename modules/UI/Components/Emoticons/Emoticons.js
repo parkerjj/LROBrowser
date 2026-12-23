@@ -22,23 +22,23 @@ define(
           .select();
     }
     function e() {
-      if (z)
+      if (y)
         t.showMessageBox("You are temporarily restricted from clicking.", "ok");
       else if (
-        (y++,
-        1 === y &&
+        (z++,
+        1 === z &&
           setTimeout(function () {
-            y = 0;
+            z = 0;
           }, 5e3),
-        30 < y)
+        30 < z)
       )
-        ((z = !0),
+        ((y = !0),
           t.showMessageBox(
             "Click limit exceeded. You are restricted for 10s.",
             "ok",
           ),
           setTimeout(function () {
-            z = !1;
+            y = !1;
             t.showMessageBox("Restriction lifted. You can click again.", "ok");
           }, 1e4));
       else {
@@ -67,8 +67,8 @@ define(
       B,
       O = new g(),
       C = r.get("Emoticons", { x: 600, y: 200, show: !1 }, 1),
-      y = 0,
-      z = !1;
+      z = 0,
+      y = !1;
     p.init = function () {
       h.loadFiles(
         [

@@ -13,11 +13,11 @@ define(
       return d;
     }
     function c(a, b) {
-      a in z
+      a in y
         ? O.addText(t.getMessage(51), O.TYPE.ERROR)
         : 10 < J.length
           ? O.addText(t.getMessage(297), O.TYPE.ERROR)
-          : ((z[a] = b), y.reqAddItem(a, b));
+          : ((y[a] = b), z.reqAddItem(a, b));
     }
     function d(a) {
       a.stopImmediatePropagation();
@@ -25,16 +25,16 @@ define(
     }
     function e() {
       this.remove();
-      y.onCancel();
+      z.onCancel();
     }
     function m() {
-      var a = parseInt(y.ui.find(".zeny.send").val(), 10) || 0,
+      var a = parseInt(z.ui.find(".zeny.send").val(), 10) || 0,
         a = Math.min(Math.max(0, a), n.zeny);
       c(0, a);
-      y.onConclude();
+      z.onConclude();
     }
     function h() {
-      y.onTradeSubmit();
+      z.onTradeSubmit();
       this.ui.find(".trade.enabled").hide();
       this.ui.find(".trade.disabled").show();
     }
@@ -66,7 +66,7 @@ define(
       if ((a = this.parentNode.className.match(/send/i) ? J[a] : I[a])) {
         var b = l(this),
           c = b.parent().position(),
-          d = y.ui.find(".overlay");
+          d = z.ui.find(".overlay");
         c.left += b.position().left;
         c.top += b.position().top;
         d.show();
@@ -76,7 +76,7 @@ define(
       }
     }
     function k() {
-      y.ui.find(".overlay").hide();
+      z.ui.find(".overlay").hide();
     }
     function g(a) {
       var b = parseInt(this.getAttribute("data-index"), 10),
@@ -101,12 +101,12 @@ define(
       O = a("UI/Components/ChatBox/ChatBox"),
       C = a("text!./Trade.html");
     a = a("text!./Trade.css");
-    var y = new u("Trade", C, a),
-      z = {},
+    var z = new u("Trade", C, a),
+      y = {},
       J = [],
       I = [];
-    y.title = "";
-    y.init = function () {
+    z.title = "";
+    z.init = function () {
       this.ui.find(".ok.enabled").click(m);
       this.ui.find(".trade.enabled").click(h.bind(this));
       this.ui.find(".cancel").click(e.bind(this));
@@ -121,7 +121,7 @@ define(
         .on("contextmenu", ".item", g);
       this.draggable(this.ui.find(".titlebar"));
     };
-    y.onAppend = function () {
+    z.onAppend = function () {
       this.onRemove();
       this.ui.find(".titlebar .title").text(this.title);
       this.ui.css({
@@ -129,8 +129,8 @@ define(
         left: (p.width - this.ui.width()) / 2,
       });
     };
-    y.onRemove = function () {
-      z = {};
+    z.onRemove = function () {
+      y = {};
       I.length = 0;
       J.length = 0;
       this.ui.find(".overlay").hide();
@@ -144,20 +144,20 @@ define(
         .attr("disabled", !1);
       this.ui.find(".zeny.recv").text("0");
     };
-    y.addItemFromInventory = function (a, c) {
+    z.addItemFromInventory = function (a, c) {
       if (c)
-        if (0 === a) 0 < z[a] && this.ui.find(".zeny.send").val(b(z[a]));
+        if (0 === a) 0 < y[a] && this.ui.find(".zeny.send").val(b(y[a]));
         else {
-          c = l.extend({}, B.removeItem(a, z[a]));
+          c = l.extend({}, B.removeItem(a, y[a]));
           var d = t.getItemInfo(c.ITID),
             e = J.push(c) - 1,
             g = this.ui.find(".box.send");
-          c.count = z[a];
+          c.count = y[a];
           g.append(
             '\x3cdiv class\x3d"item" data-index\x3d"' +
               e +
               '"\x3e\x3cdiv class\x3d"icon"\x3e\x3c/div\x3e\x3cdiv class\x3d"amount"\x3e\x3cspan class\x3d"count"\x3e' +
-              (z[a] || 1) +
+              (y[a] || 1) +
               '\x3c/span\x3e\x3c/div\x3e\x3cspan class\x3d"name"\x3e' +
               l.escape(t.getItemName(c)) +
               "\x3c/span\x3e\x3c/div\x3e",
@@ -177,9 +177,9 @@ define(
             }.bind(this),
           );
         }
-      else delete z[a];
+      else delete y[a];
     };
-    y.addItem = function (a) {
+    z.addItem = function (a) {
       if (0 === a.ITID) this.ui.find(".zeny.recv").text(b(a.count));
       else {
         var c = t.getItemInfo(a.ITID),
@@ -210,7 +210,7 @@ define(
         );
       }
     };
-    y.conclude = function (a) {
+    z.conclude = function (a) {
       this.ui.find(".box." + a).addClass("disabled");
       "send" === a &&
         (this.ui.find(".ok.disabled").show(),
@@ -221,10 +221,10 @@ define(
         (this.ui.find(".trade.enabled").show(),
         this.ui.find(".trade.disabled").hide());
     };
-    y.onConclude = function () {};
-    y.onTradeSubmit = function () {};
-    y.reqAddItem = function () {};
-    y.onCancel = function () {};
-    return v.addComponent(y);
+    z.onConclude = function () {};
+    z.onTradeSubmit = function () {};
+    z.reqAddItem = function () {};
+    z.onCancel = function () {};
+    return v.addComponent(z);
   },
 );

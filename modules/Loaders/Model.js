@@ -365,30 +365,30 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
       B = this.main.alpha,
       q = [],
       C,
-      y,
-      z;
+      z,
+      y;
     l = 0;
     for (m = r.length; l < m; ++l) q[r[l]] = 0;
     n = l = 0;
     for (m = u.length; l < m; ++l, n += 3) {
       c = u[l];
       C = c.vertidx;
-      y = c.tvertidx;
+      z = c.tvertidx;
       p = r[c.texid];
-      z = b[p];
+      y = b[p];
       h = q[p];
       for (f = 0; 3 > f; f++, h += 9)
         ((c = 3 * C[f]),
-          (e = 6 * y[f]),
-          (z[h + 0] = a[c + 0]),
-          (z[h + 1] = a[c + 1]),
-          (z[h + 2] = a[c + 2]),
-          (z[h + 3] = d[n + 0]),
-          (z[h + 4] = d[n + 1]),
-          (z[h + 5] = d[n + 2]),
-          (z[h + 6] = D[e + 4]),
-          (z[h + 7] = D[e + 5]),
-          (z[h + 8] = B));
+          (e = 6 * z[f]),
+          (y[h + 0] = a[c + 0]),
+          (y[h + 1] = a[c + 1]),
+          (y[h + 2] = a[c + 2]),
+          (y[h + 3] = d[n + 0]),
+          (y[h + 4] = d[n + 1]),
+          (y[h + 5] = d[n + 2]),
+          (y[h + 6] = D[e + 4]),
+          (y[h + 7] = D[e + 5]),
+          (y[h + 8] = B));
       q[p] = h;
     }
   };
@@ -407,8 +407,8 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
       B = [],
       q,
       C,
-      y,
-      z;
+      z,
+      y;
     l = 0;
     for (p = u.length; l < p; ++l) B[u[l]] = 0;
     l = 0;
@@ -416,22 +416,22 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
       c = m[l];
       q = d[c.smoothGroup];
       C = c.vertidx;
-      y = c.tvertidx;
+      z = c.tvertidx;
       n = u[c.texid];
-      z = b[n];
+      y = b[n];
       h = B[n];
       for (f = 0; 3 > f; f++, h += 9)
         ((c = 3 * C[f]),
-          (e = 6 * y[f]),
-          (z[h + 0] = a[c + 0]),
-          (z[h + 1] = a[c + 1]),
-          (z[h + 2] = a[c + 2]),
-          (z[h + 3] = q[c + 0]),
-          (z[h + 4] = q[c + 1]),
-          (z[h + 5] = q[c + 2]),
-          (z[h + 6] = r[e + 4]),
-          (z[h + 7] = r[e + 5]),
-          (z[h + 8] = D));
+          (e = 6 * z[f]),
+          (y[h + 0] = a[c + 0]),
+          (y[h + 1] = a[c + 1]),
+          (y[h + 2] = a[c + 2]),
+          (y[h + 3] = q[c + 0]),
+          (y[h + 4] = q[c + 1]),
+          (y[h + 5] = q[c + 2]),
+          (y[h + 6] = r[e + 4]),
+          (y[h + 7] = r[e + 5]),
+          (y[h + 8] = D));
       B[n] = h;
     }
   };

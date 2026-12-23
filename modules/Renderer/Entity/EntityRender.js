@@ -494,13 +494,13 @@ define(
                   var m = b.getOpt3(q.Status.NJ_BUNSINJYUTSU),
                     D = b.getOpt3(q.Status.HALLUCINATIONWALK),
                     A = b.getOpt3(q.Status.ENERGYCOAT),
-                    y = b.virtue & q.OPT3.QUICKEN,
+                    z = b.virtue & q.OPT3.QUICKEN,
                     O = b.getOpt3(q.Status.OVERTHRUST),
                     C = b.getOpt3(q.Status.EXPLOSIONSPIRITS),
-                    P = b.getOpt3(q.Status.BERSERK);
+                    Q = b.getOpt3(q.Status.BERSERK);
                   c(b, B, t, v, e, f, a, n, {
                     enableTrail:
-                      A || m || D || y || O || C || P || !!b._enableTrail,
+                      A || m || D || z || O || C || Q || !!b._enableTrail,
                   });
                 }
                 m = 0;

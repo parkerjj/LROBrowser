@@ -27,7 +27,7 @@ define(
         case 0:
           O.addText(n.getMessage(77), O.TYPE.BLUE);
           p.hasParty = !0;
-          y.setParty(I, [
+          z.setParty(I, [
             {
               AID: p.AID,
               characterName: p.Entity.display.name,
@@ -52,11 +52,11 @@ define(
         case 0:
           p.partyLeaderAID = a.AID;
           O.addText("\u52a0\u5165\u7ec4\u961f", O.TYPE.BLUE);
-          z.setMsg("\u52a0\u5165\u7ec4\u961f");
+          y.setMsg("\u52a0\u5165\u7ec4\u961f");
           break;
         case 1:
           (O.addText("\u52a0\u5165\u5931\u8d25", O.TYPE.BLUE),
-            z.setMsg("\u52a0\u5165\u5931\u8d25"));
+            y.setMsg("\u52a0\u5165\u5931\u8d25"));
       }
     }
     function e(a) {
@@ -68,12 +68,12 @@ define(
           (d = A.get(a.groupInfo[b].AID)) &&
             d.life.display &&
             (a.groupInfo[b].life = d.life));
-      y.setParty(a.groupName, a.groupInfo);
+      z.setParty(a.groupName, a.groupInfo);
     }
     function m(a) {
       var b = A.get(a.AID);
       b && b.life.display && (a.life = b.life);
-      y.addPartyMember(a);
+      z.addPartyMember(a);
     }
     function h(a) {
       switch (a.result) {
@@ -105,7 +105,7 @@ define(
         p.hasParty = !1;
         p.partyLeaderAID = 0;
       }
-      y.removePartyMember(a.AID, a.characterName);
+      z.removePartyMember(a.AID, a.characterName);
     }
     function r(a) {
       var b = A.get(a.AID);
@@ -114,7 +114,7 @@ define(
         (b.life.hp_max = a.maxhp),
         b.life.update(),
         a.AID !== p.AID &&
-          y.updateMemberLife(a.AID, b.life.canvas, a.hp, a.maxhp));
+          z.updateMemberLife(a.AID, b.life.canvas, a.hp, a.maxhp));
     }
     function q(a) {
       var b = A.get(a.AID);
@@ -127,7 +127,7 @@ define(
         : C.addPartyMemberMark(a.AID, a.xPos, a.yPos);
     }
     function g(a) {
-      y.setOptions(a.expOption, a.ItemPickupRule, a.ItemDivisionRule);
+      z.setOptions(a.expOption, a.ItemPickupRule, a.ItemDivisionRule);
       O.addText(
         n.getMessage(291) +
           "  - " +
@@ -217,8 +217,8 @@ define(
       B = a("UI/UIManager"),
       O = a("UI/Components/ChatBox/ChatBox"),
       C = a("UI/Components/MiniMap/MiniMap"),
-      y = a("UI/Components/PartyFriends/PartyFriends"),
-      z = a("UI/Components/ItemObtain/ItemObtain"),
+      z = a("UI/Components/PartyFriends/PartyFriends"),
+      y = a("UI/Components/ItemObtain/ItemObtain"),
       J = {},
       I = "";
     J.init = function () {
@@ -243,12 +243,12 @@ define(
       v.hookPacket(u.ZC.ACK_MAKE_GROUP, c);
       v.hookPacket(u.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, d);
       v.hookPacket(u.ZC.PARTY_REQ_MASTER_TO_JOIN, b);
-      y.onExpelMember = J.onRequestExpel;
-      y.onRequestChangeLeader = J.onRequestChangeLeader;
-      y.onRequestLeave = J.onRequestLeave;
-      y.onRequestPartyCreation = J.onRequestCreation;
-      y.onRequestAddingMember = J.onRequestInvitation;
-      y.onRequestSettingUpdate = J.onRequestInfoUpdate;
+      z.onExpelMember = J.onRequestExpel;
+      z.onRequestChangeLeader = J.onRequestChangeLeader;
+      z.onRequestLeave = J.onRequestLeave;
+      z.onRequestPartyCreation = J.onRequestCreation;
+      z.onRequestAddingMember = J.onRequestInvitation;
+      z.onRequestSettingUpdate = J.onRequestInfoUpdate;
     };
     J.onRequestCreationEasy = function (a) {
       if (!p.hasParty) {

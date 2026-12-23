@@ -110,7 +110,7 @@
         Z.comments && (d = X.slice(c, W));
       }
       if (Z.comments) {
-        a = Q.comment(d, X.slice(ia, W));
+        a = R.comment(d, X.slice(ia, W));
         Z.locations &&
           (a.loc = {
             start: { line: h, column: ia - e },
@@ -140,9 +140,9 @@
           ? !0
           : !1;
     if (a) {
-      for (; y(X.charCodeAt(++W)););
+      for (; z(X.charCodeAt(++W)););
       e = l(X.slice(ia, W));
-      z(e)
+      y(e)
         ? (h = 4)
         : "true" === e || "false" === e
           ? ((h = 64), (e = "true" === e))
@@ -492,7 +492,7 @@
       (48 <= a && 57 >= a) || (97 <= a && 102 >= a) || (65 <= a && 70 >= a)
     );
   }
-  function y(a) {
+  function z(a) {
     return (65 <= a && 90 >= a) ||
       (97 <= a && 122 >= a) ||
       95 === a ||
@@ -501,7 +501,7 @@
       ? !0
       : !1;
   }
-  function z(a) {
+  function y(a) {
     switch (a.length) {
       case 2:
         return "do" === a || "if" === a || "in" === a || "or" === a;
@@ -581,7 +581,7 @@
   function K(a) {
     ya && wa.push(a);
   }
-  function P() {
+  function Q() {
     u();
     H();
     Z.scope && I();
@@ -589,7 +589,7 @@
     Z.scope && L();
     1 !== aa.type && r(aa);
     ya && !a.length && (sa = aa);
-    return b(Q.chunk(a));
+    return b(R.chunk(a));
   }
   function N(a) {
     a = [];
@@ -625,7 +625,7 @@
               d = 0;
               for (var e = a.length; d < e; ++d) M(a[d]);
             }
-            a = b(Q.localStatement(a, c));
+            a = b(R.localStatement(a, c));
           } else
             A("function")
               ? ((d = V()), Z.scope && (M(d), I()), (a = ca(d, !0)))
@@ -640,7 +640,7 @@
           Z.scope && I();
           e = N();
           Z.scope && L();
-          c.push(b(Q.ifClause(d, e)));
+          c.push(b(R.ifClause(d, e)));
           for (ya && (a = F()); A("elseif");)
             (K(a),
               (d = fa()),
@@ -648,16 +648,16 @@
               Z.scope && I(),
               (e = N()),
               Z.scope && L(),
-              c.push(b(Q.elseifClause(d, e))),
+              c.push(b(R.elseifClause(d, e))),
               ya && (a = F()));
           A("else") &&
             (ya && ((a = new G(sa)), wa.push(a)),
             Z.scope && I(),
             (e = N()),
             Z.scope && L(),
-            c.push(b(Q.elseClause(e))));
+            c.push(b(R.elseClause(e))));
           D("end");
-          return b(Q.ifStatement(c));
+          return b(R.ifStatement(c));
         case "return":
           u();
           a = [];
@@ -666,18 +666,18 @@
             for (null != c && a.push(c); A(",");) ((c = fa()), a.push(c));
             A(";");
           }
-          return b(Q.returnStatement(a));
+          return b(R.returnStatement(a));
         case "function":
           u();
           ya && (c = F());
           a = V();
           Z.scope && (E(a, -1 !== ra(ua[Ba], a.name)), I());
           for (; A(".");)
-            (K(c), (d = V()), (a = b(Q.memberExpression(a, ".", d))));
+            (K(c), (d = V()), (a = b(R.memberExpression(a, ".", d))));
           A(":") &&
             (K(c),
             (d = V()),
-            (a = b(Q.memberExpression(a, ":", d))),
+            (a = b(R.memberExpression(a, ":", d))),
             Z.scope && x("self"));
           return ca(a);
         case "while":
@@ -689,7 +689,7 @@
             (c = N()),
             Z.scope && L(),
             D("end"),
-            b(Q.whileStatement(a, c))
+            b(R.whileStatement(a, c))
           );
         case "for":
           u();
@@ -704,7 +704,7 @@
             a = N();
             D("end");
             Z.scope && L();
-            a = b(Q.forNumericStatement(c, d, e, f, a));
+            a = b(R.forNumericStatement(c, d, e, f, a));
           } else {
             for (d = [c]; A(",");) ((c = V()), Z.scope && M(c), d.push(c));
             D("in");
@@ -715,7 +715,7 @@
             a = N();
             D("end");
             Z.scope && L();
-            a = b(Q.forGenericStatement(d, c, a));
+            a = b(R.forGenericStatement(d, c, a));
           }
           return a;
         case "repeat":
@@ -726,10 +726,10 @@
             D("until"),
             (c = fa()),
             Z.scope && L(),
-            b(Q.repeatStatement(c, a))
+            b(R.repeatStatement(c, a))
           );
         case "break":
-          return (u(), b(Q.breakStatement()));
+          return (u(), b(R.breakStatement()));
         case "do":
           return (
             u(),
@@ -737,10 +737,10 @@
             (a = N()),
             Z.scope && L(),
             D("end"),
-            b(Q.doStatement(a))
+            b(R.doStatement(a))
           );
         case "goto":
-          return (u(), R());
+          return (u(), P());
       }
     if (
       pa.contextualGoto &&
@@ -749,21 +749,21 @@
       8 === ma.type &&
       "goto" !== ma.value
     )
-      return (u(), R());
+      return (u(), P());
     if (32 === aa.type && A("::"))
       return (
         (a = aa.value),
         (c = V()),
         Z.scope && (x("::" + a + "::"), E(c, !0)),
         D("::"),
-        b(Q.labelStatement(c))
+        b(R.labelStatement(c))
       );
     ya && wa.pop();
     if (!pa.emptyStatement || !A(";")) return U();
   }
-  function R() {
+  function P() {
     var a = V();
-    return b(Q.gotoStatement(a));
+    return b(R.gotoStatement(a));
   }
   function ea(a) {
     (a.inParens ||
@@ -792,7 +792,7 @@
       do ((d = fa()), e.push(d));
       while (A(","));
       K(c);
-      return b(Q.assignmentStatement(a, e));
+      return b(R.assignmentStatement(a, e));
     }
     a: {
       switch (d.type) {
@@ -804,14 +804,14 @@
       }
       e = !1;
     }
-    return e ? (K(c), b(Q.callStatement(d))) : r(a);
+    return e ? (K(c), b(R.callStatement(d))) : r(a);
   }
   function V() {
     H();
     var a = aa.value;
     8 !== aa.type && h("\x3cname\x3e", aa);
     u();
-    return b(Q.identifier(a));
+    return b(R.identifier(a));
   }
   function ca(a, d) {
     var c = [];
@@ -830,7 +830,7 @@
     e = N();
     D("end");
     Z.scope && L();
-    return b(Q.functionStatement(a, c, d || !1, e));
+    return b(R.functionStatement(a, c, d || !1, e));
   }
   function T() {
     for (var a = [], d, c; ;) {
@@ -840,23 +840,23 @@
           D("]"),
           D("\x3d"),
           (c = fa()),
-          a.push(b(Q.tableKey(d, c))));
+          a.push(b(R.tableKey(d, c))));
       else if (8 === aa.type)
         "\x3d" === ma.value
-          ? ((d = V()), u(), (c = fa()), a.push(b(Q.tableKeyString(d, c))))
-          : ((c = fa()), a.push(b(Q.tableValue(c))));
+          ? ((d = V()), u(), (c = fa()), a.push(b(R.tableKeyString(d, c))))
+          : ((c = fa()), a.push(b(R.tableValue(c))));
       else {
         if (null == (c = ta(0))) {
           wa.pop();
           break;
         }
-        a.push(b(Q.tableValue(c)));
+        a.push(b(R.tableValue(c)));
       }
       if (0 <= ",;".indexOf(aa.value)) u();
       else break;
     }
     D("}");
-    return b(Q.tableConstructorExpression(a));
+    return b(R.tableConstructorExpression(a));
   }
   function fa() {
     var a = ta(0);
@@ -923,7 +923,7 @@
       u(),
       (c = ta(10)),
       null == c && h("\x3cexpression\x3e", aa),
-      (c = b(Q.unaryExpression(d, c))));
+      (c = b(R.unaryExpression(d, c))));
     null == c && ((c = ga()), null == c && (c = ka()));
     if (null == c) return null;
     for (;;) {
@@ -935,7 +935,7 @@
       f = ta(f);
       null == f && h("\x3cexpression\x3e", aa);
       ya && wa.push(e);
-      c = b(Q.binaryExpression(d, c, f));
+      c = b(R.binaryExpression(d, c, f));
     }
     return c;
   }
@@ -954,19 +954,19 @@
             u();
             d = fa();
             D("]");
-            a = b(Q.indexExpression(a, d));
+            a = b(R.indexExpression(a, d));
             break;
           case ".":
             K(c);
             u();
             d = V();
-            a = b(Q.memberExpression(a, ".", d));
+            a = b(R.memberExpression(a, ".", d));
             break;
           case ":":
             K(c);
             u();
             d = V();
-            a = b(Q.memberExpression(a, ":", d));
+            a = b(R.memberExpression(a, ":", d));
             K(c);
             a = oa(a);
             break;
@@ -993,11 +993,11 @@
             c = ta(0);
           for (null != c && d.push(c); A(",");) ((c = fa()), d.push(c));
           D(")");
-          return b(Q.callExpression(a, d));
+          return b(R.callExpression(a, d));
         case "{":
-          return (H(), u(), (d = T()), b(Q.tableCallExpression(a, d)));
+          return (H(), u(), (d = T()), b(R.tableCallExpression(a, d)));
       }
-    else if (2 === aa.type) return b(Q.stringCallExpression(a, ga()));
+    else if (2 === aa.type) return b(R.stringCallExpression(a, ga()));
     h("function arguments", aa);
   }
   function ga() {
@@ -1010,7 +1010,7 @@
         K(c),
         (c = X.slice(aa.range[0], aa.range[1])),
         u(),
-        b(Q.literal(d, a, c))
+        b(R.literal(d, a, c))
       );
     if (4 === d && "function" === a)
       return (K(c), u(), Z.scope && I(), ca(null));
@@ -1031,7 +1031,7 @@
     qa = X.length;
     ya = Z.locations || Z.ranges;
     ma = q();
-    a = P();
+    a = Q();
     Z.comments && (a.comments = ja);
     Z.scope && (a.globals = Aa);
     if (0 < wa.length)
@@ -1088,7 +1088,7 @@
       ambiguousSyntax:
         "ambiguous syntax (function call x new statement) near '%1'",
     }),
-    Q = (a.ast = {
+    R = (a.ast = {
       labelStatement: function (a) {
         return { type: "LabelStatement", label: a };
       },

@@ -7,13 +7,13 @@ define(
     function b(a) {
       var b = a.xPos - 0.5 + a.subX / 12,
         c = a.yPos - 0.5 + a.subY / 12,
-        d = P.getCellHeight(b, c);
+        d = Q.getCellHeight(b, c);
       K.add(a.ITAID, a.ITID, a.IsIdentified, a.count, b, c, d);
     }
     function c(a) {
       var b = a.xPos - 0.5 + a.subX / 12,
         c = a.yPos - 0.5 + a.subY / 12,
-        d = P.getCellHeight(b, c) + 5;
+        d = Q.getCellHeight(b, c) + 5;
       K.add(a.ITAID, a.ITID, a.IsIdentified, a.count, b, c, d, a.canShowEffect);
     }
     function d(a) {
@@ -25,8 +25,8 @@ define(
     function m(a) {
       if (0 !== a.result) S.addText(M.getMessage(53), S.TYPE.ERROR);
       else {
-        R.append();
-        R.set(a);
+        P.append();
+        P.set(a);
         var b = M.getItemInfo(a.ITID);
         S.addText(
           M.getMessage(153)
@@ -200,13 +200,13 @@ define(
       b.CName = a.CName;
       V.updateInfos(b);
     }
-    function y(a) {
+    function z(a) {
       x("#Storage").is(":visible") || T.append();
       T.setItemInfo(a.curCount, a.maxCount);
       T.setItems(da);
       da = [];
     }
-    function z(a) {
+    function y(a) {
       da = da.concat(a.ItemInfo || a.itemInfo);
     }
     function J(a) {
@@ -225,11 +225,11 @@ define(
       G = a("Network/NetworkManager"),
       H = a("Network/PacketStructure"),
       K = a("Renderer/ItemObject"),
-      P = a("Renderer/Map/Altitude"),
+      Q = a("Renderer/Map/Altitude"),
       N = a("Engine/SessionStorage");
     a("DB/Items/ItemEffect");
     var S = a("UI/Components/ChatBox/ChatBox"),
-      R = a("UI/Components/ItemObtain/ItemObtain"),
+      P = a("UI/Components/ItemObtain/ItemObtain"),
       ea = a("UI/Components/ItemSelection/ItemSelection"),
       U = a("UI/Components/OnPushCart/OnPushCart"),
       V = a("UI/Components/Inventory/Inventory"),
@@ -333,16 +333,16 @@ define(
       G.hookPacket(H.ZC.CASH_TIME_COUNTER, O);
       G.hookPacket(H.ZC.ACK_REQNAME_BYGID, C);
       G.hookPacket(H.ZC.ACK_REQNAME_BYGID2, C);
-      G.hookPacket(H.ZC.STORE_NORMAL_ITEMLIST, z);
-      G.hookPacket(H.ZC.STORE_NORMAL_ITEMLIST2, z);
-      G.hookPacket(H.ZC.STORE_NORMAL_ITEMLIST3, z);
-      G.hookPacket(H.ZC.STORE_NORMAL_ITEMLIST4, z);
-      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST, z);
-      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST2, z);
-      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST3, z);
-      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST4, z);
-      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST5, z);
-      G.hookPacket(H.ZC.NOTIFY_STOREITEM_COUNTINFO, y);
+      G.hookPacket(H.ZC.STORE_NORMAL_ITEMLIST, y);
+      G.hookPacket(H.ZC.STORE_NORMAL_ITEMLIST2, y);
+      G.hookPacket(H.ZC.STORE_NORMAL_ITEMLIST3, y);
+      G.hookPacket(H.ZC.STORE_NORMAL_ITEMLIST4, y);
+      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST, y);
+      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST2, y);
+      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST3, y);
+      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST4, y);
+      G.hookPacket(H.ZC.STORE_EQUIPMENT_ITEMLIST5, y);
+      G.hookPacket(H.ZC.NOTIFY_STOREITEM_COUNTINFO, z);
       G.hookPacket(H.ZC.ADD_ITEM_TO_STORE, J);
       G.hookPacket(H.ZC.ADD_ITEM_TO_STORE2, J);
       G.hookPacket(H.ZC.ADD_ITEM_TO_STORE3, J);

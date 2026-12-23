@@ -12,7 +12,7 @@
   }
   function d(a) {
     var d = (Aa[a] = {});
-    w.each(a.match(Q) || [], function (a, b) {
+    w.each(a.match(R) || [], function (a, b) {
       d[b] = !0;
     });
     return d;
@@ -218,10 +218,10 @@
           (c.style.display = d ? f[h] || "" : "none"));
     return a;
   }
-  function y(a, d, b) {
+  function z(a, d, b) {
     return (a = Pb.exec(d)) ? Math.max(0, a[1] - (b || 0)) + (a[2] || "px") : d;
   }
-  function z(a, d, b, c, e) {
+  function y(a, d, b, c, e) {
     d = b === (c ? "border" : "content") ? 4 : "width" === d ? 1 : 0;
     for (var f = 0; 4 > d; d += 2)
       ("margin" === b && (f += w.css(a, b + Ra[d], !0, e)),
@@ -246,7 +246,7 @@
       c = h && (w.support.boxSizingReliable || e === a.style[d]);
       e = parseFloat(e) || 0;
     }
-    return e + z(a, d, b || (h ? "border" : "content"), c, f) + "px";
+    return e + y(a, d, b || (h ? "border" : "content"), c, f) + "px";
   }
   function I(a) {
     var d = T,
@@ -289,7 +289,7 @@
     return function (d, b) {
       "string" !== typeof d && ((b = d), (d = "*"));
       var c = 0,
-        e = d.toLowerCase().match(Q) || [];
+        e = d.toLowerCase().match(R) || [];
       if (w.isFunction(b))
         for (; (d = e[c++]);)
           "+" === d[0]
@@ -341,7 +341,7 @@
       );
     });
   }
-  function P(a, d, b) {
+  function Q(a, d, b) {
     var c,
       e = 0,
       f = jb.length,
@@ -424,7 +424,7 @@
   function S(a, d, b, c, e) {
     return new S.prototype.init(a, d, b, c, e);
   }
-  function R(a, d) {
+  function P(a, d) {
     var b,
       c = { height: a },
       e = 0;
@@ -460,7 +460,7 @@
       return new w.fn.init(a, d, V);
     },
     ba = /[+-]?(?:\d*\.|)\d+(?:[eE][+-]?\d+|)/.source,
-    Q = /\S+/g,
+    R = /\S+/g,
     Y = /^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g,
     ra = /^(?:(<[\w\W]+>)[^>]*|#([\w-]*))$/,
     W = /^<(\w+)\s*\/?>(?:<\/\1>|)$/,
@@ -1406,7 +1406,7 @@
           w(this).addClass(a.call(this, d, this.className));
         });
       if (d)
-        for (d = (a || "").match(Q) || []; h < n; h++)
+        for (d = (a || "").match(R) || []; h < n; h++)
           if (
             ((b = this[h]),
             (c =
@@ -1433,7 +1433,7 @@
           w(this).removeClass(a.call(this, d, this.className));
         });
       if (d)
-        for (d = (a || "").match(Q) || []; h < n; h++)
+        for (d = (a || "").match(R) || []; h < n; h++)
           if (
             ((b = this[h]),
             (c =
@@ -1457,7 +1457,7 @@
         : this.each(function () {
             if ("string" === b)
               for (
-                var e, f = 0, h = w(this), n = d, p = a.match(Q) || [];
+                var e, f = 0, h = w(this), n = d, p = a.match(R) || [];
                 (e = p[f++]);
               )
                 ((n = c ? n : !h.hasClass(e)),
@@ -1592,7 +1592,7 @@
     removeAttr: function (a, d) {
       var b,
         c = 0,
-        e = d && d.match(Q);
+        e = d && d.match(R);
       if (e && 1 === a.nodeType)
         for (; (d = e[c++]);)
           ((b = w.propFix[d] || d),
@@ -1803,7 +1803,7 @@
                 : w.event.dispatch.apply(m.elem, arguments);
             }),
           (m.elem = a));
-        d = (d || "").match(Q) || [""];
+        d = (d || "").match(R) || [""];
         for (p = d.length; p--;)
           ((h = Za.exec(d[p]) || []),
             (t = l = h[1]),
@@ -1852,7 +1852,7 @@
         v,
         r = w.hasData(a) && w._data(a);
       if (r && (m = r.events)) {
-        d = (d || "").match(Q) || [""];
+        d = (d || "").match(R) || [""];
         for (g = d.length; g--;)
           if (
             ((n = Za.exec(d[g]) || []),
@@ -2340,7 +2340,7 @@
       var a,
         d = [];
       return (a = function (b, c) {
-        d.push((b += " ")) > R.cacheLength && delete a[d.shift()];
+        d.push((b += " ")) > P.cacheLength && delete a[d.shift()];
         return (a[b] = c);
       });
     }
@@ -2383,10 +2383,10 @@
           else {
             if (e[2])
               return (Ea.apply(b, ua.call(d.getElementsByTagName(a), 0)), b);
-            if ((h = e[3]) && P.getByClassName && d.getElementsByClassName)
+            if ((h = e[3]) && Q.getByClassName && d.getElementsByClassName)
               return (Ea.apply(b, ua.call(d.getElementsByClassName(h), 0)), b);
           }
-        if (P.qsa && !ea.test(a)) {
+        if (Q.qsa && !ea.test(a)) {
           e = !0;
           f = J;
           h = d;
@@ -2421,9 +2421,9 @@
             "ID" === (g = e[0]).type &&
             9 === d.nodeType &&
             !L &&
-            R.relative[e[1].type]
+            P.relative[e[1].type]
           ) {
-            d = R.find.ID(g.matches[0].replace(Z, ga), d)[0];
+            d = P.find.ID(g.matches[0].replace(Z, ga), d)[0];
             if (!d) {
               g = b;
               break a;
@@ -2432,8 +2432,8 @@
           }
           for (n = aa.needsContext.test(a) ? 0 : e.length; n--;) {
             g = e[n];
-            if (R.relative[(h = g.type)]) break;
-            if ((h = R.find[h]))
+            if (P.relative[(h = g.type)]) break;
+            if ((h = P.find[h]))
               if (
                 (c = h(
                   g.matches[0].replace(Z, ga),
@@ -2451,7 +2451,7 @@
               }
           }
         }
-        z(a, f)(c, d, L, b, Ka.test(a));
+        y(a, f)(c, d, L, b, Ka.test(a));
         g = b;
       }
       return g;
@@ -2490,7 +2490,7 @@
       if ((n = G[a + " "])) return d ? 0 : n.slice(0);
       n = a;
       p = [];
-      for (g = R.preFilter; n;) {
+      for (g = P.preFilter; n;) {
         if (!b || (c = W.exec(n)))
           (c && (n = n.slice(c[0].length) || n), p.push((e = [])));
         b = !1;
@@ -2498,7 +2498,7 @@
           ((b = c.shift()),
             e.push({ value: b, type: c[0].replace(ba, " ") }),
             (n = n.slice(b.length)));
-        for (h in R.filter)
+        for (h in P.filter)
           !(c = aa[h].exec(n)) ||
             (g[h] && !(c = g[h](c))) ||
             ((b = c.shift()),
@@ -2588,7 +2588,7 @@
             }
             for (p = q.length; p--;)
               (l = q[p]) &&
-                -1 < (m = h ? Q.call(c, l) : k[p]) &&
+                -1 < (m = h ? R.call(c, l) : k[p]) &&
                 (c[m] = !(n[m] = l));
           }
         } else
@@ -2601,8 +2601,8 @@
         b,
         c,
         e = a.length,
-        f = R.relative[a[0].type];
-      b = f || R.relative[" "];
+        f = P.relative[a[0].type];
+      b = f || P.relative[" "];
       for (
         var h = f ? 1 : 0,
           n = k(
@@ -2614,7 +2614,7 @@
           ),
           p = k(
             function (a) {
-              return -1 < Q.call(d, a);
+              return -1 < R.call(d, a);
             },
             b,
             !0,
@@ -2622,7 +2622,7 @@
           g = [
             function (a, b, c) {
               return (
-                (!f && (c || b !== y)) ||
+                (!f && (c || b !== z)) ||
                 ((d = b).nodeType ? n(a, b, c) : p(a, b, c))
               );
             },
@@ -2630,11 +2630,11 @@
         h < e;
         h++
       )
-        if ((b = R.relative[a[h].type])) g = [k(t(g), b)];
+        if ((b = P.relative[a[h].type])) g = [k(t(g), b)];
         else {
-          b = R.filter[a[h].type].apply(null, a[h].matches);
+          b = P.filter[a[h].type].apply(null, a[h].matches);
           if (b[J]) {
-            for (c = ++h; c < e && !R.relative[a[c].type]; c++);
+            for (c = ++h; c < e && !P.relative[a[c].type]; c++);
             return v(
               1 < h && t(g),
               1 < h && l(a.slice(0, h - 1)).replace(ba, "$1"),
@@ -2660,10 +2660,10 @@
             r = "0",
             q = c && [],
             A = null != m,
-            D = y,
-            O = c || (h && R.find.TAG("*", (m && n.parentNode) || n)),
+            D = z,
+            O = c || (h && P.find.TAG("*", (m && n.parentNode) || n)),
             I = (ca += null == D ? 1 : Math.random() || 0.1);
-          A && ((y = n !== x && n), (B = b));
+          A && ((z = n !== x && n), (B = b));
           for (; null != (m = O[r]); r++) {
             if (h && m) {
               for (l = 0; (k = a[l++]);)
@@ -2685,7 +2685,7 @@
             Ea.apply(g, t);
             A && !c && 0 < t.length && 1 < v + d.length && f.uniqueSort(g);
           }
-          A && ((ca = I), (y = D));
+          A && ((ca = I), (z = D));
           return q;
         };
       return e ? c(n) : n;
@@ -2693,12 +2693,12 @@
     function q() {}
     var D,
       B,
-      R,
+      P,
       O,
       I,
-      z,
-      V,
       y,
+      V,
+      z,
       U,
       x,
       C,
@@ -2710,7 +2710,7 @@
       N,
       J = "sizzle" + -new Date(),
       F = a.document,
-      P = {},
+      Q = {},
       ca = 0,
       M = 0,
       K = b(),
@@ -2721,7 +2721,7 @@
       Y = Na.pop,
       Ea = Na.push,
       ua = Na.slice,
-      Q =
+      R =
         Na.indexOf ||
         function (a) {
           for (var d = 0, b = this.length; d < b; d++)
@@ -2791,16 +2791,16 @@
       x = b;
       C = b.documentElement;
       L = I(b);
-      P.tagNameNoComments = e(function (a) {
+      Q.tagNameNoComments = e(function (a) {
         a.appendChild(b.createComment(""));
         return !a.getElementsByTagName("*").length;
       });
-      P.attributes = e(function (a) {
+      Q.attributes = e(function (a) {
         a.innerHTML = "\x3cselect\x3e\x3c/select\x3e";
         a = typeof a.lastChild.getAttribute("multiple");
         return "boolean" !== a && "string" !== a;
       });
-      P.getByClassName = e(function (a) {
+      Q.getByClassName = e(function (a) {
         a.innerHTML =
           "\x3cdiv class\x3d'hidden e'\x3e\x3c/div\x3e\x3cdiv class\x3d'hidden'\x3e\x3c/div\x3e";
         if (!a.getElementsByClassName || !a.getElementsByClassName("e").length)
@@ -2808,7 +2808,7 @@
         a.lastChild.className = "e";
         return 2 === a.getElementsByClassName("e").length;
       });
-      P.getByName = e(function (a) {
+      Q.getByName = e(function (a) {
         a.id = J + 0;
         a.innerHTML =
           "\x3ca name\x3d'" +
@@ -2821,11 +2821,11 @@
           b.getElementsByName &&
           b.getElementsByName(J).length ===
             2 + b.getElementsByName(J + 0).length;
-        P.getIdNotName = !b.getElementById(J);
+        Q.getIdNotName = !b.getElementById(J);
         C.removeChild(a);
         return d;
       });
-      R.attrHandle = e(function (a) {
+      P.attrHandle = e(function (a) {
         a.innerHTML = "\x3ca href\x3d'#'\x3e\x3c/a\x3e";
         return (
           a.firstChild &&
@@ -2842,18 +2842,18 @@
               return a.getAttribute("type");
             },
           };
-      P.getIdNotName
-        ? ((R.find.ID = function (a, d) {
+      Q.getIdNotName
+        ? ((P.find.ID = function (a, d) {
             if (typeof d.getElementById !== H && !L)
               return (a = d.getElementById(a)) && a.parentNode ? [a] : [];
           }),
-          (R.filter.ID = function (a) {
+          (P.filter.ID = function (a) {
             var d = a.replace(Z, ga);
             return function (a) {
               return a.getAttribute("id") === d;
             };
           }))
-        : ((R.find.ID = function (a, b) {
+        : ((P.find.ID = function (a, b) {
             if (typeof b.getElementById !== H && !L)
               return (b = b.getElementById(a))
                 ? b.id === a ||
@@ -2863,7 +2863,7 @@
                   : d
                 : [];
           }),
-          (R.filter.ID = function (a) {
+          (P.filter.ID = function (a) {
             var d = a.replace(Z, ga);
             return function (a) {
               return (
@@ -2873,7 +2873,7 @@
               );
             };
           }));
-      R.find.TAG = P.tagNameNoComments
+      P.find.TAG = Q.tagNameNoComments
         ? function (a, d) {
             if (typeof d.getElementsByTagName !== H)
               return d.getElementsByTagName(a);
@@ -2888,21 +2888,21 @@
             }
             return d;
           };
-      R.find.NAME =
-        P.getByName &&
+      P.find.NAME =
+        Q.getByName &&
         function (a, d) {
           if (typeof d.getElementsByName !== H)
             return d.getElementsByName(name);
         };
-      R.find.CLASS =
-        P.getByClassName &&
+      P.find.CLASS =
+        Q.getByClassName &&
         function (a, d) {
           if (typeof d.getElementsByClassName !== H && !L)
             return d.getElementsByClassName(a);
         };
       T = [];
       ea = [":focus"];
-      if ((P.qsa = wa.test(b.querySelectorAll + "")))
+      if ((Q.qsa = wa.test(b.querySelectorAll + "")))
         (e(function (a) {
           a.innerHTML =
             "\x3cselect\x3e\x3coption selected\x3d''\x3e\x3c/option\x3e\x3c/select\x3e";
@@ -2921,7 +2921,7 @@
             a.querySelectorAll("*,:x");
             ea.push(",.*:");
           }));
-      (P.matchesSelector = wa.test(
+      (Q.matchesSelector = wa.test(
         (E =
           C.matchesSelector ||
           C.mozMatchesSelector ||
@@ -2930,7 +2930,7 @@
           C.msMatchesSelector) + "",
       )) &&
         e(function (a) {
-          P.disconnectedMatch = E.call(a, "div");
+          Q.disconnectedMatch = E.call(a, "div");
           E.call(a, "[s!\x3d'']:x");
           T.push("!\x3d", da);
         });
@@ -2996,7 +2996,7 @@
           };
       V = !1;
       [0, 0].sort(N);
-      P.detectDuplicates = V;
+      Q.detectDuplicates = V;
       return x;
     };
     f.matches = function (a, d) {
@@ -3005,12 +3005,12 @@
     f.matchesSelector = function (a, d) {
       (a.ownerDocument || a) !== x && U(a);
       d = d.replace(Ba, "\x3d'$1']");
-      if (!(!P.matchesSelector || L || (T && T.test(d)) || ea.test(d)))
+      if (!(!Q.matchesSelector || L || (T && T.test(d)) || ea.test(d)))
         try {
           var b = E.call(a, d);
           if (
             b ||
-            P.disconnectedMatch ||
+            Q.disconnectedMatch ||
             (a.document && 11 !== a.document.nodeType)
           )
             return b;
@@ -3025,9 +3025,9 @@
       var b;
       (a.ownerDocument || a) !== x && U(a);
       L || (d = d.toLowerCase());
-      return (b = R.attrHandle[d])
+      return (b = P.attrHandle[d])
         ? b(a)
-        : L || P.attributes
+        : L || Q.attributes
           ? a.getAttribute(d)
           : ((b = a.getAttributeNode(d)) || a.getAttribute(d)) && !0 === a[d]
             ? d
@@ -3043,7 +3043,7 @@
         b = [],
         c = 1,
         e = 0;
-      V = !P.detectDuplicates;
+      V = !Q.detectDuplicates;
       a.sort(N);
       if (V) {
         for (; (d = a[c]); c++) d === a[c - 1] && (e = b.push(c));
@@ -3063,7 +3063,7 @@
       } else if (3 === d || 4 === d) return a.nodeValue;
       return b;
     };
-    R = f.selectors = {
+    P = f.selectors = {
       cacheLength: 50,
       createPseudo: c,
       match: aa,
@@ -3217,17 +3217,17 @@
         PSEUDO: function (a, d) {
           var b,
             e =
-              R.pseudos[a] ||
-              R.setFilters[a.toLowerCase()] ||
+              P.pseudos[a] ||
+              P.setFilters[a.toLowerCase()] ||
               f.error("unsupported pseudo: " + a);
           return e[J]
             ? e(d)
             : 1 < e.length
               ? ((b = [a, a, "", d]),
-                R.setFilters.hasOwnProperty(a.toLowerCase())
+                P.setFilters.hasOwnProperty(a.toLowerCase())
                   ? c(function (a, b) {
                       for (var c, f = e(a, d), h = f.length; h--;)
-                        ((c = Q.call(a, f[h])), (a[c] = !(b[c] = f[h])));
+                        ((c = R.call(a, f[h])), (a[c] = !(b[c] = f[h])));
                     })
                   : function (a) {
                       return e(a, 0, b);
@@ -3239,7 +3239,7 @@
         not: c(function (a) {
           var d = [],
             b = [],
-            e = z(a.replace(ba, "$1"));
+            e = y(a.replace(ba, "$1"));
           return e[J]
             ? c(function (a, d, b, c) {
                 c = e(a, null, c, []);
@@ -3317,7 +3317,7 @@
           return !0;
         },
         parent: function (a) {
-          return !R.pseudos.empty(a);
+          return !P.pseudos.empty(a);
         },
         header: function (a) {
           return ra.test(a.nodeName);
@@ -3365,9 +3365,9 @@
       },
     };
     for (D in { radio: !0, checkbox: !0, file: !0, password: !0, image: !0 })
-      R.pseudos[D] = n(D);
-    for (D in { submit: !0, reset: !0 }) R.pseudos[D] = p(D);
-    z = f.compile = function (a, d) {
+      P.pseudos[D] = n(D);
+    for (D in { submit: !0, reset: !0 }) P.pseudos[D] = p(D);
+    y = f.compile = function (a, d) {
       var b,
         c = [],
         e = [],
@@ -3379,9 +3379,9 @@
       }
       return f;
     };
-    R.pseudos.nth = R.pseudos.eq;
-    R.filters = q.prototype = R.pseudos;
-    R.setFilters = new q();
+    P.pseudos.nth = P.pseudos.eq;
+    P.filters = q.prototype = P.pseudos;
+    P.setFilters = new q();
     U();
     f.attr = w.attr;
     w.find = f;
@@ -4150,11 +4150,11 @@
       },
       set: function (a, b, c) {
         var e = c && Sa(a);
-        return y(
+        return z(
           a,
           b,
           c
-            ? z(
+            ? y(
                 a,
                 d,
                 c,
@@ -4241,7 +4241,7 @@
         return e;
       },
     };
-    Eb.test(a) || (w.cssHooks[a + d].set = y);
+    Eb.test(a) || (w.cssHooks[a + d].set = z);
   });
   var ac = /%20/g,
     Qb = /\[\]$/,
@@ -4416,47 +4416,47 @@
           n && clearTimeout(n);
           g = b;
           h = e || "";
-          R.readyState = 0 < a ? 4 : 0;
+          P.readyState = 0 < a ? 4 : 0;
           if (c) {
             B = l;
-            e = R;
+            e = P;
             var I,
-              z,
-              V,
               y,
-              x = B.contents,
-              U = B.dataTypes,
+              V,
+              x,
+              U = B.contents,
+              z = B.dataTypes,
               C = B.responseFields;
-            for (y in C) y in c && (e[C[y]] = c[y]);
-            for (; "*" === U[0];)
-              (U.shift(),
-                z === b &&
-                  (z = B.mimeType || e.getResponseHeader("Content-Type")));
-            if (z)
-              for (y in x)
-                if (x[y] && x[y].test(z)) {
-                  U.unshift(y);
+            for (x in C) x in c && (e[C[x]] = c[x]);
+            for (; "*" === z[0];)
+              (z.shift(),
+                y === b &&
+                  (y = B.mimeType || e.getResponseHeader("Content-Type")));
+            if (y)
+              for (x in U)
+                if (U[x] && U[x].test(y)) {
+                  z.unshift(x);
                   break;
                 }
-            if (U[0] in c) V = U[0];
+            if (z[0] in c) V = z[0];
             else {
-              for (y in c) {
-                if (!U[0] || B.converters[y + " " + U[0]]) {
-                  V = y;
+              for (x in c) {
+                if (!z[0] || B.converters[x + " " + z[0]]) {
+                  V = x;
                   break;
                 }
-                I || (I = y);
+                I || (I = x);
               }
               V = V || I;
             }
-            V ? (V !== U[0] && U.unshift(V), (B = c[V])) : (B = void 0);
+            V ? (V !== z[0] && z.unshift(V), (B = c[V])) : (B = void 0);
           }
           if ((200 <= a && 300 > a) || 304 === a)
             if (
               (l.ifModified &&
-                ((c = R.getResponseHeader("Last-Modified")) &&
+                ((c = P.getResponseHeader("Last-Modified")) &&
                   (w.lastModified[f] = c),
-                (c = R.getResponseHeader("etag")) && (w.etag[f] = c)),
+                (c = P.getResponseHeader("etag")) && (w.etag[f] = c)),
               204 === a)
             )
               ((m = !0), (O = "nocontent"));
@@ -4469,13 +4469,13 @@
                   ea,
                   O = {};
                 I = 0;
-                z = q.dataTypes.slice();
-                V = z[0];
+                y = q.dataTypes.slice();
+                V = y[0];
                 q.dataFilter && (A = q.dataFilter(A, q.dataType));
-                if (z[1])
+                if (y[1])
                   for (ea in q.converters)
                     O[ea.toLowerCase()] = q.converters[ea];
-                for (; (c = z[++I]);)
+                for (; (c = y[++I]);)
                   if ("*" !== c) {
                     if ("*" !== V && V !== c) {
                       ea = O[V + " " + c] || O["* " + c];
@@ -4489,7 +4489,7 @@
                             !0 === ea
                               ? (ea = O[L])
                               : !0 !== O[L] &&
-                                ((c = m[0]), z.splice(I--, 0, c));
+                                ((c = m[0]), y.splice(I--, 0, c));
                             break;
                           }
                       if (!0 !== ea)
@@ -4517,15 +4517,15 @@
               m = !A;
             }
           else if (((A = O), a || !O)) ((O = "error"), 0 > a && (a = 0));
-          R.status = a;
-          R.statusText = (d || O) + "";
-          m ? u.resolveWith(k, [q, O, R]) : u.rejectWith(k, [R, O, A]);
-          R.statusCode(r);
+          P.status = a;
+          P.statusText = (d || O) + "";
+          m ? u.resolveWith(k, [q, O, P]) : u.rejectWith(k, [P, O, A]);
+          P.statusCode(r);
           r = b;
-          p && t.trigger(m ? "ajaxSuccess" : "ajaxError", [R, l, m ? q : A]);
-          v.fireWith(k, [R, O]);
+          p && t.trigger(m ? "ajaxSuccess" : "ajaxError", [P, l, m ? q : A]);
+          v.fireWith(k, [P, O]);
           p &&
-            (t.trigger("ajaxComplete", [R, l]),
+            (t.trigger("ajaxComplete", [P, l]),
             --w.active || w.event.trigger("ajaxStop"));
         }
       }
@@ -4548,7 +4548,7 @@
         A = {},
         D = 0,
         B = "canceled",
-        R = {
+        P = {
           readyState: 0,
           getResponseHeader: function (a) {
             var d;
@@ -4575,7 +4575,7 @@
             var d;
             if (a)
               if (2 > D) for (d in a) r[d] = [r[d], a[d]];
-              else R.always(a[R.status]);
+              else P.always(a[P.status]);
             return this;
           },
           abort: function (a) {
@@ -4585,9 +4585,9 @@
             return this;
           },
         };
-      u.promise(R).complete = v.add;
-      R.success = R.done;
-      R.error = R.fail;
+      u.promise(P).complete = v.add;
+      P.success = P.done;
+      P.error = P.fail;
       l.url = ((a || l.url || Qa) + "")
         .replace(dc, "")
         .replace(gc, Va[1] + "//");
@@ -4595,7 +4595,7 @@
       l.dataTypes = w
         .trim(l.dataType || "*")
         .toLowerCase()
-        .match(Q) || [""];
+        .match(R) || [""];
       null == l.crossDomain &&
         ((a = Ib.exec(l.url.toLowerCase())),
         (l.crossDomain = !(
@@ -4609,8 +4609,8 @@
         l.processData &&
         "string" !== typeof l.data &&
         (l.data = w.param(l.data, l.traditional));
-      E(Kb, l, d, R);
-      if (2 === D) return R;
+      E(Kb, l, d, P);
+      if (2 === D) return P;
       (p = l.global) && 0 === w.active++ && w.event.trigger("ajaxStart");
       l.type = l.type.toUpperCase();
       l.hasContent = !fc.test(l.type);
@@ -4624,29 +4624,29 @@
             : f + (wb.test(f) ? "\x26" : "?") + "_\x3d" + vb++));
       l.ifModified &&
         (w.lastModified[f] &&
-          R.setRequestHeader("If-Modified-Since", w.lastModified[f]),
-        w.etag[f] && R.setRequestHeader("If-None-Match", w.etag[f]));
+          P.setRequestHeader("If-Modified-Since", w.lastModified[f]),
+        w.etag[f] && P.setRequestHeader("If-None-Match", w.etag[f]));
       ((l.data && l.hasContent && !1 !== l.contentType) || d.contentType) &&
-        R.setRequestHeader("Content-Type", l.contentType);
-      R.setRequestHeader(
+        P.setRequestHeader("Content-Type", l.contentType);
+      P.setRequestHeader(
         "Accept",
         l.dataTypes[0] && l.accepts[l.dataTypes[0]]
           ? l.accepts[l.dataTypes[0]] +
               ("*" !== l.dataTypes[0] ? ", " + Lb + "; q\x3d0.01" : "")
           : l.accepts["*"],
       );
-      for (e in l.headers) R.setRequestHeader(e, l.headers[e]);
-      if (l.beforeSend && (!1 === l.beforeSend.call(k, R, l) || 2 === D))
-        return R.abort();
+      for (e in l.headers) P.setRequestHeader(e, l.headers[e]);
+      if (l.beforeSend && (!1 === l.beforeSend.call(k, P, l) || 2 === D))
+        return P.abort();
       B = "abort";
-      for (e in { success: 1, error: 1, complete: 1 }) R[e](l[e]);
-      if ((g = E(rb, l, d, R))) {
-        R.readyState = 1;
-        p && t.trigger("ajaxSend", [R, l]);
+      for (e in { success: 1, error: 1, complete: 1 }) P[e](l[e]);
+      if ((g = E(rb, l, d, P))) {
+        P.readyState = 1;
+        p && t.trigger("ajaxSend", [P, l]);
         l.async &&
           0 < l.timeout &&
           (n = setTimeout(function () {
-            R.abort("timeout");
+            P.abort("timeout");
           }, l.timeout));
         try {
           ((D = 1), g.send(q, c));
@@ -4655,7 +4655,7 @@
           else throw Bb;
         }
       } else c(-1, "No Transport");
-      return R;
+      return P;
     },
     getScript: function (a, d) {
       return w.get(a, b, d, "script");
@@ -4955,7 +4955,7 @@
         },
       ],
     };
-  w.Animation = w.extend(P, {
+  w.Animation = w.extend(Q, {
     tweener: function (a, d) {
       w.isFunction(a) ? ((d = a), (a = ["*"])) : (a = a.split(" "));
       for (var b, c = 0, e = a.length; c < e; c++)
@@ -5030,7 +5030,7 @@
     w.fn[d] = function (a, c, e) {
       return null == a || "boolean" === typeof a
         ? b.apply(this, arguments)
-        : this.animate(R(d, !0), a, c, e);
+        : this.animate(P(d, !0), a, c, e);
     };
   });
   w.fn.extend({
@@ -5045,7 +5045,7 @@
       var e = w.isEmptyObject(a),
         f = w.speed(d, b, c),
         h = function () {
-          var d = P(this, w.extend({}, a), f);
+          var d = Q(this, w.extend({}, a), f);
           h.finish = function () {
             d.stop(!0);
           };
@@ -5099,9 +5099,9 @@
   });
   w.each(
     {
-      slideDown: R("show"),
-      slideUp: R("hide"),
-      slideToggle: R("toggle"),
+      slideDown: P("show"),
+      slideUp: P("hide"),
+      slideToggle: P("toggle"),
       fadeIn: { opacity: "show" },
       fadeOut: { opacity: "hide" },
       fadeToggle: { opacity: "toggle" },

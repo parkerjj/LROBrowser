@@ -32,66 +32,66 @@ define(
         m = l.map;
         if (q.getnavigateData(m))
           for (var x = 0; x < q.getnavigateData(m).length; x++) {
-            var y,
-              R = q.getnavigateData(m)[x][2];
-            if (R != m)
-              if (0 < g("#map_" + R).length) {
+            var P,
+              z = q.getnavigateData(m)[x][2];
+            if (z != m)
+              if (0 < g("#map_" + z).length) {
                 if (
-                  ((y = {
-                    map: R,
+                  ((P = {
+                    map: z,
                     x:
-                      (h + g("#map_" + R).position().left) /
-                      g("#map_" + R).width(),
+                      (h + g("#map_" + z).position().left) /
+                      g("#map_" + z).width(),
                     y:
-                      (k + g("#map_" + R).position().top) /
-                      g("#map_" + R).height(),
+                      (k + g("#map_" + z).position().top) /
+                      g("#map_" + z).height(),
                     wx: q.getnavigateData(m)[x][0],
                     wy: q.getnavigateData(m)[x][1],
                   }),
-                  !d(y, u))
+                  !d(P, u))
                 ) {
-                  var z = l.G + (0 == (l.x - y.x) * (l.y - y.y) ? 10 : 14);
-                  d(y, f)
-                    ? ((y = d(y, f)),
-                      z < f[y].G &&
-                        ((f[y].parent = l),
-                        (f[y].G = z),
-                        (f[y].F = z + f[y].H)))
-                    : ((y.H = 10 * Math.abs(n - y.x) + 10 * Math.abs(p - y.y)),
-                      (y.G = z),
-                      (y.F = y.H + y.G),
-                      (y.parent = l),
-                      f.push(y));
+                  var y = l.G + (0 == (l.x - P.x) * (l.y - P.y) ? 10 : 14);
+                  d(P, f)
+                    ? ((P = d(P, f)),
+                      y < f[P].G &&
+                        ((f[P].parent = l),
+                        (f[P].G = y),
+                        (f[P].F = y + f[P].H)))
+                    : ((P.H = 10 * Math.abs(n - P.x) + 10 * Math.abs(p - P.y)),
+                      (P.G = y),
+                      (P.F = P.H + P.G),
+                      (P.parent = l),
+                      f.push(P));
                 }
               } else {
-                if (t == E(R).belong || r == E(R).belong)
-                  ((y = {
-                    map: R,
+                if (t == E(z).belong || r == E(z).belong)
+                  ((P = {
+                    map: z,
                     wx: q.getnavigateData(m)[x][0],
                     wy: q.getnavigateData(m)[x][1],
                     parent: l,
                   }),
-                    d(y, u) || d(y, f) || f.unshift(y));
-                if (q.getnavigateData(R))
+                    d(P, u) || d(P, f) || f.unshift(P));
+                if (q.getnavigateData(z))
                   for (
-                    var z = JSON.parse(JSON.stringify(q.getnavigateData(R))),
-                      R = {
-                        map: R,
+                    var y = JSON.parse(JSON.stringify(q.getnavigateData(z))),
+                      z = {
+                        map: z,
                         wx: q.getnavigateData(m)[x][0],
                         wy: q.getnavigateData(m)[x][1],
                         parent: l,
                       },
                       B = 0;
-                    B < z.length;
+                    B < y.length;
                     B++
                   )
-                    ((y = {
-                      map: z[B][2],
-                      wx: z[B][0],
-                      wy: z[B][1],
-                      parent: R,
+                    ((P = {
+                      map: y[B][2],
+                      wx: y[B][0],
+                      wy: y[B][1],
+                      parent: z,
                     }),
-                      d(y, u) || d(y, f) || f.push(y));
+                      d(P, u) || d(P, f) || f.push(P));
               }
           }
         if (0 == f.length) break;
@@ -173,32 +173,32 @@ define(
     }
     function r(a) {
       if (0 < g(".Mhtmltip[data-map\x3d'" + a + "']").length) {
-        y.ui.find(".bigworld").hide();
+        z.ui.find(".bigworld").hide();
         0 <
-        y.ui.find(".bigworld.normal .Mhtmltip[data-map\x3d'" + a + "']").length
-          ? (y.ui.find(".bigworld.normal").show(),
-            y.ui.find(".mapblock option").eq(0).prop("selected", "selected"))
+        z.ui.find(".bigworld.normal .Mhtmltip[data-map\x3d'" + a + "']").length
+          ? (z.ui.find(".bigworld.normal").show(),
+            z.ui.find(".mapblock option").eq(0).prop("selected", "selected"))
           : 0 <
-              y.ui.find(
+              z.ui.find(
                 ".bigworld.dimension .Mhtmltip[data-map\x3d'" + a + "']",
               ).length
-            ? (y.ui.find(".bigworld.dimension").show(),
-              y.ui.find(".mapblock option").eq(1).prop("selected", "selected"))
+            ? (z.ui.find(".bigworld.dimension").show(),
+              z.ui.find(".mapblock option").eq(1).prop("selected", "selected"))
             : 0 <
-                y.ui.find(
+                z.ui.find(
                   ".bigworld.localizing1 .Mhtmltip[data-map\x3d'" + a + "']",
                 ).length
-              ? (y.ui.find(".bigworld.localizing1").show(),
-                y.ui
+              ? (z.ui.find(".bigworld.localizing1").show(),
+                z.ui
                   .find(".mapblock option")
                   .eq(2)
                   .prop("selected", "selected"))
               : 0 <
-                  y.ui.find(
+                  z.ui.find(
                     ".bigworld.localizing2 .Mhtmltip[data-map\x3d'" + a + "']",
                   ).length &&
-                (y.ui.find(".bigworld.localizing2").show(),
-                y.ui
+                (z.ui.find(".bigworld.localizing2").show(),
+                z.ui
                   .find(".mapblock option")
                   .eq(3)
                   .prop("selected", "selected"));
@@ -216,43 +216,43 @@ define(
         );
       } else
         0 < g(".Mhtmltip[data-map\x3d'" + E(a).belong + "']").length &&
-          (y.ui.find(".bigworld").hide(),
+          (z.ui.find(".bigworld").hide(),
           0 <
-          y.ui.find(
+          z.ui.find(
             ".bigworld.normal .Mhtmltip[data-map\x3d'" + E(a).belong + "']",
           ).length
-            ? (y.ui.find(".bigworld.normal").show(),
-              y.ui.find(".mapblock option").eq(0).prop("selected", "selected"))
+            ? (z.ui.find(".bigworld.normal").show(),
+              z.ui.find(".mapblock option").eq(0).prop("selected", "selected"))
             : 0 <
-                y.ui.find(
+                z.ui.find(
                   ".bigworld.dimension .Mhtmltip[data-map\x3d'" +
                     E(a).belong +
                     "']",
                 ).length
-              ? (y.ui.find(".bigworld.dimension").show(),
-                y.ui
+              ? (z.ui.find(".bigworld.dimension").show(),
+                z.ui
                   .find(".mapblock option")
                   .eq(1)
                   .prop("selected", "selected"))
               : 0 <
-                  y.ui.find(
+                  z.ui.find(
                     ".bigworld.localizing1 .Mhtmltip[data-map\x3d'" +
                       E(a).belong +
                       "']",
                   ).length
-                ? (y.ui.find(".bigworld.localizing1").show(),
-                  y.ui
+                ? (z.ui.find(".bigworld.localizing1").show(),
+                  z.ui
                     .find(".mapblock option")
                     .eq(2)
                     .prop("selected", "selected"))
                 : 0 <
-                    y.ui.find(
+                    z.ui.find(
                       ".bigworld.localizing2 .Mhtmltip[data-map\x3d'" +
                         E(a).belong +
                         "']",
                     ).length &&
-                  (y.ui.find(".bigworld.localizing2").show(),
-                  y.ui
+                  (z.ui.find(".bigworld.localizing2").show(),
+                  z.ui
                     .find(".mapblock option")
                     .eq(3)
                     .prop("selected", "selected")),
@@ -291,9 +291,9 @@ define(
     a("Preferences/Controls");
     var O = a("text!./WorldMap.html"),
       C = a("text!./WorldMap.css"),
-      y = new A("WorldMap", O, C);
-    y.needFocus = !0;
-    var z = !1,
+      z = new A("WorldMap", O, C);
+    z.needFocus = !0;
+    var y = !1,
       J = [],
       I = [],
       L = [],
@@ -321,7 +321,7 @@ define(
           " ",
         ),
       },
-      P = {
+      Q = {
         0: "Formless Undead Brute Plant Insect Fish Demon Demihuman Angel Dragon".split(
           " ",
         ),
@@ -335,7 +335,7 @@ define(
           " ",
         ),
       };
-    y.init = function () {
+    z.init = function () {
       for (var b = this.ui.find(".stype").val(), c = 0; c < K[b].length; c++)
         this.ui
           .find(".subtype")
@@ -347,10 +347,10 @@ define(
               "\x3c/span\x3e",
           );
       this.ui.find(".stype").on("change", function () {
-        y.ui.find(".subtype").empty();
-        y.ui.find(".scontainer").empty();
-        for (var a = y.ui.find(".stype").val(), b = 0; b < K[a].length; b++)
-          y.ui
+        z.ui.find(".subtype").empty();
+        z.ui.find(".scontainer").empty();
+        for (var a = z.ui.find(".stype").val(), b = 0; b < K[a].length; b++)
+          z.ui
             .find(".subtype")
             .append(
               '\x3cspan class\x3d"minav" data-idx\x3d"' +
@@ -368,22 +368,22 @@ define(
         H = 1;
         L.length = 0;
         x.length = 0;
-        y.ui.find(".scontainer").empty();
+        z.ui.find(".scontainer").empty();
         g(".minav.sd").removeClass("sd");
         if (a != b) {
           g(this).addClass("sd");
-          y.ui.find(".scontainer").empty();
+          z.ui.find(".scontainer").empty();
           var a = g("#_csrf").val(),
-            c = y.ui.find(".stype").val(),
+            c = z.ui.find(".stype").val(),
             a = { _csrf: a };
           d = c;
-          f = P[c][b];
+          f = Q[c][b];
           $.ajax({
             url:
               "/?r\x3dmn/searchdb\x26type\x3d" +
               c +
               "\x26subtype\x3d" +
-              P[c][b] +
+              Q[c][b] +
               "\x26page\x3d" +
               H,
             type: "post",
@@ -397,9 +397,9 @@ define(
                       K[c][b] +
                       " \u76f8\u5173\u9b54\u7269\x3c/p\x3e",
                   );
-                y.ui.find(".scontainer").append(e);
+                z.ui.find(".scontainer").append(e);
                 e = g('\x3cdiv class\x3d"mobs"\x3e\x3c/div\x3e');
-                y.ui.find(".scontainer").append(e);
+                z.ui.find(".scontainer").append(e);
                 for (e = 0; e < d.length; e++) {
                   var f = g(
                     '\x3cdiv class\x3d"mobtitle" data-id\x3d"' +
@@ -410,7 +410,7 @@ define(
                   L[e].set({ job: d[e].ID });
                   L[e].noSound = !0;
                   x[e] = f.find("canvas")[0].getContext("2d");
-                  y.ui.find(".scontainer .mobs").append(f);
+                  z.ui.find(".scontainer .mobs").append(f);
                 }
               } else
                 for (
@@ -420,16 +420,16 @@ define(
                         K[c][b] +
                         " \u76f8\u5173\u9053\u5177\x3c/p\x3e",
                     ),
-                    y.ui.find(".scontainer").append(e),
+                    z.ui.find(".scontainer").append(e),
                     e = g('\x3cdiv class\x3d"items"\x3e\x3c/div\x3e'),
-                    y.ui.find(".scontainer").append(e),
+                    z.ui.find(".scontainer").append(e),
                     e = 0;
                   e < d.length;
                   e++
                 )
                   m(d[e]);
               0 < a.length &&
-                y.ui
+                z.ui
                   .find(".scontainer")
                   .append(
                     '\x3cdiv class\x3d"addMore"\x3e\u70b9\u51fb\u52a0\u8f7d\u66f4\u591a\x3c/div\x3e',
@@ -441,7 +441,7 @@ define(
       });
       this.ui.find(".scontainer").on("click", ".addMore", function () {
         g(this).text("\u6b63\u5728\u52a0\u8f7d\u4e2d...");
-        y.ui.find(".scontainer .mainMap").remove();
+        z.ui.find(".scontainer .mainMap").remove();
         var a = { _csrf: g("#_csrf").val() };
         H++;
         $.ajax({
@@ -468,12 +468,12 @@ define(
                 L[f].set({ job: b[c].ID });
                 L[f].noSound = !0;
                 x[f] = e.find("canvas")[0].getContext("2d");
-                y.ui.find(".scontainer .mobs").append(e);
+                z.ui.find(".scontainer .mobs").append(e);
               }
             else for (b = q.searchItem2(a), c = 0; c < b.length; c++) m(b[c]);
             g(".addMore").remove();
             0 < a.length &&
-              y.ui
+              z.ui
                 .find(".scontainer")
                 .append(
                   '\x3cdiv class\x3d"addMore"\x3e\u70b9\u51fb\u52a0\u8f7d\u66f4\u591a\x3c/div\x3e',
@@ -484,26 +484,26 @@ define(
       });
       G = a("Renderer/Entity/Entity");
       this.ui.find(".close").on("click", function () {
-        if (!z)
-          return (event.stopImmediatePropagation(), y.ui.hide(), n.stop(h), !1);
+        if (!y)
+          return (event.stopImmediatePropagation(), z.ui.hide(), n.stop(h), !1);
       });
       this.ui.find(".move").on("click", function () {
-        if (!z) {
+        if (!y) {
           var b = a("Renderer/MapRenderer"),
-            c = y.ui.find(".mainMap .sd").data("map"),
+            c = z.ui.find(".mainMap .sd").data("map"),
             b = b.currentMap,
             b = b.replace(/\.gat$/i, "");
           if (c == b) return !1;
-          y.moving(c);
-          y.ui.hide();
+          z.moving(c);
+          z.ui.hide();
           n.stop(h);
           return !1;
         }
       });
       this.ui.find(".gogogo").on("click", function () {
-        if (!z) {
+        if (!y) {
           event.stopImmediatePropagation();
-          var a = y.ui.find(".mainMap .sd").data("map");
+          var a = z.ui.find(".mainMap .sd").data("map");
           u.showPromptBox(
             "\u786e\u5b9a\u524d\u5f80" + a + "\u5730\u56fe\u5417?",
             "ok",
@@ -520,7 +520,7 @@ define(
         }
       });
       this.ui.find("td").on("click", function () {
-        if (!z) {
+        if (!y) {
           var b = !1;
           if (!g(this).hasClass("Mhtmltip"))
             return (
@@ -659,7 +659,7 @@ define(
         }
       });
       this.ui.find("#Mhtmltip").on("click", "li", function () {
-        if (!z) {
+        if (!y) {
           if (g(this).data("map") != g("#Mhtmltip .mainMap .sd").data("map")) {
             g(".gogogo").show();
             g(".move").show();
@@ -709,7 +709,7 @@ define(
         }
       });
       this.ui.find("#Mhtmltip").on("click", ".mobtitle", function () {
-        if (!z) {
+        if (!y) {
           if (g(this).data("id") != g("#Mhtmltip .mobtitle.sd").data("id")) {
             var a = 0,
               b = g("#Mhtmltip");
@@ -739,7 +739,7 @@ define(
         }
       });
       this.ui.find("#Mhtmltip").on("click", ".dropbox div", function () {
-        if (!z) {
+        if (!y) {
           var a = parseInt(this.getAttribute("data-id"), 10),
             b = q.getItemInfo(a);
           g("#Mhtmltip .dropbox div").removeClass("sd");
@@ -759,7 +759,7 @@ define(
         return !1;
       });
       this.ui.find("#Mhtmltip").on("click", function (a) {
-        z ||
+        y ||
           ((J.length = 0),
           (I.length = 0),
           g(".gogogo").hide(),
@@ -774,23 +774,23 @@ define(
         g("#worldmap .container").scrollLeft(0);
         switch (g(this).get(0).selectedIndex) {
           case 0:
-            y.ui.find(".bigworld").hide();
-            y.ui.find(".bigworld.normal").show();
+            z.ui.find(".bigworld").hide();
+            z.ui.find(".bigworld.normal").show();
             g("#worldmap .container").scrollLeft(50);
             break;
           case 1:
-            y.ui.find(".bigworld").hide();
-            y.ui.find(".bigworld.dimension").show();
+            z.ui.find(".bigworld").hide();
+            z.ui.find(".bigworld.dimension").show();
             g("#worldmap .container").scrollLeft(200);
             break;
           case 2:
-            y.ui.find(".bigworld").hide();
-            y.ui.find(".bigworld.localizing1").show();
+            z.ui.find(".bigworld").hide();
+            z.ui.find(".bigworld.localizing1").show();
             g("#worldmap .container").scrollLeft(100);
             break;
           case 3:
-            (y.ui.find(".bigworld").hide(),
-              y.ui.find(".bigworld.localizing2").show(),
+            (z.ui.find(".bigworld").hide(),
+              z.ui.find(".bigworld.localizing2").show(),
               g("#worldmap .container").scrollLeft(100));
         }
         0 < g(".Mhtmltip.here").length &&
@@ -806,10 +806,10 @@ define(
         g("#shMtip").show();
       });
       this.ui.find(".search_btn").on("click", function (a) {
-        a = y.ui.find(".msg").val();
-        var b = y.ui.find(".stype option:selected").index();
+        a = z.ui.find(".msg").val();
+        var b = z.ui.find(".stype option:selected").index();
         if (!a) return !1;
-        y.ui.find(".scontainer").empty();
+        z.ui.find(".scontainer").empty();
         L.length = 0;
         x.length = 0;
         if (0 != b)
@@ -821,9 +821,9 @@ define(
                 a +
                 " \u76f8\u5173\u9053\u5177\x3c/p\x3e",
             );
-            y.ui.find(".scontainer").append(c);
+            z.ui.find(".scontainer").append(c);
             c = g('\x3cdiv class\x3d"items"\x3e\x3c/div\x3e');
-            y.ui.find(".scontainer").append(c);
+            z.ui.find(".scontainer").append(c);
             b && m(b);
           } else
             for (
@@ -835,9 +835,9 @@ define(
                     b.length +
                     ")\x3c/p\x3e",
                 ),
-                y.ui.find(".scontainer").append(c),
+                z.ui.find(".scontainer").append(c),
                 c = g('\x3cdiv class\x3d"items"\x3e\x3c/div\x3e'),
-                y.ui.find(".scontainer").append(c),
+                z.ui.find(".scontainer").append(c),
                 a = 0;
               a < b.length;
               a++
@@ -851,9 +851,9 @@ define(
                 a +
                 " \u76f8\u5173\u9b54\u7269\x3c/p\x3e",
             )),
-            y.ui.find(".scontainer").append(c),
+            z.ui.find(".scontainer").append(c),
             (c = g('\x3cdiv class\x3d"mobs"\x3e\x3c/div\x3e')),
-            y.ui.find(".scontainer").append(c),
+            z.ui.find(".scontainer").append(c),
             b)
           ) {
             c = g(
@@ -866,7 +866,7 @@ define(
             L[0].set(d);
             L[0].noSound = !0;
             x[0] = c.find("canvas")[0].getContext("2d");
-            y.ui.find(".scontainer .mobs").append(c);
+            z.ui.find(".scontainer .mobs").append(c);
           }
         } else
           for (
@@ -878,9 +878,9 @@ define(
                   b.length +
                   ")\x3c/p\x3e",
               ),
-              y.ui.find(".scontainer").append(c),
+              z.ui.find(".scontainer").append(c),
               c = g('\x3cdiv class\x3d"mobs"\x3e\x3c/div\x3e'),
-              y.ui.find(".scontainer").append(c),
+              z.ui.find(".scontainer").append(c),
               a = 0;
             a < b.length;
             a++
@@ -895,12 +895,12 @@ define(
               L[a].set(d),
               (L[a].noSound = !0),
               (x[a] = c.find("canvas")[0].getContext("2d")),
-              y.ui.find(".scontainer .mobs").append(c));
+              z.ui.find(".scontainer .mobs").append(c));
       });
       this.ui.find("#shMtip").on("click", ".mobtitle", function () {
-        if (!z) {
+        if (!y) {
           if (g(this).data("id") != g(".mobtitle.sd").data("id")) {
-            y.ui.find(".mainMap").remove();
+            z.ui.find(".mainMap").remove();
             var a = g("#shMtip");
             a.find(".mobs .sd").removeClass("sd");
             g(this).addClass("sd");
@@ -913,9 +913,9 @@ define(
                   b.length +
                   ")\x3c/p\x3e\x3cul\x3e\x3c/ul\x3e\x3c/div\x3e",
               );
-            y.ui.find(".scontainer").append(a);
+            z.ui.find(".scontainer").append(a);
             for (a = 0; a < b.length; a++)
-              y.ui
+              z.ui
                 .find(".scontainer .mainMap ul")
                 .append(
                   '\x3cli data-map\x3d"' +
@@ -932,11 +932,11 @@ define(
         L.length = 0;
         x.length = 0;
         g("#shMtip").hide();
-        y.ui.find(".snav .msg").val("");
-        y.ui.find(".scontainer").empty();
+        z.ui.find(".snav .msg").val("");
+        z.ui.find(".scontainer").empty();
       });
       this.ui.find("#shMtip").on("click", "li", function () {
-        if (!z) {
+        if (!y) {
           if (g(this).data("map") != g("#Mhtmltip .Mhtmltip.sd").data("map")) {
             g(".gogogo").show();
             g(".move").show();
@@ -1027,10 +1027,10 @@ define(
         }
       });
       this.ui.find("#shMtip").on("click", ".items div", function () {
-        if (!z) {
+        if (!y) {
           if (g(this).data("id") != g(".items .sd").data("id")) {
-            y.ui.find(".mobBlock").remove();
-            y.ui.find(".mainMap").remove();
+            z.ui.find(".mobBlock").remove();
+            z.ui.find(".mainMap").remove();
             var a = g("#shMtip");
             a.find(".items .sd").removeClass("sd");
             g(this).addClass("sd");
@@ -1044,7 +1044,7 @@ define(
                   b.length +
                   ')\x3c/p\x3e\x3cdiv class\x3d"mobs"\x3e\x3c/div\x3e\x3c/div\x3e',
               );
-            y.ui.find(".scontainer").append(a);
+            z.ui.find(".scontainer").append(a);
             for (a = 0; a < b.length; a++)
               ((c = g(
                 '\x3cdiv class\x3d"mobtitle" data-id\x3d"' +
@@ -1055,7 +1055,7 @@ define(
                 L[a].set({ job: b[a].ID }),
                 (L[a].noSound = !0),
                 (x[a] = c.find("canvas")[0].getContext("2d")),
-                y.ui.find(".scontainer .mobs").append(c));
+                z.ui.find(".scontainer .mobs").append(c));
           } else if (
             ((a = parseInt(this.getAttribute("data-id"), 10)),
             (c = q.getItemInfo(a)))
@@ -1074,7 +1074,7 @@ define(
         }
       });
     };
-    y.moving = function (c, d, e) {
+    z.moving = function (c, d, e) {
       function f() {
         var a = g.currentMap,
           b = k.noMapsame,
@@ -1111,7 +1111,7 @@ define(
             "\u76ee\u6807\u5730\u56fe\u65e0\u6cd5\u901a\u8fc7\u79fb\u52a8\u5230\u8fbe",
           );
     };
-    y.select = function (b) {
+    z.select = function (b) {
       this.ui.show();
       this.focus();
       b = a("Renderer/MapRenderer").currentMap;
@@ -1140,7 +1140,7 @@ define(
         ));
       n.render(h);
     };
-    y.selectMap = function (a) {
+    z.selectMap = function (a) {
       g(".gogogo").show();
       g(".move").show();
       g("#Mhtmltip").empty().show();
@@ -1223,12 +1223,12 @@ define(
       }
       g("#Mhtmltip").append(b);
     };
-    y.selectItem = function (a) {
+    z.selectItem = function (a) {
       g("#shMtip").show();
       if (!a) return !1;
-      y.ui.find(".stype option[value\x3d'1']").prop("selected", "selected");
-      y.ui.find(".snav .msg").val(a);
-      y.ui.find(".scontainer").empty();
+      z.ui.find(".stype option[value\x3d'1']").prop("selected", "selected");
+      z.ui.find(".snav .msg").val(a);
+      z.ui.find(".scontainer").empty();
       L.length = 0;
       x.length = 0;
       if (/^\d+$/.test(a)) {
@@ -1239,9 +1239,9 @@ define(
             a +
             " \u76f8\u5173\u9053\u5177\x3c/p\x3e",
         );
-        y.ui.find(".scontainer").append(a);
+        z.ui.find(".scontainer").append(a);
         a = g('\x3cdiv class\x3d"items"\x3e\x3c/div\x3e');
-        y.ui.find(".scontainer").append(a);
+        z.ui.find(".scontainer").append(a);
         b && m(b);
       } else
         for (
@@ -1253,21 +1253,21 @@ define(
                 b.length +
                 ")\x3c/p\x3e",
             ),
-            y.ui.find(".scontainer").append(a),
+            z.ui.find(".scontainer").append(a),
             a = g('\x3cdiv class\x3d"items"\x3e\x3c/div\x3e'),
-            y.ui.find(".scontainer").append(a),
+            z.ui.find(".scontainer").append(a),
             a = 0;
           a < b.length;
           a++
         )
           m(b[a]);
     };
-    y.selectMob = function (a) {
+    z.selectMob = function (a) {
       g("#shMtip").show();
       if (!a) return !1;
-      y.ui.find(".stype option[value\x3d'0']").prop("selected", "selected");
-      y.ui.find(".snav .msg").val(a);
-      y.ui.find(".scontainer").empty();
+      z.ui.find(".stype option[value\x3d'0']").prop("selected", "selected");
+      z.ui.find(".snav .msg").val(a);
+      z.ui.find(".scontainer").empty();
       L.length = 0;
       x.length = 0;
       if (/^\d+$/.test(a)) {
@@ -1277,9 +1277,9 @@ define(
               a +
               " \u76f8\u5173\u9b54\u7269\x3c/p\x3e",
           );
-        y.ui.find(".scontainer").append(c);
+        z.ui.find(".scontainer").append(c);
         c = g('\x3cdiv class\x3d"mobs"\x3e\x3c/div\x3e');
-        y.ui.find(".scontainer").append(c);
+        z.ui.find(".scontainer").append(c);
         b &&
           ((c = g(
             '\x3cdiv class\x3d"mobtitle" data-id\x3d"' +
@@ -1291,7 +1291,7 @@ define(
           L[0].set(a),
           (L[0].noSound = !0),
           (x[0] = c.find("canvas")[0].getContext("2d")),
-          y.ui.find(".scontainer .mobs").append(c));
+          z.ui.find(".scontainer .mobs").append(c));
       } else {
         b = q.searchMob(a);
         c = g(
@@ -1301,9 +1301,9 @@ define(
             b.length +
             ")\x3c/p\x3e",
         );
-        y.ui.find(".scontainer").append(c);
+        z.ui.find(".scontainer").append(c);
         c = g('\x3cdiv class\x3d"mobs"\x3e\x3c/div\x3e');
-        y.ui.find(".scontainer").append(c);
+        z.ui.find(".scontainer").append(c);
         for (var d = 0; d < b.length; d++)
           ((c = g(
             '\x3cdiv class\x3d"mobtitle" data-id\x3d"' +
@@ -1315,24 +1315,24 @@ define(
             L[d].set(a),
             (L[d].noSound = !0),
             (x[d] = c.find("canvas")[0].getContext("2d")),
-            y.ui.find(".scontainer .mobs").append(c));
+            z.ui.find(".scontainer .mobs").append(c));
       }
     };
-    y.onAppend = function () {
+    z.onAppend = function () {
       this.ui.hide();
     };
-    y.onRemove = function () {};
-    y.clearWalk = function () {
-      z = !1;
+    z.onRemove = function () {};
+    z.clearWalk = function () {
+      y = !1;
       clearInterval(M);
     };
     var N = 0;
-    y.onShortCut = function (a) {
+    z.onShortCut = function (a) {
       switch (a.cmd) {
         case "TOGGLE":
           this.ui.is(":visible")
-            ? (y.ui.hide(),
-              y.ui.css({ zIndex: 50 }),
+            ? (z.ui.hide(),
+              z.ui.css({ zIndex: 50 }),
               n.stop(h),
               g(this).hasClass("Mhtmltip") ||
                 (g(".Mhtmltip.sd").removeClass("sd"),
@@ -1341,16 +1341,16 @@ define(
                 g("#Mhtmltip").hide(),
                 g("#Mhtmltip").empty(),
                 D.ui && D.ui.is(":visible") && D.remove()))
-            : y.select();
+            : z.select();
       }
     };
-    y.onKeyDown = function (a) {
+    z.onKeyDown = function (a) {
       switch (a.which) {
         case v.ENTER:
-          a = y.ui.find(".msg").val();
-          var b = y.ui.find(".stype option:selected").index();
+          a = z.ui.find(".msg").val();
+          var b = z.ui.find(".stype option:selected").index();
           if (!a) return !1;
-          y.ui.find(".scontainer").empty();
+          z.ui.find(".scontainer").empty();
           L.length = 0;
           x.length = 0;
           if (0 != b)
@@ -1362,9 +1362,9 @@ define(
                   a +
                   " \u76f8\u5173\u9053\u5177\x3c/p\x3e",
               );
-              y.ui.find(".scontainer").append(c);
+              z.ui.find(".scontainer").append(c);
               c = g('\x3cdiv class\x3d"items"\x3e\x3c/div\x3e');
-              y.ui.find(".scontainer").append(c);
+              z.ui.find(".scontainer").append(c);
               b && m(b);
             } else
               for (
@@ -1376,9 +1376,9 @@ define(
                       b.length +
                       ")\x3c/p\x3e",
                   ),
-                  y.ui.find(".scontainer").append(c),
+                  z.ui.find(".scontainer").append(c),
                   c = g('\x3cdiv class\x3d"items"\x3e\x3c/div\x3e'),
-                  y.ui.find(".scontainer").append(c),
+                  z.ui.find(".scontainer").append(c),
                   a = 0;
                 a < b.length;
                 a++
@@ -1392,9 +1392,9 @@ define(
                   a +
                   " \u76f8\u5173\u9b54\u7269\x3c/p\x3e",
               )),
-              y.ui.find(".scontainer").append(c),
+              z.ui.find(".scontainer").append(c),
               (c = g('\x3cdiv class\x3d"mobs"\x3e\x3c/div\x3e')),
-              y.ui.find(".scontainer").append(c),
+              z.ui.find(".scontainer").append(c),
               b)
             ) {
               c = g(
@@ -1407,7 +1407,7 @@ define(
               L[0].set(d);
               L[0].noSound = !0;
               x[0] = c.find("canvas")[0].getContext("2d");
-              y.ui.find(".scontainer .mobs").append(c);
+              z.ui.find(".scontainer .mobs").append(c);
             }
           } else
             for (
@@ -1419,9 +1419,9 @@ define(
                     b.length +
                     ")\x3c/p\x3e",
                 ),
-                y.ui.find(".scontainer").append(c),
+                z.ui.find(".scontainer").append(c),
                 c = g('\x3cdiv class\x3d"mobs"\x3e\x3c/div\x3e'),
-                y.ui.find(".scontainer").append(c),
+                z.ui.find(".scontainer").append(c),
                 a = 0;
               a < b.length;
               a++
@@ -1436,12 +1436,12 @@ define(
                 L[a].set(d),
                 (L[a].noSound = !0),
                 (x[a] = c.find("canvas")[0].getContext("2d")),
-                y.ui.find(".scontainer .mobs").append(c));
+                z.ui.find(".scontainer .mobs").append(c));
           return !0;
         default:
           return !0;
       }
     };
-    return u.addComponent(y);
+    return u.addComponent(z);
   },
 );

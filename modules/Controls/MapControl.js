@@ -51,8 +51,8 @@ define(
             }
             break;
           case 3:
-            ((y[0] = f.screen.x),
-              (y[1] = f.screen.y),
+            ((z[0] = f.screen.x),
+              (z[1] = f.screen.y),
               k.setType(k.ACTION.ROTATE),
               u.rotate(!0));
         }
@@ -67,8 +67,8 @@ define(
               if ("touchend" == a.type)
                 if (
                   J + 600 < Date.now() &&
-                  y[0] === f.screen.x &&
-                  y[1] === f.screen.y
+                  z[0] === f.screen.x &&
+                  z[1] === f.screen.y
                 ) {
                   if ((b = A.getOverEntity()) && b !== D.Entity)
                     b.onContextMenu();
@@ -83,8 +83,8 @@ define(
             if (
               (k.setType(k.ACTION.DEFAULT),
               u.rotate(!1),
-              y[0] === f.screen.x &&
-                y[1] === f.screen.y &&
+              z[0] === f.screen.x &&
+                z[1] === f.screen.y &&
                 (b = A.getOverEntity()) &&
                 b !== D.Entity)
             )
@@ -119,9 +119,9 @@ define(
           g.setType("number", !1, b.count),
           (g.onSubmitRequest = function (a) {
             g.remove();
-            z.onRequestDropItem(b.index, parseInt(a, 10));
+            y.onRequestDropItem(b.index, parseInt(a, 10));
           }));
-      else z.onRequestDropItem(b.index, 1);
+      else y.onRequestDropItem(b.index, 1);
       return !1;
     }
     var h = a("Utils/jquery"),
@@ -142,13 +142,13 @@ define(
       O = a("Network/PacketStructure"),
       C = a("Network/NetworkManager");
     a("Controls/ScreenShot");
-    var y = new Int16Array(2),
-      z = {},
+    var z = new Int16Array(2),
+      y = {},
       J = 0;
-    z.onRequestWalk = function () {};
-    z.onRequestStopWalk = function () {};
-    z.onRequestDropItem = function () {};
-    z.init = function () {
+    y.onRequestWalk = function () {};
+    y.onRequestStopWalk = function () {};
+    y.onRequestDropItem = function () {};
+    y.init = function () {
       p.init();
       p.onTouchStart = b.bind(this);
       p.onTouchEnd = c.bind(this);
@@ -160,6 +160,6 @@ define(
         .on("mousedown.map", b.bind(this))
         .on("mouseup.map", c.bind(this));
     };
-    return z;
+    return y;
   },
 );

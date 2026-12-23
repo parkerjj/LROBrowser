@@ -35,8 +35,8 @@ define(
         e = 0,
         f;
       f = setInterval(function () {
-        var a = Math.floor((P.screen.x - c - -6) / 32),
-          f = Math.floor((P.screen.y - b - 32) / 32),
+        var a = Math.floor((Q.screen.x - c - -6) / 32),
+          f = Math.floor((Q.screen.y - b - 32) / 32),
           a = Math.min(Math.max(a, 8), 8),
           f = Math.min(Math.max(f, 4), 10);
         if (a !== d || f !== e) (q(a, f), (d = a), (e = f));
@@ -243,7 +243,7 @@ define(
       Z = !1;
       delete window._OBJ_DRAG_;
     }
-    function y() {
+    function z() {
       var a = parseInt(
           this.parentNode.parentNode.parentNode.getAttribute("data-index"),
           10,
@@ -254,7 +254,7 @@ define(
         ((a._level += 1),
         L("#SkillList .selected .current").text(parseInt(b) + 1));
     }
-    function z() {
+    function y() {
       var a = parseInt(
           this.parentNode.parentNode.parentNode.getAttribute("data-index"),
           10,
@@ -274,16 +274,16 @@ define(
       G = a("DB/Jobs/JobConst"),
       H = a("Renderer/Camera"),
       K = a("Renderer/SpriteRenderer"),
-      P = a("Controls/MouseEventHandler"),
+      Q = a("Controls/MouseEventHandler"),
       N = a("Preferences/Graphics");
     a("UI/Components/ChatBox/ChatBox");
     var S = a("UI/UIManager"),
-      R = a("UI/UIComponent"),
+      P = a("UI/UIComponent"),
       ea = a("UI/Components/SkillTargetSelection/SkillTargetSelection"),
       U = a("UI/Components/SkillDescription/SkillDescription"),
       V = a("text!./SkillList.html"),
       ca = a("text!./SkillList.css"),
-      T = new R("SkillList", V, ca);
+      T = new P("SkillList", V, ca);
     T.TAB = { FIRST: 0, SECOND: 1, THIRD: 2, ETC: 3 };
     var fa = M.get(
       "SkillList",
@@ -333,8 +333,8 @@ define(
         .on("mousedown", ".selectable", B)
         .on("dragstart", ".skill", O)
         .on("dragend", ".skill", C)
-        .on("click", ".selected .arw_left", z)
-        .on("click", ".selected .arw_right", y);
+        .on("click", ".selected .arw_left", y)
+        .on("click", ".selected .arw_right", z);
       this.setSkills();
       T.ui
         .on("mouseup", ".skill .icon img", n)

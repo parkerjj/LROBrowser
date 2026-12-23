@@ -6,7 +6,7 @@ define(
   function (a) {
     function b(a) {
       var b, c, d, e;
-      C.ui.find(".inbox .currentpage").html(z);
+      C.ui.find(".inbox .currentpage").html(y);
       C.ui.find(".inbox .totaltpage").html(J);
       C.ui.find(".inbox .content ul").empty();
       for (var f = 7 * a - 7; f < 7 * a; f++)
@@ -46,10 +46,10 @@ define(
       );
     }
     function c() {
-      1 < z && (--z, b(z));
+      1 < y && (--y, b(y));
     }
     function d() {
-      z < J && ((z += 1), b(z));
+      y < J && ((y += 1), b(y));
     }
     function e() {
       event.stopImmediatePropagation();
@@ -134,7 +134,7 @@ define(
     var C = new v("Mail", O, a);
     C.TAB = { Inbox: 0, Mailbox: 1 };
     C.list = [];
-    var y = f.get(
+    var z = f.get(
         "Mail",
         {
           x: 200,
@@ -147,7 +147,7 @@ define(
         },
         1.1,
       ),
-      z = 1,
+      y = 1,
       J;
     C.init = function () {
       this.ui.find(".tabs button").on("click", function () {
@@ -168,13 +168,13 @@ define(
       this.ui.find(".inbox").on("click", ".lastpage", c);
       this.ui.find(".inbox").on("click", ".nextpage", d);
       this.ui.find(".Mailbox").on("drop", r);
-      y.tab = 0;
+      z.tab = 0;
       this.draggable(this.ui.find(".titlebar"));
     };
     C.onAppend = function () {
       this.ui.css({
-        top: Math.min(Math.max(0, y.y), 0.5 * (n.height - this.ui.height())),
-        left: Math.min(Math.max(0, y.x), 0.5 * (n.width - this.ui.width())),
+        top: Math.min(Math.max(0, z.y), 0.5 * (n.height - this.ui.height())),
+        left: Math.min(Math.max(0, z.x), 0.5 * (n.width - this.ui.width())),
       });
       this.SwitchTab(0);
     };
@@ -185,13 +185,13 @@ define(
       C.ui.find(".inbox .content ul").empty();
       t(".ItemInfo").remove();
       this.list.length = 0;
-      J = z = 1;
+      J = y = 1;
     };
     C.setList = function (a) {
       for (var c = (this.list.length = 0); c < a.mailList.length; c++)
         this.list.push(a.mailList[c]);
       J = Math.ceil(C.list.length / 7);
-      b(z);
+      b(y);
     };
     C.addItem = function (a, b) {
       this.ui.find(".Mailbox .item").remove();
@@ -203,7 +203,7 @@ define(
       this.ui.find(".Mailbox .bottom .item .count").html(b);
     };
     C.SwitchTab = function (a) {
-      y.tab = parseInt(a, 10);
+      z.tab = parseInt(a, 10);
       0 == a &&
         (C.ui.find(".Mailbox .head input,.Mailbox .center textarea").val(""),
         C.ui.find(".Mailbox .zeny span input").val("0"),

@@ -18,7 +18,7 @@ define(
       if (b) {
         var c = p.getItemName(b),
           d = b.MaxPrice;
-        y.showPromptBox(
+        z.showPromptBox(
           "\u7269\u54c1\u540d\u79f0\uff1a" +
             c +
             "\uff0c\u4ef7\u683c\uff1a" +
@@ -29,7 +29,7 @@ define(
           "cancel",
           function () {
             if (b.SellerName == C.Entity.display.name)
-              y.showMessageBox("\u8d2d\u4e70\u5931\u8d25", "ok");
+              z.showMessageBox("\u8d2d\u4e70\u5931\u8d25", "ok");
             else {
               var c = new u.CZ.AUCTION_BUY();
               c.AuctionID = a;
@@ -44,7 +44,7 @@ define(
       var b = n(a);
       b &&
         ((b = p.getItemName(b)),
-        y.showPromptBox(
+        z.showPromptBox(
           "\u7269\u54c1\u540d\u79f0\uff1a" +
             b +
             "\uff0c\u9053\u5177\u4e0b\u67b6\u540e\u5c06\u53d1\u9001\u5230\u90ae\u7bb1",
@@ -140,7 +140,7 @@ define(
       1 < K && (--K, E.ui.find(".currentPage").text(K), g());
     }
     function k() {
-      K < P && ((K += 1), E.ui.find(".currentPage").text(K), g());
+      K < Q && ((K += 1), E.ui.find(".currentPage").text(K), g());
     }
     function g() {
       var a = E.ui.find(".search .sort").val(),
@@ -183,23 +183,23 @@ define(
         a
           ? b
             ? 1 > b
-              ? y.showMessageBox(
+              ? z.showMessageBox(
                   "\u51fa\u552e\u4ef7\u683c\u5927\u4e8e\u7b49\u4e8e1",
                   "ok",
                 )
               : c
                 ? 1 > c
-                  ? y.showMessageBox(
+                  ? z.showMessageBox(
                       "\u6302\u552e\u65f6\u95f4\u81f3\u5c111\u5c0f\u65f6",
                       "ok",
                     )
                   : 168 < c
-                    ? y.showMessageBox(
+                    ? z.showMessageBox(
                         "\u6302\u552e\u65f6\u95f4\u4e0d\u80fd\u8d85\u8fc7168\u5c0f\u65f6",
                         "ok",
                       )
                     : ((b = parseInt(b)),
-                      y.showPromptBox(
+                      z.showPromptBox(
                         "\u7269\u54c1\u540d\u79f0\uff1a" +
                           a +
                           "\uff0c\u4ef7\u683c\uff1a" +
@@ -223,16 +223,16 @@ define(
                           v.sendPacket(a);
                         },
                       ))
-                : y.showMessageBox(
+                : z.showMessageBox(
                     "\u8bf7\u586b\u5199\u6302\u552e\u65f6\u95f4",
                     "ok",
                   )
-            : y.showMessageBox(
+            : z.showMessageBox(
                 "\u8bf7\u586b\u5199\u51fa\u552e\u4ef7\u683c",
                 "ok",
               )
-          : y.showMessageBox("\u8bf7\u6dfb\u52a0\u7269\u54c1", "ok");
-      } else y.showMessageBox("\u8bf7\u6dfb\u52a0\u7269\u54c1", "ok");
+          : z.showMessageBox("\u8bf7\u6dfb\u52a0\u7269\u54c1", "ok");
+      } else z.showMessageBox("\u8bf7\u6dfb\u52a0\u7269\u54c1", "ok");
     }
     function n(a) {
       for (var b, c = 0; c < E.list.length; c++)
@@ -252,8 +252,8 @@ define(
     a("Renderer/Renderer");
     var C = a("Engine/SessionStorage");
     a("Controls/MouseEventHandler");
-    var y = a("UI/UIManager"),
-      z = a("UI/UIComponent");
+    var z = a("UI/UIManager"),
+      y = a("UI/UIComponent");
     a("UI/Components/ContextMenu/ContextMenu");
     a("UI/Components/ChatBox/ChatBox");
     var J = a("UI/Components/Inventory/Inventory"),
@@ -262,7 +262,7 @@ define(
       x = a("UI/Components/ItemObtain/ItemObtain"),
       M = a("text!./Auction.html");
     a = a("text!./Auction.css");
-    var E = new z("Auction", M, a),
+    var E = new y("Auction", M, a),
       F = "Z";
     3 == O.get("ClientVer") && (F = "C");
     E.list = [];
@@ -274,7 +274,7 @@ define(
       ),
       H = 0,
       K = 1,
-      P = 1,
+      Q = 1,
       N = !1,
       S = null;
     E.init = function () {
@@ -360,7 +360,7 @@ define(
     E.onRemove = function () {
       L.ui && L.ui.is(":visible") && L.remove();
       H = 0;
-      P = K = 1;
+      Q = K = 1;
       S = null;
       E.ui.find(".search input").val("");
     };
@@ -458,7 +458,7 @@ define(
       this.list = a.auctionItemList;
       b = this.ui.find(".content");
       var c = this.ui.find(".footer .pages");
-      P = a.MaxPage;
+      Q = a.MaxPage;
       b.empty();
       c.empty();
       b = 0;
@@ -468,7 +468,7 @@ define(
             '\x3cbutton class\x3d"prev"\x3e\x3c\x3c/button\x3e\x3cspan class\x3d"currentPage"\x3e' +
               K +
               '\x3c/span\x3e / \x3cspan class\x3d"totalPages"\x3e' +
-              P +
+              Q +
               '\x3c/span\x3e\x3cbutton class\x3d"next"\x3e\x3e\x3c/button\x3e',
           );
           c.append(d);
@@ -477,6 +477,6 @@ define(
     E.updatePage = function () {
       g();
     };
-    return y.addComponent(E);
+    return z.addComponent(E);
   },
 );

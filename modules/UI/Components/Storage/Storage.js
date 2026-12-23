@@ -17,8 +17,8 @@ define(
       0 > e ? (f = N.height) : ((f = H[e]), (g = K[e]));
       var h;
       h = setInterval(function () {
-        var a = Math.floor((z.screen.y - b - 20) / 32),
-          h = Math.floor((z.screen.x - c - 25) / 32);
+        var a = Math.floor((y.screen.y - b - 20) / 32),
+          h = Math.floor((y.screen.x - c - 25) / 32);
         0 > e
           ? (a = Math.min(Math.max(a, 12), 14))
           : ((a = Math.min(Math.max(a, 3), 8)),
@@ -86,8 +86,8 @@ define(
         c = F.ui.find('.SecondaryWindow[data-index\x3d"' + a + '"]');
       N.tabsOpened[a] = !c.is(":visible");
       N.tabsOpened[a]
-        ? (P.push(a), c.show())
-        : (-1 < P.indexOf(a) && P.splice(P.indexOf(a), 1), c.hide());
+        ? (Q.push(a), c.show())
+        : (-1 < Q.indexOf(a) && Q.splice(Q.indexOf(a), 1), c.hide());
       switch (a) {
         case 0:
           b = "\u00bc\u00d2\u00ba\u00f1";
@@ -260,8 +260,8 @@ define(
       B = a("Utils/jquery"),
       O = a("Core/Client"),
       C = a("Core/Preferences"),
-      y = a("Renderer/Renderer"),
-      z = a("Controls/MouseEventHandler"),
+      z = a("Renderer/Renderer"),
+      y = a("Controls/MouseEventHandler"),
       J = a("Preferences/Controls"),
       I = a("UI/UIManager"),
       L = a("UI/UIComponent"),
@@ -288,7 +288,7 @@ define(
     var G = [],
       H = Array(8).fill(3, 0, 8),
       K = Array(8).fill(1, 0, 8),
-      P = [],
+      Q = [],
       N = C.get(
         "Storage",
         {
@@ -347,15 +347,15 @@ define(
         k._main = void 0;
         var V,
           x = 0,
-          z = 0,
-          P = 0;
+          y = 0,
+          Q = 0;
         -1 == r
-          ? ((k._main = a), (V = N.height), (z = N.x), (P = N.y))
+          ? ((k._main = a), (V = N.height), (y = N.x), (Q = N.y))
           : ((k._main = B(g[r])),
             (V = H[r]),
             (x = K[r]),
             void 0 !== N.tabsPositions[r] &&
-              ((z = N.tabsPositions[r].x), (P = N.tabsPositions[r].y)));
+              ((y = N.tabsPositions[r].x), (Q = N.tabsPositions[r].y)));
         this.draggable.call({ ui: k._main }, k._main.find(".titlebar"));
         k._main.find(".footer .extend").mousedown(
           (function (a) {
@@ -366,8 +366,8 @@ define(
         );
         d(V, x, r);
         k._main.css({
-          top: Math.min(Math.max(0, P), (y.height - k._main.height()) / 2),
-          left: Math.min(Math.max(0, z), y.width - k._main.width()),
+          top: Math.min(Math.max(0, Q), (z.height - k._main.height()) / 2),
+          left: Math.min(Math.max(0, y), z.width - k._main.width()),
         });
       }
     };
@@ -378,7 +378,7 @@ define(
     };
     F.onKeyDown = function (a) {
       return a.which === D.ESCAPE
-        ? (0 < P.length && (r(P[P.length - 1]), a.stopImmediatePropagation()),
+        ? (0 < Q.length && (r(Q[Q.length - 1]), a.stopImmediatePropagation()),
           !1)
         : !0;
     };

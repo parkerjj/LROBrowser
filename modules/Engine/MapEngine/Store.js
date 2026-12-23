@@ -95,25 +95,25 @@ define(
       K.remove();
       switch (a.result) {
         case 0:
-          P.addText(x.getMessage(54), P.TYPE.BLUE);
+          Q.addText(x.getMessage(54), Q.TYPE.BLUE);
           break;
         case 1:
-          P.addText(x.getMessage(55), P.TYPE.ERROR);
+          Q.addText(x.getMessage(55), Q.TYPE.ERROR);
           break;
         case 2:
-          P.addText(x.getMessage(56), P.TYPE.ERROR);
+          Q.addText(x.getMessage(56), Q.TYPE.ERROR);
           break;
         case 4:
-          P.addText(x.getMessage(230), P.TYPE.ERROR);
+          Q.addText(x.getMessage(230), Q.TYPE.ERROR);
           break;
         case 5:
-          P.addText(x.getMessage(281), P.TYPE.ERROR);
+          Q.addText(x.getMessage(281), Q.TYPE.ERROR);
           break;
         case 7:
-          P.addText(x.getMessage(1797), P.TYPE.ERROR);
+          Q.addText(x.getMessage(1797), Q.TYPE.ERROR);
           break;
         default:
-          P.addText(x.getMessage(57), P.TYPE.ERROR);
+          Q.addText(x.getMessage(57), Q.TYPE.ERROR);
       }
     }
     function r(a) {
@@ -132,8 +132,8 @@ define(
     function q(a) {
       K.remove();
       0 === a.result
-        ? P.addText(x.getMessage(54), P.TYPE.BLUE)
-        : P.addText(x.getMessage(57), P.TYPE.ERROR);
+        ? Q.addText(x.getMessage(54), Q.TYPE.BLUE)
+        : Q.addText(x.getMessage(57), Q.TYPE.ERROR);
     }
     function k(a) {
       K.append();
@@ -237,18 +237,18 @@ define(
     function A(a) {
       switch (a.Result) {
         case 5:
-          P.addText(
+          Q.addText(
             "\u91c7\u8d2d\u5546\u5e97\u5f00\u542f\u5931\u8d25",
-            P.TYPE.ERROR,
+            Q.TYPE.ERROR,
           );
           break;
         case 6:
-          P.addText("\u4f9b\u8fc7\u4e8e\u6c42", P.TYPE.ERROR);
+          Q.addText("\u4f9b\u8fc7\u4e8e\u6c42", Q.TYPE.ERROR);
           break;
         case 7:
-          P.addText(
+          Q.addText(
             "\u5bf9\u65b9\u6ca1\u6709\u8db3\u591f\u7684\u91d1\u94b1",
-            P.TYPE.ERROR,
+            Q.TYPE.ERROR,
           );
       }
     }
@@ -262,79 +262,79 @@ define(
         N.addItemSub(a.Index, b.count_);
         S.removeItem(a.Index, b.count_);
         S.toggle();
-      } else ea.setMsg("\u6dfb\u52a0\u5931\u8d25", P.TYPE.ERROR);
+      } else ea.setMsg("\u6dfb\u52a0\u5931\u8d25", Q.TYPE.ERROR);
     }
     function O(a) {
       1 == a.Result
         ? (N.update(1),
-          P.addText("\u6210\u529f\u767b\u8bb0\u7269\u54c1", P.TYPE.PRIVATE),
+          Q.addText("\u6210\u529f\u767b\u8bb0\u7269\u54c1", Q.TYPE.PRIVATE),
           ea.setMsg("\u6210\u529f\u767b\u8bb0\u7269\u54c1"))
         : 2 == a.Result
-          ? (P.addText(
+          ? (Q.addText(
               "\u5546\u54c1\u5df2\u4e0b\u67b6\uff0c\u5546\u54c1\u5df2\u53d1\u9001\u81f3\u90ae\u4ef6",
-              P.TYPE.ERROR,
+              Q.TYPE.ERROR,
             ),
             ea.setMsg("\u5546\u54c1\u5df2\u4e0b\u67b6"),
             N.update(1))
           : 4 == a.Result
             ? (N.update(1),
-              P.addText(
+              Q.addText(
                 "\u6700\u591a\u767b\u8bb010\u4e2a\u7269\u54c1",
-                P.TYPE.ERROR,
+                Q.TYPE.ERROR,
               ),
               ea.setMsg("\u6700\u591a\u767b\u8bb010\u4e2a\u7269\u54c1"))
             : 5 == a.Result
-              ? (P.addText(
+              ? (Q.addText(
                   "\u624b\u7eed\u8d39\u7f34\u8d39\u5931\u8d25",
-                  P.TYPE.ERROR,
+                  Q.TYPE.ERROR,
                 ),
                 ea.setMsg("\u624b\u7eed\u8d39\u7f34\u8d39\u5931\u8d25"))
               : 6 == a.Result
-                ? (P.addText(
+                ? (Q.addText(
                     "\u5546\u54c1\u5df2\u53d1\u9001\u81f3\u90ae\u4ef6",
-                    P.TYPE.PRIVATE,
+                    Q.TYPE.PRIVATE,
                   ),
                   ea.setMsg("\u5546\u54c1\u5df2\u53d1\u9001\u81f3\u90ae\u4ef6"),
                   N.updatePage())
-                : P.addText("\u4ea4\u6613\u5931\u8d25", P.TYPE.ERROR);
+                : Q.addText("\u4ea4\u6613\u5931\u8d25", Q.TYPE.ERROR);
     }
     function C(a) {
       1 == a.Result
-        ? (P.addText("\u5546\u54c1\u5df2\u4e0b\u67b6", P.TYPE.PRIVATE),
+        ? (Q.addText("\u5546\u54c1\u5df2\u4e0b\u67b6", Q.TYPE.PRIVATE),
           ea.setMsg("\u5546\u54c1\u5df2\u4e0b\u67b6"))
         : 2 == a.Result
-          ? (P.addText("\u5546\u54c1\u4e0d\u80fd\u4e0b\u67b6", P.TYPE.ERROR),
+          ? (Q.addText("\u5546\u54c1\u4e0d\u80fd\u4e0b\u67b6", Q.TYPE.ERROR),
             ea.setMsg("\u5546\u54c1\u4e0d\u80fd\u4e0b\u67b6"))
-          : (P.addText(
+          : (Q.addText(
               "\u5546\u54c1\u53ef\u80fd\u5df2\u51fa\u552e",
-              P.TYPE.PRIVATE,
+              Q.TYPE.PRIVATE,
             ),
             ea.setMsg("\u5546\u54c1\u53ef\u80fd\u5df2\u51fa\u552e"));
       N.update(1);
     }
-    function y(a) {
+    function z(a) {
       N.setList(a);
     }
-    function z(a) {
-      R.setInit(a);
+    function y(a) {
+      P.setInit(a);
     }
     function J(a) {
-      R.setList(a);
+      P.setList(a);
     }
     function I(a) {
       0 == a.result
-        ? (P.addText("\u8d2d\u4e70\u6210\u529f", P.TYPE.PRIVATE),
-          R.BuyResult(a),
+        ? (Q.addText("\u8d2d\u4e70\u6210\u529f", Q.TYPE.PRIVATE),
+          P.BuyResult(a),
           ea.setMsg("\u8d2d\u4e70\u6210\u529f"))
-        : (P.addText("\u8d2d\u4e70\u5931\u8d25", P.TYPE.ERROR),
+        : (Q.addText("\u8d2d\u4e70\u5931\u8d25", Q.TYPE.ERROR),
           ea.setMsg("\u8d2d\u4e70\u5931\u8d25"));
     }
     function L(a) {
       K.remove();
       0 == a.rs
-        ? (P.addText("\u8d2d\u4e70\u6210\u529f", P.TYPE.PRIVATE),
+        ? (Q.addText("\u8d2d\u4e70\u6210\u529f", Q.TYPE.PRIVATE),
           ea.setMsg("\u8d2d\u4e70\u6210\u529f"))
-        : (P.addText("\u8d2d\u4e70\u5931\u8d25", P.TYPE.ERROR),
+        : (Q.addText("\u8d2d\u4e70\u5931\u8d25", Q.TYPE.ERROR),
           ea.setMsg("\u8d2d\u4e70\u5931\u8d25"));
     }
     var x = a("DB/DBManager"),
@@ -345,10 +345,10 @@ define(
     var G = a("UI/Components/PlayerStore/PlayerStore"),
       H = a("UI/Components/BuyingStore/BuyingStore"),
       K = a("UI/Components/NpcStore/NpcStore"),
-      P = a("UI/Components/ChatBox/ChatBox"),
+      Q = a("UI/Components/ChatBox/ChatBox"),
       N = a("UI/Components/Auction/Auction"),
       S = a("UI/Components/Inventory/Inventory"),
-      R = a("UI/Components/Shop/CashShop"),
+      P = a("UI/Components/Shop/CashShop"),
       ea = a("UI/Components/ItemObtain/ItemObtain");
     G.onRemove2 = function () {
       var a;
@@ -394,10 +394,10 @@ define(
       M.hookPacket(E.ZC.AUCTION_WINDOWS, D);
       M.hookPacket(E.ZC.ACK_AUCTION_ADD_ITEM, B);
       M.hookPacket(E.ZC.AUCTION_RESULT, O);
-      M.hookPacket(E.ZC.AUCTION_ITEM_REQ_SEARCH, y);
+      M.hookPacket(E.ZC.AUCTION_ITEM_REQ_SEARCH, z);
       M.hookPacket(E.ZC.AUCTION_ACK_MY_SELL_STOP, C);
-      M.hookPacket(E.ZC.OPEN_CASHSHOP_RESULT, z);
-      M.hookPacket(E.ZC.SE_CASHSHOP_OPEN, z);
+      M.hookPacket(E.ZC.OPEN_CASHSHOP_RESULT, y);
+      M.hookPacket(E.ZC.SE_CASHSHOP_OPEN, y);
       M.hookPacket(E.ZC.ZC_ACK_SCHEDULER_CASHITEM, J);
       M.hookPacket(E.ZC.OPEN_CASHSHOP_RESULT2, I);
     };

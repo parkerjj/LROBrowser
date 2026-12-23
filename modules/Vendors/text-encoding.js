@@ -384,7 +384,7 @@ define("Vendors/text-encoding", [], function () {
       return a(f, 0, 127) ? f : a(f, 129, 254) ? ((c = f), null) : r(b);
     };
   }
-  function y(d) {
+  function z(d) {
     this.encode = function (d, c) {
       var e = c.get();
       if (-1 === e) return -1;
@@ -397,7 +397,7 @@ define("Vendors/text-encoding", [], function () {
       return d.emit(e, c + (63 > c ? 64 : 98));
     };
   }
-  function z(d) {
+  function y(d) {
     var b = d.fatal,
       c = 0,
       e = 0;
@@ -689,7 +689,7 @@ define("Vendors/text-encoding", [], function () {
       return a(b, 0, 127) ? b : 63360 + b - 128;
     };
   }
-  function P(d, b) {
+  function Q(d, b) {
     this.encode = function (d, b) {
       var c = b.get();
       if (-1 === c) return -1;
@@ -62318,11 +62318,11 @@ define("Vendors/text-encoding", [], function () {
         heading: "Legacy miscellaneous encodings",
       },
     ],
-    R = {},
+    P = {},
     ea = {};
   S.forEach(function (a) {
     a.encodings.forEach(function (a) {
-      R[a.name] = a;
+      P[a.name] = a;
       a.labels.forEach(function (d) {
         ea[d] = a;
       });
@@ -62377,10 +62377,10 @@ define("Vendors/text-encoding", [], function () {
       return new Uint8Array(b);
     },
   };
-  R["utf-8"].getEncoder = function (a) {
+  P["utf-8"].getEncoder = function (a) {
     return new p(a);
   };
-  R["utf-8"].getDecoder = function (a) {
+  P["utf-8"].getDecoder = function (a) {
     return new n(a);
   };
   (function () {
@@ -62397,64 +62397,64 @@ define("Vendors/text-encoding", [], function () {
         });
     });
   })();
-  R.gb18030.getEncoder = function (a) {
+  P.gb18030.getEncoder = function (a) {
     return new D(a);
   };
-  R.gb18030.getDecoder = function (a) {
+  P.gb18030.getDecoder = function (a) {
     return new A(a);
   };
-  R["hz-gb-2312"].getEncoder = function (a) {
+  P["hz-gb-2312"].getEncoder = function (a) {
     return new O(a);
   };
-  R["hz-gb-2312"].getDecoder = function (a) {
+  P["hz-gb-2312"].getDecoder = function (a) {
     return new B(a);
   };
-  R.big5.getEncoder = function (a) {
-    return new y(a);
-  };
-  R.big5.getDecoder = function (a) {
-    return new C(a);
-  };
-  R["euc-jp"].getEncoder = function (a) {
-    return new J(a);
-  };
-  R["euc-jp"].getDecoder = function (a) {
+  P.big5.getEncoder = function (a) {
     return new z(a);
   };
-  R["iso-2022-jp"].getEncoder = function (a) {
+  P.big5.getDecoder = function (a) {
+    return new C(a);
+  };
+  P["euc-jp"].getEncoder = function (a) {
+    return new J(a);
+  };
+  P["euc-jp"].getDecoder = function (a) {
+    return new y(a);
+  };
+  P["iso-2022-jp"].getEncoder = function (a) {
     return new L(a);
   };
-  R["iso-2022-jp"].getDecoder = function (a) {
+  P["iso-2022-jp"].getDecoder = function (a) {
     return new I(a);
   };
-  R.shift_jis.getEncoder = function (a) {
+  P.shift_jis.getEncoder = function (a) {
     return new M(a);
   };
-  R.shift_jis.getDecoder = function (a) {
+  P.shift_jis.getDecoder = function (a) {
     return new x(a);
   };
-  R["euc-kr"].getEncoder = function (a) {
+  P["euc-kr"].getEncoder = function (a) {
     return new F(a);
   };
-  R["euc-kr"].getDecoder = function (a) {
+  P["euc-kr"].getDecoder = function (a) {
     return new E(a);
   };
-  R["utf-16be"].getEncoder = function (a) {
+  P["utf-16be"].getEncoder = function (a) {
     return new H(!0, a);
   };
-  R["utf-16be"].getDecoder = function (a) {
+  P["utf-16be"].getDecoder = function (a) {
     return new G(!0, a);
   };
-  R["utf-16le"].getEncoder = function (a) {
+  P["utf-16le"].getEncoder = function (a) {
     return new H(!1, a);
   };
-  R["utf-16le"].getDecoder = function (a) {
+  P["utf-16le"].getDecoder = function (a) {
     return new G(!1, a);
   };
-  R["x-user-defined"].getEncoder = function (a) {
-    return new P(!1, a);
+  P["x-user-defined"].getEncoder = function (a) {
+    return new Q(!1, a);
   };
-  R["x-user-defined"].getDecoder = function (a) {
+  P["x-user-defined"].getDecoder = function (a) {
     return new K(!1, a);
   };
   var U = {

@@ -61,7 +61,7 @@ define(
                     }
                     e[g.key.name] = h;
                   }
-                Q.LaphineUpgradeList[d] = e;
+                R.LaphineUpgradeList[d] = e;
               }
           b();
         },
@@ -116,7 +116,7 @@ define(
                     }
                     e[g.key.name] = h;
                   }
-                Q.LaphineSynthesisList[d] = e;
+                R.LaphineSynthesisList[d] = e;
               }
           b();
         },
@@ -163,10 +163,10 @@ define(
             ) {
               var g = f.value,
                 h = g.key.raw;
-              void 0 === Q.ItemReformInfo[h] && (Q.ItemReformInfo[h] = {});
+              void 0 === R.ItemReformInfo[h] && (R.ItemReformInfo[h] = {});
               for (a = 0; a < g.value.fields.length; a++)
                 if ("value" in g.value.fields[a].value)
-                  Q.ItemReformInfo[h][g.value.fields[a].key.name] =
+                  R.ItemReformInfo[h][g.value.fields[a].key.name] =
                     "StringLiteral" == g.value.fields[a].value.type
                       ? xa[
                           g.value.fields[a].value.raw
@@ -215,12 +215,12 @@ define(
                         p.value.raw.substr(1).substr(0, p.value.raw.length - 2),
                       );
                     }
-                  Q.ItemReformInfo[h][g.value.fields[a].key.name] = c;
+                  R.ItemReformInfo[h][g.value.fields[a].key.name] = c;
                 } else {
                   var t =
                     parseInt(g.value.fields[a].value.operator) +
                     parseInt(g.value.fields[a].value.argument.raw);
-                  Q.ItemReformInfo[h][g.value.fields[a].key.name] = t;
+                  R.ItemReformInfo[h][g.value.fields[a].key.name] = t;
                 }
             }
           } catch (Da) {
@@ -255,7 +255,7 @@ define(
               e.push(g.value.value.value);
             a[xa[d.key.name]] = e;
           }
-          Q.ItemReformList = a;
+          R.ItemReformList = a;
           b();
         },
         b,
@@ -283,7 +283,7 @@ define(
         function (a) {
           a = a.replace(/^.*<\?xml/, "\x3c?xml");
           a = new DOMParser().parseFromString(a, "application/xml");
-          a = z.xml2json(a);
+          a = y.xml2json(a);
           b.call(null, a);
           c();
         },
@@ -368,7 +368,7 @@ define(
               a[d.key.name].push(g);
             }
           }
-          Q.TownInfo = a;
+          R.TownInfo = a;
           b();
         },
         b,
@@ -389,15 +389,15 @@ define(
             ) {
               var g = f.value,
                 h = g.key.raw;
-              void 0 === Q.ItemInfo[h] && (Q.ItemInfo[h] = {});
+              void 0 === R.ItemInfo[h] && (R.ItemInfo[h] = {});
               for (a = 0; a < g.value.fields.length; a++)
                 if ("value" in g.value.fields[a].value)
                   isNaN(g.value.fields[a].value.raw)
-                    ? (Q.ItemInfo[h][g.value.fields[a].key.name] =
+                    ? (R.ItemInfo[h][g.value.fields[a].key.name] =
                         g.value.fields[a].value.raw
                           .substr(1)
                           .substr(0, g.value.fields[a].value.raw.length - 2))
-                    : (Q.ItemInfo[h][g.value.fields[a].key.name] =
+                    : (R.ItemInfo[h][g.value.fields[a].key.name] =
                         g.value.fields[a].value.value);
                 else if ("fields" in g.value.fields[a].value) {
                   for (
@@ -412,7 +412,7 @@ define(
                       m.value.raw.substr(1).substr(0, m.value.raw.length - 2),
                     );
                   }
-                  Q.ItemInfo[h][g.value.fields[a].key.name] = c;
+                  R.ItemInfo[h][g.value.fields[a].key.name] = c;
                 }
             }
           } catch (Ma) {
@@ -438,15 +438,15 @@ define(
             ) {
               var g = f.value,
                 h = g.key.raw;
-              void 0 === Q.AchList[h] && (Q.AchList[h] = {});
+              void 0 === R.AchList[h] && (R.AchList[h] = {});
               for (a = 0; a < g.value.fields.length; a++)
                 if ("value" in g.value.fields[a].value)
                   isNaN(g.value.fields[a].value.raw)
-                    ? (Q.AchList[h][g.value.fields[a].key.name] =
+                    ? (R.AchList[h][g.value.fields[a].key.name] =
                         g.value.fields[a].value.raw
                           .substr(1)
                           .substr(0, g.value.fields[a].value.raw.length - 2))
-                    : (Q.AchList[h][g.value.fields[a].key.name] =
+                    : (R.AchList[h][g.value.fields[a].key.name] =
                         g.value.fields[a].value.value);
                 else if ("fields" in g.value.fields[a].value) {
                   for (
@@ -484,7 +484,7 @@ define(
                     }
                   }
                   Object.keys(d).length && c.push(d);
-                  Q.AchList[h][g.value.fields[a].key.name] = c;
+                  R.AchList[h][g.value.fields[a].key.name] = c;
                 }
             }
           } catch (Oa) {
@@ -510,7 +510,7 @@ define(
           )
             ((d = d.value), (a[d.key.name] = d.value.value));
           N = a;
-          Q.SkillId = N;
+          R.SkillId = N;
           b();
         },
         b,
@@ -539,9 +539,9 @@ define(
               g = e.next()
             )
               ((g = g.value), (f[g.key.value] = N[g.value.identifier.name]));
-            a[P[d.slice(3)]] = f;
+            a[Q[d.slice(3)]] = f;
           }
-          Q.SkillTreeView = a;
+          R.SkillTreeView = a;
           b();
         },
         b,
@@ -578,7 +578,7 @@ define(
                 (d[a[e.key.identifier.name]] = d[a[e.key.identifier.name]]
                   ? [d[a[e.key.identifier.name]], a[e.value.identifier.name]]
                   : a[e.value.identifier.name]));
-          Q.JobInheritList = d;
+          R.JobInheritList = d;
           b();
         },
         b,
@@ -678,7 +678,7 @@ define(
                             N[t.value.fields[0].value.identifier.name],
                             1,
                           ]));
-                  h[P[m.slice(3)]] = n;
+                  h[Q[m.slice(3)]] = n;
                 }
                 f[d.value.fields[g].key.name] = h;
               } else if ("SkillName" == d.value.fields[g].key.name)
@@ -722,8 +722,8 @@ define(
     var B = a("Core/Client"),
       O = a("Core/Configs"),
       C = a("Vendors/luaparse"),
-      y = a("Vendors/text-encoding"),
-      z = a("Vendors/xmlparse"),
+      z = a("Vendors/text-encoding"),
+      y = a("Vendors/xmlparse"),
       J = a("./Jobs/JobNameTable"),
       I = a("./Jobs/JobPalNameTable"),
       L = a("./Jobs/WeaponAction"),
@@ -734,10 +734,10 @@ define(
       G = a("DB/Mercenary/MercenaryTable"),
       H = a("./Pets/PetIllustration"),
       K = a("./Pets/PetAction"),
-      P = a("./Jobs/JobConst"),
+      Q = a("./Jobs/JobConst"),
       N = a("./Skills/SkillConst"),
       S = a("./Items/HatTable"),
-      R = a("./Items/RobeTable"),
+      P = a("./Items/RobeTable"),
       ea = a("./Items/ShieldTable"),
       U = a("./Items/WeaponTable"),
       V = a("./Items/WeaponType"),
@@ -757,7 +757,7 @@ define(
       pa = a("./Pets/PetMessageConst"),
       w = {},
       ba = {},
-      Q = {},
+      R = {},
       Y = [],
       ra = {},
       W = ["\u00bf\u00a9", "\u00b3\u00b2"],
@@ -765,41 +765,41 @@ define(
         "\u00c0\u00ce\u00b0\u00a3\u00c1\u00b7",
         "\u00b5\u00b5\u00b6\u00f7\u00c1\u00b7",
       ];
-    Q.mapalias = {};
-    Q.JobInheritList = {};
-    Q.SkillTreeView = {};
-    Q.TownInfo = {};
-    Q.ItemInfo = {};
-    Q.AchList = {};
+    R.mapalias = {};
+    R.JobInheritList = {};
+    R.SkillTreeView = {};
+    R.TownInfo = {};
+    R.ItemInfo = {};
+    R.AchList = {};
     var sa = {},
       ma = O.get("ClientVer");
-    Q.INTERFACE_PATH =
+    R.INTERFACE_PATH =
       "data/texture/\u00c0\u00af\u00c0\u00fa\u00c0\u00ce\u00c5\u00cd\u00c6\u00e4\u00c0\u00cc\u00bd\u00ba/";
     var ja = {},
       ia = [],
       na = [],
       xa = {};
-    Q.ItemReformInfo = [];
-    Q.ItemReformList = {};
-    Q.LaphineSynthesisList = {};
-    Q.LaphineUpgradeList = {};
-    Q.init = function () {
+    R.ItemReformInfo = [];
+    R.ItemReformList = {};
+    R.LaphineSynthesisList = {};
+    R.LaphineUpgradeList = {};
+    R.init = function () {
       function a() {
         x++;
         return function () {
           b++;
-          if (Q.onProgress) Q.onProgress(b, x);
-          if (b === x && Q.onReady) Q.onReady();
+          if (R.onProgress) R.onProgress(b, x);
+          if (b === x && R.onReady) R.onReady();
         };
       }
       ma = O.get("ClientVer");
-      Q.nid = ma;
+      R.nid = ma;
       switch (ma) {
         case 5:
-          Q.webpath = "webserver2";
+          R.webpath = "webserver2";
           break;
         default:
-          Q.webpath = "webserver";
+          R.webpath = "webserver";
       }
       var b = 0,
         x = 0;
@@ -852,7 +852,7 @@ define(
         "#",
         2,
         function (a, b, c) {
-          Q.mapalias[b] = c;
+          R.mapalias[b] = c;
         },
         a(),
       );
@@ -862,7 +862,7 @@ define(
         2,
         function (a, b, c) {
           (
-            Q.ItemInfo[b.toString()] || (Q.ItemInfo[b.toString()] = {})
+            R.ItemInfo[b.toString()] || (R.ItemInfo[b.toString()] = {})
           ).illustResourcesName = c;
         },
         a(),
@@ -873,7 +873,7 @@ define(
         2,
         function (a, b, c) {
           (
-            Q.ItemInfo[b.toString()] || (Q.ItemInfo[b.toString()] = {})
+            R.ItemInfo[b.toString()] || (R.ItemInfo[b.toString()] = {})
           ).prefixNameTable = c;
         },
         a(),
@@ -931,27 +931,27 @@ define(
       d("data/luafiles514/lua files/datainfo/lapineddukddakbox_01.lua", a());
       c("data/luafiles514/lua files/datainfo/LapineUpgradeBox.lua", a());
     };
-    Q.getLaphineItem = function (a) {
+    R.getLaphineItem = function (a) {
       for (
-        var b = Object.keys(Q.LaphineSynthesisList), c = 0;
+        var b = Object.keys(R.LaphineSynthesisList), c = 0;
         c < b.length;
         c++
       ) {
-        var d = Q.LaphineSynthesisList[b[c]];
+        var d = R.LaphineSynthesisList[b[c]];
         if (d.ItemID == a) return d;
       }
     };
-    Q.getLaphineUpgradeItem = function (a) {
+    R.getLaphineUpgradeItem = function (a) {
       for (
-        var b = Object.keys(Q.LaphineUpgradeList), c = 0;
+        var b = Object.keys(R.LaphineUpgradeList), c = 0;
         c < b.length;
         c++
       ) {
-        var d = Q.LaphineUpgradeList[b[c]];
+        var d = R.LaphineUpgradeList[b[c]];
         if (d.ItemID == a) return d;
       }
     };
-    Q.getBodyPath = function (a, c) {
+    R.getBodyPath = function (a, c) {
       return 45 > a
         ? "data/sprite/" +
             aa[b(a)] +
@@ -1023,7 +1023,7 @@ define(
                         : "data/sprite/\u00b8\u00f3\u00bd\u00ba\u00c5\u00cd/" +
                           (F[a] || F[46]).toLowerCase();
     };
-    Q.getAdminPath = function (a, c) {
+    R.getAdminPath = function (a, c) {
       return (
         "data/sprite/" +
         aa[b(a)] +
@@ -1033,7 +1033,7 @@ define(
         W[c]
       );
     };
-    Q.getBodyPalPath = function (a, b, c) {
+    R.getBodyPalPath = function (a, b, c) {
       return 0 !== a && a in I
         ? (4060 <= a && 4079 >= a) ||
           4201 == a ||
@@ -1056,7 +1056,7 @@ define(
           : "data/palette/\u00b8\u00f6/" + I[a] + "_" + W[c] + "_" + b + ".pal"
         : null;
     };
-    Q.getHeadPath = function (a, c, d) {
+    R.getHeadPath = function (a, c, d) {
       return (
         "data/sprite/" +
         aa[b(d)] +
@@ -1068,7 +1068,7 @@ define(
         W[c]
       );
     };
-    Q.getHeadPalPath = function (a, c, d, e) {
+    R.getHeadPalPath = function (a, c, d, e) {
       e = b(e);
       return (
         "data/palette/" +
@@ -1082,7 +1082,7 @@ define(
         ".pal"
       );
     };
-    Q.getHatPath = function (a, b) {
+    R.getHatPath = function (a, b) {
       return 0 !== a && a in S
         ? "data/sprite/\u00be\u00c7\u00bc\u00bc\u00bb\u00e7\u00b8\u00ae/" +
             W[b] +
@@ -1091,10 +1091,10 @@ define(
             S[a]
         : null;
     };
-    Q.getRobePath = function (a, b, c) {
-      return 0 !== a && a in R
+    R.getRobePath = function (a, b, c) {
+      return 0 !== a && a in P
         ? "data/sprite/\u00b7\u00ce\u00ba\u00ea/" +
-            R[a] +
+            P[a] +
             "/" +
             W[c] +
             "/" +
@@ -1103,24 +1103,24 @@ define(
             W[c]
         : null;
     };
-    Q.getRobePath2 = function (a, b, c) {
-      return 0 !== a && a in R
-        ? "data/sprite/\u00b7\u00ce\u00ba\u00ea/" + R[a] + "/" + R[a]
+    R.getRobePath2 = function (a, b, c) {
+      return 0 !== a && a in P
+        ? "data/sprite/\u00b7\u00ce\u00ba\u00ea/" + P[a] + "/" + P[a]
         : null;
     };
-    Q.getPetEquipPath = function (a) {
+    R.getPetEquipPath = function (a) {
       return 0 !== a && a in K ? "data/sprite/" + K[a] : null;
     };
-    Q.getPetIllustPath = function (a) {
+    R.getPetIllustPath = function (a) {
       return "data/texture/" + (H[a] || H[1002]);
     };
-    Q.getShieldPath = function (a, b, c) {
+    R.getShieldPath = function (a, b, c) {
       if (0 === a) return null;
-      if (500 < a && (2100 > a || 2200 < a)) return Q.getWeaponPath(a, b, c);
+      if (500 < a && (2100 > a || 2200 < a)) return R.getWeaponPath(a, b, c);
       b = x[b] || x[0];
-      a in Q.ItemInfo &&
-        "ClassNum" in Q.ItemInfo[a] &&
-        (a = Q.ItemInfo[a].ClassNum);
+      a in R.ItemInfo &&
+        "ClassNum" in R.ItemInfo[a] &&
+        (a = R.ItemInfo[a].ClassNum);
       return (
         "data/sprite/\u00b9\u00e6\u00c6\u00d0/" +
         b +
@@ -1132,7 +1132,7 @@ define(
         (ea[a] || ea[1])
       );
     };
-    Q.getWeaponPath = function (a, c, d) {
+    R.getWeaponPath = function (a, c, d) {
       if (0 === a) return null;
       if (6016 < c && 6047 > c)
         return (
@@ -1142,9 +1142,9 @@ define(
         );
       var e = x[c] || x[0],
         f = 0;
-      a in Q.ItemInfo &&
-        "ClassNum" in Q.ItemInfo[a] &&
-        (f = Q.ItemInfo[a].ClassNum);
+      a in R.ItemInfo &&
+        "ClassNum" in R.ItemInfo[a] &&
+        (f = R.ItemInfo[a].ClassNum);
       a =
         10 != f || (4218 != c && 4219 != c)
           ? 0 < f
@@ -1155,11 +1155,11 @@ define(
           : "_\u00b0\u00ad\u00be\u00c6\u00c1\u00f6\u00c7\u00ae_\u00b3\u00ec\u00bb\u00f6";
       return "data/sprite/" + aa[b(c)] + "/" + e + "/" + e + "_" + W[d] + a;
     };
-    Q.getWeaponSound = function (a) {
-      a = Q.getWeaponViewID(a);
+    R.getWeaponSound = function (a) {
+      a = R.getWeaponViewID(a);
       return T[a];
     };
-    Q.getWeaponEffectPath = function (a, b, c) {
+    R.getWeaponEffectPath = function (a, b, c) {
       if (0 === a) return null;
       b = x[b] || x[0];
       return (
@@ -1172,17 +1172,17 @@ define(
         ca[a]
       );
     };
-    Q.getWeaponViewID = (function () {
+    R.getWeaponViewID = (function () {
       var a = [13157, 13158, 13159, 13172, 13177],
         b = [13154, 13155, 13156, 13167, 13168, 13169, 13173, 13178],
         c = [13160, 13161, 13162, 13174, 13179];
       return function (d) {
         return d < V.MAX
           ? d
-          : d in Q.ItemInfo &&
-              Q.ItemInfo[d].ClassNum &&
-              U[Q.ItemInfo[d].ClassNum]
-            ? Q.ItemInfo[d].ClassNum
+          : d in R.ItemInfo &&
+              R.ItemInfo[d].ClassNum &&
+              U[R.ItemInfo[d].ClassNum]
+            ? R.ItemInfo[d].ClassNum
             : 1100 > d
               ? V.NONE
               : 1116 <= d && 1118 >= d
@@ -1274,22 +1274,22 @@ define(
                                                                                           : V.NONE;
       };
     })();
-    Q.getWeaponAction = function (a, b, c) {
-      a = Q.getWeaponViewID(a);
+    R.getWeaponAction = function (a, b, c) {
+      a = R.getWeaponViewID(a);
       if (b in L)
         if (L[b] instanceof Array) {
           if (a in L[b][c]) return L[b][c][a];
         } else if (a in L[b]) return L[b][a];
       return 0;
     };
-    Q.SearchNpcShopByItemName = function (a) {
+    R.SearchNpcShopByItemName = function (a) {
       if ("" == a.cname) return null;
       var b = [],
         c = ha[a.mapname];
       if (c)
         for (var d = 0; d < c.length; d++)
           for (var e = Object.keys(c[d].items), f = 0; f < e.length; f++) {
-            var g = Q.getItemInfo(e[f]);
+            var g = R.getItemInfo(e[f]);
             if (g && ((g = g.identifiedDiSPlayName), g.includes(a.cname)))
               return (
                 (a = {
@@ -1305,7 +1305,7 @@ define(
       for (d = 0; d < c.length; d++)
         for (var e = ha[c[d]], h = 0; h < e.length; h++)
           for (var k = Object.keys(e[h].items), f = 0; f < k.length; f++)
-            if ((g = Q.getItemInfo(k[f])))
+            if ((g = R.getItemInfo(k[f])))
               if (((g = g.identifiedDiSPlayName), g.includes(a.cname)))
                 return (
                   (a = { map: c[d], location: e[h].location, name: e[h].name }),
@@ -1314,7 +1314,7 @@ define(
                 );
       return b;
     };
-    Q.SearchNpcShopByItemId = function (a) {
+    R.SearchNpcShopByItemId = function (a) {
       if (0 === a.itid) return null;
       var b = [],
         c = ha[a.mapname];
@@ -1343,7 +1343,7 @@ define(
               );
       return b;
     };
-    Q.getWeaponTrail = function (a, b, c) {
+    R.getWeaponTrail = function (a, b, c) {
       if (0 === a) return null;
       b = x[b] || x[0];
       a in ItemTable &&
@@ -1359,52 +1359,52 @@ define(
         ta[a]
       );
     };
-    Q.getWeaponSound = function (a) {
-      a = Q.getWeaponViewID(a);
+    R.getWeaponSound = function (a) {
+      a = R.getWeaponViewID(a);
       return T[a];
     };
-    Q.getWeaponHitSound = function (a) {
-      a = Q.getWeaponViewID(a);
+    R.getWeaponHitSound = function (a) {
+      a = R.getWeaponViewID(a);
       return a === V.NONE ? [fa[a][Math.floor(4 * Math.random())]] : fa[a];
     };
-    Q.getJobHitSound = function (a) {
+    R.getJobHitSound = function (a) {
       return a ? da[a] || da[0] : da[0];
     };
-    Q.getSkillTreePos = (function () {
+    R.getSkillTreePos = (function () {
       return function (a, b) {
         b = void 0 === b ? -1 : b;
-        return -1 == b && void 0 !== Q.SkillTreeView[a]
-          ? Q.SkillTreeView[a]
+        return -1 == b && void 0 !== R.SkillTreeView[a]
+          ? R.SkillTreeView[a]
           : -1 < b &&
-              void 0 !== Q.SkillTreeView[a] &&
-              void 0 !== Q.SkillTreeView[a][b]
-            ? Q.SkillTreeView[a][b]
+              void 0 !== R.SkillTreeView[a] &&
+              void 0 !== R.SkillTreeView[a][b]
+            ? R.SkillTreeView[a][b]
             : -1 == b
               ? []
               : -1;
       };
     })();
-    Q.getSkillInTree = (function () {
+    R.getSkillInTree = (function () {
       return function (a, b) {
         do
-          for (var c in Q.SkillTreeView[a])
-            if (Q.SkillTreeView[a][c] == b) return c;
-        while (a in Q.JobInheritList && void 0 !== (a = Q.JobInheritList[a]));
+          for (var c in R.SkillTreeView[a])
+            if (R.SkillTreeView[a][c] == b) return c;
+        while (a in R.JobInheritList && void 0 !== (a = R.JobInheritList[a]));
         return -1;
       };
     })();
-    Q.getSkillDesc = (function () {
+    R.getSkillDesc = (function () {
       return function (a) {
         a = ba[a];
-        return (a = y.decodeString(a));
+        return (a = z.decodeString(a));
       };
     })();
-    Q.getSkillInfo = (function () {
+    R.getSkillInfo = (function () {
       return function (a) {
         if ((a = w[a]))
           return (
             a._decoded ||
-              ((a.SkillName = y.decodeString(a.SkillName)),
+              ((a.SkillName = z.decodeString(a.SkillName)),
               (a._level = 0),
               a._NeedSkillList || (a._NeedSkillList = []),
               (a._decoded = !0)),
@@ -1412,12 +1412,12 @@ define(
           );
       };
     })();
-    Q.getAllSkillInfo = (function () {
+    R.getAllSkillInfo = (function () {
       return function () {
         return w;
       };
     })();
-    Q.getItemInfo = (function () {
+    R.getItemInfo = (function () {
       var a = {
         unidentifiedDiSPlayName: "Unknown Item",
         unidentifiedResourceName: "\u00bb\u00e7\u00b0\u00fa",
@@ -1429,75 +1429,75 @@ define(
         ClassNum: 0,
       };
       return function (b) {
-        b = Q.ItemInfo[b] || a;
+        b = R.ItemInfo[b] || a;
         b._decoded ||
           ((b.identifiedDescriptionName =
             b.identifiedDescriptionName &&
             b.identifiedDescriptionName instanceof Array
-              ? y.decodeString(b.identifiedDescriptionName.join("\n"))
+              ? z.decodeString(b.identifiedDescriptionName.join("\n"))
               : ""),
           (b.unidentifiedDescriptionName =
             b.unidentifiedDescriptionName &&
             b.unidentifiedDescriptionName instanceof Array
-              ? y.decodeString(b.unidentifiedDescriptionName.join("\n"))
+              ? z.decodeString(b.unidentifiedDescriptionName.join("\n"))
               : ""),
-          (b.identifiedDiSPlayName = y.decodeString(b.identifiedDiSPlayName)),
-          (b.unidentifiedDiSPlayName = y.decodeString(
+          (b.identifiedDiSPlayName = z.decodeString(b.identifiedDiSPlayName)),
+          (b.unidentifiedDiSPlayName = z.decodeString(
             b.unidentifiedDiSPlayName,
           )),
-          (b.prefixNameTable = y.decodeString(b.prefixNameTable || "")),
+          (b.prefixNameTable = z.decodeString(b.prefixNameTable || "")),
           (b._decoded = !0));
         return b;
       };
     })();
-    Q.getAllAchInfo = (function () {
+    R.getAllAchInfo = (function () {
       return function () {
-        if (!Q.AchList._decoded) {
-          for (var a = Object.keys(Q.AchList), b = 0; b < a.length; b++) {
+        if (!R.AchList._decoded) {
+          for (var a = Object.keys(R.AchList), b = 0; b < a.length; b++) {
             var c = a[b],
-              d = Q.AchList[c];
-            d.title = y.decodeString(d.title);
-            d.content[0].summary = y.decodeString(d.content[0].summary);
-            d.content[0].details = y.decodeString(d.content[0].details);
+              d = R.AchList[c];
+            d.title = z.decodeString(d.title);
+            d.content[0].summary = z.decodeString(d.content[0].summary);
+            d.content[0].details = z.decodeString(d.content[0].details);
             for (var e = Object.keys(d.resource[0]), f = 0; f < e.length; f++)
               ((c = e[f]),
                 void 0 != d.resource[0][c].text &&
-                  (d.resource[0][c].text = y.decodeString(
+                  (d.resource[0][c].text = z.decodeString(
                     d.resource[0][c].text,
                   )));
           }
-          Q.AchList._decoded = !0;
+          R.AchList._decoded = !0;
         }
-        return Q.AchList;
+        return R.AchList;
       };
     })();
-    Q.getAchInfo = (function () {
+    R.getAchInfo = (function () {
       return function (a) {
-        return Q.AchList[a];
+        return R.AchList[a];
       };
     })();
-    Q.getTownInfo = (function () {
+    R.getTownInfo = (function () {
       return function (a) {
-        a = Q.TownInfo[a];
+        a = R.TownInfo[a];
         if (!a) return !1;
         if (!a._decoded) {
           for (var b = 0; b < a.length; b++)
-            a[b].name = y.decodeString(a[b].name);
+            a[b].name = z.decodeString(a[b].name);
           a._decoded = !0;
         }
         return a;
       };
     })();
-    Q.getItemPath = function (a, b) {
-      a = Q.getItemInfo(a);
+    R.getItemPath = function (a, b) {
+      a = R.getItemInfo(a);
       return (
         "data/sprite/\u00be\u00c6\u00c0\u00cc\u00c5\u00db/" +
         (b ? a.identifiedResourceName : a.unidentifiedResourceName)
       );
     };
-    Q.getItemName = function (a, b) {
+    R.getItemName = function (a, b) {
       b = void 0 === b ? !1 : b;
-      var c = Q.getItemInfo(a.ITID),
+      var c = R.getItemInfo(a.ITID),
         d = "",
         e = 0,
         f;
@@ -1526,7 +1526,7 @@ define(
               m = 0,
               n;
             for (l = 1; 4 >= l && a.slot["card" + l]; ++l)
-              if ((h = Q.getItemInfo(a.slot["card" + l]).prefixNameTable))
+              if ((h = R.getItemInfo(a.slot["card" + l]).prefixNameTable))
                 ((n = k.indexOf(h)),
                   -1 < n ? g[n]++ : ((k[m] = h), g[m]++, m++));
             for (l = 0; l < m; ++l) d += f[g[l] - 1] + k[l] + " ";
@@ -1536,9 +1536,9 @@ define(
       a.slot && 255 == a.slot.card1
         ? (d +=
             (0 < Math.round(a.slot.card2 / 1280)
-              ? Q.getMessage(g[Math.round(a.slot.card2 / 1280)])
+              ? R.getMessage(g[Math.round(a.slot.card2 / 1280)])
               : "") +
-            Q.getMessage(f[a.slot.card2 % 1280]) +
+            R.getMessage(f[a.slot.card2 % 1280]) +
             c.identifiedDiSPlayName)
         : ((d += c.identifiedDiSPlayName),
           c.slotCount && !b && (d += " [" + c.slotCount + "]"));
@@ -1548,18 +1548,18 @@ define(
       }
       return d;
     };
-    Q.getMessage = function (a, b) {
-      return a in Y ? y.decodeString(Y[a]) : void 0 !== b ? b : "NO MSG " + a;
+    R.getMessage = function (a, b) {
+      return a in Y ? z.decodeString(Y[a]) : void 0 !== b ? b : "NO MSG " + a;
     };
-    Q.getSignBoard = function (a) {
+    R.getSignBoard = function (a) {
       if (void 0 === a) return [];
       a = a.substring(0, a.length - 4);
       return void 0 == sa[a] ? [] : sa[a].slice(0);
     };
-    Q.getQuestInfo = function (a) {
+    R.getQuestInfo = function (a) {
       return ka[a];
     };
-    Q.isIndoor = function (a) {
+    R.isIndoor = function (a) {
       if (void 0 === a) return -1;
       a =
         ".gat" == a.substring(a.length - 4, a.length)
@@ -1567,22 +1567,22 @@ define(
           : a;
       return void 0 === ra[a] ? !1 : ra[a].indoor || !1;
     };
-    Q.getMap = function (a) {
+    R.getMap = function (a) {
       a = a.replace(".gat", ".rsw");
       return ra[a] || null;
     };
-    Q.getMapName = function (a, b) {
+    R.getMapName = function (a, b) {
       a = a.replace(".gat", ".rsw");
       return a in ra && ra[a].name
-        ? y.decodeString(ra[a].name)
+        ? z.decodeString(ra[a].name)
         : "undefined" === typeof b
-          ? Q.getMessage(187)
+          ? R.getMessage(187)
           : b;
     };
-    Q.isBaby = function (a) {
+    R.isBaby = function (a) {
       return -1 < M.indexOf(a);
     };
-    Q.base64encode = function (a) {
+    R.base64encode = function (a) {
       function b(a) {
         return String.fromCharCode(26 > a ? a + 65 : 52 > a ? a + 71 : a - 4);
       }
@@ -1599,7 +1599,7 @@ define(
           (d = ((d >> 6) & 262143) | ((d ^ (d >> 5)) << 17)));
       return e.join("");
     };
-    Q.base64decode = function (a) {
+    R.base64decode = function (a) {
       var b,
         c = 0,
         d = 0,
@@ -1615,7 +1615,7 @@ define(
       }
       return f.join("");
     };
-    Q.getCookie = function (a) {
+    R.getCookie = function (a) {
       return (a = document.cookie.match(
         new RegExp(
           "(?:^|; )" +
@@ -1626,24 +1626,24 @@ define(
         ? decodeURIComponent(a[1])
         : void 0;
     };
-    Q.setCookie = function (a, b) {
+    R.setCookie = function (a, b) {
       var c = new Date(new Date().getTime() + 220752e6);
       document.cookie = a + "\x3d" + b + "; expires\x3d" + c.toUTCString();
     };
-    Q.clearCookie = function (a) {
+    R.clearCookie = function (a) {
       var b = new Date(new Date().getTime());
       document.cookie = a + "\x3d0; expires\x3d" + b.toUTCString();
     };
-    Q.getworldData = function (a) {
+    R.getworldData = function (a) {
       return oa[a];
     };
-    Q.getnavigateData = function (a) {
+    R.getnavigateData = function (a) {
       return ga[a];
     };
-    Q.getmobData = function (a) {
+    R.getmobData = function (a) {
       return la[a];
     };
-    Q.searchMob = function (a) {
+    R.searchMob = function (a) {
       for (var b = Object.keys(la), c = b.length, d = [], e, f = 0; f < c; f++)
         if (((e = 0), la[b[f]].kName.match(a))) {
           for (var g = 0; g < d.length; g++)
@@ -1655,7 +1655,7 @@ define(
         }
       return d;
     };
-    Q.searchMob2 = function (a) {
+    R.searchMob2 = function (a) {
       for (var b = [], c = 0; c < a.length; c++)
         if (void 0 != la[a[c].id]) {
           var d = la[a[c].id];
@@ -1664,7 +1664,7 @@ define(
         }
       return b;
     };
-    Q.searchMobMap = function (a) {
+    R.searchMobMap = function (a) {
       for (
         var b = Object.keys(oa), c = b.length, d = [], e, f = 0;
         f < c;
@@ -1689,17 +1689,17 @@ define(
       }
       return d;
     };
-    Q.getmobName = function (a) {
+    R.getmobName = function (a) {
       return la[a].kName;
     };
-    Q.searchItem = function (a) {
+    R.searchItem = function (a) {
       for (
-        var b = Q.ItemInfo, c = Object.keys(b), d = c.length, e = [], f, g = 0;
+        var b = R.ItemInfo, c = Object.keys(b), d = c.length, e = [], f, g = 0;
         g < d;
         g++
       ) {
         f = 0;
-        var h = Q.getItemInfo(c[g]),
+        var h = R.getItemInfo(c[g]),
           k = h.identifiedDiSPlayName;
         if (k.match(a)) {
           for (var l = 0; l < e.length; l++)
@@ -1712,14 +1712,14 @@ define(
       }
       return e;
     };
-    Q.searchItem2 = function (a) {
+    R.searchItem2 = function (a) {
       for (var b = [], c = 0; c < a.length; c++) {
-        var d = Q.getItemInfo(a[c].id);
+        var d = R.getItemInfo(a[c].id);
         d && ((d.ID = a[c].id), b.push(d));
       }
       return b;
     };
-    Q.searchMobDrop = function (a) {
+    R.searchMobDrop = function (a) {
       for (var b = Object.keys(la), c = b.length, d = [], e, f = 0; f < c; f++)
         for (var g = (e = 0); 10 >= g; g++)
           if (la[b[f]][10 == g ? "DropCardid" : "Drop" + g + "id"] == a) {
@@ -1732,31 +1732,31 @@ define(
           }
       return d;
     };
-    Q.getRandomJoke = function () {
-      return y.decodeString(ia[Math.round(Math.random() * (ia.length - 1))]);
+    R.getRandomJoke = function () {
+      return z.decodeString(ia[Math.round(Math.random() * (ia.length - 1))]);
     };
-    Q.getRandomScream = function () {
-      return y.decodeString(na[Math.round(Math.random() * (na.length - 1))]);
+    R.getRandomScream = function () {
+      return z.decodeString(na[Math.round(Math.random() * (na.length - 1))]);
     };
-    Q.getPetTalk = function (a) {
+    R.getPetTalk = function (a) {
       var b = parseInt(a.toString().substring(0, 4)) || 1001,
         c = parseInt(a.toString().substring(4, 6)) || 0;
       a = parseInt(a.toString().substring(6, 7)) || 0;
       if (c >= Object.keys(Z).length || a >= Object.keys(pa).length) return !1;
       var d, e, f;
       b && 1e3 <= b && 4e3 > b && (d = (F[b] || F[1001]).toLowerCase());
-      null !== c && void 0 !== c && (e = Q.getPetHungryText(parseInt(c)));
-      null !== a && void 0 !== a && (f = Q.getPetActText(parseInt(a)));
+      null !== c && void 0 !== c && (e = R.getPetHungryText(parseInt(c)));
+      null !== a && void 0 !== a && (f = R.getPetActText(parseInt(a)));
       return d && e && f
         ? ja && ja[d] && ja[d][e] && ja[d][e][f]
           ? ja[d][e][f] instanceof Array
             ? ((b = parseInt((100 * Math.random()) % ja[d][e][f].length)),
-              y.decodeString(ja[d][e][f][b]))
-            : y.decodeString(ja[d][e][f])
+              z.decodeString(ja[d][e][f][b]))
+            : z.decodeString(ja[d][e][f])
           : !1
         : !1;
     };
-    Q.getPetHungryState = function (a) {
+    R.getPetHungryState = function (a) {
       return a
         ? 90 < a && 100 >= a
           ? Z.PET_FULL
@@ -1771,7 +1771,7 @@ define(
                   : 0
         : 0;
     };
-    Q.getPetFriendlyState = function (a) {
+    R.getPetFriendlyState = function (a) {
       return a
         ? 900 < a && 1e3 >= a
           ? qa.PET_FAMILIAR
@@ -1786,7 +1786,7 @@ define(
                   : 0
         : 0;
     };
-    Q.getPetActText = function (a) {
+    R.getPetActText = function (a) {
       switch (a) {
         case pa.PM_FEEDING:
           return "feeding";
@@ -1811,7 +1811,7 @@ define(
       }
       return "stand";
     };
-    Q.getPetHungryText = function (a) {
+    R.getPetHungryText = function (a) {
       switch (a) {
         case Z.PET_HUNGRY:
           return "bit_hungry";
@@ -1824,12 +1824,12 @@ define(
       }
       return "hungry";
     };
-    Q.getPetEmotion = function (a, b, c) {
+    R.getPetEmotion = function (a, b, c) {
       return X[a][b][c] ? X[a][b][c] : !1;
     };
-    Q.getPetTalkNumber = function (a, b, c) {
+    R.getPetTalkNumber = function (a, b, c) {
       return parseInt(a.toString() + ("0" + c).slice(-2) + b.toString());
     };
-    return Q;
+    return R;
   },
 );

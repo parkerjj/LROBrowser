@@ -133,9 +133,9 @@ define(
           c = C.noMapsame,
           a = a.replace(/\.gat$/i, "");
         if (
-          a == D[P - 1][0] &&
-          g.Entity.position[0] == D[P - 1][1] &&
-          g.Entity.position[1] == D[P - 1][2]
+          a == D[Q - 1][0] &&
+          g.Entity.position[0] == D[Q - 1][1] &&
+          g.Entity.position[1] == D[Q - 1][2]
         ) {
           clearInterval(O);
           if (b.npc) {
@@ -248,11 +248,11 @@ define(
       var C = a("UI/Components/vbk/vbk");
       l = q.currentMap.replace(/\.gat$/i, "");
       var D = b.path,
-        P = D.length,
+        Q = D.length,
         z = JSON.parse(JSON.stringify(D)),
         N = (y = 0),
         S = 0;
-      if (0 < P) {
+      if (0 < Q) {
         if (b.breakpoint) {
           do {
             y = 0;

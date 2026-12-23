@@ -87,7 +87,7 @@ define(
             case 83:
               b = 661;
           }
-        b && la.addText(P.getMessage(b), la.TYPE.ERROR);
+        b && la.addText(Q.getMessage(b), la.TYPE.ERROR);
       }
     }
     function m(a) {
@@ -135,7 +135,7 @@ define(
       a.ITIDList.length &&
         (Z.append(),
         Z.setList(a.ITIDList),
-        Z.setTitle(P.getMessage(521)),
+        Z.setTitle(Q.getMessage(521)),
         (Z.onIndexSelected = function (a) {
           var b = new V.CZ.REQ_ITEMIDENTIFY();
           b.index = a;
@@ -170,24 +170,24 @@ define(
           );
     }
     function B(a) {
-      var b = P.getItemInfo(a.ITID);
+      var b = Q.getItemInfo(a.ITID);
       if (b)
         switch (a.msg) {
           case 0:
             ea.Entity.dialog.set(
-              b.identifiedDiSPlayName + " " + P.getMessage(498),
+              b.identifiedDiSPlayName + " " + Q.getMessage(498),
             );
             la.addText(
-              b.identifiedDiSPlayName + " " + P.getMessage(498),
+              b.identifiedDiSPlayName + " " + Q.getMessage(498),
               la.TYPE.BLUE,
             );
             break;
           case 1:
             (ea.Entity.dialog.set(
-              b.identifiedDiSPlayName + " " + P.getMessage(499),
+              b.identifiedDiSPlayName + " " + Q.getMessage(499),
             ),
               la.addText(
-                b.identifiedDiSPlayName + " " + P.getMessage(499),
+                b.identifiedDiSPlayName + " " + Q.getMessage(499),
                 la.TYPE.ERROR,
               ));
         }
@@ -207,15 +207,15 @@ define(
       if (!(0 > a.index))
         switch (a.result) {
           case 0:
-            la.addText(P.getMessage(491), la.TYPE.BLUE);
+            la.addText(Q.getMessage(491), la.TYPE.BLUE);
             if ((a = pa.removeItem(a.index, 1)))
               ((a.IsIdentified = !0), (a.count = 1), pa.addItem(a));
             break;
           case 1:
-            la.addText(P.getMessage(492), la.TYPE.ERROR);
+            la.addText(Q.getMessage(492), la.TYPE.ERROR);
         }
     }
-    function y(a) {
+    function z(a) {
       0 == a.info.length
         ? ka.showMessageBox(
             "\u9053\u5177\u6253\u9020\u5931\u8d25\u3002",
@@ -229,7 +229,7 @@ define(
           )
         : (Z.append(),
           Z.setMakeList(a.info, !0),
-          Z.setTitle(P.getMessage(697)),
+          Z.setTitle(Q.getMessage(697)),
           (Z.onIndexSelected = function (a) {
             if (1101 > a) {
               var b = new V.CZ.REQMAKINGITEM();
@@ -253,7 +253,7 @@ define(
                 }));
           }));
     }
-    function z(a) {
+    function y(a) {
       Z.append();
       Z.setSpiritList(a.Type);
       1 == a.Type
@@ -272,13 +272,13 @@ define(
       };
     }
     function J(a) {
-      1 == a.result && la.addText(P.getMessage(428), la.TYPE.ERROR);
+      1 == a.result && la.addText(Q.getMessage(428), la.TYPE.ERROR);
     }
     function I(a) {
       a.SKID.length &&
         (Z.append(),
         Z.setList(a.SKID, !0),
-        Z.setTitle(P.getMessage(697)),
+        Z.setTitle(Q.getMessage(697)),
         (Z.onIndexSelected = function (a) {
           if (0 <= a) {
             var b = new V.CZ.SELECTAUTOSPELL();
@@ -291,7 +291,7 @@ define(
       a.SKID.length &&
         (Z.append(),
         Z.setList(a.SKID, !0),
-        Z.setTitle(P.getMessage(697)),
+        Z.setTitle(Q.getMessage(697)),
         (Z.onIndexSelected = function (a) {
           var b = new V.CZ.SKILL_SELECT_RESPONSE();
           b.why = 0;
@@ -325,31 +325,31 @@ define(
           d = [];
         b = 0;
         for (c = a.mapName.length; b < c; ++b)
-          d[b] = P.getMapName(a.mapName[b], a.mapName[b]);
+          d[b] = Q.getMapName(a.mapName[b], a.mapName[b]);
         w.setMenu(d.join(":") + ":Cancel", a.SKID);
-        w.ui.find(".title").text(P.getMessage(213));
+        w.ui.find(".title").text(Q.getMessage(213));
       };
       w.append();
     }
     function E(a) {
       switch (a.type) {
         case 0:
-          la.addText(P.getMessage(500), la.TYPE.ERROR);
+          la.addText(Q.getMessage(500), la.TYPE.ERROR);
           break;
         case 1:
-          la.addText(P.getMessage(501), la.TYPE.ERROR);
+          la.addText(Q.getMessage(501), la.TYPE.ERROR);
       }
     }
     function F(a) {
       switch (a.errorCode) {
         case 0:
-          la.addText(P.getMessage(217), la.TYPE.BLUE);
+          la.addText(Q.getMessage(217), la.TYPE.BLUE);
           break;
         case 1:
-          la.addText(P.getMessage(214), la.TYPE.ERROR);
+          la.addText(Q.getMessage(214), la.TYPE.ERROR);
           break;
         case 2:
-          la.addText(P.getMessage(216), la.TYPE.ERROR);
+          la.addText(Q.getMessage(216), la.TYPE.ERROR);
       }
     }
     function G(a) {
@@ -368,11 +368,11 @@ define(
       } else if (23 == a.hatEffectIDs[0] || 47 == a.hatEffectIDs[0])
         b._explosion = 0;
     }
-    var P = a("DB/DBManager"),
+    var Q = a("DB/DBManager"),
       N = a("DB/Skills/SkillConst"),
       S = a("DB/Effects/EffectConst");
     a("Utils/jquery");
-    var R = a("Utils/PathFinding"),
+    var P = a("Utils/PathFinding"),
       ea = a("Engine/SessionStorage"),
       U = a("Network/NetworkManager"),
       V = a("Network/PacketStructure"),
@@ -418,10 +418,10 @@ define(
       b.SKID = a;
       U.sendPacket(b);
     };
-    var Q = 0;
+    var R = 0;
     ga.onUseSkill = function (a, b, c) {
-      if (!(ca.tick < Q + 70)) {
-        Q = ca.tick;
+      if (!(ca.tick < R + 70)) {
+        R = ca.tick;
         var d, e, f, g, h;
         d = ea.Entity;
         f = T.get(c) || d;
@@ -430,7 +430,7 @@ define(
         if (f != d || !e || 1 != e.type)
           if (
             ((e = e ? e.attackRange + 1 : d.attack_range),
-            (h = R.searchLong(
+            (h = P.searchLong(
               d.position[0] | 0,
               d.position[1] | 0,
               f.position[0] | 0,
@@ -454,8 +454,8 @@ define(
       }
     };
     ha.onUseSkill = function (a, b, c) {
-      if (!(ca.tick < Q + 70)) {
-        Q = ca.tick;
+      if (!(ca.tick < R + 70)) {
+        R = ca.tick;
         var d, e, f, g, h;
         d = ea.Entity;
         f = T.get(c) || d;
@@ -464,7 +464,7 @@ define(
         if (f != d || !e || 1 != e.type)
           if (
             ((e = e ? e.attackRange : d.attack_range),
-            (h = R.searchLong(
+            (h = P.searchLong(
               d.position[0] | 0,
               d.position[1] | 0,
               f.position[0] | 0,
@@ -488,15 +488,15 @@ define(
       }
     };
     X.onUseSkillToPos = function (a, b, c, d) {
-      if (!(ca.tick < Q + 70)) {
-        Q = ca.tick;
+      if (!(ca.tick < R + 70)) {
+        R = ca.tick;
         var e, f, g, h;
         f = ea.Entity;
         e = f.position;
         h = ha.getSkillById(a);
         g = [];
         if (
-          (f = R.searchLong(
+          (f = P.searchLong(
             e[0] | 0,
             e[1] | 0,
             c | 0,
@@ -556,8 +556,8 @@ define(
       U.hookPacket(V.ZC.NOTIFY_MAPINFO, E);
       U.hookPacket(V.ZC.UPDATE_MAPINFO, G);
       U.hookPacket(V.ZC.ACK_REMEMBER_WARPPOINT, F);
-      U.hookPacket(V.ZC.MAKABLEITEMLIST, y);
-      U.hookPacket(V.ZC.ITEMLISTWIN_OPEN, z);
+      U.hookPacket(V.ZC.MAKABLEITEMLIST, z);
+      U.hookPacket(V.ZC.ITEMLISTWIN_OPEN, y);
       U.hookPacket(V.ZC.ACK_REQMAKINGITEM, J);
       U.hookPacket(V.ZC.DEVOTIONLIST, H);
       U.hookPacket(V.ZC.HAT_EFFECT, K);

@@ -14,7 +14,7 @@ define(
       var e,
         g = l.get("socketProxy", null);
       e = new (
-        f.Is.APP ? D : C.isSupported() ? C : y.isSupported() ? y : g ? O : B
+        f.Is.APP ? D : C.isSupported() ? C : z.isSupported() ? z : g ? O : B
       )(a, b, g);
       e.isZone = !!d;
       e.onClose = q;
@@ -103,7 +103,7 @@ define(
           "[Network] \u4e0e\u670d\u52a1\u5668\u65ad\u5f00\u8fde\u63a5",
         ),
         I.ping && clearInterval(I.ping),
-        z("UI/UIManager").showErrorBox(
+        y("UI/UIManager").showErrorBox(
           "\u4e0e\u670d\u52a1\u5668\u65ad\u5f00\u8fde\u63a5",
         ));
       -1 !== a && J.splice(a, 1);
@@ -143,8 +143,8 @@ define(
       B = a("./SocketHelpers/JavaSocket"),
       O = a("./SocketHelpers/WebSocket"),
       C = a("./SocketHelpers/TCPSocket"),
-      y = a("./SocketHelpers/NodeSocket"),
-      z = a,
+      z = a("./SocketHelpers/NodeSocket"),
+      y = a,
       J = [],
       I = null,
       L = null;

@@ -63,7 +63,7 @@ define(
         return (
           (M = !0),
           (a = new g.CZ.REFINE_ITEM_REQUEST()),
-          (a.index = y.index),
+          (a.index = z.index),
           (a.material = J),
           (a.catalyst = L),
           k.sendPacket(a),
@@ -142,8 +142,8 @@ define(
       },
       O = 1,
       C = new n("RefineUI", D, a),
-      y,
-      z = {},
+      z,
+      y = {},
       J = 0,
       I = 0,
       L = 0,
@@ -183,7 +183,7 @@ define(
             );
           },
         );
-        var d = z[c].chance;
+        var d = y[c].chance;
         C.ui
           .find(".titlebar")
           .html(
@@ -191,7 +191,7 @@ define(
               d +
               "%\x3c/span\x3e\x3c/p\x3e",
           );
-        c = z[c].zeny;
+        c = y[c].zeny;
         C.ui.find(".refine .btn .price").text(c);
         var c = m.getItemInfo(a),
           d = h(this).position(),
@@ -259,7 +259,7 @@ define(
           b = q.zeny;
         if (!a || 0 >= a.count)
           return (u.setMsg("\u6750\u6599\u6570\u91cf\u4e0d\u8db3"), !1);
-        if (b < z[I].zeny)
+        if (b < y[I].zeny)
           return (u.setMsg("\u6e38\u620f\u5e01\u4e0d\u8db3"), !1);
         if (L && ((a = p.getItemById(6635)), !a || a.count < x))
           return (
@@ -277,7 +277,7 @@ define(
           b = q.zeny;
         if (!a || 0 >= a.count)
           return (u.setMsg("\u6750\u6599\u6570\u91cf\u4e0d\u8db3"), !1);
-        if (b < z[I].zeny)
+        if (b < y[I].zeny)
           return (u.setMsg("\u6e38\u620f\u5e01\u4e0d\u8db3"), !1);
         if (L && ((a = p.getItemById(6635)), !a || a.count < x))
           return (
@@ -290,9 +290,9 @@ define(
     C.onAppend = function () {};
     C.onRemove = function () {
       x = L = 0;
-      y = null;
+      z = null;
       I = J = 0;
-      z = {};
+      y = {};
     };
     C.toggle = function () {
       C.restore();
@@ -301,21 +301,21 @@ define(
     };
     C.clean = function () {};
     C.setData = function (a) {
-      for (var b = 0, c = 0; c < z.length; c++)
-        if (z[c].itemId != a.items[c].itemId) {
+      for (var b = 0, c = 0; c < y.length; c++)
+        if (y[c].itemId != a.items[c].itemId) {
           b = 1;
           break;
         }
       x != a.count && (b = 1);
       1 == b && C.setStep(1);
-      a && (z = a.items);
+      a && (y = a.items);
       if ((b = p.getItemByIndex(a.index)))
         (p.ui.hide(), v.remove(), C.throwInItem(b));
-      if (z.length) {
+      if (y.length) {
         var d = C.ui.find(".head .materials .container");
         d.empty();
-        for (c = 0; c < z.length; c++) C.throwInMaterial(z[c]);
-        C.ui.find(".rate").text(z[I].chance + "%");
+        for (c = 0; c < y.length; c++) C.throwInMaterial(y[c]);
+        C.ui.find(".rate").text(y[I].chance + "%");
       }
       if (a.count) {
         var b = m.getItemInfo(6635),
@@ -344,7 +344,7 @@ define(
       4 != O && 6 != O && 7 != O && C.setStep(2);
     };
     C.throwInItem = function (a) {
-      y = a;
+      z = a;
       var b = m.getItemInfo(a.ITID),
         c = C.ui.find(".mainEquip .container");
       c.empty();
@@ -418,8 +418,8 @@ define(
         case 4:
           C.ui
             .find(".btns .btn.reRefine .rate")
-            .text("\u6982\u7387\uff1a" + z[I].chance + "%");
-          C.ui.find(".btns .btn.reRefine .zeny").text(z[I].zeny);
+            .text("\u6982\u7387\uff1a" + y[I].chance + "%");
+          C.ui.find(".btns .btn.reRefine .zeny").text(y[I].zeny);
           C.ui
             .find(".titlebar")
             .html("\x3cp\x3e\u7cbe\u70bc\u6210\u529f\x3c/p\x3e")
@@ -439,8 +439,8 @@ define(
         case 7:
           (C.ui
             .find(".btns .btn.reRefine .rate")
-            .text("\u6982\u7387\uff1a" + z[I].chance + "%"),
-            C.ui.find(".btns .btn.reRefine .zeny").text(z[I].zeny),
+            .text("\u6982\u7387\uff1a" + y[I].chance + "%"),
+            C.ui.find(".btns .btn.reRefine .zeny").text(y[I].zeny),
             C.ui
               .find(".titlebar")
               .html("\x3cp\x3e\u7cbe\u70bc\u5931\u8d25\x3c/p\x3e")
@@ -455,10 +455,10 @@ define(
     };
     C.restore = function () {
       x = L = 0;
-      y = null;
+      z = null;
       I = J = 0;
       M = !1;
-      z = {};
+      y = {};
       C.ui.find(".titlebar").hide();
       C.ui.find(".materials").hide();
       C.ui.find(".blessMaterial").hide();

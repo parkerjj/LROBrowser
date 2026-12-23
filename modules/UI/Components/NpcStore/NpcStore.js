@@ -30,7 +30,7 @@ define(
         : f.length
           ? f.find(".amount").text(isFinite(c.count) ? c.count : "")
           : ((f = b(c.price, S === H.Type.VENDING_STORE)),
-            0 == R &&
+            0 == P &&
               ("discountprice" in c && c.price !== c.discountprice
                 ? (f += " -\x3e " + b(c.discountprice))
                 : "overchargeprice" in c &&
@@ -49,7 +49,7 @@ define(
                     '\x3c/div\x3e\x3cdiv class\x3d"price"\x3e' +
                     f +
                     '\x3c/div\x3e\x3cdiv class\x3d"unity"\x3e' +
-                    (0 === R ? "Z" : 1 === R ? "J" : 2 === R ? "C" : "Z") +
+                    (0 === P ? "Z" : 1 === P ? "J" : 2 === P ? "C" : "Z") +
                     "\x3c/div\x3e\x3c/div\x3e",
                 )
               : a.append(
@@ -64,7 +64,7 @@ define(
                     '\x3c/div\x3e\x3cdiv class\x3d"price"\x3e' +
                     f +
                     '\x3c/div\x3e\x3cdiv class\x3d"unity"\x3e' +
-                    (0 === R ? "Z" : 1 === R ? "J" : 2 === R ? "C" : "Z") +
+                    (0 === P ? "Z" : 1 === P ? "J" : 2 === P ? "C" : "Z") +
                     "\x3c/div\x3e\x3c/div\x3e",
                 ),
             B.loadFile(
@@ -180,7 +180,7 @@ define(
               '\x3cdiv class\x3d"nitem"\x3e\x3c/div\x3e\x3c/div\x3e\x3cdiv class\x3d"price"\x3e' +
               d +
               '\x3c/div\x3e\x3cdiv class\x3d"unity"\x3e' +
-              (0 === R ? "Z" : 1 === R ? "J" : 2 === R ? "C" : "Z") +
+              (0 === P ? "Z" : 1 === P ? "J" : 2 === P ? "C" : "Z") +
               "\x3c/div\x3e\x3c/div\x3e",
           );
         B.loadFile(
@@ -230,7 +230,7 @@ define(
         d = 0,
         e;
       e = setInterval(function () {
-        var a = Math.floor((y.screen.y - b - 20) / 32),
+        var a = Math.floor((z.screen.y - b - 20) / 32),
           a = Math.min(Math.max(a, 2), 9);
         a !== d && (r(c, a), (d = a));
       }, 30);
@@ -240,13 +240,13 @@ define(
     }
     function k(a, b, c, d) {
       var e, f, g;
-      e = d ? P[a] : N[a];
+      e = d ? Q[a] : N[a];
       g =
         e.type !== D.WEAPON &&
         e.type !== D.EQUIP &&
         e.type !== D.PETEGG &&
         e.type !== D.PETEQUIP;
-      f = d ? (isFinite(P[a].count) ? P[a].count : 1) : N[a].count;
+      f = d ? (isFinite(Q[a].count) ? Q[a].count : 1) : N[a].count;
       if (
         (S === H.Type.BUY || S === H.Type.VENDING_STORE) &&
         !g &&
@@ -300,7 +300,7 @@ define(
     function t(a) {
       var b = parseInt(this.getAttribute("data-index"), 10),
         c = parseInt(this.getAttribute("data-ITID"), 10);
-      (b = P[b]) || (b = { ITID: c, IsIdentified: !0 });
+      (b = Q[b]) || (b = { ITID: c, IsIdentified: !0 });
       a.stopImmediatePropagation();
       if (!b) return !1;
       if (x.uid === b.ITID) return (x.remove(), !1);
@@ -380,8 +380,8 @@ define(
       B = a("Core/Client"),
       O = a("Core/Preferences"),
       C = a("Engine/SessionStorage"),
-      y = a("Controls/MouseEventHandler"),
-      z = a("Controls/KeyEventHandler"),
+      z = a("Controls/MouseEventHandler"),
+      y = a("Controls/KeyEventHandler"),
       J = a("Preferences/Controls"),
       I = a("UI/UIManager"),
       L = a("UI/UIComponent"),
@@ -413,7 +413,7 @@ define(
         },
         1.12,
       ),
-      P = [],
+      Q = [],
       N = [],
       S;
     H.init = function () {
@@ -493,8 +493,8 @@ define(
         c = this.ui.find(".InputWindow2"),
         d = this.ui.find(".OutputWindow2"),
         e = this.ui.find(".ViewWindow");
-      P.length = 0;
-      R = N.length = 0;
+      Q.length = 0;
+      P = N.length = 0;
       e.css({ top: "", left: "" });
       a.css({ top: "", left: "" });
       b.css({ top: "", left: "" });
@@ -509,7 +509,7 @@ define(
         .hide();
     };
     H.onKeyDown = function (a) {
-      return a.which === z.ESCAPE
+      return a.which === y.ESCAPE
         ? (this.remove(), a.stopImmediatePropagation(), !1)
         : !0;
     };
@@ -539,15 +539,15 @@ define(
       }
       S = a;
     };
-    var R = 0;
+    var P = 0;
     H.setType_ = function (a) {
-      R = a;
+      P = a;
     };
     H.setList = function (a) {
       var b, f, g, h, k, l, n;
       this.ui.find(".content").empty();
       this.ui.find(".total .result").text(0);
-      P.length = 0;
+      Q.length = 0;
       N.length = 0;
       k = this.ui.find(".InputWindow .content");
       l = this.ui.find(".ViewWindow .content");
@@ -562,7 +562,7 @@ define(
               (h = u.extend({}, a[b])),
               (h.count = 0),
               c(k, a[b]),
-              (P[a[b].index] = a[b]),
+              (Q[a[b].index] = a[b]),
               (N[a[b].index] = h));
           break;
         case H.Type.VENDING_STORE:
@@ -574,7 +574,7 @@ define(
               (h = u.extend({}, a[b])),
               (h.count = 0),
               c(k, a[b]),
-              (P[a[b].index] = a[b]),
+              (Q[a[b].index] = a[b]),
               (N[a[b].index] = h));
           break;
         case H.Type.SELL:
@@ -588,7 +588,7 @@ define(
                 (h = u.extend({}, g)),
                 (h.count = 0),
                 c(k, g),
-                (P[g.index] = g),
+                (Q[g.index] = g),
                 (N[g.index] = h));
           break;
         case H.Type.BUYING_STORE:
@@ -602,7 +602,7 @@ define(
                 (h = u.extend({}, a[b])),
                 (h.count = 0),
                 d(n, g),
-                (P[a[b].index] = g),
+                (Q[a[b].index] = g),
                 (N[a[b].index] = h)));
           break;
         case H.Type.BARTER_BUY:
@@ -616,7 +616,7 @@ define(
               (h = u.extend({}, a[b])),
               (h.count = 0),
               e(k, a[b]),
-              (P[a[b].index] = a[b]),
+              (Q[a[b].index] = a[b]),
               (N[a[b].index] = h));
           break;
         case H.Type.BARTER_MARKET_BUY:
@@ -627,7 +627,7 @@ define(
               (h = u.extend({}, a[b])),
               (h.count = 0),
               m(k, a[b]),
-              (P[a[b].index] = a[b]),
+              (Q[a[b].index] = a[b]),
               (N[a[b].index] = h));
       }
     };
@@ -651,7 +651,7 @@ define(
                 (N[a].discountprice || N[a].overchargeprice || N[a].price) *
                   N[a].count);
       this.ui.find(".total .result").text(c);
-      switch (R) {
+      switch (P) {
         case 0:
           4 == S
             ? this.ui.find(".total .unity").text("")
@@ -679,18 +679,18 @@ define(
       return function (b, f, g, h, k) {
         if (g) {
           if (
-            ((0 == R && S === H.Type.BUY) || S === H.Type.VENDING_STORE) &&
-            H.calculateCost() + (P[h].discountprice || P[h].price) * k > C.zeny
+            ((0 == P && S === H.Type.BUY) || S === H.Type.VENDING_STORE) &&
+            H.calculateCost() + (Q[h].discountprice || Q[h].price) * k > C.zeny
           ) {
             E.addText(A.getMessage(55), E.TYPE.ERROR);
             return;
           }
-          N[h].count = Math.min(N[h].count + k, P[h].count);
-          a.ITID = P[h].ITID;
-          a.count = P[h].count - N[h].count;
-          a.price = P[h].price;
-          a.index = P[h].index;
-          a.IsIdentified = P[h].IsIdentified;
+          N[h].count = Math.min(N[h].count + k, Q[h].count);
+          a.ITID = Q[h].ITID;
+          a.count = Q[h].count - N[h].count;
+          a.price = Q[h].price;
+          a.index = Q[h].index;
+          a.IsIdentified = Q[h].IsIdentified;
           4 == S
             ? (e(b, a), e(f, N[h]))
             : (5 == S ? m(b, a) : c(b, a), c(f, N[h]));
@@ -698,18 +698,18 @@ define(
           k = Math.min(k, N[h].count);
           if (!k) return;
           N[h].count -= k;
-          a.ITID = P[h].ITID;
-          a.count = P[h].count + N[h].count;
-          a.price = P[h].price;
-          a.index = P[h].index;
-          a.IsIdentified = P[h].IsIdentified;
+          a.ITID = Q[h].ITID;
+          a.count = Q[h].count + N[h].count;
+          a.price = Q[h].price;
+          a.index = Q[h].index;
+          a.IsIdentified = Q[h].IsIdentified;
           3 == S
             ? (d(b, N[h]), d(f, a))
             : 5 == S
               ? (m(b, N[h]), m(f, a))
               : (c(b, N[h]), c(f, a));
         }
-        0 == R ? H.calculateCost() : H.calculateCost_();
+        0 == P ? H.calculateCost() : H.calculateCost_();
       };
     })();
     H.onSubmit = function () {};

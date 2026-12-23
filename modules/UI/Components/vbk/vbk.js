@@ -13,77 +13,77 @@ define(
           a.attr("class"))
         ) {
           case "autoskillid":
-            z.ui.find(".autoskilllv").val("0");
-            z.ui.find(".autoskillPro").val("0");
+            y.ui.find(".autoskilllv").val("0");
+            y.ui.find(".autoskillPro").val("0");
             a = a.find("option:selected").index();
             if (0 < a) {
               var f = G[a - 1].SKID;
               if (0 < f) {
                 d = e.getSkillInfo(f);
                 "undefined" == d.bSeperateLv
-                  ? z.ui.find(".autoskilllv").attr("disabled", "disabled")
-                  : z.ui.find(".autoskilllv").removeAttr("disabled");
-                z.ui.find(".autoskilllv").parent().show();
-                z.ui.find(".autoskillPro").parent().show();
+                  ? y.ui.find(".autoskilllv").attr("disabled", "disabled")
+                  : y.ui.find(".autoskilllv").removeAttr("disabled");
+                y.ui.find(".autoskilllv").parent().show();
+                y.ui.find(".autoskillPro").parent().show();
                 d = f;
                 break;
               }
             }
-            z.ui.find(".autoskilllv").parent().hide();
-            z.ui.find(".autoskillPro").parent().hide();
+            y.ui.find(".autoskilllv").parent().hide();
+            y.ui.find(".autoskillPro").parent().hide();
             d = 0;
             break;
           case "qoautoskillid":
-            z.ui.find(".qoautoskilllv").val("0");
+            y.ui.find(".qoautoskilllv").val("0");
             a = a.find("option:selected").index();
-            if (0 < a && ((f = P[a - 1].SKID), 0 < f)) {
-              z.ui.find(".qoautoskilllv").parent().show();
+            if (0 < a && ((f = Q[a - 1].SKID), 0 < f)) {
+              y.ui.find(".qoautoskilllv").parent().show();
               d = f;
               break;
             }
-            z.ui.find(".qoautoskilllv").parent().hide();
+            y.ui.find(".qoautoskilllv").parent().hide();
             d = 0;
             break;
           case "addiskillid":
-            z.ui.find(".addiskilllv").val("0");
-            z.ui.find(".addiskillop").prop("checked", !1);
+            y.ui.find(".addiskilllv").val("0");
+            y.ui.find(".addiskillop").prop("checked", !1);
             a = a.find("option:selected").index();
             if (0 < a && ((f = H[a - 1].SKID), 0 < f)) {
               d = e.getSkillInfo(f);
               d.bSeperateLv
-                ? z.ui.find(".addiskilllv").removeAttr("disabled")
-                : z.ui.find(".addiskilllv").attr("disabled", "disabled");
-              z.ui.find(".addiskilllv").parent().show();
-              z.ui.find(".addiskillop").parent().show();
+                ? y.ui.find(".addiskilllv").removeAttr("disabled")
+                : y.ui.find(".addiskilllv").attr("disabled", "disabled");
+              y.ui.find(".addiskilllv").parent().show();
+              y.ui.find(".addiskillop").parent().show();
               279 == f
-                ? z.ui.find(".container .automatic").show()
-                : z.ui.find(".container .automatic").hide();
+                ? y.ui.find(".container .automatic").show()
+                : y.ui.find(".container .automatic").hide();
               2286 == f
-                ? z.ui.find(".container .autoshadow").show()
-                : z.ui.find(".container .autoshadow").hide();
+                ? y.ui.find(".container .autoshadow").show()
+                : y.ui.find(".container .autoshadow").hide();
               d = f;
               break;
             }
-            z.ui.find(".addiskilllv").parent().hide();
-            z.ui.find(".addiskillop").parent().hide();
-            z.ui.find(".container .automatic").hide();
-            z.ui.find(".container .autoshadow").hide();
-            z.ui.find(".adt").hide();
+            y.ui.find(".addiskilllv").parent().hide();
+            y.ui.find(".addiskillop").parent().hide();
+            y.ui.find(".container .automatic").hide();
+            y.ui.find(".container .autoshadow").hide();
+            y.ui.find(".adt").hide();
             d = 0;
             break;
           case "touchskillid":
-            z.ui.find(".touchskillop").prop("checked", !1);
+            y.ui.find(".touchskillop").prop("checked", !1);
             a = a.find("option:selected").index();
             if (0 < a && ((f = K[a - 1].SKID), 0 < f)) {
-              z.ui.find(".touchskillop").parent().show();
+              y.ui.find(".touchskillop").parent().show();
               d = f;
               break;
             }
-            z.ui.find(".touchskillop").parent().hide();
+            y.ui.find(".touchskillop").parent().hide();
             d = 0;
             break;
           case "autoUseItem":
-            z.ui.find(".UseItemid").prop("checked", !1);
+            y.ui.find(".UseItemid").prop("checked", !1);
             a = a.find("option:selected").data("index");
             if (0 < a) {
               switch (a) {
@@ -97,9 +97,9 @@ define(
                 case 6:
                   c("UseItemid", "spList");
               }
-              z.ui.find(".UseItemid").parent().show();
+              y.ui.find(".UseItemid").parent().show();
               d = a;
-            } else (z.ui.find(".UseItemid").parent().hide(), (d = 0));
+            } else (y.ui.find(".UseItemid").parent().hide(), (d = 0));
             break;
           case "UseItemid":
             f = $(".autoUseItem option:selected").data("index");
@@ -109,27 +109,27 @@ define(
               0 < f && 4 > f
                 ? (d = g.hpList.ITID[a - 1])
                 : 3 < f && 7 > f && (d = g.spList.ITID[a - 1]);
-              z.ui.find(".touchskillop").parent().show();
+              y.ui.find(".touchskillop").parent().show();
               break;
             }
-            z.ui.find(".touchskillop").parent().hide();
+            y.ui.find(".touchskillop").parent().hide();
             d = 0;
             break;
           case "AutoUseItem_Protectionid":
-            z.ui.find(".AutoUseItem_Protectionop").prop("checked", !1);
+            y.ui.find(".AutoUseItem_Protectionop").prop("checked", !1);
             a = a.find("option:selected").data("index");
             0 < a
-              ? (z.ui.find(".AutoUseItem_Protectionop").parent().show(),
+              ? (y.ui.find(".AutoUseItem_Protectionop").parent().show(),
                 (d = a))
-              : (z.ui.find(".AutoUseItem_Protectionop").parent().hide(),
+              : (y.ui.find(".AutoUseItem_Protectionop").parent().hide(),
                 (d = 0));
             break;
           case "AutoUseItem_Dishid":
-            (z.ui.find(".AutoUseItem_Dishop").prop("checked", !1),
+            (y.ui.find(".AutoUseItem_Dishop").prop("checked", !1),
               (a = a.find("option:selected").data("index")),
               0 < a
-                ? (z.ui.find(".AutoUseItem_Dishop").parent().show(), (d = a))
-                : (z.ui.find(".AutoUseItem_Dishop").parent().hide(), (d = 0)));
+                ? (y.ui.find(".AutoUseItem_Dishop").parent().show(), (d = a))
+                : (y.ui.find(".AutoUseItem_Dishop").parent().hide(), (d = 0)));
         }
       else
         "checkbox" == a.context.type
@@ -145,18 +145,18 @@ define(
       f.id = b;
       f.value = d;
       n.sendPacket(f);
-      z.setReloadInfo(f);
+      y.setReloadInfo(f);
     }
     function c(a, b, c) {
       c || (c = "\u5173\u95ed");
-      z.ui
+      y.ui
         .find("." + a)
         .empty()
         .append("\x3coption data-index\x3d'0'\x3e" + c + "\x3c/option\x3e");
       c = q.useItemid;
       for (var d = 0; d < c[b].ITID.length; d++) {
         var f = { ITID: c[b].ITID[d] };
-        z.ui
+        y.ui
           .find("." + a)
           .append(
             "\x3coption data-index\x3d'" +
@@ -166,11 +166,11 @@ define(
               "\x3c/option\x3e",
           );
       }
-      1 == z.ui.find("." + a + " option").length &&
-        z.ui.find("." + a + " option[data-index\x3d'0']").text("\u7a7a");
+      1 == y.ui.find("." + a + " option").length &&
+        y.ui.find("." + a + " option[data-index\x3d'0']").text("\u7a7a");
     }
     function d() {
-      var a = z.ui.find(".btns .tagconent");
+      var a = y.ui.find(".btns .tagconent");
       a.empty();
       var b = Object.keys(r[e.nid][E]);
       if (0 == b.length) return !1;
@@ -213,15 +213,15 @@ define(
     a("UI/Components/StatusIcons/StatusIcons");
     var O = a("UI/Components/Quest/Quest"),
       C = a("UI/Components/SkillList/SkillList"),
-      y = a("text!./vbk.html");
+      z = a("text!./vbk.html");
     a = a("text!./vbk.css");
-    var z = new A("vbk", y, a),
+    var y = new A("vbk", z, a),
       J,
       I = "attack",
       L = "guide";
-    z.ready = 0;
-    z.reReady = 0;
-    z.noMapsame = 0;
+    y.ready = 0;
+    y.reReady = 0;
+    y.noMapsame = 0;
     var x = [],
       M = [],
       E = "guide",
@@ -229,10 +229,10 @@ define(
       G = [],
       H = [],
       K = [],
-      P = [],
+      Q = [],
       N = 0,
       S = !1;
-    z.init = function () {
+    y.init = function () {
       k("#vbk .btn button").on("click", function () {
         k("#vbk .btns").removeClass(J);
         "minimap" == J && B.renderStop();
@@ -330,7 +330,7 @@ define(
         );
       });
       this.ui.find(".openattack").change(function () {
-        if (1 == v.talk || 1 == z.reReady) return !1;
+        if (1 == v.talk || 1 == y.reReady) return !1;
         if (S)
           u.showMessageBox(
             "You are temporarily restricted from clicking.",
@@ -376,7 +376,7 @@ define(
         }
       });
       this.ui.find(".openpick").change(function () {
-        if (1 == v.talk || 1 == z.reReady) return !1;
+        if (1 == v.talk || 1 == y.reReady) return !1;
         if (S)
           u.showMessageBox(
             "You are temporarily restricted from clicking.",
@@ -421,7 +421,7 @@ define(
         }
       });
       this.ui.find(".openeat").change(function () {
-        if (1 == v.talk || 1 == z.reReady) return !1;
+        if (1 == v.talk || 1 == y.reReady) return !1;
         if (S)
           u.showMessageBox(
             "You are temporarily restricted from clicking.",
@@ -466,7 +466,7 @@ define(
         }
       });
       this.ui.find(".openfollow").change(function () {
-        if (1 == v.talk || 1 == z.reReady) return !1;
+        if (1 == v.talk || 1 == y.reReady) return !1;
         if (S)
           u.showMessageBox(
             "You are temporarily restricted from clicking.",
@@ -518,7 +518,7 @@ define(
           window.scrollTo(0, 0);
         })
         .change(function () {
-          if (1 == v.talk || 1 == z.reReady) return !1;
+          if (1 == v.talk || 1 == y.reReady) return !1;
           S
             ? u.showMessageBox(
                 "You are temporarily restricted from clicking.",
@@ -552,7 +552,7 @@ define(
                   )));
         });
       this.ui.find(".onlyattack_block").on("change", "input", function () {
-        if (1 == v.talk || 1 == z.reReady) return !1;
+        if (1 == v.talk || 1 == y.reReady) return !1;
         if (S)
           u.showMessageBox(
             "You are temporarily restricted from clicking.",
@@ -594,14 +594,14 @@ define(
                 !1
               );
             D.addText("\u68c0\u6d4b\u76ee\u6807 " + b, D.TYPE.SELF);
-            z.setAttackList(a);
+            y.setAttackList(a);
             c.value = 1;
           } else
             (D.addText(
               "\u53d6\u6d88\u68c0\u6d4b\u76ee\u6807 " + b,
               D.TYPE.SELF,
             ),
-              z.delAttackList(a),
+              y.delAttackList(a),
               (c.value = 0));
           n.sendPacket(c);
           k(this).attr("disabled", "disabled");
@@ -614,7 +614,7 @@ define(
         }
       });
     };
-    z.renderFaces = function () {
+    y.renderFaces = function () {
       var a,
         b,
         c = f.Entity;
@@ -648,64 +648,64 @@ define(
         c.riding_ = m;
         c.costume = n;
         c.effectState = p;
-        z.ui.find(".rolekey").html(a);
+        y.ui.find(".rolekey").html(a);
       }
     };
-    z.setAttackList = function (a) {
+    y.setAttackList = function (a) {
       for (var b = 0; b < M.length; b++) if (M[b] == a) return;
       M.push(a);
     };
-    z.delAttackList = function (a) {
+    y.delAttackList = function (a) {
       for (var b = 0; b < M.length; b++) M[b] == a && M.splice(b, 1);
     };
-    z.getAttackList = function (a) {
+    y.getAttackList = function (a) {
       for (var b = 0; b < M.length; b++) if (M[b] == a) return !0;
       return !1;
     };
-    z.setTarget = function (a) {
+    y.setTarget = function (a) {
       var b = a.value;
       this.ui
         .find(".onlyattack_block input[data-id\x3d" + a.mobid + "]")
         .prop("checked", b);
     };
-    z.setObjList = function (a) {
+    y.setObjList = function (a) {
       for (var b = 0; b < F.length; b++) if (F[b] && F[b].GID == a.GID) return;
       F.push(a);
     };
-    z.delobjlist = function (a) {
+    y.delobjlist = function (a) {
       for (var b = 0; b < F.length; b++)
         F[b] && F[b].GID == a && F.splice(b, 1);
     };
-    z.getObjList = function (a) {
+    y.getObjList = function (a) {
       for (var b = 0; b < F.length; b++)
         if (F[b] && F[b].display.name == a) return F[b];
     };
-    z.onAppend = function () {
+    y.onAppend = function () {
       this.addonlytarget();
-      z.ready || this.addSoption();
+      y.ready || this.addSoption();
       k("html").removeClass("gray");
       d();
     };
-    z.onRemove = function () {};
-    z.clean = function () {
-      z.ready = 0;
+    y.onRemove = function () {};
+    y.clean = function () {
+      y.ready = 0;
       M = [];
       G = [];
       H = [];
       K = [];
-      P = [];
-      z.ui &&
-        (z.removeskillOption("autoskillid", "\u5173\u95ed"),
-        z.removeskillOption("addiskillid", "\u8bf7\u9009\u62e9"),
-        z.removeskillOption("touchskillid", "\u8bf7\u9009\u62e9"),
-        z.removeskillOption("qoautoskillid", "\u5173\u95ed"));
+      Q = [];
+      y.ui &&
+        (y.removeskillOption("autoskillid", "\u5173\u95ed"),
+        y.removeskillOption("addiskillid", "\u8bf7\u9009\u62e9"),
+        y.removeskillOption("touchskillid", "\u8bf7\u9009\u62e9"),
+        y.removeskillOption("qoautoskillid", "\u5173\u95ed"));
     };
-    z.setloadInfo = function (a) {
+    y.setloadInfo = function (a) {
       this.ready = 1;
       x = a;
       this.loadInfo();
     };
-    z.setReloadInfo = function (a) {
+    y.setReloadInfo = function (a) {
       switch (a.id) {
         case 0:
           this.ui
@@ -827,8 +827,8 @@ define(
             .prop("selected", "selected");
           x.AutoAttackstatus = a.value;
           1 == a.value || 2 == a.value
-            ? z.ui.find(".follow.block").addClass("addis")
-            : z.ui.find(".follow.block").removeClass("addis");
+            ? y.ui.find(".follow.block").addClass("addis")
+            : y.ui.find(".follow.block").removeClass("addis");
           break;
         case 28:
           this.ui
@@ -1024,11 +1024,11 @@ define(
             .find(".addiskillid option[data-index\x3d" + a.value + "]")
             .prop("selected", "selected");
           279 == a.value
-            ? z.ui.find(".automatic").show()
-            : z.ui.find(".automatic").hide();
+            ? y.ui.find(".automatic").show()
+            : y.ui.find(".automatic").hide();
           2286 == a.value
-            ? z.ui.find(".autoshadow").show()
-            : z.ui.find(".autoshadow").hide();
+            ? y.ui.find(".autoshadow").show()
+            : y.ui.find(".autoshadow").hide();
           break;
         case 54:
           a.value &&
@@ -1036,8 +1036,8 @@ define(
               this.ui.find(".addiskillid option:selected").data("index"),
             )),
             b.bSeperateLv
-              ? z.ui.find(".addiskilllv").removeAttr("disabled")
-              : z.ui.find(".addiskilllv").attr("disabled", "disabled"),
+              ? y.ui.find(".addiskilllv").removeAttr("disabled")
+              : y.ui.find(".addiskilllv").attr("disabled", "disabled"),
             this.ui.find(".addiskilllv").val(a.value),
             this.ui.find(".addiskilllv").parent().show());
           this.ui.find(".addiskillid option:selected").data("index") ||
@@ -1121,7 +1121,7 @@ define(
           this.ui.find(".ProtectTeam").prop("checked", a.value);
       }
     };
-    z.loadInfo = function () {
+    y.loadInfo = function () {
       if (0 == x.length) return !1;
       this.ui
         .find(".onlynoattack option[data-index\x3d" + x.onlynoattack + "]")
@@ -1238,8 +1238,8 @@ define(
       k("html").removeClass("gray");
       this.ui.show();
     };
-    z.addonlytarget = function () {
-      if (z.noMapsame) {
+    y.addonlytarget = function () {
+      if (y.noMapsame) {
         M = [];
         this.ui.find(".onlyattack_block input").prop("checked", !1);
         this.ui.find(".onlyattack_block").empty();
@@ -1254,16 +1254,16 @@ define(
                   a[b] +
                   '"\x3e\x3c/label\x3e',
               );
-              z.ui.find(".onlyattack_block").append(c);
+              y.ui.find(".onlyattack_block").append(c);
             }
             return !1;
           }
-        z.ui
+        y.ui
           .find(".onlyattack_block")
           .html("\u627e\u4e0d\u5230\u53ef\u653b\u51fb\u7684\u9b54\u7269");
       }
     };
-    z.addoption = function (a) {
+    y.addoption = function (a) {
       a = k("#vbk .nav_content ." + a);
       a.empty();
       for (var b = 0; b <= a.attr("data-max"); b++) {
@@ -1273,13 +1273,13 @@ define(
         );
       }
     };
-    z.addSoption = function () {
-      z.removeskillOption("autoskillid", "\u5173\u95ed");
-      z.removeskillOption("addiskillid", "\u8bf7\u9009\u62e9");
-      z.removeskillOption("touchskillid", "\u8bf7\u9009\u62e9");
-      z.removeskillOption("qoautoskillid", "\u5173\u95ed");
+    y.addSoption = function () {
+      y.removeskillOption("autoskillid", "\u5173\u95ed");
+      y.removeskillOption("addiskillid", "\u8bf7\u9009\u62e9");
+      y.removeskillOption("touchskillid", "\u8bf7\u9009\u62e9");
+      y.removeskillOption("qoautoskillid", "\u5173\u95ed");
     };
-    z.addskillOption = function (a, b, c) {
+    y.addskillOption = function (a, b, c) {
       switch (b) {
         case "autoskillid":
           G = a;
@@ -1291,16 +1291,16 @@ define(
           K = a;
           break;
         case "qoautoskillid":
-          P = a;
+          Q = a;
       }
       for (c = 0; c < a.length; c++)
         if (
           0 ==
-          z.ui.find("." + b + " option[data-index\x3d" + a[c].SKID + "]").length
+          y.ui.find("." + b + " option[data-index\x3d" + a[c].SKID + "]").length
         ) {
           var d = e.getSkillInfo(a[c].SKID);
           d &&
-            z.ui
+            y.ui
               .find("." + b)
               .append(
                 "\x3coption data-index\x3d'" +
@@ -1311,17 +1311,17 @@ define(
               );
         }
     };
-    z.addskillOption2 = function (a) {
+    y.addskillOption2 = function (a) {
       var b = a.SKID;
       a = a.why;
       for (var c = 0; c < b.length; c++)
         if (
           0 ==
-          z.ui.find(".autoshadowid option[data-index\x3d" + b[c] + "]").length
+          y.ui.find(".autoshadowid option[data-index\x3d" + b[c] + "]").length
         ) {
           var d = e.getSkillInfo(b[c]);
           d &&
-            z.ui
+            y.ui
               .find(".autoshadowid")
               .append(
                 "\x3coption data-index\x3d'" +
@@ -1331,17 +1331,17 @@ define(
                   "\x3c/option\x3e",
               );
         }
-      z.ui
+      y.ui
         .find(".autoshadowid option[data-index\x3d" + a + "]")
         .prop("selected", "selected");
     };
-    z.removeskillOption = function (a, b) {
-      z.ui
+    y.removeskillOption = function (a, b) {
+      y.ui
         .find("." + a)
         .empty()
         .append("\x3coption data-index\x3d'0'\x3e" + b + "\x3c/option\x3e");
     };
-    z.updateSkill = function () {
+    y.updateSkill = function () {
       for (var a = C.getList(), b = 0; b < a.length; b++)
         if (0 < a[b].level) {
           var c = q.autoskill.SKID.includes(a[b].SKID);
@@ -1352,7 +1352,7 @@ define(
                 break;
               }
             d ||
-              (z.ui
+              (y.ui
                 .find(".autoskillid")
                 .append(
                   "\x3coption data-index\x3d'" +
@@ -1372,7 +1372,7 @@ define(
                   break;
                 }
               d ||
-                (z.ui
+                (y.ui
                   .find(".addiskillid")
                   .append(
                     "\x3coption data-index\x3d'" +
@@ -1392,7 +1392,7 @@ define(
                   break;
                 }
               d ||
-                (z.ui
+                (y.ui
                   .find(".touchskillid")
                   .append(
                     "\x3coption data-index\x3d'" +
@@ -1406,13 +1406,13 @@ define(
           if ((c = q.qoautoskill.SKID.includes(a[b].SKID)))
             if ((c = e.getSkillInfo(a[b].SKID))) {
               d = !1;
-              for (f = 0; f < P.length; f++)
-                if (P[f].SKID == a[b].SKID) {
+              for (f = 0; f < Q.length; f++)
+                if (Q[f].SKID == a[b].SKID) {
                   d = !0;
                   break;
                 }
               d ||
-                (z.ui
+                (y.ui
                   .find(".qoautoskillid")
                   .append(
                     "\x3coption data-index\x3d'" +
@@ -1421,11 +1421,11 @@ define(
                       c.SkillName +
                       "\x3c/option\x3e",
                   ),
-                P.push(a[b]));
+                Q.push(a[b]));
             }
         }
     };
-    z.onShortCut = function (a) {
+    y.onShortCut = function (a) {
       switch (a.cmd) {
         case "Role":
           k("#vbk .btns").removeClass(J);
@@ -1476,9 +1476,9 @@ define(
                   "ok",
                 );
               }, 1e4))
-            : (z.ui.find(".openattack").prop("checked")
-                ? z.ui.find(".openattack").removeAttr("checked")
-                : z.ui.find(".openattack").prop("checked", "checked"),
+            : (y.ui.find(".openattack").prop("checked")
+                ? y.ui.find(".openattack").removeAttr("checked")
+                : y.ui.find(".openattack").prop("checked", "checked"),
               3 == e.nid
                 ? ((a = new p.CZ.WHISPER()),
                   (a.receiver = "NPC:setautoattack"),
@@ -1515,9 +1515,9 @@ define(
                   "ok",
                 );
               }, 1e4))
-            : (z.ui.find(".openpick").prop("checked")
-                ? z.ui.find(".openpick").removeAttr("checked")
-                : z.ui.find(".openpick").prop("checked", "checked"),
+            : (y.ui.find(".openpick").prop("checked")
+                ? y.ui.find(".openpick").removeAttr("checked")
+                : y.ui.find(".openpick").prop("checked", "checked"),
               3 == e.nid
                 ? ((a = new p.CZ.WHISPER()),
                   (a.receiver = "NPC:setautopick"),
@@ -1553,9 +1553,9 @@ define(
                   "ok",
                 );
               }, 1e4))
-            : (z.ui.find(".openeat").prop("checked")
-                ? z.ui.find(".openeat").removeAttr("checked")
-                : z.ui.find(".openeat").prop("checked", "checked"),
+            : (y.ui.find(".openeat").prop("checked")
+                ? y.ui.find(".openeat").removeAttr("checked")
+                : y.ui.find(".openeat").prop("checked", "checked"),
               3 == e.nid
                 ? ((a = new p.CZ.WHISPER()),
                   (a.receiver = "NPC:setautoeat"),
@@ -1590,9 +1590,9 @@ define(
                       "ok",
                     );
                   }, 1e4))
-                : (z.ui.find(".openfollow").prop("checked")
-                    ? z.ui.find(".openfollow").removeAttr("checked")
-                    : z.ui.find(".openfollow").prop("checked", "checked"),
+                : (y.ui.find(".openfollow").prop("checked")
+                    ? y.ui.find(".openfollow").removeAttr("checked")
+                    : y.ui.find(".openfollow").prop("checked", "checked"),
                   3 == e.nid
                     ? ((a = new p.CZ.WHISPER()),
                       (a.receiver = "NPC:setfollow"),
@@ -1603,6 +1603,6 @@ define(
                   n.sendPacket(a)));
       }
     };
-    return u.addComponent(z);
+    return u.addComponent(y);
   },
 );

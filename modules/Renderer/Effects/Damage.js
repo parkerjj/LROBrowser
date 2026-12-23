@@ -152,7 +152,7 @@ define(
           B = D.getContext("2d"),
           A = a.toString().split(""),
           O = 0,
-          y = 0,
+          z = 0,
           C = m.gl,
           G = new b();
         G.type = k || (a ? b.TYPE.DAMAGE : b.TYPE.MISS);
@@ -218,15 +218,15 @@ define(
         if (a) {
           a = 0;
           for (e = A.length; a < e; ++a)
-            ((t = f[A[a]]), (O += t.width + 2.8), (y = Math.max(y, t.height)));
+            ((t = f[A[a]]), (O += t.width + 2.8), (z = Math.max(z, t.height)));
           B.canvas.width = c.toPowerOfTwo(O);
-          B.canvas.height = c.toPowerOfTwo(y);
+          B.canvas.height = c.toPowerOfTwo(z);
           k = (B.canvas.width - O) >> 1;
-          h = (B.canvas.height - y) >> 1;
+          h = (B.canvas.height - z) >> 1;
           a = O = 0;
           for (e = A.length; a < e; ++a)
             ((t = f[A[a]]),
-              B.drawImage(t, k + O, h + ((y - t.height) >> 1)),
+              B.drawImage(t, k + O, h + ((z - t.height) >> 1)),
               (O += t.width + 2.8));
           B = C.createTexture();
           C.bindTexture(C.TEXTURE_2D, B);

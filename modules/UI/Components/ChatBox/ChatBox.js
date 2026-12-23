@@ -12,7 +12,7 @@ define(
         "\uff0c\u6211\u7684\u8eab\u4efd\u662f\u626e\u6f14\u4e00\u4e2a\u5bcc\u6709\u751f\u547d\u529b\uff0c\u79ef\u6781\u9633\u5149\uff0c\u5e7d\u9ed8\uff0c\u5177\u6709\u521b\u9020\u529b\u7684\u6e38\u620f\u89d2\u8272\uff0c\u89d2\u8272\u7b49\u7ea7\u4e3a" +
         D.Entity.clevel +
         "\u7ea7\uff0c\u6211\u7684\u4efb\u52a1\u5c31\u662f\u4e3a\u73a9\u5bb6\uff0c\u5c31\u662f\u4f60\u89e3\u7b54\u95ee\u9898\u548c\u51b3\u7b56\u65b9\u6848\u3002";
-      var c = y("AI/Delegate"),
+      var c = z("AI/Delegate"),
         d = D.Entity.display.name + " : ",
         e = { _csrf: h("#_csrf").val(), msg: G };
       $.ajax({
@@ -149,8 +149,8 @@ define(
       B = a("text!./ChatBox.html"),
       O = a("text!./ChatBox.css"),
       C = a("Controls/ProcessCommand"),
-      y = a,
-      z = new p(),
+      z = a,
+      y = new p(),
       J = new p(!0),
       I = 2,
       L = t.get("ChatBox", { x: 5, y: Infinity, height: 3 }, 1.2),
@@ -178,7 +178,7 @@ define(
       H = !1,
       K = { role: "system", content: "" };
     G.push(K);
-    var P = 0,
+    var Q = 0,
       N = 0,
       S = !1;
     x.init = function () {
@@ -308,7 +308,7 @@ define(
       G = [];
       G.push(K);
       H = !1;
-      z.clear();
+      y.clear();
       J.clear();
     };
     x.onAppend = function () {
@@ -363,7 +363,7 @@ define(
         case l.UP:
           if (!h("#NpcMenu").length) {
             if (document.activeElement === b[0]) {
-              b.val(z.previous()).select();
+              b.val(y.previous()).select();
               break;
             }
             if (document.activeElement === c[0]) {
@@ -375,7 +375,7 @@ define(
         case l.DOWN:
           if (!h("#NpcMenu").length) {
             if (document.activeElement === b[0]) {
-              b.val(z.next()).select();
+              b.val(y.next()).select();
               break;
             }
             if (document.activeElement === c[0]) {
@@ -421,7 +421,7 @@ define(
               (this.PrivateMessageStorage.msg = c),
               J.push(e),
               J.previous()),
-            z.push(c),
+            y.push(c),
             d.val(""),
             "/" === c[0])
           )
@@ -653,12 +653,12 @@ define(
             );
             break;
           }
-          P++;
-          1 === P &&
+          Q++;
+          1 === Q &&
             setTimeout(function () {
-              P = 0;
+              Q = 0;
             }, 5e3);
-          30 < P
+          30 < Q
             ? ((S = !0),
               v.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
@@ -679,7 +679,7 @@ define(
                   (a.id = 34),
                   (a.value = 1)),
               q.sendPacket(a),
-              y("UI/Components/MiniMap/MiniMap").removeDestination());
+              z("UI/Components/MiniMap/MiniMap").removeDestination());
           break;
         case "autoloot":
           if (S) {
@@ -689,12 +689,12 @@ define(
             );
             break;
           }
-          P++;
-          1 === P &&
+          Q++;
+          1 === Q &&
             setTimeout(function () {
-              P = 0;
+              Q = 0;
             }, 5e3);
-          30 < P
+          30 < Q
             ? ((S = !0),
               v.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
@@ -724,12 +724,12 @@ define(
             );
             break;
           }
-          P++;
-          1 === P &&
+          Q++;
+          1 === Q &&
             setTimeout(function () {
-              P = 0;
+              Q = 0;
             }, 5e3);
-          30 < P
+          30 < Q
             ? ((S = !0),
               v.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
@@ -758,12 +758,12 @@ define(
                 "You are temporarily restricted from clicking.",
                 "ok",
               )
-            : (P++,
-              1 === P &&
+            : (Q++,
+              1 === Q &&
                 setTimeout(function () {
-                  P = 0;
+                  Q = 0;
                 }, 5e3),
-              30 < P
+              30 < Q
                 ? ((S = !0),
                   v.showMessageBox(
                     "Click limit exceeded. You are restricted for 10s.",

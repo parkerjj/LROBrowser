@@ -63,21 +63,21 @@ define("Renderer/Effects/StrEffect", [
               m,
               q = (m = 0),
               r = -1,
-              z = -1;
+              y = -1;
             t = l.animations;
             for (h = 0; h < l.anikeynum; ++h)
               (t[h].frame <= g &&
-                (0 === t[h].type && (r = h), 1 === t[h].type && (z = h)),
+                (0 === t[h].type && (r = h), 1 === t[h].type && (y = h)),
                 (m = Math.max(m, t[h].frame)),
                 0 === t[h].type && (q = Math.max(q, t[h].frame)));
-            if (0 > r || (0 > z && m < g)) l = !1;
+            if (0 > r || (0 > y && m < g)) l = !1;
             else if (
               ((h = t[r]),
-              (m = t[z]),
+              (m = t[y]),
               (t = g - h.frame),
               (k.srcalpha = h.srcalpha),
               (k.destalpha = h.destalpha),
-              z !== r + 1 || m.frame !== h.frame)
+              y !== r + 1 || m.frame !== h.frame)
             )
               m && q <= h.frame
                 ? (l = !1)

@@ -254,7 +254,7 @@ var requirejs, require, define;
       b || (b = W[d] = new ba.Module(a));
       return b;
     }
-    function z(a, d, b) {
+    function y(a, d, b) {
       var c = a.id,
         e = h(W, c);
       if (!m(ja, c) || (e && !e.defineEmitComplete))
@@ -262,7 +262,7 @@ var requirejs, require, define;
         else e.on(d, b);
       else "defined" === d && b(ja[c]);
     }
-    function y(a, b) {
+    function z(a, b) {
       var c = a.requireModules,
         e = !1;
       if (b) b(a);
@@ -325,7 +325,7 @@ var requirejs, require, define;
           return (
             (a = l("timeout", "Load timeout for modules: " + e, null, e)),
             (a.contextName = ba.contextName),
-            y(a)
+            z(a)
           );
         n &&
           d(f, function (a) {
@@ -345,7 +345,7 @@ var requirejs, require, define;
     function N(a) {
       m(ja, a[0]) || O(D(a[0], null, !0)).init(a[1], a[2]);
     }
-    function P(a) {
+    function Q(a) {
       a = a.currentTarget || a.srcElement;
       var d = ba.onScriptLoad;
       a.detachEvent && !K
@@ -360,7 +360,7 @@ var requirejs, require, define;
       for (x(); ma.length;) {
         a = ma.shift();
         if (null === a[0])
-          return y(
+          return z(
             l(
               "mismatch",
               "Mismatched anonymous define() module: " + a[a.length - 1],
@@ -372,7 +372,7 @@ var requirejs, require, define;
     var pa,
       w,
       ba,
-      Q,
+      R,
       Y,
       ra = {
         waitSeconds: 7,
@@ -392,7 +392,7 @@ var requirejs, require, define;
       na = {},
       xa = 1,
       ua = 1;
-    Q = {
+    R = {
       require: function (a) {
         return a.require ? a.require : (a.require = ba.makeRequire(a.map));
       },
@@ -508,7 +508,7 @@ var requirejs, require, define;
                         (a.requireType = this.map.isDefine
                           ? "define"
                           : "require"),
-                        y((this.error = a))
+                        z((this.error = a))
                       );
                   } else e = f;
                   this.exports = e;
@@ -537,7 +537,7 @@ var requirejs, require, define;
           d = a.id,
           b = D(a.prefix);
         this.depMaps.push(b);
-        z(
+        y(
           b,
           "defined",
           k(this, function (b) {
@@ -554,7 +554,7 @@ var requirejs, require, define;
                       return p(a, g, !0);
                     }) || ""),
                 (b = D(a.prefix + "!" + f, this.map.parentMap)),
-                z(
+                y(
                   b,
                   "defined",
                   k(this, function (a) {
@@ -601,20 +601,20 @@ var requirejs, require, define;
                       0 === a.map.id.indexOf(d + "_unnormalized") &&
                         C(a.map.id);
                     });
-                    y(a);
+                    z(a);
                   })),
                   (c.fromText = k(this, function (b, e) {
                     var f = a.name,
                       h = D(f),
-                      p = R;
+                      p = P;
                     e && (b = e);
-                    p && (R = !1);
+                    p && (P = !1);
                     O(h);
                     m(ra.config, d) && (ra.config[f] = ra.config[d]);
                     try {
                       n.exec(b);
                     } catch (Da) {
-                      return y(
+                      return z(
                         l(
                           "fromtexteval",
                           "fromText eval for " + d + " failed: " + Da,
@@ -623,7 +623,7 @@ var requirejs, require, define;
                         ),
                       );
                     }
-                    p && (R = !0);
+                    p && (P = !0);
                     this.depMaps.push(h);
                     ba.completeLoad(f);
                     u([f], c);
@@ -649,12 +649,12 @@ var requirejs, require, define;
                 !this.skipMap,
               );
               this.depMaps[d] = a;
-              if ((b = h(Q, a.id))) {
+              if ((b = h(R, a.id))) {
                 this.depExports[d] = b(this);
                 return;
               }
               this.depCount += 1;
-              z(
+              y(
                 a,
                 "defined",
                 k(this, function (a) {
@@ -662,11 +662,11 @@ var requirejs, require, define;
                   this.check();
                 }),
               );
-              this.errback && z(a, "error", k(this, this.errback));
+              this.errback && y(a, "error", k(this, this.errback));
             }
             b = a.id;
             c = W[b];
-            !m(Q, b) && c && !c.enabled && ba.enable(a, this);
+            !m(R, b) && c && !c.enabled && ba.enable(a, this);
           }),
         );
         r(
@@ -701,7 +701,7 @@ var requirejs, require, define;
       Module: w,
       makeModuleMap: D,
       nextTick: n.nextTick,
-      onError: y,
+      onError: z,
       configure: function (a) {
         a.baseUrl &&
           "/" !== a.baseUrl.charAt(a.baseUrl.length - 1) &&
@@ -752,14 +752,14 @@ var requirejs, require, define;
           var g, k;
           d.enableBuildCallback && h && b(h) && (h.__requireJsBuild = !0);
           if ("string" === typeof e) {
-            if (b(h)) return y(l("requireargs", "Invalid require call"), p);
-            if (a && m(Q, e)) return Q[e](W[a.id]);
+            if (b(h)) return z(l("requireargs", "Invalid require call"), p);
+            if (a && m(R, e)) return R[e](W[a.id]);
             if (n.get) return n.get(ba, e, a, c);
             g = D(e, a, !1, !0);
             g = g.id;
             return m(ja, g)
               ? ja[g]
-              : y(
+              : z(
                   l(
                     "notloaded",
                     'Module name "' +
@@ -838,7 +838,7 @@ var requirejs, require, define;
           if (ra.enforceDefine && (!e || !t(e)))
             return v(a)
               ? void 0
-              : y(l("nodefine", "No define call for " + a, null, [a]));
+              : z(l("nodefine", "No define call for " + a, null, [a]));
           N([a, c.deps || [], c.exportsFn]);
         }
         J();
@@ -879,12 +879,12 @@ var requirejs, require, define;
           "load" === a.type ||
           H.test((a.currentTarget || a.srcElement).readyState)
         )
-          ((B = null), (a = P(a)), ba.completeLoad(a.id));
+          ((B = null), (a = Q(a)), ba.completeLoad(a.id));
       },
       onScriptError: function (a) {
-        var d = P(a);
+        var d = Q(a);
         if (!v(d.id))
-          return y(l("scripterror", "Script error for: " + d.id, a, [d.id]));
+          return z(l("scripterror", "Script error for: " + d.id, a, [d.id]));
       },
     };
     ba.require = ba.makeRequire();
@@ -899,8 +899,8 @@ var requirejs, require, define;
     B,
     O,
     C,
-    y,
-    z = /(\/\*([\s\S]*?)\*\/|([^:]|^)\/\/(.*)$)/gm,
+    z,
+    y = /(\/\*([\s\S]*?)\*\/|([^:]|^)\/\/(.*)$)/gm,
     J = /[^.]\s*require\s*\(\s*["']([^'"\s]+)["']\s*\)/g,
     I = /\.js$/,
     L = /^\.\//;
@@ -919,10 +919,10 @@ var requirejs, require, define;
         ? /^complete$/
         : /^(complete|loaded)$/,
     K = "undefined" !== typeof opera && "[object Opera]" === opera.toString(),
-    P = {},
+    Q = {},
     N = {},
     S = [],
-    R = !1;
+    P = !1;
   if ("undefined" === typeof define) {
     if ("undefined" !== typeof requirejs) {
       if (b(requirejs)) return;
@@ -939,7 +939,7 @@ var requirejs, require, define;
         "string" !== typeof a &&
         ((f = a), c(d) ? ((a = d), (d = b), (b = e)) : (a = []));
       f && f.context && (p = f.context);
-      (e = h(P, p)) || (e = P[p] = n.s.newContext(p));
+      (e = h(Q, p)) || (e = Q[p] = n.s.newContext(p));
       f && e.configure(f);
       return e.require(a, d, b);
     };
@@ -958,11 +958,11 @@ var requirejs, require, define;
     n.version = "2.1.11";
     n.jsExtRegExp = /^\/|:|\?|\.js$/;
     n.isBrowser = F;
-    p = n.s = { contexts: P, newContext: f };
+    p = n.s = { contexts: Q, newContext: f };
     n({});
     d(["toUrl", "undef", "defined", "specified"], function (a) {
       n[a] = function () {
-        var d = P._;
+        var d = Q._;
         return d.require[a].apply(d, arguments);
       };
     });
@@ -996,7 +996,7 @@ var requirejs, require, define;
           K
             ? (c.addEventListener("load", a.onScriptLoad, !1),
               c.addEventListener("error", a.onScriptError, !1))
-            : ((R = !0), c.attachEvent("onreadystatechange", a.onScriptLoad)),
+            : ((P = !0), c.attachEvent("onreadystatechange", a.onScriptLoad)),
           (c.src = b),
           (O = c),
           u ? v.insertBefore(c, u) : v.appendChild(c),
@@ -1027,8 +1027,8 @@ var requirejs, require, define;
             N.baseUrl ||
               ((D = C.split("/")),
               (C = D.pop()),
-              (y = D.length ? D.join("/") + "/" : "./"),
-              (N.baseUrl = y)),
+              (z = D.length ? D.join("/") + "/" : "./"),
+              (N.baseUrl = z)),
             (C = C.replace(I, "")),
             n.jsExtRegExp.test(C) && (C = A),
             (N.deps = N.deps ? N.deps.concat(C) : [C]),
@@ -1045,14 +1045,14 @@ var requirejs, require, define;
         f.length &&
           (f
             .toString()
-            .replace(z, "")
+            .replace(y, "")
             .replace(J, function (a, b) {
               d.push(b);
             }),
           (d = (
             1 === f.length ? ["require"] : ["require", "exports", "module"]
           ).concat(d))));
-      R &&
+      P &&
         ((h = O) ||
           ((B && "interactive" === B.readyState) ||
             e(document.getElementsByTagName("script"), function (a) {
@@ -1061,7 +1061,7 @@ var requirejs, require, define;
           (h = B)),
         h &&
           (a || (a = h.getAttribute("data-requiremodule")),
-          (n = P[h.getAttribute("data-requirecontext")])));
+          (n = Q[h.getAttribute("data-requirecontext")])));
       (n ? n.defQueue : S).push([a, d, f]);
     };
     define.amd = { jQuery: !0 };

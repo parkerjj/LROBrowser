@@ -85,11 +85,11 @@ define(
       a = parseInt(this.getAttribute("data-index"), 10);
       a = I.getItemByIndex(a);
       if (!a) return !1;
-      if (z.index === a.index) return (z.remove(), !1);
-      z.append();
-      z.uid = a.ITID;
-      z.index = a.index;
-      z.setItem(a);
+      if (y.index === a.index) return (y.remove(), !1);
+      y.append();
+      y.uid = a.ITID;
+      y.index = a.index;
+      y.setItem(a);
       return !1;
     }
     function g(a) {
@@ -103,10 +103,10 @@ define(
         b = c.data;
         if (1 < b.count)
           return (
-            y.append(),
-            y.setType("number", !1, b.count),
-            (y.onSubmitRequest = function (a) {
-              y.remove();
+            z.append(),
+            z.setType("number", !1, b.count),
+            (z.onSubmitRequest = function (a) {
+              z.remove();
               I.reqAddItem(b.index, parseInt(a, 10));
             }),
             !1
@@ -118,10 +118,10 @@ define(
         b = c.data;
         if (1 < b.count)
           return (
-            y.append(),
-            y.setType("number", !1, b.count),
-            (y.onSubmitRequest = function (a) {
-              y.remove();
+            z.append(),
+            z.setType("number", !1, b.count),
+            (z.onSubmitRequest = function (a) {
+              z.remove();
               I.reqAddItem1(b.index, parseInt(a, 10));
             }),
             !1
@@ -143,8 +143,8 @@ define(
     var B = a("Controls/MouseEventHandler"),
       O = a("UI/UIManager"),
       C = a("UI/UIComponent"),
-      y = a("UI/Components/InputBox/InputBox"),
-      z = a("UI/Components/ItemInfo/ItemInfo"),
+      z = a("UI/Components/InputBox/InputBox"),
+      y = a("UI/Components/ItemInfo/ItemInfo"),
       J = a("text!./OnPushCart.html");
     a = a("text!./OnPushCart.css");
     var I = new C("OnPushCart", J, a);

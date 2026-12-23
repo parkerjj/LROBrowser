@@ -84,8 +84,8 @@ define(
         this.draggable();
         this.ui.find(".text").text(v.getMessage(92));
         this.ui.css({
-          top: y.height / 1.5,
-          left: (y.width - 280) / 2,
+          top: z.height / 1.5,
+          left: (z.width - 280) / 2,
           zIndex: 100,
         });
         this.ui.find(".btns").append(
@@ -127,10 +127,10 @@ define(
         );
       };
       b.onAppend = function () {
-        z.talk = !0;
+        y.talk = !0;
       };
       b.onRemove = function () {
-        z.talk = !1;
+        y.talk = !1;
       };
       b.append();
     }
@@ -228,8 +228,8 @@ define(
       B = a("Engine/SessionStorage"),
       O = a("Network/NetworkManager"),
       C = a("Network/PacketStructure"),
-      y = a("Renderer/Renderer"),
-      z = a("Preferences/Controls"),
+      z = a("Renderer/Renderer"),
+      y = a("Preferences/Controls"),
       J = a("UI/Components/NpcBox/NpcBox"),
       I = a("UI/Components/InputBox/InputBox"),
       L = a("UI/Components/NpcMenu/NpcMenu"),

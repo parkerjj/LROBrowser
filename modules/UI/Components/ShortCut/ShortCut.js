@@ -175,10 +175,10 @@ define(
           ? F.remove()
           : (F.append(), F.setSkill(__list[b].ID));
       else {
-        if (z.uid === __list[b].ID) return (z.remove(), !1);
-        z.append();
-        z.uid = __list[b].ID;
-        z.setItem(J.getItemById(__list[b].ID));
+        if (y.uid === __list[b].ID) return (y.remove(), !1);
+        y.append();
+        y.uid = __list[b].ID;
+        y.setItem(J.getItemById(__list[b].ID));
       }
       return !1;
     }
@@ -202,11 +202,11 @@ define(
           u("#NpcMenu").is(":visible") ||
           u("#WarpList").is(":visible") ||
           K.ui.find(".container[data-index\x3d" + a + "]").hasClass("cd") ||
-          (1 === R &&
+          (1 === P &&
             setTimeout(function () {
-              R = 0;
+              P = 0;
             }, 5e3),
-          30 < R
+          30 < P
             ? ((ea = !0),
               C.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
@@ -251,8 +251,8 @@ define(
       B = a("Renderer/Renderer"),
       O = a("Controls/MouseEventHandler"),
       C = a("UI/UIManager"),
-      y = a("UI/UIComponent"),
-      z = a("UI/Components/ItemInfo/ItemInfo"),
+      z = a("UI/UIComponent"),
+      y = a("UI/Components/ItemInfo/ItemInfo"),
       J = a("UI/Components/Inventory/Inventory"),
       I = a("UI/Components/OnPushCart/OnPushCart"),
       L = a("UI/Components/Guild/Guild"),
@@ -263,11 +263,11 @@ define(
       G = a("UI/Components/SkillTargetSelection/SkillTargetSelection"),
       H = a("text!./ShortCut.html");
     a = a("text!./ShortCut.css");
-    var K = new y("ShortCut", H, a),
-      P = [],
+    var K = new z("ShortCut", H, a),
+      Q = [],
       N = 0,
       S = D.get("ShortCut", { x: 223, y: 0, size: 1 }, 1.1),
-      R = 0,
+      P = 0,
       ea = !1;
     K.init = function () {
       this.ui.find(".resize").mousedown(m);
@@ -308,7 +308,7 @@ define(
       S.save();
     };
     K.clean = function () {
-      P.length = 0;
+      Q.length = 0;
       this.ui.find(".container").empty();
     };
     K.onShortCut = (function () {
@@ -333,9 +333,9 @@ define(
     })();
     K.setList = function (a) {
       var b, c, d, e;
-      P = a;
+      Q = a;
       this.ui.find(".container .border").empty();
-      P.length = a.length;
+      Q.length = a.length;
       N = Math.min(4, Math.floor(a.length / 9));
       b = 0;
       for (c = a.length; b < c; ++b)
@@ -379,7 +379,7 @@ define(
     };
     K.setPostdelay = function (a) {
       for (var b, c = 0; 18 > c; ++c)
-        if (P[c] && 1 == P[c].isSkill && P[c].ID == a.SKID) {
+        if (Q[c] && 1 == Q[c].isSkill && Q[c].ID == a.SKID) {
           K.ui.find(".container[data-index\x3d" + c + "] ._cover").show();
           b = c;
           break;
@@ -392,7 +392,7 @@ define(
       d(1);
     };
     K.getList = function () {
-      return P;
+      return Q;
     };
     K.addCooldown = function (a) {
       this.ui.find(".container").addClass("cd");
@@ -409,8 +409,8 @@ define(
       }, a);
     };
     K.addSkillCooldown = function (a, b) {
-      for (var c = -1, d = 0, e = P.length; d < e; ++d)
-        if (P[d].ID === a) {
+      for (var c = -1, d = 0, e = Q.length; d < e; ++d)
+        if (Q[d].ID === a) {
           c = d;
           break;
         }
@@ -433,7 +433,7 @@ define(
         }, b));
     };
     K.AddClickCount = function () {
-      R++;
+      P++;
     };
     var U = !1;
     J.onUpdateItem = function (a, b) {

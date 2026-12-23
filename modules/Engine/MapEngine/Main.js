@@ -32,7 +32,7 @@ define(
             "\u5df2\u5173\u95ed\u81ea\u52a8\u6218\u6597" == a.msg ||
             "@autoattack \u6267\u884c\u5931\u8d25" == a.msg
           )
-            Q.autoattack = !1;
+            R.autoattack = !1;
           "[ \u79ef\u5206 ]" == a.msg
             ? xa.setType_(1)
             : "[ \u5546\u57ce ]" == a.msg
@@ -586,7 +586,7 @@ define(
           Y.TYPE.SELF,
         ));
     }
-    function y(a) {
+    function z(a) {
       for (
         var b = ha.AID.toString().slice(-4),
           c = a.pincode,
@@ -609,7 +609,7 @@ define(
       d.pinCode = b;
       X.sendPacket(d);
     }
-    function z(a) {
+    function y(a) {
       Aa.setloadInfo(a);
     }
     function J(a) {
@@ -777,7 +777,7 @@ define(
     function K(a) {
       za.rechargeList(a);
     }
-    function P(a) {
+    function Q(a) {
       za.updateList(a);
     }
     function N(a) {
@@ -786,7 +786,7 @@ define(
     function S(a) {
       za.setEnable(a);
     }
-    function R(a) {
+    function P(a) {
       za.removeCard(a);
     }
     function ea(a) {
@@ -843,7 +843,7 @@ define(
       pa = a("Renderer/EffectManager"),
       w = a("Renderer/Renderer"),
       ba = a("Renderer/Effects/Damage"),
-      Q = a("Preferences/Controls");
+      R = a("Preferences/Controls");
     a("UI/UIManager");
     var Y = a("UI/Components/ChatBox/ChatBox"),
       ra = a("UI/Components/ChatRoom/ChatRoom"),
@@ -902,8 +902,8 @@ define(
       X.hookPacket(Z.ZC.RECOVERY, u);
       X.hookPacket(Z.ZC.RECOVERY2, u);
       X.hookPacket(Z.ZC.MEMORIALDUNGEON_INFO, C);
-      X.hookPacket(Z.ZC.SECOND_CHECK, y);
-      X.hookPacket(Z.ZC.NOTIFY_LOADINFO, z);
+      X.hookPacket(Z.ZC.SECOND_CHECK, z);
+      X.hookPacket(Z.ZC.NOTIFY_LOADINFO, y);
       X.hookPacket(Z.ZC.NOTIFY_OFFLINEMSG, L);
       X.hookPacket(Z.ZC.NOTIFY_RELOADINFOS, J);
       X.hookPacket(Z.ZC.NOTIFY_SETTARGET, I);
@@ -913,10 +913,10 @@ define(
       X.hookPacket(Z.ZC.REFINE_ADD_ITEM, G);
       X.hookPacket(Z.ZC.PRIVATE_AIRSHIP_RESPONSE, H);
       X.hookPacket(Z.ZC.CARDCONNECTION_RECHARGE_LIST, K);
-      X.hookPacket(Z.ZC.CARDCONNECTION_RECHARGE_UPDATE, P);
+      X.hookPacket(Z.ZC.CARDCONNECTION_RECHARGE_UPDATE, Q);
       X.hookPacket(Z.ZC.CARDCONNECTION_ACTIVATE_UPDATE, N);
       X.hookPacket(Z.ZC.CARDCONNECTION_ENABLE_UPDATE, S);
-      X.hookPacket(Z.ZC.CARDCONNECTION_CANCEL_UPDATE, R);
+      X.hookPacket(Z.ZC.CARDCONNECTION_CANCEL_UPDATE, P);
       X.hookPacket(Z.ZC.GOLDPCCAFE_POINT, ea);
       X.hookPacket(Z.ZC.DYNAMICNPC_CREATE_RESULT, U);
       X.hookPacket(Z.ZC.OPEN_REFORM_UI, V);

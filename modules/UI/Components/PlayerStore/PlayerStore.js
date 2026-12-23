@@ -82,10 +82,10 @@ define(
       var e;
       e = d ? (isFinite(M[a].count) ? M[a].count : 1) : E[a].count;
       1 < e
-        ? (y.append(),
-          y.setType("number", !1, e),
-          (y.onSubmitRequest = function (e) {
-            y.remove();
+        ? (z.append(),
+          z.setType("number", !1, e),
+          (z.onSubmitRequest = function (e) {
+            z.remove();
             0 < e && H(b, c, d, a, e);
           }))
         : H(b, c, d, a, e);
@@ -204,8 +204,8 @@ define(
       B = a("UI/UIManager"),
       O = a("UI/UIComponent"),
       C = a("UI/Components/ItemInfo/ItemInfo"),
-      y = a("UI/Components/InputBox/InputBox"),
-      z = a("UI/Components/ChatBox/ChatBox");
+      z = a("UI/Components/InputBox/InputBox"),
+      y = a("UI/Components/ChatBox/ChatBox");
     a("UI/Components/Inventory/Inventory");
     var J = a("UI/Components/OnPushCart/OnPushCart"),
       I = a("text!./PlayerStore.html");
@@ -357,10 +357,10 @@ define(
       this.ui.find(".InputWindow").hide();
       this.ui.find(".OutputWindow").hide();
       this.ui.find(".SaleWindow").show();
-      z.addText(
+      y.addText(
         "\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d \u51fa\u552e\u5217\u8868 \x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d" +
           f,
-        z.TYPE.PRIVATE,
+        y.TYPE.PRIVATE,
       );
     };
     L.submit = function () {

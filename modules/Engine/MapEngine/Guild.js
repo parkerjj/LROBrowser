@@ -5,8 +5,8 @@ define(
   ),
   function (a) {
     function b(a) {
-      R.setSkills(a.skillList);
-      R.setSkillsPoints(a.skillPoint);
+      P.setSkills(a.skillList);
+      P.setSkillsPoints(a.skillPoint);
     }
     function c(a) {
       N.addText(a.msg, N.TYPE.GUILD);
@@ -17,14 +17,14 @@ define(
         : S.addGuildMemberMark(a.AID, a.xPos, a.yPos);
     }
     function e(a) {
-      R.setGuildInformations(a);
+      P.setGuildInformations(a);
     }
     function m(a) {
       U.guild_id = a.GDID;
-      R.changeGuildInfo(a);
+      P.changeGuildInfo(a);
     }
     function h(a) {
-      R.setAccess(a.guildMemuFlag);
+      P.setAccess(a.guildMemuFlag);
     }
     function r(a) {
       U.guild_id = a.GDID;
@@ -35,41 +35,41 @@ define(
       G.Entity.GEmblemVer = a.emblemVersion;
     }
     function q(a) {
-      R.setRelations(a.relatedGuildList);
+      P.setRelations(a.relatedGuildList);
     }
     function k(a) {
-      R.setMembers(a.memberInfo);
+      P.setMembers(a.memberInfo);
     }
     function g(a) {
       var b = !1;
       a instanceof K.ZC.POSITION_INFO
         ? ((a = a.memberInfo), (b = !0))
         : (a = a.memberList);
-      R.setPositions(a, b);
+      P.setPositions(a, b);
     }
     function t(a) {
-      R.setPositionsName(a.memberList);
+      P.setPositionsName(a.memberList);
     }
     function l(a) {
-      R.setMember(a.Info);
+      P.setMember(a.Info);
     }
     function f(a) {
-      R.updateMemberPosition(a.AID, a.GID, a.positionID);
+      P.updateMemberPosition(a.AID, a.GID, a.positionID);
     }
     function n(a) {
       N.addText("[ " + a.subject + " ]", N.TYPE.GUILD, "#FFFF63");
       N.addText("[ " + a.notice + " ]", N.TYPE.GUILD, "#FFFF63");
-      R.setNotice(a.subject, a.notice);
+      P.setNotice(a.subject, a.notice);
     }
     function p(a) {
-      R.setExpelList(a.banList);
+      P.setExpelList(a.banList);
     }
     function v(a) {
       switch (a.result) {
         case 0:
           G.hasGuild = !0;
           N.addText(x.getMessage(374), N.TYPE.BLUE);
-          R.show();
+          P.show();
           break;
         case 1:
           N.addText(x.getMessage(375), N.TYPE.ERROR);
@@ -84,7 +84,7 @@ define(
     function u(a) {
       switch (a.reason) {
         case 0:
-          R.hide();
+          P.hide();
           G.hasGuild = !1;
           N.addText(x.getMessage(400), N.TYPE.BLUE);
           break;
@@ -129,11 +129,11 @@ define(
       }
     }
     function B(a) {
-      R.updateMemberStatus(a);
+      P.updateMemberStatus(a);
     }
     function O(a) {
       if (G.GID == a.charID || a.charName === G.Entity.display.name)
-        (R.hide(),
+        (P.hide(),
           (G.hasGuild = !1),
           (G.isGuildMaster = !1),
           (G.guildRight = 0),
@@ -141,17 +141,17 @@ define(
     }
     function C(a) {
       if (G.GID == a.charID || a.charName === G.Entity.display.name)
-        (R.hide(),
+        (P.hide(),
           (G.hasGuild = !1),
           (G.isGuildMaster = !1),
           (G.guildRight = 0),
           (G.Entity.GUID = 0));
     }
-    function y(a) {
-      R.removeRelation(a.OpponentGDID, a.Relation);
-    }
     function z(a) {
-      R.addRelation(a.Info);
+      P.removeRelation(a.OpponentGDID, a.Relation);
+    }
+    function y(a) {
+      P.addRelation(a.Info);
     }
     function J(a) {
       function b(a) {
@@ -214,10 +214,10 @@ define(
       G = a("Engine/SessionStorage"),
       H = a("Network/NetworkManager"),
       K = a("Network/PacketStructure"),
-      P = a("Renderer/EntityManager"),
+      Q = a("Renderer/EntityManager"),
       N = a("UI/Components/ChatBox/ChatBox"),
       S = a("UI/Components/MiniMap/MiniMap"),
-      R = a("UI/Components/Guild/Guild"),
+      P = a("UI/Components/Guild/Guild"),
       ea = a("UI/UIManager"),
       U = {},
       V = {};
@@ -255,21 +255,21 @@ define(
       H.hookPacket(K.ZC.ACK_BAN_GUILD_SSO2, O);
       H.hookPacket(K.ZC.ACK_LEAVE_GUILD, C);
       H.hookPacket(K.ZC.ACK_LEAVE_GUILD2, C);
-      H.hookPacket(K.ZC.DELETE_RELATED_GUILD, y);
-      H.hookPacket(K.ZC.ADD_RELATED_GUILD, z);
+      H.hookPacket(K.ZC.DELETE_RELATED_GUILD, z);
+      H.hookPacket(K.ZC.ADD_RELATED_GUILD, y);
       H.hookPacket(K.ZC.REQ_ALLY_GUILD, J);
       H.hookPacket(K.ZC.ACK_REQ_ALLY_GUILD, I);
       H.hookPacket(K.ZC.ACK_REQ_HOSTILE_GUILD, L);
-      R.onGuildInfoRequest = U.requestInfo;
-      R.onPositionUpdateRequest = U.requestPositionUpdate;
-      R.onNoticeUpdateRequest = U.requestNoticeUpdate;
-      R.onRequestLeave = U.requestLeave;
-      R.onRequestMemberExpel = U.requestMemberExpel;
-      R.onRequestMemberInfo = U.requestMemberInfo;
-      R.onRequestDeleteRelation = U.requestDeleteRelatedGuild;
-      R.onRequestAccess = U.requestAccess;
-      R.onRequestGuildEmblem = U.requestGuildEmblem;
-      R.onSendEmblem = U.sendEmblem;
+      P.onGuildInfoRequest = U.requestInfo;
+      P.onPositionUpdateRequest = U.requestPositionUpdate;
+      P.onNoticeUpdateRequest = U.requestNoticeUpdate;
+      P.onRequestLeave = U.requestLeave;
+      P.onRequestMemberExpel = U.requestMemberExpel;
+      P.onRequestMemberInfo = U.requestMemberInfo;
+      P.onRequestDeleteRelation = U.requestDeleteRelatedGuild;
+      P.onRequestAccess = U.requestAccess;
+      P.onRequestGuildEmblem = U.requestGuildEmblem;
+      P.onSendEmblem = U.sendEmblem;
     };
     U.requestInfo = function (a) {
       if (!(4 < a)) {
@@ -397,9 +397,9 @@ define(
         e = new Image();
         e.onload = function () {
           c.image = this;
-          for (b.GDID === U.guild_id && R.setEmblem(this); c.callback.length;)
+          for (b.GDID === U.guild_id && P.setEmblem(this); c.callback.length;)
             c.callback.shift().call(null, this);
-          P.forEach(function (a) {
+          Q.forEach(function (a) {
             a.GUID === b.GDID &&
               ((a.display.emblem = e),
               a.display.update(

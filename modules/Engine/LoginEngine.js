@@ -6,12 +6,12 @@ define(
   function (a) {
     function b() {
       O.removeComponents();
-      z.append();
+      y.append();
       u.close();
     }
     function c(a, b) {
       l.play("\u00b9\u00f6\u00c6\u00b0\u00bc\u00d2\u00b8\u00ae.wav");
-      z.remove();
+      y.remove();
       I.append();
       M = a;
       u.connect(L.address, L.port, function (c) {
@@ -36,37 +36,8 @@ define(
           d.Version = parseInt(L.version, 10);
           d.clienttype = parseInt(L.langtype, 10);
           u.sendPacket(d);
-          c = jQuery("#_csrf").val();
-          d = f.get("ClientVer");
-          var l;
-          switch (d) {
-            case 3:
-              l = {
-                _csrf: c,
-                "Login_cn2[userid]": uid,
-                "Login_cn2[user_pass]": psd,
-              };
-              break;
-            case 4:
-              l = {
-                _csrf: c,
-                "Login_ts[userid]": uid,
-                "Login_ts[user_pass]": psd,
-              };
-              break;
-            case 5:
-              l = {
-                _csrf: c,
-                "Login_debug[userid]": uid,
-                "Login_debug[user_pass]": psd,
-              };
-          }
-          jQuery.ajax({
-            url: "/?r\x3dmg/checkin\x26nid\x3d" + d,
-            type: "post",
-            data: l,
-            success: function (a) {},
-          });
+          jQuery("#_csrf").val();
+          f.get("ClientVer");
         } else O.showErrorBox(g.getMessage(1));
       });
     }
@@ -122,7 +93,7 @@ define(
             u.close();
             O.removeComponents();
             C.remove();
-            z.append();
+            y.append();
           }),
           C.setList(x, 1));
       var f = new A.CA.CONNECT_INFO_CHANGED();
@@ -205,7 +176,7 @@ define(
         "ok",
         function () {
           O.removeComponents();
-          z.append();
+          y.append();
         },
       );
       u.close();
@@ -280,10 +251,10 @@ define(
       B = a("Renderer/Renderer"),
       O = a("UI/UIManager"),
       C = a("UI/Components/WinList/WinList"),
-      y = a("UI/Components/WinPopup/WinPopup"),
-      z = a("UI/Components/WinLogin/WinLogin"),
+      z = a("UI/Components/WinPopup/WinPopup"),
+      y = a("UI/Components/WinLogin/WinLogin"),
       J = a,
-      I = y.clone("WinLoading");
+      I = z.clone("WinLoading");
     I.init = function () {
       this.ui.css({ top: (B.height - 120) / 1.5, left: (B.width - 280) / 2 });
       this.ui.find(".text").text(g.getMessage(121));
@@ -347,11 +318,11 @@ define(
           ? (b && n.send("SET_HOST", b),
             g && t.setAvailableExtensions(g),
             (p.AdminList = a.adminList || []),
-            (z.onConnectionRequest = c),
-            (z.onExitRequest = d),
+            (y.onConnectionRequest = c),
+            (y.onExitRequest = d),
             e instanceof Array && e[0] && e[1]
               ? (c.apply(null, e), f.set("autoLogin", null))
-              : z.append(),
+              : y.append(),
             u.hookPacket(A.AC.ACCEPT_LOGIN, h),
             u.hookPacket(A.AC.ACCEPT_LOGIN3, h),
             u.hookPacket(A.AC.REFUSE_LOGIN, r),

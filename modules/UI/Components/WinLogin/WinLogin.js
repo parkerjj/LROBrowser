@@ -24,43 +24,10 @@ define(
       e("#body-cover").hasClass("input") &&
         e("#body-cover").removeClass("input");
       d.Character = null;
-      var c = e("#_csrf").val(),
-        g = r.get("ClientVer"),
-        h;
-      switch (g) {
-        case 3:
-          h = {
-            _csrf: c,
-            "Login_cn2[userid]": uid,
-            "Login_cn2[user_pass]": psd,
-          };
-          break;
-        case 4:
-          h = { _csrf: c, "Login_ts[userid]": uid, "Login_ts[user_pass]": psd };
-          break;
-        case 5:
-          h = {
-            _csrf: c,
-            "Login_debug[userid]": uid,
-            "Login_debug[user_pass]": psd,
-          };
-      }
-      e.ajax({
-        url: "/?r\x3dmg/check\x26nid\x3d" + g,
-        type: "post",
-        data: h,
-        success: function (c) {
-          if (3 == c)
-            k.showMessageBox(
-              "\u767b\u5f55\u7ec8\u7aef\u8d85\u9650",
-              "ok",
-              null,
-            );
-          else l.onConnectionRequest(a, b);
-          B = !1;
-        },
-      });
-      return !1;
+      e("#_csrf").val();
+      r.get("ClientVer");
+      l.onConnectionRequest(a, b);
+      return (B = !1);
     }
     var d = a("Engine/SessionStorage"),
       e = a("Utils/jquery"),

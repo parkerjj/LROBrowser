@@ -401,7 +401,7 @@ define(
               (c = ca.getPetTalkNumber(ba.pet.job, Z.PM_HUNTING, c)),
               (e = new Y.CZ.PET_ACT()),
               (e.data = c),
-              Q.sendPacket(e),
+              R.sendPacket(e),
               (ba.pet.lastTalk = Date.now()));
             break;
           case 1:
@@ -734,7 +734,7 @@ define(
             }
             var b = new Y.CZ.REQ_CHANGECART();
             b.num = a;
-            Q.sendPacket(b);
+            R.sendPacket(b);
           }));
         c &&
           349 == a.SKID &&
@@ -757,7 +757,7 @@ define(
         var c = new Y.CZ.SELECTCART();
         c.AID = a.AID;
         c.type = 9 + b;
-        Q.sendPacket(c);
+        R.sendPacket(c);
       };
     }
     function B(a) {
@@ -805,7 +805,7 @@ define(
             e = ca.getPetTalkNumber(ba.pet.job, Z.PM_HUNTING, e),
             f = new Y.CZ.PET_ACT();
           f.data = e;
-          Q.sendPacket(f);
+          R.sendPacket(f);
           ba.pet.lastTalk = Date.now();
         }
       }
@@ -851,7 +851,7 @@ define(
         406 != a.SKID &&
         ia.spamSkill(a.SKID, a.targetID, null, sa.tick, a.AID);
     }
-    function y(a) {
+    function z(a) {
       var b = ma.get(a.AID),
         c = ma.get(a.targetID),
         d = !1;
@@ -969,7 +969,7 @@ define(
         }
       }
     }
-    function z(a) {
+    function y(a) {
       var b = ma.get(a.AID);
       if (
         b &&
@@ -1452,7 +1452,7 @@ define(
     function K(a) {
       ia.spam({ effectId: X.EF_MVP, ownerAID: a.AID });
     }
-    function P(a) {
+    function Q(a) {
       a = ca.getItemInfo(a.ITID);
       va.addText(ca.getMessage(143), va.TYPE.BLUE);
       va.addText(a.identifiedDiSPlayName, va.TYPE.BLUE);
@@ -1525,7 +1525,7 @@ define(
             (a.auraVisible = !1));
       }
     }
-    function R(a) {
+    function P(a) {
       ba.Entity.display.title = a.ACHID ? ha[a.ACHID] : "";
       ba.Entity.display.update(
         ba.Entity.objecttype === ja.TYPE_MOB
@@ -1567,7 +1567,7 @@ define(
       pa = a("Core/Events"),
       w = a("Engine/MapEngine/Guild"),
       ba = a("Engine/SessionStorage"),
-      Q = a("Network/NetworkManager"),
+      R = a("Network/NetworkManager"),
       Y = a("Network/PacketStructure"),
       ra = a("Network/PacketVerManager"),
       W = a("Preferences/Map"),
@@ -1632,97 +1632,97 @@ define(
         T.SR_RAMPAGEBLASTER,
       ];
     return function () {
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY, b);
-      Q.hookPacket(Y.ZC.NOTIFY_ACTENTRY, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY_NPC, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY2, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY2, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY2, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY3, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY3, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY3, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY4, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY4, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY4, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY5, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY5, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY5, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY6, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY6, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY6, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY7, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY7, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY7, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY8, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY8, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY8, b);
-      Q.hookPacket(Y.ZC.NOTIFY_STANDENTRY9, b);
-      Q.hookPacket(Y.ZC.NOTIFY_NEWENTRY9, b);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVEENTRY9, b);
-      Q.hookPacket(Y.ZC.NOTIFY_VANISH, c);
-      Q.hookPacket(Y.ZC.NOTIFY_MOVE, d);
-      Q.hookPacket(Y.ZC.STOPMOVE, e);
-      Q.hookPacket(Y.ZC.NOTIFY_ACT, k);
-      Q.hookPacket(Y.ZC.NOTIFY_ACT2, k);
-      Q.hookPacket(Y.ZC.NOTIFY_ACT3, k);
-      Q.hookPacket(Y.ZC.NOTIFY_CHAT, g);
-      Q.hookPacket(Y.ZC.SHOWSCRIPT, g);
-      Q.hookPacket(Y.ZC.NPC_CHAT, t);
-      Q.hookPacket(Y.ZC.ACK_REQNAME, l);
-      Q.hookPacket(Y.ZC.ACK_REQNAME3, l);
-      Q.hookPacket(Y.ZC.ACK_REQNAMEALL, l);
-      Q.hookPacket(Y.ZC.ACK_REQNAMEALL2, l);
-      Q.hookPacket(Y.ZC.CHANGE_DIRECTION, p);
-      Q.hookPacket(Y.ZC.SPRITE_CHANGE, v);
-      Q.hookPacket(Y.ZC.SPRITE_CHANGE2, v);
-      Q.hookPacket(Y.ZC.NPCSPRITE_CHANGE, u);
-      Q.hookPacket(Y.ZC.USE_SKILL, A);
-      Q.hookPacket(Y.ZC.USE_SKILL2, A);
-      Q.hookPacket(Y.ZC.NOTIFY_SKILL, C);
-      Q.hookPacket(Y.ZC.NOTIFY_SKILL2, C);
-      Q.hookPacket(Y.ZC.NOTIFY_SKILL_POSITION, C);
-      Q.hookPacket(Y.ZC.SELECTCART, D);
-      Q.hookPacket(Y.ZC.USESKILL_ACK, y);
-      Q.hookPacket(Y.ZC.USESKILL_ACK2, y);
-      Q.hookPacket(Y.ZC.USESKILL_ACK3, y);
-      Q.hookPacket(Y.ZC.STATE_CHANGE, L);
-      Q.hookPacket(Y.ZC.STATE_CHANGE3, L);
-      Q.hookPacket(Y.ZC.MSG_STATE_CHANGE, J);
-      Q.hookPacket(Y.ZC.MSG_STATE_CHANGE2, J);
-      Q.hookPacket(Y.ZC.MSG_STATE_CHANGE3, J);
-      Q.hookPacket(Y.ZC.MSG_STATE_CHANGE4, J);
-      Q.hookPacket(Y.ZC.MSG_STATE_CHANGE5, J);
-      Q.hookPacket(Y.ZC.STORE_ENTRY, x);
-      Q.hookPacket(Y.ZC.DISAPPEAR_ENTRY, M);
-      Q.hookPacket(Y.ZC.BUYING_STORE_ENTRY, x);
-      Q.hookPacket(Y.ZC.DISAPPEAR_BUYING_STORE_ENTRY, M);
-      Q.hookPacket(Y.ZC.ROOM_NEWENTRY, x);
-      Q.hookPacket(Y.ZC.DESTROY_ROOM, M);
-      Q.hookPacket(Y.ZC.SKILL_ENTRY, B);
-      Q.hookPacket(Y.ZC.SKILL_ENTRY2, B);
-      Q.hookPacket(Y.ZC.SKILL_ENTRY3, B);
-      Q.hookPacket(Y.ZC.SKILL_ENTRY4, B);
-      Q.hookPacket(Y.ZC.SKILL_ENTRY5, B);
-      Q.hookPacket(Y.ZC.SKILL_DISAPPEAR, O);
-      Q.hookPacket(Y.ZC.DISPEL, z);
-      Q.hookPacket(Y.ZC.HIGHJUMP, m);
-      Q.hookPacket(Y.ZC.FASTMOVE, h);
-      Q.hookPacket(Y.ZC.RESURRECTION, q);
-      Q.hookPacket(Y.ZC.EMOTION, r);
-      Q.hookPacket(Y.ZC.NOTIFY_MONSTER_HP, f);
-      Q.hookPacket(Y.ZC.QUEST_NOTIFY_EFFECT, n);
-      Q.hookPacket(Y.ZC.BLADESTOP, F);
-      Q.hookPacket(Y.ZC.NOTIFY_EXP, G);
-      Q.hookPacket(Y.ZC.BOSS_INFO, H);
-      Q.hookPacket(Y.ZC.MVP, K);
-      Q.hookPacket(Y.ZC.MVP_GETTING_ITEM, P);
-      Q.hookPacket(Y.ZC.SPIRITS, ea);
-      Q.hookPacket(Y.ZC.SPIRITS2, ea);
-      Q.hookPacket(Y.ZC.ACK_CHANGE_TITLE, R);
-      Q.hookPacket(Y.ZC.RS_CREATE_INSTANCE, U);
-      Q.hookPacket(Y.ZC.RS_DEL_INSTANCE, V);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY, b);
+      R.hookPacket(Y.ZC.NOTIFY_ACTENTRY, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY_NPC, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY2, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY2, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY2, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY3, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY3, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY3, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY4, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY4, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY4, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY5, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY5, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY5, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY6, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY6, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY6, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY7, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY7, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY7, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY8, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY8, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY8, b);
+      R.hookPacket(Y.ZC.NOTIFY_STANDENTRY9, b);
+      R.hookPacket(Y.ZC.NOTIFY_NEWENTRY9, b);
+      R.hookPacket(Y.ZC.NOTIFY_MOVEENTRY9, b);
+      R.hookPacket(Y.ZC.NOTIFY_VANISH, c);
+      R.hookPacket(Y.ZC.NOTIFY_MOVE, d);
+      R.hookPacket(Y.ZC.STOPMOVE, e);
+      R.hookPacket(Y.ZC.NOTIFY_ACT, k);
+      R.hookPacket(Y.ZC.NOTIFY_ACT2, k);
+      R.hookPacket(Y.ZC.NOTIFY_ACT3, k);
+      R.hookPacket(Y.ZC.NOTIFY_CHAT, g);
+      R.hookPacket(Y.ZC.SHOWSCRIPT, g);
+      R.hookPacket(Y.ZC.NPC_CHAT, t);
+      R.hookPacket(Y.ZC.ACK_REQNAME, l);
+      R.hookPacket(Y.ZC.ACK_REQNAME3, l);
+      R.hookPacket(Y.ZC.ACK_REQNAMEALL, l);
+      R.hookPacket(Y.ZC.ACK_REQNAMEALL2, l);
+      R.hookPacket(Y.ZC.CHANGE_DIRECTION, p);
+      R.hookPacket(Y.ZC.SPRITE_CHANGE, v);
+      R.hookPacket(Y.ZC.SPRITE_CHANGE2, v);
+      R.hookPacket(Y.ZC.NPCSPRITE_CHANGE, u);
+      R.hookPacket(Y.ZC.USE_SKILL, A);
+      R.hookPacket(Y.ZC.USE_SKILL2, A);
+      R.hookPacket(Y.ZC.NOTIFY_SKILL, C);
+      R.hookPacket(Y.ZC.NOTIFY_SKILL2, C);
+      R.hookPacket(Y.ZC.NOTIFY_SKILL_POSITION, C);
+      R.hookPacket(Y.ZC.SELECTCART, D);
+      R.hookPacket(Y.ZC.USESKILL_ACK, z);
+      R.hookPacket(Y.ZC.USESKILL_ACK2, z);
+      R.hookPacket(Y.ZC.USESKILL_ACK3, z);
+      R.hookPacket(Y.ZC.STATE_CHANGE, L);
+      R.hookPacket(Y.ZC.STATE_CHANGE3, L);
+      R.hookPacket(Y.ZC.MSG_STATE_CHANGE, J);
+      R.hookPacket(Y.ZC.MSG_STATE_CHANGE2, J);
+      R.hookPacket(Y.ZC.MSG_STATE_CHANGE3, J);
+      R.hookPacket(Y.ZC.MSG_STATE_CHANGE4, J);
+      R.hookPacket(Y.ZC.MSG_STATE_CHANGE5, J);
+      R.hookPacket(Y.ZC.STORE_ENTRY, x);
+      R.hookPacket(Y.ZC.DISAPPEAR_ENTRY, M);
+      R.hookPacket(Y.ZC.BUYING_STORE_ENTRY, x);
+      R.hookPacket(Y.ZC.DISAPPEAR_BUYING_STORE_ENTRY, M);
+      R.hookPacket(Y.ZC.ROOM_NEWENTRY, x);
+      R.hookPacket(Y.ZC.DESTROY_ROOM, M);
+      R.hookPacket(Y.ZC.SKILL_ENTRY, B);
+      R.hookPacket(Y.ZC.SKILL_ENTRY2, B);
+      R.hookPacket(Y.ZC.SKILL_ENTRY3, B);
+      R.hookPacket(Y.ZC.SKILL_ENTRY4, B);
+      R.hookPacket(Y.ZC.SKILL_ENTRY5, B);
+      R.hookPacket(Y.ZC.SKILL_DISAPPEAR, O);
+      R.hookPacket(Y.ZC.DISPEL, y);
+      R.hookPacket(Y.ZC.HIGHJUMP, m);
+      R.hookPacket(Y.ZC.FASTMOVE, h);
+      R.hookPacket(Y.ZC.RESURRECTION, q);
+      R.hookPacket(Y.ZC.EMOTION, r);
+      R.hookPacket(Y.ZC.NOTIFY_MONSTER_HP, f);
+      R.hookPacket(Y.ZC.QUEST_NOTIFY_EFFECT, n);
+      R.hookPacket(Y.ZC.BLADESTOP, F);
+      R.hookPacket(Y.ZC.NOTIFY_EXP, G);
+      R.hookPacket(Y.ZC.BOSS_INFO, H);
+      R.hookPacket(Y.ZC.MVP, K);
+      R.hookPacket(Y.ZC.MVP_GETTING_ITEM, Q);
+      R.hookPacket(Y.ZC.SPIRITS, ea);
+      R.hookPacket(Y.ZC.SPIRITS2, ea);
+      R.hookPacket(Y.ZC.ACK_CHANGE_TITLE, P);
+      R.hookPacket(Y.ZC.RS_CREATE_INSTANCE, U);
+      R.hookPacket(Y.ZC.RS_DEL_INSTANCE, V);
     };
   },
 );

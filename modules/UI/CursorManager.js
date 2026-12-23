@@ -109,7 +109,7 @@ define(
       startY: 28,
       delayMult: 0.5,
     };
-    var C, y, z, J;
+    var C, z, y, J;
     k.init = function (c) {
       D
         ? c()
@@ -125,12 +125,12 @@ define(
               e.remove(null, "data/sprite/cursors.spr");
               e.remove(null, "data/sprite/cursors.act");
               b();
-              var f, g, l, n, p, t, m, u, v, R, q, I, V, x, L;
+              var f, g, l, n, p, t, m, u, v, P, q, I, V, x, L;
               u = document.createElement("canvas");
               u.width = 50;
               u.height = 50;
               v = u.getContext("2d");
-              R = new y();
+              P = new z();
               x = [];
               A = [];
               L = [0, 0];
@@ -145,11 +145,11 @@ define(
                   ++d
                 ) {
                   t = p.animations[d];
-                  z.bind2DContext(v, m.drawX, m.drawY);
+                  y.bind2DContext(v, m.drawX, m.drawY);
                   v.clearRect(0, 0, 50, 50);
                   f = 0;
                   for (n = t.layers.length; f < n; ++f)
-                    R.renderLayer(t.layers[f], D, D, 1, L, !1);
+                    P.renderLayer(t.layers[f], D, D, 1, L, !1);
                   V = u.toDataURL("image/png");
                   f = x.indexOf(V);
                   if (-1 < f) t.compiledStyleIndex = f;
@@ -171,8 +171,8 @@ define(
             },
           ),
           (C = a("Renderer/EntityManager")),
-          (y = a("Renderer/Entity/Entity")),
-          (z = a("Renderer/SpriteRenderer")),
+          (z = a("Renderer/Entity/Entity")),
+          (y = a("Renderer/SpriteRenderer")),
           (J = a("Controls/MouseEventHandler")));
     };
     k.setType = function (a, b, c) {
@@ -202,8 +202,8 @@ define(
             (k.magnetism &&
               !k.blockMagnetism &&
               (a = C.getOverEntity()) &&
-              ((a.objecttype === y.TYPE_MOB && !0 === q.snap) ||
-                (a.objecttype === y.TYPE_ITEM && !0 === q.itemsnap)) &&
+              ((a.objecttype === z.TYPE_MOB && !0 === q.snap) ||
+                (a.objecttype === z.TYPE_ITEM && !0 === q.itemsnap)) &&
               ((h += Math.floor(
                 J.screen.x -
                   (a.boundingRect.x1 +

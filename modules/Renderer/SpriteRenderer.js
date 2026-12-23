@@ -134,7 +134,7 @@ define("Renderer/SpriteRenderer", [
     D[0] = b;
     D[1] = c;
     this.center = d ? !0 : !1;
-    this.render = y;
+    this.render = z;
     this.ySize = this.xSize = 5;
     this.sharedCanvas ||
       ((this.sharedCanvas = document.createElement("canvas")),
@@ -159,7 +159,7 @@ define("Renderer/SpriteRenderer", [
       this.disableDepthCorrection !== g && (this.disableDepthCorrection = g);
     } else d();
   };
-  var y = (function () {
+  var z = (function () {
     return function () {
       if (!(0 >= this.sprite.width || 0 >= this.sprite.height)) {
         var a, b, c, d, f, e, g, l, n, k, p, h, t, m, u;

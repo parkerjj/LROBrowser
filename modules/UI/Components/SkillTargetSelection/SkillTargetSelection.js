@@ -103,11 +103,11 @@ define(
       B,
       O,
       C,
-      y;
+      z;
     A.init = function () {
       O = document.createElement("canvas");
       C = document.createElement("canvas");
-      y = document.createElement("canvas");
+      z = document.createElement("canvas");
       O.style.position = "absolute";
       O.style.top = "45px";
       O.style.zIndex = 100;
@@ -118,13 +118,13 @@ define(
       C.style.zIndex = 100;
       C.style.borderRadius = "3px";
       C.style.border = "1px solid #555";
-      y.style.position = "absolute";
-      y.style.left = 0;
-      y.style.top = 0;
-      y.style.zIndex = 100;
+      z.style.position = "absolute";
+      z.style.left = 0;
+      z.style.top = 0;
+      z.style.zIndex = 100;
       k(window).mousemove(function (a) {
-        y.style.left = a.pageX + 20 + "px";
-        y.style.top = a.pageY - 18 + "px";
+        z.style.left = a.pageX + 20 + "px";
+        z.style.top = a.pageY - 18 + "px";
       });
       b(m.getMessage(234), C);
       this.ui = k('\x3cdiv id \x3d"SkillTargetSelection"/\x3e');
@@ -134,7 +134,7 @@ define(
       var a;
       O.parentNode || document.body.appendChild(O);
       C.parentNode || document.body.appendChild(C);
-      y.parentNode || document.body.appendChild(y);
+      z.parentNode || document.body.appendChild(z);
       a = k._data(window, "events").keydown;
       a.unshift(a.pop());
       k(window).one("mousedown.targetselection", d);
@@ -154,7 +154,7 @@ define(
       l.setSupportPicking(!1);
       O.parentNode && document.body.removeChild(O);
       C.parentNode && document.body.removeChild(C);
-      y.parentNode && document.body.removeChild(y);
+      z.parentNode && document.body.removeChild(z);
       q.state = q.MOUSE_STATE.NORMAL;
     };
     A.set = function (a, d, e) {
@@ -179,7 +179,7 @@ define(
         l.setSupportPicking(0 < (D & A.TYPE.FRIEND));
         a = m.getSkillInfo(a.SKID);
         b(e || a.SkillName, O);
-        c(B.useLevel ? B.useLevel : B.level, y);
+        c(B.useLevel ? B.useLevel : B.level, z);
         u.setType(u.ACTION.TARGET);
         u.freeze = !0;
       }
@@ -190,7 +190,7 @@ define(
         (B.useLevel += a),
         1 > B.useLevel && (B.useLevel = 1),
         B.useLevel > B.level && (B.useLevel = B.level),
-        c(B.useLevel, y));
+        c(B.useLevel, z));
     };
     A.intersectEntityId = function (a) {
       (a = l.get(a)) && e(a);

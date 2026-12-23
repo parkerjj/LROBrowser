@@ -142,18 +142,18 @@ define(
         case 1:
         case 2:
         case 3:
-          y.setMsg("\u8fdb\u5316\u5931\u8d25");
+          z.setMsg("\u8fdb\u5316\u5931\u8d25");
           break;
         case 4:
-          y.setMsg("\u8fdb\u5316\u6750\u6599\u4e0d\u8db3");
+          z.setMsg("\u8fdb\u5316\u6750\u6599\u4e0d\u8db3");
           break;
         case 5:
-          y.setMsg(
+          z.setMsg(
             "\u4eb2\u5bc6\u5ea6\u4e3a\u975e\u5e38\u4eb2\u5bc6\u624d\u80fd\u8fdb\u5316",
           );
           break;
         case 6:
-          y.setMsg("\u8fdb\u5316\u6210\u529f");
+          z.setMsg("\u8fdb\u5316\u6210\u529f");
       }
     }
     var k = a("DB/DBManager"),
@@ -170,7 +170,7 @@ define(
       B = a("UI/Components/ItemSelection/ItemSelection"),
       O = a("UI/Components/ChatBox/ChatBox"),
       C = a("UI/Components/PetInformations/PetInformations"),
-      y = a("UI/Components/ItemObtain/ItemObtain");
+      z = a("UI/Components/ItemObtain/ItemObtain");
     C.reqPetFeed = function () {
       u.showPromptBox(k.getMessage(601), "ok", "cancel", function () {
         var a = new f.CZ.COMMAND_PET();

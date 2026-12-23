@@ -5,8 +5,8 @@ define(
   ),
   function (a) {
     function b(a) {
-      if (!(1e3 > a - R)) {
-        R = a;
+      if (!(1e3 > a - P)) {
+        P = a;
         S++;
         var b = 3600 - S;
         0 > b && (b = 0);
@@ -41,8 +41,8 @@ define(
       B = a("UI/Components/Guild/Guild"),
       O = a("UI/Components/Emoticons/Emoticons"),
       C = a("UI/Components/Escape/Escape"),
-      y = a("UI/Components/Quest/Quest"),
-      z = a("UI/Components/Mail/Rodex"),
+      z = a("UI/Components/Quest/Quest"),
+      y = a("UI/Components/Mail/Rodex"),
       J = a("UI/Components/WorldMap/WorldMap"),
       I = a("UI/Components/Achievement/Achievement"),
       L = a("UI/Components/Attendance/Attendance"),
@@ -59,7 +59,7 @@ define(
     K.job_exp_next = -1;
     K.weight = 0;
     K.weight_max = 1;
-    var P = m.get("BasicInfo", { x: 0, y: 0, reduce: !0, buttons: !0 }, 1),
+    var Q = m.get("BasicInfo", { x: 0, y: 0, reduce: !0, buttons: !0 }, 1),
       N = h.get("ClientVer");
     K.init = function () {
       this.ui.find(".topbar button").mousedown(function (a) {
@@ -109,8 +109,8 @@ define(
             q.sendPacket(b);
             break;
           case "quest":
-            y.toggle();
-            y.focus();
+            z.toggle();
+            z.focus();
             break;
           case "emo":
             O.ui.toggle();
@@ -120,13 +120,13 @@ define(
             J.select();
             break;
           case "mail":
-            if (z.ui && z.ui.is(":visible")) break;
-            z.ui.show();
+            if (y.ui && y.ui.is(":visible")) break;
+            y.ui.show();
             b = new k.CZ.OPEN_MAILBOX();
             b.MailTAB = 0;
             b.MailID = 0;
             q.sendPacket(b);
-            z.focus();
+            y.focus();
             break;
           case "shortcut":
             M.setCustom();
@@ -203,16 +203,16 @@ define(
           0 < 3600 - S && g.render(b))
         : g.stop(b);
     };
-    var R = 0;
+    var P = 0;
     K.onAppend = function () {
       this.ui.css({
-        top: Math.min(Math.max(0, P.y), g.height - this.ui.height()),
-        left: Math.min(Math.max(0, P.x), g.width - this.ui.width()),
+        top: Math.min(Math.max(0, Q.y), g.height - this.ui.height()),
+        left: Math.min(Math.max(0, Q.x), g.width - this.ui.width()),
       });
       this.ui.removeClass("small large");
-      P.reduce
+      Q.reduce
         ? (this.ui.addClass("small"),
-          P.buttons
+          Q.buttons
             ? (this.ui.find(".buttons").show(),
               this.ui.find(".toggle_btns_hide").show(),
               this.ui.find(".toggle_btns_show").hide())
@@ -226,11 +226,11 @@ define(
       K.ui &&
         (K.ui.find("#goldpcButton .timer").text("00:00"),
         K.ui.find("#goldpcButton .points").text("0"));
-      P.x = parseInt(this.ui.css("left"), 10);
-      P.y = parseInt(this.ui.css("top"), 10);
-      P.reduce = this.ui.hasClass("small");
-      P.buttons = this.ui.find(".buttons").is(":visible");
-      P.save();
+      Q.x = parseInt(this.ui.css("left"), 10);
+      Q.y = parseInt(this.ui.css("top"), 10);
+      Q.reduce = this.ui.hasClass("small");
+      Q.buttons = this.ui.find(".buttons").is(":visible");
+      Q.save();
     };
     K.onShortCut = function (a) {
       switch (a.cmd) {
@@ -243,7 +243,7 @@ define(
       this.ui.toggleClass("small large");
       this.ui.hasClass("large")
         ? this.ui.find(".buttons").show()
-        : (P.buttons
+        : (Q.buttons
             ? (this.ui.find(".buttons").show(), (a = "off"))
             : (this.ui.find(".buttons").hide(), (a = "on")),
           e.loadFile(
@@ -257,8 +257,8 @@ define(
     };
     K.toggleButtons = function (a) {
       var b = this.ui.find(".buttons");
-      P.buttons = !b.is(":visible");
-      P.buttons
+      Q.buttons = !b.is(":visible");
+      Q.buttons
         ? (b.show(),
           this.ui.find(".toggle_btns_hide").show(),
           this.ui.find(".toggle_btns_show").hide())

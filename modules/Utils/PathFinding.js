@@ -108,15 +108,15 @@ define("Utils/PathFinding", [], function () {
   return {
     search: function (v, u, A, D, B, O) {
       var C,
-        y,
         z,
+        y,
         J,
         I,
         L,
         x,
         M,
         E = e.width;
-      z = e.height;
+      y = e.height;
       var F = e.cells,
         G = e.type;
       if (null == G) return !1;
@@ -137,57 +137,57 @@ define("Utils/PathFinding", [], function () {
       m[0] = 0;
       a(m, B);
       B = E - 1;
-      for (J = z - 1; ;) {
+      for (J = y - 1; ;) {
         L = I = 0;
         k[0] = 0;
         k[1] = 0;
         k[2] = 0;
         k[3] = 0;
-        z = b(m);
-        if (0 > z) return 0;
-        C = g[z];
-        y = t[z];
-        x = l[z] + 10;
-        M = f[z];
-        if (C === A && y === D) break;
-        y < J &&
-          F[C + 0 + (y + 1) * E] & G.WALKABLE &&
-          ((k[0] = y >= D ? 20 : 0),
+        y = b(m);
+        if (0 > y) return 0;
+        C = g[y];
+        z = t[y];
+        x = l[y] + 10;
+        M = f[y];
+        if (C === A && z === D) break;
+        z < J &&
+          F[C + 0 + (z + 1) * E] & G.WALKABLE &&
+          ((k[0] = z >= D ? 20 : 0),
           (L |= 1),
-          (I += c(m, C + 0, y + 1, x, z, M + k[0])));
+          (I += c(m, C + 0, z + 1, x, y, M + k[0])));
         0 < C &&
-          F[C - 1 + (y + 0) * E] & G.WALKABLE &&
+          F[C - 1 + (z + 0) * E] & G.WALKABLE &&
           ((k[1] = C <= A ? 20 : 0),
           (L |= 2),
-          (I += c(m, C - 1, y + 0, x, z, M + k[1])));
-        0 < y &&
-          F[C + 0 + (y - 1) * E] & G.WALKABLE &&
-          ((k[2] = y <= D ? 20 : 0),
+          (I += c(m, C - 1, z + 0, x, y, M + k[1])));
+        0 < z &&
+          F[C + 0 + (z - 1) * E] & G.WALKABLE &&
+          ((k[2] = z <= D ? 20 : 0),
           (L |= 4),
-          (I += c(m, C + 0, y - 1, x, z, M + k[2])));
+          (I += c(m, C + 0, z - 1, x, y, M + k[2])));
         C < B &&
-          F[C + 1 + (y + 0) * E] & G.WALKABLE &&
+          F[C + 1 + (z + 0) * E] & G.WALKABLE &&
           ((k[3] = C >= A ? 20 : 0),
           (L |= 8),
-          (I += c(m, C + 1, y + 0, x, z, M + k[3])));
+          (I += c(m, C + 1, z + 0, x, y, M + k[3])));
         3 === (L & 3) &&
-          F[C - 1 + (y + 1) * E] & G.WALKABLE &&
-          (I += c(m, C - 1, y + 1, x + 4, z, M + k[1] + k[0] - 6));
+          F[C - 1 + (z + 1) * E] & G.WALKABLE &&
+          (I += c(m, C - 1, z + 1, x + 4, y, M + k[1] + k[0] - 6));
         6 === (L & 6) &&
-          F[C - 1 + (y - 1) * E] & G.WALKABLE &&
-          (I += c(m, C - 1, y - 1, x + 4, z, M + k[1] + k[2] - 6));
+          F[C - 1 + (z - 1) * E] & G.WALKABLE &&
+          (I += c(m, C - 1, z - 1, x + 4, y, M + k[1] + k[2] - 6));
         12 === (L & 12) &&
-          F[C + 1 + (y - 1) * E] & G.WALKABLE &&
-          (I += c(m, C + 1, y - 1, x + 4, z, M + k[3] + k[2] - 6));
+          F[C + 1 + (z - 1) * E] & G.WALKABLE &&
+          (I += c(m, C + 1, z - 1, x + 4, y, M + k[3] + k[2] - 6));
         9 === (L & 9) &&
-          F[C + 1 + (y + 1) * E] & G.WALKABLE &&
-          (I += c(m, C + 1, y + 1, x + 4, z, M + k[3] + k[0] - 6));
-        p[z] = 1;
+          F[C + 1 + (z + 1) * E] & G.WALKABLE &&
+          (I += c(m, C + 1, z + 1, x + 4, y, M + k[3] + k[0] - 6));
+        p[y] = 1;
         if (I || 2395 <= m[0]) return 0;
       }
       A = 0;
-      for (B = z; 100 > A && B !== ((v + 512 * u) & 262143); B = n[B], A++);
-      B = z;
+      for (B = y; 100 > A && B !== ((v + 512 * u) & 262143); B = n[B], A++);
+      B = y;
       for (v = A - 1; 0 <= v; B = n[B], v--)
         ((O[2 * (v + 1) + 0] = g[B]), (O[2 * (v + 1) + 1] = t[B]));
       return A + 1;
@@ -196,15 +196,15 @@ define("Utils/PathFinding", [], function () {
     searchNavigate: function (d, u, A, D, B) {
       var v,
         C,
-        y,
         z,
+        y,
         J,
         I,
         L,
         x,
         M,
         E = e.width;
-      z = e.height;
+      y = e.height;
       var F = e.cells,
         G = e.type;
       m.set(h);
@@ -216,66 +216,66 @@ define("Utils/PathFinding", [], function () {
       p.set(q);
       B[0] = d;
       B[1] = u;
-      y = (d + 512 * u) & 262143;
-      g[y] = d;
-      t[y] = u;
-      f[y] = 10 * (Math.abs(A - g[y]) + Math.abs(D - t[y])) + l[y];
+      z = (d + 512 * u) & 262143;
+      g[z] = d;
+      t[z] = u;
+      f[z] = 10 * (Math.abs(A - g[z]) + Math.abs(D - t[z])) + l[z];
       m[0] = 0;
-      a(m, y);
-      y = E - 1;
-      for (J = z - 1; ;) {
+      a(m, z);
+      z = E - 1;
+      for (J = y - 1; ;) {
         L = I = 0;
         k[0] = 0;
         k[1] = 0;
         k[2] = 0;
         k[3] = 0;
-        z = b(m);
-        if (0 > z) return 0;
-        v = g[z];
-        C = t[z];
-        x = l[z] + 10;
-        M = f[z];
+        y = b(m);
+        if (0 > y) return 0;
+        v = g[y];
+        C = t[y];
+        x = l[y] + 10;
+        M = f[y];
         if (v === A && C === D) break;
         C < J &&
           F[v + 0 + (C + 1) * E] & G.WALKABLE &&
           ((k[0] = C >= D ? 20 : 0),
           (L |= 1),
-          (I += c(m, v + 0, C + 1, x, z, M + k[0])));
+          (I += c(m, v + 0, C + 1, x, y, M + k[0])));
         0 < v &&
           F[v - 1 + (C + 0) * E] & G.WALKABLE &&
           ((k[1] = v <= A ? 20 : 0),
           (L |= 2),
-          (I += c(m, v - 1, C + 0, x, z, M + k[1])));
+          (I += c(m, v - 1, C + 0, x, y, M + k[1])));
         0 < C &&
           F[v + 0 + (C - 1) * E] & G.WALKABLE &&
           ((k[2] = C <= D ? 20 : 0),
           (L |= 4),
-          (I += c(m, v + 0, C - 1, x, z, M + k[2])));
-        v < y &&
+          (I += c(m, v + 0, C - 1, x, y, M + k[2])));
+        v < z &&
           F[v + 1 + (C + 0) * E] & G.WALKABLE &&
           ((k[3] = v >= A ? 20 : 0),
           (L |= 8),
-          (I += c(m, v + 1, C + 0, x, z, M + k[3])));
+          (I += c(m, v + 1, C + 0, x, y, M + k[3])));
         3 === (L & 3) &&
           F[v - 1 + (C + 1) * E] & G.WALKABLE &&
-          (I += c(m, v - 1, C + 1, x + 4, z, M + k[1] + k[0] - 6));
+          (I += c(m, v - 1, C + 1, x + 4, y, M + k[1] + k[0] - 6));
         6 === (L & 6) &&
           F[v - 1 + (C - 1) * E] & G.WALKABLE &&
-          (I += c(m, v - 1, C - 1, x + 4, z, M + k[1] + k[2] - 6));
+          (I += c(m, v - 1, C - 1, x + 4, y, M + k[1] + k[2] - 6));
         12 === (L & 12) &&
           F[v + 1 + (C - 1) * E] & G.WALKABLE &&
-          (I += c(m, v + 1, C - 1, x + 4, z, M + k[3] + k[2] - 6));
+          (I += c(m, v + 1, C - 1, x + 4, y, M + k[3] + k[2] - 6));
         9 === (L & 9) &&
           F[v + 1 + (C + 1) * E] & G.WALKABLE &&
-          (I += c(m, v + 1, C + 1, x + 4, z, M + k[3] + k[0] - 6));
-        p[z] = 1;
+          (I += c(m, v + 1, C + 1, x + 4, y, M + k[3] + k[0] - 6));
+        p[y] = 1;
         if (I || 2395 <= m[0]) return 0;
       }
       A = 0;
-      for (y = z; 2e3 > A && y !== ((d + 512 * u) & 262143); y = n[y], A++);
-      y = z;
-      for (d = A - 1; 0 <= d; y = n[y], d--)
-        ((B[2 * (d + 1) + 0] = g[y]), (B[2 * (d + 1) + 1] = t[y]));
+      for (z = y; 2e3 > A && z !== ((d + 512 * u) & 262143); z = n[z], A++);
+      z = y;
+      for (d = A - 1; 0 <= d; z = n[z], d--)
+        ((B[2 * (d + 1) + 0] = g[z]), (B[2 * (d + 1) + 1] = t[z]));
       return A + 1;
     },
     setGat: function (a) {
@@ -340,16 +340,16 @@ define("Utils/PathFinding", [], function () {
           u,
           m,
           D,
-          B = P.width;
-        v = P.height;
-        var A = P.cells,
-          q = P.type;
+          B = Q.width;
+        v = Q.height;
+        var A = Q.cells,
+          q = Q.type;
         N.set(S);
-        V.set(R);
-        ca.set(R);
-        T.set(R);
-        fa.set(R);
-        da.set(R);
+        V.set(P);
+        ca.set(P);
+        T.set(P);
+        fa.set(P);
+        da.set(P);
         ta.set(ea);
         p = N;
         e[0] = a;
@@ -368,18 +368,18 @@ define("Utils/PathFinding", [], function () {
           U[2] = 0;
           U[3] = 0;
           t = p;
-          var z;
+          var y;
           if (0 >= t[0]) t = -1;
           else {
             l = +t[1];
             m = +t[t[0]--];
             D = fa[m];
             g = 0;
-            for (z = 2; z < t[0]; z = 2 * z + 2)
-              (fa[t[z + 1]] > fa[t[z]] && z--, (t[g + 1] = +t[z + 1]), (g = z));
-            z === t[0] && ((t[g + 1] = +t[z]), (g = z - 1));
-            for (z = (g - 1) >> 1; 0 < g && fa[t[z + 1]] > D; z = (g - 1) >> 1)
-              ((t[g + 1] = t[z + 1]), (g = z));
+            for (y = 2; y < t[0]; y = 2 * y + 2)
+              (fa[t[y + 1]] > fa[t[y]] && y--, (t[g + 1] = +t[y + 1]), (g = y));
+            y === t[0] && ((t[g + 1] = +t[y]), (g = y - 1));
+            for (y = (g - 1) >> 1; 0 < g && fa[t[y + 1]] > D; y = (g - 1) >> 1)
+              ((t[g + 1] = t[y + 1]), (g = y));
             t[g + 1] = m;
             t = l;
           }
@@ -450,10 +450,10 @@ define("Utils/PathFinding", [], function () {
         r = 0,
         H = [],
         K = {},
-        P = { width: a.width, height: a.height, cells: a.cells, type: a.types },
+        Q = { width: a.width, height: a.height, cells: a.cells, type: a.types },
         N = new Uint32Array(2400),
         S = new Uint32Array(2400),
-        R = new Uint16Array(262144),
+        P = new Uint16Array(262144),
         ea = new Uint8Array(262144),
         U = new Uint8Array(4),
         V = new Uint16Array(262144),

@@ -84,10 +84,10 @@ define(
       var e;
       e = d ? (isFinite(E[a].count) ? E[a].count : 1) : F[a].count;
       1 < e
-        ? (z.append(),
-          z.setType("number", !1, e),
-          (z.onSubmitRequest = function (e) {
-            z.remove();
+        ? (y.append(),
+          y.setType("number", !1, e),
+          (y.onSubmitRequest = function (e) {
+            y.remove();
             0 < e && K(b, c, d, a, e);
           }))
         : K(b, c, d, a, e);
@@ -120,9 +120,9 @@ define(
       b.ITID = a;
       b.IsIdentified = 1;
       b &&
-        (y.uid != b.ITID
-          ? (y.append(), (y.index = b.index), (y.uid = b.ITID), y.setItem(b))
-          : y.remove());
+        (z.uid != b.ITID
+          ? (z.append(), (z.index = b.index), (z.uid = b.ITID), z.setItem(b))
+          : z.remove());
     }
     function q() {
       var a = parseInt(this.getAttribute("data-index"), 10);
@@ -208,8 +208,8 @@ define(
     var B = a("Preferences/Controls"),
       O = a("UI/UIManager"),
       C = a("UI/UIComponent"),
-      y = a("UI/Components/ItemInfo/ItemInfo"),
-      z = a("UI/Components/InputBox/InputBox"),
+      z = a("UI/Components/ItemInfo/ItemInfo"),
+      y = a("UI/Components/InputBox/InputBox"),
       J = a("UI/Components/ChatBox/ChatBox"),
       I = a("UI/Components/Inventory/Inventory");
     a("UI/Components/OnPushCart/OnPushCart");

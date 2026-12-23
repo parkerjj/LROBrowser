@@ -96,46 +96,46 @@ define(
           f = a,
           g,
           h,
-          l,
-          k;
+          k,
+          l;
         e.img &&
-          ((k = e.ctx),
+          ((l = e.ctx),
           1 == e.type
             ? 1 == e.refresh &&
               ((e.refresh = 0),
               (f = e.val),
-              (l = "rgba(0,255,8,0.5)"),
+              (k = "rgba(0,255,8,0.5)"),
               (g = 1 - f / 100),
-              k.clearRect(0, 0, 32, 32),
-              k.drawImage(e.img, 0, 0),
-              (k.fillStyle = l),
-              k.fillRect(0, 32 * g, 32, 32),
+              l.clearRect(0, 0, 32, 32),
+              l.drawImage(e.img, 0, 0),
+              (l.fillStyle = k),
+              l.fillRect(0, 32 * g, 32, 32),
               e.time && (e.time.textContent = f + "%"))
             : ((g = e.start),
               (h = e.end),
               f > h && (h = f),
               h < f + 6e4
-                ? ((l = "rgba(255,150,50,0.65)"), (g = 1 - (h - f) / 6e4))
-                : ((l = "rgba(255,255,255,0.65)"),
+                ? ((k = "rgba(255,150,50,0.65)"), (g = 1 - (h - f) / 6e4))
+                : ((k = "rgba(255,255,255,0.65)"),
                   (g = (f - g) / (h - 6e4 - g))),
-              k.clearRect(0, 0, 32, 32),
-              k.drawImage(e.img, 0, 0),
-              (k.fillStyle = l),
-              k.beginPath(),
-              k.arc(16, 16, 24, 1.5 * Math.PI, ((1.5 + 2 * g) % 2) * Math.PI),
-              k.lineTo(16, 16),
-              k.fill(),
+              l.clearRect(0, 0, 32, 32),
+              l.drawImage(e.img, 0, 0),
+              (l.fillStyle = k),
+              l.beginPath(),
+              l.arc(16, 16, 24, 1.5 * Math.PI, ((1.5 + 2 * g) % 2) * Math.PI),
+              l.lineTo(16, 16),
+              l.fill(),
               e.time &&
                 e.timeTick + 1e3 < f &&
                 ((e.timeTick = f),
-                (k = ((h - f) / 1e3) | 0),
-                (l = k % 60),
-                (k = (k / 60) | 0),
+                (l = ((h - f) / 1e3) | 0),
+                (k = l % 60),
+                (l = (l / 60) | 0),
                 (e.time.textContent =
                   f >= h || Infinity === h
                     ? ""
-                    : (k ? k + " " + r.getMessage(1807, "\u5206") + " " : "") +
-                      l +
+                    : (l ? l + " " + r.getMessage(1807, "\u5206") + " " : "") +
+                      k +
                       " " +
                       r.getMessage(1808, "\u79d2")))));
       }

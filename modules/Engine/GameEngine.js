@@ -42,7 +42,7 @@ define(
         f.onProgress = function (a, b) {
           I.setPercent(Math.floor((a / b) * 100));
         };
-        y.removeComponents();
+        z.removeComponents();
         I.init();
         I.resize(B.width, B.height);
         f.init();
@@ -53,7 +53,7 @@ define(
       });
       a.add(function () {
         J.init();
-        z.init(a.next);
+        y.init(a.next);
       });
       a.add(function () {
         c();
@@ -75,7 +75,7 @@ define(
       x.init();
       l.setAvailableExtensions(n.get("BGMFileExtension", ["mp3"]));
       l.play("01.mp3");
-      y.removeComponents();
+      z.removeComponents();
       D.close();
       C.playCG
         ? E.setMap()
@@ -95,7 +95,7 @@ define(
         c,
         f = a.length;
       if (0 === f)
-        y.showMessageBox(
+        z.showMessageBox(
           "\u62b1\u6b49\uff0c\u627e\u4e0d\u5230\u670d\u52a1\u7ebf\u8def\u3002",
           "ok",
           b,
@@ -123,7 +123,7 @@ define(
     function m() {
       t.stop();
       B.stop();
-      y.removeComponents();
+      z.removeComponents();
       I.remove(b);
     }
     function h(a) {
@@ -148,8 +148,8 @@ define(
       B = a("Renderer/Renderer"),
       O = a("Renderer/MapRenderer"),
       C = a("Preferences/Graphics"),
-      y = a("UI/UIManager"),
-      z = a("UI/CursorManager"),
+      z = a("UI/UIManager"),
+      y = a("UI/CursorManager"),
       J = a("UI/Scrollbar"),
       I = a("UI/Background"),
       L = a("UI/Components/Intro/Intro"),

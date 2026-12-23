@@ -195,8 +195,8 @@ define(
       B = a("Renderer/Renderer"),
       O = a("Controls/KeyEventHandler"),
       C = a("Controls/MouseEventHandler"),
-      y = a("UI/UIManager"),
-      z = a("UI/UIComponent"),
+      z = a("UI/UIManager"),
+      y = a("UI/UIComponent"),
       J = a("UI/Components/InputBox/InputBox"),
       I = a("UI/Components/ItemInfo/ItemInfo"),
       L = a("UI/Components/Equipment/Equipment");
@@ -204,7 +204,7 @@ define(
     var x = a("text!./Inventory.html"),
       M = a("text!./Inventory.css"),
       E = a,
-      F = new z("Inventory", x, M);
+      F = new y("Inventory", x, M);
     F.TAB = { USABLE: 0, EQUIP: 1, ETC: 2 };
     F.list = [];
     var G = 0,
@@ -577,6 +577,6 @@ define(
     F.onUseCard = function () {};
     F.onEquipItem = function () {};
     F.onUpdateItem = function () {};
-    return y.addComponent(F);
+    return z.addComponent(F);
   },
 );

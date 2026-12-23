@@ -49,7 +49,7 @@ define(
     function e(a) {
       var b = u.getContext();
       I.init(a);
-      z.init(b);
+      y.init(b);
     }
     function m(a) {
       x.init(u.getContext(), a);
@@ -97,8 +97,8 @@ define(
       B = a("Renderer/WolfObject"),
       O = a("Renderer/Camera"),
       C = a("Renderer/EntityManager"),
-      y = a("Renderer/GhostManager"),
-      z = a("Renderer/Map/GridSelector"),
+      z = a("Renderer/GhostManager"),
+      y = a("Renderer/Map/GridSelector"),
       J = a("Renderer/Map/Ground"),
       I = a("Renderer/Map/Altitude"),
       L = a("Renderer/Map/Water"),
@@ -109,7 +109,7 @@ define(
       G = a("Renderer/EffectManager"),
       H = a("Renderer/Effects/Sky"),
       K = a("Renderer/Effects/Damage"),
-      P = a("Preferences/Map"),
+      Q = a("Preferences/Map"),
       N = {
         currentMap: "",
         light: null,
@@ -120,7 +120,7 @@ define(
         infos: null,
       };
     N.fog = {
-      use: P.fog,
+      use: Q.fog,
       exist: !0,
       far: 30,
       near: 180,
@@ -153,7 +153,7 @@ define(
           });
         } else
           ((a = u.getContext()),
-            y.free(),
+            z.free(),
             C.free(),
             K.free(a),
             G.free(a),
@@ -165,9 +165,9 @@ define(
     };
     N.free = function () {
       var a = u.getContext();
-      y.free();
+      z.free();
       C.free();
-      z.free(a);
+      y.free(a);
       M.free();
       E.free();
       J.free(a);
@@ -184,7 +184,7 @@ define(
     var S = new Uint16Array(2);
     N.onRender = function (a, b) {
       var c = N.fog;
-      c.use = P.fog;
+      c.use = Q.fog;
       var d = N.light,
         e,
         f,
@@ -201,14 +201,14 @@ define(
       "rogue" == N.currentMap.replace(/\.gat$/i, "")
         ? J.render(b, e, f, g, c, d, !0)
         : J.render(b, e, f, g, c, d, !1);
-      x.render(b, e, f, g, c, d, P.lightmap);
+      x.render(b, e, f, g, c, d, Q.lightmap);
       L.render(b, e, f, c, d, a);
       v.intersect &&
         I.intersect(e, f, S) &&
         ((d = S[0]),
         (g = S[1]),
         I.getCellType(d, g) & I.TYPE.WALKABLE &&
-          (z.render(b, e, f, c, d, g),
+          (y.render(b, e, f, c, d, g),
           (v.world.x = d),
           (v.world.y = g),
           (v.world.z = I.getCellHeight(d, g))));
@@ -216,7 +216,7 @@ define(
       D.render();
       B.render();
       G.render(b, e, f, c, a, !0);
-      y.render(b, e, f, c);
+      z.render(b, e, f, c);
       C.render(b, e, f, c, !0);
       C.render(b, e, f, c, !1);
       G.render(b, e, f, c, a, !1);

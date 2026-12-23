@@ -58,22 +58,22 @@ define(
           if (
             (b =
               a.which ===
-              (Q.situp.Custom_settings
-                ? Q.situp.Custom_settings
-                : Q.situp.init))
+              (R.situp.Custom_settings
+                ? R.situp.Custom_settings
+                : R.situp.init))
           )
             b =
-              (Q.situp.Custom_settings ? Q.situp.Custom_alt : Q.situp.alt) ==
+              (R.situp.Custom_settings ? R.situp.Custom_alt : R.situp.alt) ==
               pa.ALT;
           b &&
             (b =
-              (Q.situp.Custom_settings ? Q.situp.Custom_ctrl : Q.situp.ctrl) ==
+              (R.situp.Custom_settings ? R.situp.Custom_ctrl : R.situp.ctrl) ==
               pa.CTRL);
           b &&
             (b =
-              (Q.situp.Custom_settings
-                ? Q.situp.Custom_shift
-                : Q.situp.shift) == pa.SHIFT);
+              (R.situp.Custom_settings
+                ? R.situp.Custom_shift
+                : R.situp.shift) == pa.SHIFT);
           if (b)
             return (
               (b = new ca.CZ.REQUEST_ACT()),
@@ -105,11 +105,11 @@ define(
           )
         ) {
           var b = { ownerAID: U.Entity.GID, position: U.Entity.position };
-          b.effectId = P.EF_ENTRY2;
+          b.effectId = Q.EF_ENTRY2;
           oa.spam(b);
           if (99 == U.Character.level || 200 == U.Character.level)
             ((b = {
-              effectId: P.EF_LEVEL99_3,
+              effectId: Q.EF_LEVEL99_3,
               ownerAID: U.Entity.GID,
               position: U.Entity.position,
             }),
@@ -317,20 +317,20 @@ define(
       V.sendPacket(a);
     }
     function O() {
-      R.clearTimeout(Ua);
+      P.clearTimeout(Ua);
       if (U.Entity.action === U.Entity.ACTION.SIT) {
         U.Entity.lookTo(qa.world.x, qa.world.y);
         var a = new ca.CZ.CHANGE_DIRECTION();
         a.headDir = U.Entity.headDir;
         a.dir = U.Entity.direction;
         V.sendPacket(a);
-      } else y();
+      } else z();
     }
     function C() {
       sa.clearWalk();
-      R.clearTimeout(Ua);
+      P.clearTimeout(Ua);
     }
-    function y() {
+    function z() {
       if (!(gb + 450 > T.tick || U.Entity.canmove > T.tick)) {
         var a =
           Math.round(U.Entity.position[0]) === qa.world.x &&
@@ -346,13 +346,13 @@ define(
               f,
               g,
               h = U.Entity.position[0] < b ? -1 : 1,
-              k = U.Entity.position[1] < c ? -1 : 1;
+              l = U.Entity.position[1] < c ? -1 : 1;
             for (g = 0; 1 >= g; ++g)
               for (e = -g; e <= g; ++e)
                 for (f = -g; f <= g; ++f)
-                  if (z(b + e * h, c + f * k)) {
+                  if (y(b + e * h, c + f * l)) {
                     d[0] = b + e * h;
-                    d[1] = c + f * k;
+                    d[1] = c + f * l;
                     b = !0;
                     break a;
                   }
@@ -361,12 +361,12 @@ define(
           b || ((a.dest[0] = qa.world.x), (a.dest[1] = qa.world.y));
           V.sendPacket(a);
         }
-        R.clearTimeout(Ua);
-        Ua = R.setTimeout(y, 500);
+        P.clearTimeout(Ua);
+        Ua = P.setTimeout(z, 500);
         gb = +T.tick;
       }
     }
-    function z(a, b) {
+    function y(a, b) {
       if (!(ga.getCellType(a, b) & ga.TYPE.WALKABLE)) return !1;
       var c = !0;
       ta.forEach(function (d) {
@@ -379,7 +379,7 @@ define(
     }
     function J() {
       U.moveAction &&
-        R.setTimeout(function () {
+        P.setTimeout(function () {
           U.moveAction &&
             (V.sendPacket(U.moveAction),
             null == ta.getFocusEntity() &&
@@ -427,10 +427,10 @@ define(
     var G = a("Utils/jquery"),
       H = a("DB/DBManager"),
       K = a("DB/Status/StatusState"),
-      P = a("DB/Effects/EffectConst"),
+      Q = a("DB/Effects/EffectConst"),
       N = a("Audio/SoundManager"),
       S = a("Audio/BGM"),
-      R = a("Core/Events"),
+      P = a("Core/Events"),
       ea = a("Core/Configs"),
       U = a("Engine/SessionStorage"),
       V = a("Network/NetworkManager"),
@@ -450,7 +450,7 @@ define(
       pa = a("Controls/KeyEventHandler"),
       w = a("Controls/BattleMode"),
       ba = a("Preferences/Controls"),
-      Q = a("Preferences/ShortCutControls"),
+      R = a("Preferences/ShortCutControls"),
       Y = a("UI/UIManager"),
       ra = a("UI/Background"),
       W = a("UI/Components/Escape/Escape"),
@@ -491,11 +491,11 @@ define(
       mb = "",
       fb = !1,
       ab = {
-        init: function (R, w, y) {
+        init: function (P, w, z) {
           $a.stop();
-          mb = y;
+          mb = z;
           V.connect(
-            V.utils.longToIP(R),
+            V.utils.longToIP(P),
             w,
             function (a) {
               da.currentMap = "";

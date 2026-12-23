@@ -35,7 +35,7 @@ define(
     }
     function m() {
       if (!B.ready) return !1;
-      J[L] && ((y.index = L), y.save(), C.onConnectRequest(J[L]));
+      J[L] && ((z.index = L), z.save(), C.onConnectRequest(J[L]));
     }
     function h() {
       J[L] && (C.off("keydown"), C.onDeleteRequest(J[L].GID));
@@ -109,8 +109,8 @@ define(
       O = a("text!./CharSelect.html");
     a = a("text!./CharSelect.css");
     var C = new D("CharSelect", O, a),
-      y = l.get("CharSelect", { index: 0 }, 1),
-      z = [],
+      z = l.get("CharSelect", { index: 0 }, 1),
+      y = [],
       J = [],
       I = [],
       L = 0,
@@ -141,15 +141,15 @@ define(
       this.draggable();
     };
     C.onAppend = function () {
-      L = y.index;
-      this.ui.find(".slotinfo .number").text(z.length + " / 12");
+      L = z.index;
+      this.ui.find(".slotinfo .number").text(y.length + " / 12");
       this.ui.find(".pageinfo .count").text(4);
       r(L);
       n.render(q);
     };
     C.onRemove = function () {
-      y.index = L;
-      y.save();
+      z.index = L;
+      z.save();
       n.stop();
     };
     C.onKeyDown = function (a) {
@@ -180,13 +180,13 @@ define(
       M = a.sex;
       J.length = 0;
       I.length = 0;
-      z.length = 0;
+      y.length = 0;
       if (a.charInfo) {
         var b,
           c = a.charInfo.length;
         for (b = 0; b < c; ++b) C.addCharacter(a.charInfo[b]);
       }
-      this.ui.find(".slotinfo .number").text(z.length + " / 12");
+      this.ui.find(".slotinfo .number").text(y.length + " / 12");
       this.ui.find(".pageinfo .count").text(4);
       r(L);
       3 != t.get("ClientVer") &&
@@ -202,10 +202,10 @@ define(
           delete J[L];
           delete I[L];
           a = 0;
-          for (var b = z.length; a < b;)
-            z[a].CharNum === L ? (z.splice(a, 1), --b) : a++;
+          for (var b = y.length; a < b;)
+            y[a].CharNum === L ? (y.splice(a, 1), --b) : a++;
           r(L);
-          this.ui.find(".slotinfo .number").text(z.length + " / 12");
+          this.ui.find(".slotinfo .number").text(y.length + " / 12");
           break;
         default:
         case 0:
@@ -214,7 +214,7 @@ define(
     };
     C.addCharacter = function (a) {
       ("sex" in a && 99 !== a.sex) || (a.sex = M);
-      z.push(a);
+      y.push(a);
       J[a.CharNum] = a;
       I[a.CharNum] = new p();
       I[a.CharNum].set(a);
