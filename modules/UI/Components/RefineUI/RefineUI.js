@@ -29,11 +29,11 @@ define(
       a = parseInt(this.getAttribute("data-index"), 10);
       a = p.getItemByIndex(a);
       if (!a) return !1;
-      if (v.index === a.index) return (v.remove(), !1);
-      v.append();
-      v.uid = a.ITID;
-      v.index = a.index;
-      v.setItem(a);
+      if (u.index === a.index) return (u.remove(), !1);
+      u.append();
+      u.uid = a.ITID;
+      u.index = a.index;
+      u.setItem(a);
       return !1;
     }
     function e(a) {
@@ -58,12 +58,12 @@ define(
                   ((O = B[O].next), C.setStep(O));
             },
           ),
-        3 == O && F >= B[O].amount && 0 == M)
+        3 == O && F >= B[O].amount && 0 == N)
       )
         return (
-          (M = !0),
+          (N = !0),
           (a = new g.CZ.REFINE_ITEM_REQUEST()),
-          (a.index = z.index),
+          (a.index = y.index),
           (a.material = J),
           (a.catalyst = L),
           k.sendPacket(a),
@@ -82,8 +82,8 @@ define(
       f = a("UI/UIManager"),
       n = a("UI/UIComponent"),
       p = a("UI/Components/Inventory/Inventory"),
-      v = a("UI/Components/ItemInfo/ItemInfo"),
-      u = a("UI/Components/ItemObtain/ItemObtain"),
+      u = a("UI/Components/ItemInfo/ItemInfo"),
+      v = a("UI/Components/ItemObtain/ItemObtain"),
       A = a("UI/Components/ChatBox/ChatBox"),
       D = a("text!./RefineUI.html");
     a = a("text!./RefineUI.css");
@@ -142,13 +142,13 @@ define(
       },
       O = 1,
       C = new n("RefineUI", D, a),
-      z,
-      y = {},
+      y,
+      z = {},
       J = 0,
       I = 0,
       L = 0,
       x = 0,
-      M = !1;
+      N = !1;
     C.init = function () {
       this.ui.find(".footer .close").on("click", function () {
         r.stop(e);
@@ -183,7 +183,7 @@ define(
             );
           },
         );
-        var d = y[c].chance;
+        var d = z[c].chance;
         C.ui
           .find(".titlebar")
           .html(
@@ -191,7 +191,7 @@ define(
               d +
               "%\x3c/span\x3e\x3c/p\x3e",
           );
-        c = y[c].zeny;
+        c = z[c].zeny;
         C.ui.find(".refine .btn .price").text(c);
         var c = m.getItemInfo(a),
           d = h(this).position(),
@@ -208,12 +208,12 @@ define(
             b = p.getItemById(a);
           if (!b || b.count < x)
             return (
-              u.setMsg("\u9632\u7206\u6750\u6599\u6570\u91cf\u4e0d\u8db3"),
+              v.setMsg("\u9632\u7206\u6750\u6599\u6570\u91cf\u4e0d\u8db3"),
               !1
             );
           if (h(this).hasClass("sd"))
             ((L = 0),
-              u.setMsg("\u53d6\u6d88\u4f7f\u7528\u9632\u7206\u6750\u6599"),
+              v.setMsg("\u53d6\u6d88\u4f7f\u7528\u9632\u7206\u6750\u6599"),
               A.addText(
                 "\u53d6\u6d88\u4f7f\u7528\u9632\u7206\u6750\u6599",
                 A.TYPE.INFO,
@@ -222,7 +222,7 @@ define(
               h(".materials .blessing").css("backgroundImage", "none"));
           else {
             L = 1;
-            u.setMsg("\u4f7f\u7528\u9632\u7206\u6750\u6599");
+            v.setMsg("\u4f7f\u7528\u9632\u7206\u6750\u6599");
             A.addText("\u4f7f\u7528\u9632\u7206\u6750\u6599", A.TYPE.INFO);
             h(".materials .blessing").removeClass("sd");
             h(this).addClass("sd");
@@ -254,16 +254,16 @@ define(
         });
       this.ui.find(".refine .btn").on("click", function () {
         if (!J)
-          return (u.setMsg("\u8bf7\u9009\u62e9\u7cbe\u70bc\u6750\u6599"), !1);
+          return (v.setMsg("\u8bf7\u9009\u62e9\u7cbe\u70bc\u6750\u6599"), !1);
         var a = p.getItemById(J),
           b = q.zeny;
         if (!a || 0 >= a.count)
-          return (u.setMsg("\u6750\u6599\u6570\u91cf\u4e0d\u8db3"), !1);
-        if (b < y[I].zeny)
-          return (u.setMsg("\u6e38\u620f\u5e01\u4e0d\u8db3"), !1);
+          return (v.setMsg("\u6750\u6599\u6570\u91cf\u4e0d\u8db3"), !1);
+        if (b < z[I].zeny)
+          return (v.setMsg("\u6e38\u620f\u5e01\u4e0d\u8db3"), !1);
         if (L && ((a = p.getItemById(6635)), !a || a.count < x))
           return (
-            u.setMsg("\u9632\u7206\u6750\u6599\u6570\u91cf\u4e0d\u8db3"),
+            v.setMsg("\u9632\u7206\u6750\u6599\u6570\u91cf\u4e0d\u8db3"),
             !1
           );
         C.setStep(3);
@@ -272,16 +272,16 @@ define(
         C.setStep(1);
       });
       this.ui.find(".btns .btn.reRefine").on("click", function () {
-        if (!J) return (u.setMsg("\u8bf7\u9009\u62e9\u6750\u6599"), !1);
+        if (!J) return (v.setMsg("\u8bf7\u9009\u62e9\u6750\u6599"), !1);
         var a = p.getItemById(J),
           b = q.zeny;
         if (!a || 0 >= a.count)
-          return (u.setMsg("\u6750\u6599\u6570\u91cf\u4e0d\u8db3"), !1);
-        if (b < y[I].zeny)
-          return (u.setMsg("\u6e38\u620f\u5e01\u4e0d\u8db3"), !1);
+          return (v.setMsg("\u6750\u6599\u6570\u91cf\u4e0d\u8db3"), !1);
+        if (b < z[I].zeny)
+          return (v.setMsg("\u6e38\u620f\u5e01\u4e0d\u8db3"), !1);
         if (L && ((a = p.getItemById(6635)), !a || a.count < x))
           return (
-            u.setMsg("\u9632\u7206\u6750\u6599\u6570\u91cf\u4e0d\u8db3"),
+            v.setMsg("\u9632\u7206\u6750\u6599\u6570\u91cf\u4e0d\u8db3"),
             !1
           );
         C.setStep(3);
@@ -290,9 +290,9 @@ define(
     C.onAppend = function () {};
     C.onRemove = function () {
       x = L = 0;
-      z = null;
+      y = null;
       I = J = 0;
-      y = {};
+      z = {};
     };
     C.toggle = function () {
       C.restore();
@@ -301,21 +301,21 @@ define(
     };
     C.clean = function () {};
     C.setData = function (a) {
-      for (var b = 0, c = 0; c < y.length; c++)
-        if (y[c].itemId != a.items[c].itemId) {
+      for (var b = 0, c = 0; c < z.length; c++)
+        if (z[c].itemId != a.items[c].itemId) {
           b = 1;
           break;
         }
       x != a.count && (b = 1);
       1 == b && C.setStep(1);
-      a && (y = a.items);
+      a && (z = a.items);
       if ((b = p.getItemByIndex(a.index)))
-        (p.ui.hide(), v.remove(), C.throwInItem(b));
-      if (y.length) {
+        (p.ui.hide(), u.remove(), C.throwInItem(b));
+      if (z.length) {
         var d = C.ui.find(".head .materials .container");
         d.empty();
-        for (c = 0; c < y.length; c++) C.throwInMaterial(y[c]);
-        C.ui.find(".rate").text(y[I].chance + "%");
+        for (c = 0; c < z.length; c++) C.throwInMaterial(z[c]);
+        C.ui.find(".rate").text(z[I].chance + "%");
       }
       if (a.count) {
         var b = m.getItemInfo(6635),
@@ -344,7 +344,7 @@ define(
       4 != O && 6 != O && 7 != O && C.setStep(2);
     };
     C.throwInItem = function (a) {
-      z = a;
+      y = a;
       var b = m.getItemInfo(a.ITID),
         c = C.ui.find(".mainEquip .container");
       c.empty();
@@ -404,7 +404,7 @@ define(
           C.ui.find(".btns").hide();
           break;
         case 3:
-          M = !1;
+          N = !1;
           C.ui.find(".titlebar").hide();
           C.ui.find(".materials").hide();
           C.ui.find(".blessMaterial").hide();
@@ -418,8 +418,8 @@ define(
         case 4:
           C.ui
             .find(".btns .btn.reRefine .rate")
-            .text("\u6982\u7387\uff1a" + y[I].chance + "%");
-          C.ui.find(".btns .btn.reRefine .zeny").text(y[I].zeny);
+            .text("\u6982\u7387\uff1a" + z[I].chance + "%");
+          C.ui.find(".btns .btn.reRefine .zeny").text(z[I].zeny);
           C.ui
             .find(".titlebar")
             .html("\x3cp\x3e\u7cbe\u70bc\u6210\u529f\x3c/p\x3e")
@@ -439,8 +439,8 @@ define(
         case 7:
           (C.ui
             .find(".btns .btn.reRefine .rate")
-            .text("\u6982\u7387\uff1a" + y[I].chance + "%"),
-            C.ui.find(".btns .btn.reRefine .zeny").text(y[I].zeny),
+            .text("\u6982\u7387\uff1a" + z[I].chance + "%"),
+            C.ui.find(".btns .btn.reRefine .zeny").text(z[I].zeny),
             C.ui
               .find(".titlebar")
               .html("\x3cp\x3e\u7cbe\u70bc\u5931\u8d25\x3c/p\x3e")
@@ -455,10 +455,10 @@ define(
     };
     C.restore = function () {
       x = L = 0;
-      z = null;
+      y = null;
       I = J = 0;
-      M = !1;
-      y = {};
+      N = !1;
+      z = {};
       C.ui.find(".titlebar").hide();
       C.ui.find(".materials").hide();
       C.ui.find(".blessMaterial").hide();

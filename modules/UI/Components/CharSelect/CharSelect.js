@@ -35,7 +35,7 @@ define(
     }
     function m() {
       if (!B.ready) return !1;
-      J[L] && ((z.index = L), z.save(), C.onConnectRequest(J[L]));
+      J[L] && ((y.index = L), y.save(), C.onConnectRequest(J[L]));
     }
     function h() {
       J[L] && (C.off("keydown"), C.onDeleteRequest(J[L].GID));
@@ -86,13 +86,13 @@ define(
     }
     function q() {
       var a, b, c;
-      u.direction = 4;
+      v.direction = 4;
       c = 3 * Math.floor(L / 3);
       b = x.length;
       for (a = 0; a < b; ++a)
         (x[a].clearRect(0, 0, x[a].canvas.width, x[a].canvas.height),
           I[c + a] &&
-            (v.bind2DContext(x[a], 67, 134), I[c + a].renderEntity()));
+            (u.bind2DContext(x[a], 67, 134), I[c + a].renderEntity()));
     }
     var k = a("DB/DBManager"),
       g = a("DB/Monsters/MonsterTable"),
@@ -101,21 +101,21 @@ define(
       f = a("Controls/KeyEventHandler"),
       n = a("Renderer/Renderer"),
       p = a("Renderer/Entity/Entity"),
-      v = a("Renderer/SpriteRenderer"),
-      u = a("Renderer/Camera"),
+      u = a("Renderer/SpriteRenderer"),
+      v = a("Renderer/Camera"),
       A = a("UI/UIManager"),
       D = a("UI/UIComponent"),
       B = a("UI/Components/PincodeBox/PincodeBox"),
       O = a("text!./CharSelect.html");
     a = a("text!./CharSelect.css");
     var C = new D("CharSelect", O, a),
-      z = l.get("CharSelect", { index: 0 }, 1),
-      y = [],
+      y = l.get("CharSelect", { index: 0 }, 1),
+      z = [],
       J = [],
       I = [],
       L = 0,
       x = [],
-      M = 0;
+      N = 0;
     C.init = function () {
       var a = this.ui;
       a.css({ top: (n.height - 342) / 2, left: (n.width - 576) / 2 });
@@ -141,15 +141,15 @@ define(
       this.draggable();
     };
     C.onAppend = function () {
-      L = z.index;
-      this.ui.find(".slotinfo .number").text(y.length + " / 12");
+      L = y.index;
+      this.ui.find(".slotinfo .number").text(z.length + " / 12");
       this.ui.find(".pageinfo .count").text(4);
       r(L);
       n.render(q);
     };
     C.onRemove = function () {
-      z.index = L;
-      z.save();
+      y.index = L;
+      y.save();
       n.stop();
     };
     C.onKeyDown = function (a) {
@@ -177,16 +177,16 @@ define(
       return !1;
     };
     C.setInfo = function (a) {
-      M = a.sex;
+      N = a.sex;
       J.length = 0;
       I.length = 0;
-      y.length = 0;
+      z.length = 0;
       if (a.charInfo) {
         var b,
           c = a.charInfo.length;
         for (b = 0; b < c; ++b) C.addCharacter(a.charInfo[b]);
       }
-      this.ui.find(".slotinfo .number").text(y.length + " / 12");
+      this.ui.find(".slotinfo .number").text(z.length + " / 12");
       this.ui.find(".pageinfo .count").text(4);
       r(L);
       3 != t.get("ClientVer") &&
@@ -202,10 +202,10 @@ define(
           delete J[L];
           delete I[L];
           a = 0;
-          for (var b = y.length; a < b;)
-            y[a].CharNum === L ? (y.splice(a, 1), --b) : a++;
+          for (var b = z.length; a < b;)
+            z[a].CharNum === L ? (z.splice(a, 1), --b) : a++;
           r(L);
-          this.ui.find(".slotinfo .number").text(y.length + " / 12");
+          this.ui.find(".slotinfo .number").text(z.length + " / 12");
           break;
         default:
         case 0:
@@ -213,8 +213,8 @@ define(
       }
     };
     C.addCharacter = function (a) {
-      ("sex" in a && 99 !== a.sex) || (a.sex = M);
-      y.push(a);
+      ("sex" in a && 99 !== a.sex) || (a.sex = N);
+      z.push(a);
       J[a.CharNum] = a;
       I[a.CharNum] = new p();
       I[a.CharNum].set(a);

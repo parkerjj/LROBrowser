@@ -14,11 +14,11 @@ define(
         e = B(a)[0].getAttribute("data-index"),
         f = 0,
         g = 0;
-      0 > e ? (f = N.height) : ((f = H[e]), (g = K[e]));
+      0 > e ? (f = M.height) : ((f = H[e]), (g = K[e]));
       var h;
       h = setInterval(function () {
-        var a = Math.floor((y.screen.y - b - 20) / 32),
-          h = Math.floor((y.screen.x - c - 25) / 32);
+        var a = Math.floor((z.screen.y - b - 20) / 32),
+          h = Math.floor((z.screen.x - c - 25) / 32);
         0 > e
           ? (a = Math.min(Math.max(a, 12), 14))
           : ((a = Math.min(Math.max(a, 3), 8)),
@@ -29,7 +29,7 @@ define(
         1 === a.which &&
           (clearInterval(h),
           B(window).off("mouseup.resize"),
-          0 > e ? (N.height = f) : ((H[e] = f), (K[e] = g)));
+          0 > e ? (M.height = f) : ((H[e] = f), (K[e] = g)));
       });
     }
     function d(a, b, c) {
@@ -59,7 +59,7 @@ define(
     }
     function e() {
       var a = B(this).index();
-      N.tab = a;
+      M.tab = a;
       O.loadFile(
         A.INTERFACE_PATH + "basic_interface/tab_itm_ex_0" + (a + 1) + ".bmp",
         function (a) {
@@ -84,10 +84,10 @@ define(
     function r(a) {
       var b = "",
         c = F.ui.find('.SecondaryWindow[data-index\x3d"' + a + '"]');
-      N.tabsOpened[a] = !c.is(":visible");
-      N.tabsOpened[a]
-        ? (Q.push(a), c.show())
-        : (-1 < Q.indexOf(a) && Q.splice(Q.indexOf(a), 1), c.hide());
+      M.tabsOpened[a] = !c.is(":visible");
+      M.tabsOpened[a]
+        ? (P.push(a), c.show())
+        : (-1 < P.indexOf(a) && P.splice(P.indexOf(a), 1), c.hide());
       switch (a) {
         case 0:
           b = "\u00bc\u00d2\u00ba\u00f1";
@@ -116,7 +116,7 @@ define(
             "basic_interface/" +
             b +
             "-" +
-            (N.tabsOpened[a] ? "1" : "2") +
+            (M.tabsOpened[a] ? "1" : "2") +
             ".bmp",
           function (b) {
             F.ui
@@ -133,7 +133,7 @@ define(
       var b, c;
       try {
         c = JSON.parse(a.originalEvent.dataTransfer.getData("Text"));
-      } catch (U) {}
+      } catch (T) {}
       a.stopImmediatePropagation();
       if (!c) return !1;
       if (("item" == c.type) & ("OnPushCart" == c.from)) {
@@ -172,13 +172,13 @@ define(
       var a,
         b,
         c = G.slice(0);
-      F.ORDER.RISE === N.order
+      F.ORDER.RISE === M.order
         ? c.sort(function (a, b) {
             return B.escape(A.getItemName(a)).localeCompare(
               B.escape(A.getItemName(b)),
             );
           })
-        : F.ORDER.FALL === N.order &&
+        : F.ORDER.FALL === M.order &&
           c.sort(function (a, b) {
             return B.escape(A.getItemName(b)).localeCompare(
               B.escape(A.getItemName(a)),
@@ -238,21 +238,21 @@ define(
     function p() {
       delete window._OBJ_DRAG_;
     }
-    function v() {
+    function u() {
       var a = B(this).val();
-      N.order =
+      M.order =
         "Rise" == a ? F.ORDER.RISE : "Fall" == a ? F.ORDER.FALL : F.ORDER.BASIC;
       k();
     }
-    function u(a) {
+    function v(a) {
       a.stopImmediatePropagation();
       a = parseInt(this.getAttribute("data-index"), 10);
       a = g(a);
       if (-1 === a) return !1;
-      M.uid === G[a].ITID && M.remove();
-      M.append();
-      M.uid = G[a].ITID;
-      M.setItem(G[a]);
+      N.uid === G[a].ITID && N.remove();
+      N.append();
+      N.uid = G[a].ITID;
+      N.setItem(G[a]);
       return !1;
     }
     var A = a("DB/DBManager"),
@@ -260,13 +260,13 @@ define(
       B = a("Utils/jquery"),
       O = a("Core/Client"),
       C = a("Core/Preferences"),
-      z = a("Renderer/Renderer"),
-      y = a("Controls/MouseEventHandler"),
+      y = a("Renderer/Renderer"),
+      z = a("Controls/MouseEventHandler"),
       J = a("Preferences/Controls"),
       I = a("UI/UIManager"),
       L = a("UI/UIComponent"),
       x = a("UI/Components/InputBox/InputBox"),
-      M = a("UI/Components/ItemInfo/ItemInfo"),
+      N = a("UI/Components/ItemInfo/ItemInfo"),
       E = a("text!./Storage.html");
     a = a("text!./Storage.css");
     var F = new L("Storage", E, a);
@@ -288,8 +288,8 @@ define(
     var G = [],
       H = Array(8).fill(3, 0, 8),
       K = Array(8).fill(1, 0, 8),
-      Q = [],
-      N = C.get(
+      P = [],
+      M = C.get(
         "Storage",
         {
           x: 0,
@@ -326,7 +326,7 @@ define(
       O.loadFile(
         A.INTERFACE_PATH +
           "basic_interface/tab_itm_ex_0" +
-          (N.tab + 1) +
+          (M.tab + 1) +
           ".bmp",
         function (a) {
           F.ui.find(".tabs").css("backgroundImage", 'url("' + a + '")');
@@ -341,21 +341,21 @@ define(
         .on("mouseout", ".item", f)
         .on("dragstart", ".item", n)
         .on("dragend", ".item", p)
-        .on("contextmenu", ".item", u);
-      this.ui.find("select").change(v);
+        .on("contextmenu", ".item", v);
+      this.ui.find("select").change(u);
       for (var k = {}, r = -1; r < g.length; k = { _main: k._main }, r++) {
         k._main = void 0;
-        var V,
+        var W,
           x = 0,
-          y = 0,
-          Q = 0;
+          z = 0,
+          P = 0;
         -1 == r
-          ? ((k._main = a), (V = N.height), (y = N.x), (Q = N.y))
+          ? ((k._main = a), (W = M.height), (z = M.x), (P = M.y))
           : ((k._main = B(g[r])),
-            (V = H[r]),
+            (W = H[r]),
             (x = K[r]),
-            void 0 !== N.tabsPositions[r] &&
-              ((y = N.tabsPositions[r].x), (Q = N.tabsPositions[r].y)));
+            void 0 !== M.tabsPositions[r] &&
+              ((z = M.tabsPositions[r].x), (P = M.tabsPositions[r].y)));
         this.draggable.call({ ui: k._main }, k._main.find(".titlebar"));
         k._main.find(".footer .extend").mousedown(
           (function (a) {
@@ -364,10 +364,10 @@ define(
             };
           })(k),
         );
-        d(V, x, r);
+        d(W, x, r);
         k._main.css({
-          top: Math.min(Math.max(0, Q), (z.height - k._main.height()) / 2),
-          left: Math.min(Math.max(0, y), z.width - k._main.width()),
+          top: Math.min(Math.max(0, P), (y.height - k._main.height()) / 2),
+          left: Math.min(Math.max(0, z), y.width - k._main.width()),
         });
       }
     };
@@ -378,7 +378,7 @@ define(
     };
     F.onKeyDown = function (a) {
       return a.which === D.ESCAPE
-        ? (0 < Q.length && (r(Q[Q.length - 1]), a.stopImmediatePropagation()),
+        ? (0 < P.length && (r(P[P.length - 1]), a.stopImmediatePropagation()),
           !1)
         : !0;
     };
@@ -386,10 +386,10 @@ define(
       J.talk = !1;
       this.ui.find(".container .content").empty();
       G.length = 0;
-      N.y = parseInt(this.ui.css("top"), 10);
-      N.x = parseInt(this.ui.css("left"), 10);
-      N.height = Math.floor((this.ui.height() - 20) / 32);
-      N.save();
+      M.y = parseInt(this.ui.css("top"), 10);
+      M.x = parseInt(this.ui.css("left"), 10);
+      M.height = Math.floor((this.ui.height() - 20) / 32);
+      M.save();
     };
     F.setItems = function (a) {
       var b, c;
@@ -446,7 +446,7 @@ define(
           '\x3c/div\x3e\x3cspan class\x3d"name"\x3e' +
           B.escape(A.getItemName(a)) +
           "\x3c/span\x3e\x3c/div\x3e";
-      b === N.tab && F.ui.find(".MainWindow .container .content").append(d);
+      b === M.tab && F.ui.find(".MainWindow .container .content").append(d);
       F.ui
         .find('.SecondaryWindow[data-index\x3d"' + b + '"] .container .content')
         .append(d);

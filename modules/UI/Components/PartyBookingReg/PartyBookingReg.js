@@ -5,8 +5,8 @@ define(
   ),
   function (a) {
     function b() {
-      var a = u.ui.find(".container .itype option:selected").data("index"),
-        b = u.ui.find(".container .iid"),
+      var a = v.ui.find(".container .itype option:selected").data("index"),
+        b = v.ui.find(".container .iid"),
         c = Object.keys(m[e.nid][a].nav);
       b.empty();
       for (var d = 0; d < c.length; d++)
@@ -25,7 +25,7 @@ define(
       return !1;
     }
     function d() {
-      if ("" == u.ui.find(".container .memo").val())
+      if ("" == v.ui.find(".container .memo").val())
         return (f.setMsg("\u5907\u6ce8\u5185\u5bb9\u4e0d\u4e3a\u7a7a"), !1);
       if (0 == this.type) {
         var a = new FormData();
@@ -35,11 +35,11 @@ define(
         a.append("GID", k.GID);
         a.append(
           "WorldName",
-          UrlTools.encode(u.ui.find(".container .mapname").text()),
+          UrlTools.encode(v.ui.find(".container .mapname").text()),
         );
         a.append(
           "CharName",
-          UrlTools.encode(u.ui.find(".container .name").text()),
+          UrlTools.encode(v.ui.find(".container .name").text()),
         );
         a.append("IID", 0);
         a.append("Type", 0);
@@ -47,9 +47,9 @@ define(
         a.append("Dealer", 1);
         a.append("Healer", 1);
         a.append("Tanker", 1);
-        a.append("MinLV", u.ui.find(".container .minlvl").val());
-        a.append("MaxLV", u.ui.find(".container .maxlvl").val());
-        a.append("Memo", UrlTools.encode(u.ui.find(".container .memo").val()));
+        a.append("MinLV", v.ui.find(".container .minlvl").val());
+        a.append("MaxLV", v.ui.find(".container .maxlvl").val());
+        a.append("Memo", UrlTools.encode(v.ui.find(".container .memo").val()));
         a.append("ISTATE", 0);
         $.ajax({
           url: "https://game.lastro.cn/" + e.webpath + "/party/add",
@@ -62,7 +62,7 @@ define(
           .done(function (a) {
             1 == a.Type
               ? (f.setMsg("\u62db\u52df\u4fe1\u606f\u6dfb\u52a0\u6210\u529f"),
-                v("UI/Components/PartyBooking/PartyBooking").reload())
+                u("UI/Components/PartyBooking/PartyBooking").reload())
               : f.setMsg("\u62db\u52df\u4fe1\u606f\u6dfb\u52a0\u5931\u8d25");
           })
           .fail(function (a) {
@@ -70,7 +70,7 @@ define(
           });
         this.remove();
       } else {
-        var a = u.ui.find(".container .iid").val(),
+        var a = v.ui.find(".container .iid").val(),
           b = new h.CZ.REQ_CREATE_INSTANCE();
         b.instanceName = a;
         r.sendPacket(b);
@@ -92,26 +92,26 @@ define(
       f = a("UI/Components/ItemObtain/ItemObtain"),
       n = a("text!./PartyBookingReg.html"),
       p = a("text!./PartyBookingReg.css"),
-      v = a,
-      u = new l("PartyBookingReg", n, p);
-    u.title = "";
-    u.limit = 20;
-    u.type = 0;
-    u.password = "";
+      u = a,
+      v = new l("PartyBookingReg", n, p);
+    v.title = "";
+    v.limit = 20;
+    v.type = 0;
+    v.password = "";
     var A = g.get("PartyBookingReg", { x: 480, y: 260, show: !1 }, 1);
-    u.init = function () {
+    v.init = function () {
       this.ui
         .find(".close, .cancel")
         .mousedown(c)
         .click(this.remove.bind(this));
       this.ui.find(".ok").on("click", d.bind(this));
       this.ui.find(".update").on("click", function () {
-        u.onUpdateBookingLog();
+        v.onUpdateBookingLog();
       });
       this.ui.find(".container .itype").change(b);
       this.draggable(this.ui.find(".titlebar"));
       this.ui.find(".del").on("click", function () {
-        0 == u.type
+        0 == v.type
           ? t.showPromptBox(
               "\u786e\u5b9a\u5220\u9664\u62db\u52df\u4fe1\u606f\u5417?",
               "ok",
@@ -131,11 +131,11 @@ define(
                   contentType: !1,
                 })
                   .done(function (a) {
-                    u.remove();
+                    v.remove();
                     f.setMsg(
                       "\u62db\u52df\u4fe1\u606f\u5220\u9664\u6210\u529f",
                     );
-                    v("UI/Components/PartyBooking/PartyBooking").reload();
+                    u("UI/Components/PartyBooking/PartyBooking").reload();
                   })
                   .fail(function (a) {
                     t.showMessageBox(
@@ -158,20 +158,20 @@ define(
             );
       });
     };
-    u.setType = function (a) {
+    v.setType = function (a) {
       this.type = a;
     };
-    u.onAppend = function () {
+    v.onAppend = function () {
       var a = k.Entity;
-      u.ui.find(".container .name").text(a.display.name);
+      v.ui.find(".container .name").text(a.display.name);
       a = "";
-      u.ui.find(".container .memo").val(a);
+      v.ui.find(".container .memo").val(a);
       if (0 == this.type)
         (this.ui
           .find(".titlebar p")
           .text("\u521b\u5efa\u5192\u9669\u5bb6\u52df\u96c6"),
-          u.ui.find(".container .mapinfo").show(),
-          u.ui.find(".container .instance").hide(),
+          v.ui.find(".container .mapinfo").show(),
+          v.ui.find(".container .instance").hide(),
           (a = q.currentMap),
           this.ui.find(".mapinfo .mapname").text(a),
           (a = "[ " + e.getMapName(a) + " ] "),
@@ -180,11 +180,11 @@ define(
         this.ui
           .find(".titlebar p")
           .text("\u521b\u5efa\u6e38\u620f\u526f\u672c");
-        u.ui.find(".container .mapinfo").hide();
-        u.ui.find(".container .instance").show();
+        v.ui.find(".container .mapinfo").hide();
+        v.ui.find(".container .instance").show();
         var b = Object.keys(m[e.nid]),
-          c = u.ui.find(".container .itype"),
-          a = u.ui.find(".container .iid");
+          c = v.ui.find(".container .itype"),
+          a = v.ui.find(".container .iid");
         c.empty();
         for (var d = 0; d < b.length; d++)
           c.append(
@@ -214,7 +214,7 @@ define(
       this.ui.find(".btns .upbtn").hide();
       this.ui.find(".btns .delbtn").removeClass("alive");
     };
-    u.onRemove = function () {
+    v.onRemove = function () {
       this.ui.find(".titlebar p").text("\u521b\u5efa\u6e38\u620f\u526f\u672c");
       this.ui.find(".btns .delbtn").removeClass("alive");
       this.ui.find(".container .name").text("");
@@ -223,31 +223,31 @@ define(
       this.ui.find(".container .mapname").text("");
       this.ui.find(".container .memo").text("");
     };
-    u.show = function () {
+    v.show = function () {
       this.ui.show();
       this.ui.find(".title").focus();
       A.show = !0;
     };
-    u.hide = function () {
+    v.hide = function () {
       this.ui.hide();
       A.show = !1;
     };
-    u.toggle = function () {
+    v.toggle = function () {
       this.ui.is(":visible")
         ? (this.remove(), (A.show = !1))
         : (this.append(), this.focus(), (A.show = !0));
     };
-    u.resetpos = function () {
+    v.resetpos = function () {
       this.ui.css("top", "");
       this.ui.css("left", "");
     };
-    u.onShortCut = function (a) {
+    v.onShortCut = function (a) {
       switch (a.cmd) {
         case "TOGGLE":
           this.toggle();
       }
     };
-    u.onUpdate = function (a) {
+    v.onUpdate = function (a) {
       if (0 == a.Type)
         (this.ui.find(".btns .okbtn").hide(),
           this.ui.find(".btns .upbtn").show(),
@@ -276,7 +276,7 @@ define(
           .find(".container .itype option[data-index\x3d" + b + "]")
           .prop("selected", "selected");
         g = Object.keys(m[e.nid][b].nav);
-        d = u.ui.find(".container .iid");
+        d = v.ui.find(".container .iid");
         d.empty();
         for (f = 0; f < g.length; f++)
           d.append(
@@ -308,7 +308,7 @@ define(
         .find(".container .memo")
         .val(UrlTools.decode(a.Memo.replaceAll("%20", " ")));
     };
-    u.onCreateBookingLog = function (a) {
+    v.onCreateBookingLog = function (a) {
       1 == a.rs &&
         ((a = new FormData()),
         a.append("AuthToken", k.AuthToken),
@@ -318,20 +318,20 @@ define(
         a.append("WorldName", "lastro"),
         a.append(
           "CharName",
-          UrlTools.encode(u.ui.find(".container .name").text()),
+          UrlTools.encode(v.ui.find(".container .name").text()),
         ),
         a.append(
           "IID",
-          u.ui.find(".container .iid option:selected").data("id"),
+          v.ui.find(".container .iid option:selected").data("id"),
         ),
         a.append("Type", 1),
         a.append("Assist", 1),
         a.append("Dealer", 1),
         a.append("Healer", 1),
         a.append("Tanker", 1),
-        a.append("MinLV", u.ui.find(".container .minlvl").val()),
-        a.append("MaxLV", u.ui.find(".container .maxlvl").val()),
-        a.append("Memo", UrlTools.encode(u.ui.find(".container .memo").val())),
+        a.append("MinLV", v.ui.find(".container .minlvl").val()),
+        a.append("MaxLV", v.ui.find(".container .maxlvl").val()),
+        a.append("Memo", UrlTools.encode(v.ui.find(".container .memo").val())),
         a.append("ISTATE", 0),
         $.ajax({
           url: "https://game.lastro.cn/" + e.webpath + "/party/add",
@@ -344,7 +344,7 @@ define(
           .done(function (a) {
             1 == a.Type
               ? (f.setMsg("\u526f\u672c\u6570\u636e\u6dfb\u52a0\u6210\u529f"),
-                v("UI/Components/PartyBooking/PartyBooking").reload())
+                u("UI/Components/PartyBooking/PartyBooking").reload())
               : f.setMsg("\u526f\u672c\u6570\u636e\u6dfb\u52a0\u5931\u8d25");
           })
           .fail(function (a) {
@@ -352,7 +352,7 @@ define(
           }),
         this.remove());
     };
-    u.onDelBookingLog = function (a) {
+    v.onDelBookingLog = function (a) {
       1 == a.rs
         ? ((a = new FormData()),
           a.append("AuthToken", k.AuthToken),
@@ -369,20 +369,20 @@ define(
           })
             .done(function (a) {
               1 == a.Type &&
-                (u.remove(),
+                (v.remove(),
                 f.setMsg("\u526f\u672c\u6570\u636e\u5220\u9664\u6210\u529f"),
-                v("UI/Components/PartyBooking/PartyBooking").reload());
+                u("UI/Components/PartyBooking/PartyBooking").reload());
             })
             .fail(function (a) {
               t.showMessageBox("\u6570\u636e\u52a0\u8f7d\u5931\u8d25", "ok");
             }))
         : 2 == a.rs &&
-          (u.remove(),
+          (v.remove(),
           f.setMsg("\u526f\u672c\u6570\u636e\u5220\u9664\u6210\u529f"),
-          v("UI/Components/PartyBooking/PartyBooking").reload());
+          u("UI/Components/PartyBooking/PartyBooking").reload());
     };
-    u.onUpdateBookingLog = function () {
-      if ("" == u.ui.find(".container .memo").val())
+    v.onUpdateBookingLog = function () {
+      if ("" == v.ui.find(".container .memo").val())
         return (f.setMsg("\u5907\u6ce8\u5185\u5bb9\u4e0d\u4e3a\u7a7a"), !1);
       if (0 == this.type) {
         var a = new FormData();
@@ -392,11 +392,11 @@ define(
         a.append("GID", k.GID);
         a.append(
           "WorldName",
-          UrlTools.encode(u.ui.find(".container .mapname").text()),
+          UrlTools.encode(v.ui.find(".container .mapname").text()),
         );
         a.append(
           "CharName",
-          UrlTools.encode(u.ui.find(".container .name").text()),
+          UrlTools.encode(v.ui.find(".container .name").text()),
         );
         a.append("IID", 0);
         a.append("Type", 0);
@@ -404,9 +404,9 @@ define(
         a.append("Dealer", 1);
         a.append("Healer", 1);
         a.append("Tanker", 1);
-        a.append("MinLV", u.ui.find(".container .minlvl").val());
-        a.append("MaxLV", u.ui.find(".container .maxlvl").val());
-        a.append("Memo", UrlTools.encode(u.ui.find(".container .memo").val()));
+        a.append("MinLV", v.ui.find(".container .minlvl").val());
+        a.append("MaxLV", v.ui.find(".container .maxlvl").val());
+        a.append("Memo", UrlTools.encode(v.ui.find(".container .memo").val()));
         a.append("ISTATE", 0);
         $.ajax({
           url: "https://game.lastro.cn/" + e.webpath + "/party/add",
@@ -419,7 +419,7 @@ define(
           .done(function (a) {
             1 == a.Type
               ? (f.setMsg("\u62db\u52df\u4fe1\u606f\u4fee\u6539\u6210\u529f"),
-                v("UI/Components/PartyBooking/PartyBooking").reload())
+                u("UI/Components/PartyBooking/PartyBooking").reload())
               : f.setMsg("\u62db\u52df\u4fe1\u606f\u4fee\u6539\u5931\u8d25");
           })
           .fail(function (a) {
@@ -434,24 +434,24 @@ define(
           a.append("WorldName", "lastro"),
           a.append(
             "CharName",
-            UrlTools.encode(u.ui.find(".container .name").text()),
+            UrlTools.encode(v.ui.find(".container .name").text()),
           ),
           a.append(
             "IID",
-            u.ui.find(".container .iid option:selected").data("id"),
+            v.ui.find(".container .iid option:selected").data("id"),
           ),
           a.append("Type", 1),
           a.append("Assist", 1),
           a.append("Dealer", 1),
           a.append("Healer", 1),
           a.append("Tanker", 1),
-          a.append("MinLV", u.ui.find(".container .minlvl").val()),
-          a.append("MaxLV", u.ui.find(".container .maxlvl").val()),
+          a.append("MinLV", v.ui.find(".container .minlvl").val()),
+          a.append("MaxLV", v.ui.find(".container .maxlvl").val()),
           a.append(
             "Memo",
-            UrlTools.encode(u.ui.find(".container .memo").val()),
+            UrlTools.encode(v.ui.find(".container .memo").val()),
           ),
-          a.append("ISTATE", u.ui.find(".container .istate").val()),
+          a.append("ISTATE", v.ui.find(".container .istate").val()),
           $.ajax({
             url: "https://game.lastro.cn/" + e.webpath + "/party/add",
             type: "POST",
@@ -463,7 +463,7 @@ define(
             .done(function (a) {
               1 == a.Type
                 ? (f.setMsg("\u526f\u672c\u6570\u636e\u4fee\u6539\u6210\u529f"),
-                  v("UI/Components/PartyBooking/PartyBooking").reload())
+                  u("UI/Components/PartyBooking/PartyBooking").reload())
                 : f.setMsg("\u526f\u672c\u6570\u636e\u4fee\u6539\u5931\u8d25");
             })
             .fail(function (a) {
@@ -471,6 +471,6 @@ define(
             }));
       this.remove();
     };
-    return t.addComponent(u);
+    return t.addComponent(v);
   },
 );

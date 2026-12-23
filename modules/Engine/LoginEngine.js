@@ -6,15 +6,15 @@ define(
   function (a) {
     function b() {
       O.removeComponents();
-      y.append();
-      u.close();
+      z.append();
+      v.close();
     }
     function c(a, b) {
       l.play("\u00b9\u00f6\u00c6\u00b0\u00bc\u00d2\u00b8\u00ae.wav");
-      y.remove();
+      z.remove();
       I.append();
-      M = a;
-      u.connect(L.address, L.port, function (c) {
+      N = a;
+      v.connect(L.address, L.port, function (c) {
         if (c) {
           account = a;
           var d;
@@ -29,13 +29,13 @@ define(
           }
           d = new A.CA.EXE_HASHCHECK();
           d.HashValue = c;
-          u.sendPacket(d);
+          v.sendPacket(d);
           d = new A.CA.LOGIN();
           d.ID = a;
           d.Passwd = b;
           d.Version = parseInt(L.version, 10);
           d.clienttype = parseInt(L.langtype, 10);
-          u.sendPacket(d);
+          v.sendPacket(d);
           jQuery("#_csrf").val();
           f.get("ClientVer");
         } else O.showErrorBox(g.getMessage(1));
@@ -48,14 +48,14 @@ define(
       l.play("\u00b9\u00f6\u00c6\u00b0\u00bc\u00d2\u00b8\u00ae.wav");
       C.remove();
       I.append();
-      v.onExitRequest = b;
-      v.init(x[a]);
+      u.onExitRequest = b;
+      u.init(x[a]);
     }
     function m(a) {
       l.play("\u00b9\u00f6\u00c6\u00b0\u00bc\u00d2\u00b8\u00ae.wav");
       C.remove();
       I.append();
-      v.onExitRequest = b;
+      u.onExitRequest = b;
       var c = x[0];
       switch (a) {
         case "zgv4":
@@ -64,7 +64,7 @@ define(
         case "avv6":
           c.port = 24323;
       }
-      v.init(c);
+      u.init(c);
     }
     function h(a) {
       O.removeComponents();
@@ -83,23 +83,23 @@ define(
             ? g.getMessage(484)
             : " " + g.getMessage(483).replace("%d", x[a].usercount)));
       1 === c
-        ? (I.append(), (v.onExitRequest = b), v.init(x[0]))
+        ? (I.append(), (u.onExitRequest = b), u.init(x[0]))
         : (I.remove(),
           C.append(),
           C.ui.find("h1").text("\u6570\u636e\u4e92\u901a\u7ebf\u8def"),
           (C.onIndexSelected = e),
           (C.onInterCode = m),
           (C.onExitRequest = function () {
-            u.close();
+            v.close();
             O.removeComponents();
             C.remove();
-            y.append();
+            z.append();
           }),
           C.setList(x, 1));
       var f = new A.CA.CONNECT_INFO_CHANGED();
-      f.ID = M;
-      u.setPing(function () {
-        u.sendPacket(f);
+      f.ID = N;
+      v.setPing(function () {
+        v.sendPacket(f);
       });
     }
     function r(a) {
@@ -176,10 +176,10 @@ define(
         "ok",
         function () {
           O.removeComponents();
-          y.append();
+          z.append();
         },
       );
-      u.close();
+      v.close();
     }
     function q(a) {
       var b;
@@ -235,7 +235,7 @@ define(
         default:
           O.showEventBox(g.getMessage(b));
       }
-      u.close();
+      v.close();
     }
     var k = a("Vendors/text-encoding"),
       g = a("DB/DBManager"),
@@ -244,17 +244,17 @@ define(
       f = a("Core/Configs"),
       n = a("Core/Thread"),
       p = a("Engine/SessionStorage"),
-      v = a("Engine/CharEngine"),
-      u = a("Network/NetworkManager"),
+      u = a("Engine/CharEngine"),
+      v = a("Network/NetworkManager"),
       A = a("Network/PacketStructure"),
       D = a("Network/PacketVerManager"),
       B = a("Renderer/Renderer"),
       O = a("UI/UIManager"),
       C = a("UI/Components/WinList/WinList"),
-      z = a("UI/Components/WinPopup/WinPopup"),
-      y = a("UI/Components/WinLogin/WinLogin"),
+      y = a("UI/Components/WinPopup/WinPopup"),
+      z = a("UI/Components/WinLogin/WinLogin"),
       J = a,
-      I = z.clone("WinLoading");
+      I = y.clone("WinLoading");
     I.init = function () {
       this.ui.css({ top: (B.height - 120) / 1.5, left: (B.width - 280) / 2 });
       this.ui.find(".text").text(g.getMessage(121));
@@ -262,7 +262,7 @@ define(
     O.addComponent(I);
     var L = null,
       x = [],
-      M = "";
+      N = "";
     return {
       init: function (a) {
         var b;
@@ -318,16 +318,16 @@ define(
           ? (b && n.send("SET_HOST", b),
             g && t.setAvailableExtensions(g),
             (p.AdminList = a.adminList || []),
-            (y.onConnectionRequest = c),
-            (y.onExitRequest = d),
+            (z.onConnectionRequest = c),
+            (z.onExitRequest = d),
             e instanceof Array && e[0] && e[1]
               ? (c.apply(null, e), f.set("autoLogin", null))
-              : y.append(),
-            u.hookPacket(A.AC.ACCEPT_LOGIN, h),
-            u.hookPacket(A.AC.ACCEPT_LOGIN3, h),
-            u.hookPacket(A.AC.REFUSE_LOGIN, r),
-            u.hookPacket(A.AC.REFUSE_LOGIN_R2, r),
-            u.hookPacket(A.SC.NOTIFY_BAN, q))
+              : z.append(),
+            v.hookPacket(A.AC.ACCEPT_LOGIN, h),
+            v.hookPacket(A.AC.ACCEPT_LOGIN3, h),
+            v.hookPacket(A.AC.REFUSE_LOGIN, r),
+            v.hookPacket(A.AC.REFUSE_LOGIN_R2, r),
+            v.hookPacket(A.SC.NOTIFY_BAN, q))
           : O.showErrorBox("Sorry, no PACKETVER configs found.");
       },
       reload: b,

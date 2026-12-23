@@ -6,17 +6,17 @@ define(
   function (a) {
     function b(a, b) {
       if (0 <= a) {
-        if (void 0 == v[a])
+        if (void 0 == u[a])
           return (
             g.showMessageBox("\u5361\u7247\u6570\u636e\u4e0d\u5168", "ok"),
             !1
           );
-        u = a;
+        v = a;
         A = 0 < b ? b : 1;
         p.ui.find(".tabs button.sd").removeClass("sd");
         p.ui.find(".tabs button").eq(a).addClass("sd");
         0 < a
-          ? ((D = Object.keys(v[u].data).length),
+          ? ((D = Object.keys(u[v].data).length),
             p.ui.find(".header").hide(),
             p.ui.find(".tag").show(),
             p.ui.find(".page").hide(),
@@ -28,14 +28,14 @@ define(
             p.setCards());
       } else
         -1 == a
-          ? ((u = a),
+          ? ((v = a),
             p.ui.find(".tabs button.sd").removeClass("sd"),
             p.ui.find('.tabs button[data-tab\x3d"' + a + '"]').addClass("sd"),
             p.ui.find(".header").hide(),
             p.ui.find(".tag").hide(),
             p.ui.find(".page").hide(),
             p.setCards2())
-          : ((u = 0),
+          : ((v = 0),
             p.ui.find(".header").show(),
             p.ui.find(".tag").hide(),
             p.ui.find(".page").hide(),
@@ -89,8 +89,8 @@ define(
     var n = a("text!./CardConnection2.html");
     a = a("text!./CardConnection2.css");
     var p = new t("CardConnection2", n, a),
-      v = [],
-      u = 0,
+      u = [],
+      v = 0,
       A = 1,
       D = 1,
       B = [],
@@ -104,7 +104,7 @@ define(
       });
       this.ui.find(".tag").on("click", ".radio-label", function () {
         O = h(this).index();
-        b(u);
+        b(v);
       });
       this.ui.find(".menus").on("click", function () {
         h("#basicbutton").addClass("open").show();
@@ -121,11 +121,11 @@ define(
         var a = p.ui.find(".search .msg").val();
         if ("" == a) return !1;
         B = [];
-        for (var c = 1; c < v.length; c++)
-          for (var d = Object.keys(v[c].data), f = 0; f < d.length; f++)
-            for (var g = 0; g < v[c].data[d[f]].cards.length; g++) {
-              var h = v[c].data[d[f]].cards[g],
-                k = v[c].data[d[f]].recharge[g];
+        for (var c = 1; c < u.length; c++)
+          for (var d = Object.keys(u[c].data), f = 0; f < d.length; f++)
+            for (var g = 0; g < u[c].data[d[f]].cards.length; g++) {
+              var h = u[c].data[d[f]].cards[g],
+                k = u[c].data[d[f]].recharge[g];
               if (String(h).includes(a))
                 ((h = { tab: c, level: d[f], id: h, charge: k }), B.push(h));
               else {
@@ -214,43 +214,43 @@ define(
       for (var c = 0; c < a.classInfos.length; c++) {
         var d = a.classInfos[c].enable,
           e = a.classInfos[c].data;
-        if (v[c])
+        if (u[c])
           if (0 == c)
-            ((v[c].enable = d),
-              (v[c].data[1].activate = e[0].activate),
-              (v[c].data[1].cards[0] = e[0].recharge0),
-              (v[c].data[1].cards[1] = e[0].recharge1),
-              (v[c].data[1].cards[2] = e[0].recharge2),
-              (v[c].data[1].cards[3] = e[0].recharge3),
-              (v[c].data[1].cards[4] = e[0].recharge4),
-              (v[c].data[1].cards[5] = e[0].recharge5),
-              (v[c].data[1].cards[6] = e[0].recharge6),
-              (v[c].data[1].cards[7] = e[0].recharge7));
+            ((u[c].enable = d),
+              (u[c].data[1].activate = e[0].activate),
+              (u[c].data[1].cards[0] = e[0].recharge0),
+              (u[c].data[1].cards[1] = e[0].recharge1),
+              (u[c].data[1].cards[2] = e[0].recharge2),
+              (u[c].data[1].cards[3] = e[0].recharge3),
+              (u[c].data[1].cards[4] = e[0].recharge4),
+              (u[c].data[1].cards[5] = e[0].recharge5),
+              (u[c].data[1].cards[6] = e[0].recharge6),
+              (u[c].data[1].cards[7] = e[0].recharge7));
           else
-            for (v[c].enable = d, d = 0; d < e.length; d++)
-              ((v[c].data[d + 1].activate = e[d].activate),
-                (v[c].data[d + 1].recharge[0] = e[d].recharge0),
-                (v[c].data[d + 1].recharge[1] = e[d].recharge1),
-                (v[c].data[d + 1].recharge[2] = e[d].recharge2),
-                (v[c].data[d + 1].recharge[3] = e[d].recharge3),
-                (v[c].data[d + 1].recharge[4] = e[d].recharge4),
-                (v[c].data[d + 1].recharge[5] = e[d].recharge5),
-                (v[c].data[d + 1].recharge[6] = e[d].recharge6),
-                (v[c].data[d + 1].recharge[7] = e[d].recharge7));
+            for (u[c].enable = d, d = 0; d < e.length; d++)
+              ((u[c].data[d + 1].activate = e[d].activate),
+                (u[c].data[d + 1].recharge[0] = e[d].recharge0),
+                (u[c].data[d + 1].recharge[1] = e[d].recharge1),
+                (u[c].data[d + 1].recharge[2] = e[d].recharge2),
+                (u[c].data[d + 1].recharge[3] = e[d].recharge3),
+                (u[c].data[d + 1].recharge[4] = e[d].recharge4),
+                (u[c].data[d + 1].recharge[5] = e[d].recharge5),
+                (u[c].data[d + 1].recharge[6] = e[d].recharge6),
+                (u[c].data[d + 1].recharge[7] = e[d].recharge7));
       }
       b();
     };
     p.updateList = function (a) {
       if (0 < a.state) {
-        for (var c = 0; c < v[a.tab].data[a.level].cards.length; c++)
-          if (v[a.tab].data[a.level].cards[c] == a.cardid) {
-            v[a.tab].data[a.level].recharge[c] = a.state;
+        for (var c = 0; c < u[a.tab].data[a.level].cards.length; c++)
+          if (u[a.tab].data[a.level].cards[c] == a.cardid) {
+            u[a.tab].data[a.level].recharge[c] = a.state;
             break;
           }
         if (2 == a.state)
-          for (c = 0; c < v[0].data[1].cards.length; c++)
-            if (0 == v[0].data[1].cards[c]) {
-              v[0].data[1].cards[c] = a.cardid;
+          for (c = 0; c < u[0].data[1].cards.length; c++)
+            if (0 == u[0].data[1].cards[c]) {
+              u[0].data[1].cards[c] = a.cardid;
               break;
             }
         for (c = 0; c < B.length; c++)
@@ -258,26 +258,26 @@ define(
             B[c].charge = a.state;
             break;
           }
-        -1 == u ? b(-1) : b(u, A);
+        -1 == v ? b(-1) : b(v, A);
       }
     };
     p.setActivate = function (a) {
-      a.state && ((v[a.tab].data[a.level].activate = 1), b());
+      a.state && ((u[a.tab].data[a.level].activate = 1), b());
     };
     p.setEnable = function (a) {
-      v[0].enable = a.state;
+      u[0].enable = a.state;
       b();
     };
     p.setList = function () {
       var a = JSON.parse(JSON.stringify(m[e.nid])),
         b;
-      for (b in a) v.push(a[b]);
+      for (b in a) u.push(a[b]);
     };
     p.setCards = function () {
       p.ui.find(".content").empty();
-      if (0 == u)
+      if (0 == v)
         for (
-          var a = v[u].data[A].cards, b = v[u].data[A].recharge, c = 0;
+          var a = u[v].data[A].cards, b = u[v].data[A].recharge, c = 0;
           c < a.length;
           c++
         )
@@ -286,7 +286,7 @@ define(
         switch (O) {
           case 0:
             for (
-              var a = v[u].data, d = Object.keys(v[u].data), c = 0;
+              var a = u[v].data, d = Object.keys(u[v].data), c = 0;
               c < d.length;
               c++
             )
@@ -301,8 +301,8 @@ define(
               }
             break;
           case 1:
-            a = v[u].data;
-            d = Object.keys(v[u].data);
+            a = u[v].data;
+            d = Object.keys(u[v].data);
             for (c = 0; c < d.length; c++)
               for (e = Object.keys(a[d[c]].cards), f = 0; f < e.length; f++)
                 ((g = a[d[c]].cards[e[f]]),
@@ -311,7 +311,7 @@ define(
             break;
           case 2:
             for (
-              a = v[u].data, d = Object.keys(v[u].data), c = 0;
+              a = u[v].data, d = Object.keys(u[v].data), c = 0;
               c < d.length;
               c++
             )
@@ -329,7 +329,7 @@ define(
       if (0 == a) return !1;
       var d = this.ui.find(".content"),
         f = e.getItemInfo(a);
-      if (0 == u)
+      if (0 == v)
         d.append(
           '\x3cdiv class\x3d"item" data-itid\x3d"' +
             a +
@@ -340,7 +340,7 @@ define(
             '"\x3e\x3cdiv class\x3d"icon"\x3e\x3c/div\x3e\x3cdiv class\x3d"detailed"\x3e\x3cbutton class\x3d"cancel" data-itid\x3d"' +
             a +
             '" data-tab\x3d"' +
-            u +
+            v +
             '" data-level\x3d"' +
             c +
             '"\x3e\u53d6\u6d88\x3c/button\x3e\x3c/div\x3e\x3c/div\x3e\x3c/div\x3e\x3c/div\x3e',
@@ -372,7 +372,7 @@ define(
             '" data-itid\x3d"' +
             a +
             '" data-tab\x3d"' +
-            u +
+            v +
             '" data-level\x3d"' +
             c +
             '"' +
@@ -396,7 +396,7 @@ define(
       if (0 == a.id) return !1;
       var b = this.ui.find(".content"),
         c = e.getItemInfo(a.id);
-      if (-1 == u) {
+      if (-1 == v) {
         var d = "",
           f = "";
         switch (a.charge) {
@@ -450,16 +450,16 @@ define(
         .remove();
       for (
         var b = a.tab, c = a.level, d = a.cardid, e = 0;
-        e < v[b].data[c].cards.length;
+        e < u[b].data[c].cards.length;
         e++
       )
-        if (v[b].data[c].cards[e] == d) {
-          v[b].data[c].recharge[e] = a.state;
+        if (u[b].data[c].cards[e] == d) {
+          u[b].data[c].recharge[e] = a.state;
           break;
         }
-      for (b = 0; b < v[0].data[1].cards.length; b++)
-        if (v[0].data[1].cards[b] == a.cardid) {
-          v[0].data[1].cards[b] = 0;
+      for (b = 0; b < u[0].data[1].cards.length; b++)
+        if (u[0].data[1].cards[b] == a.cardid) {
+          u[0].data[1].cards[b] = 0;
           break;
         }
       for (e = 0; e < B.length; e++)
@@ -469,14 +469,14 @@ define(
         }
     };
     p.setPage = function () {
-      var a = v[u].data[A].effect;
+      var a = u[v].data[A].effect;
       p.ui.find(".effect .head .lvl").text(A);
       p.ui.find(".effect .bottom p").html(a);
-      this.ui.find(".activate").data("tab", u).data("level", A);
-      this.ui.find(".enable").data("tab", u).data("level", A);
+      this.ui.find(".activate").data("tab", v).data("level", A);
+      this.ui.find(".enable").data("tab", v).data("level", A);
       this.ui.find(".currentPage").text(A);
-      var a = v[u].data[A].activate,
-        b = v[u].enable;
+      var a = u[v].data[A].activate,
+        b = u[v].enable;
       p.ui.find(".effect .head .right button").hide();
       a
         ? b == A

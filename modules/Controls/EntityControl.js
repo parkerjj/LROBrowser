@@ -8,48 +8,48 @@ define(
       var a = this.constructor;
       switch (this.objecttype) {
         case a.TYPE_PET:
-          D.action.active || y.setType(y.ACTION.DEFAULT);
+          D.action.active || z.setType(z.ACTION.DEFAULT);
           break;
         case a.TYPE_PC:
         case a.TYPE_ELEM:
         case a.TYPE_HOM:
-          if ((!1 === v.SHIFT && !1 === A.noshift) || this === B.Entity) {
-            D.action.active || y.setType(y.ACTION.DEFAULT);
+          if ((!1 === u.SHIFT && !1 === A.noshift) || this === B.Entity) {
+            D.action.active || z.setType(z.ACTION.DEFAULT);
             break;
           }
-          y.setType(y.ACTION.ATTACK);
+          z.setType(z.ACTION.ATTACK);
           break;
         case a.TYPE_MOB:
         case a.TYPE_ICEWALL:
-          y.setType(y.ACTION.ATTACK);
+          z.setType(z.ACTION.ATTACK);
           break;
         case a.TYPE_NPC:
         case a.TYPE_NPC2:
-          y.setType(y.ACTION.TALK, !0);
+          z.setType(z.ACTION.TALK, !0);
           break;
         case a.TYPE_WARP:
-          y.setType(y.ACTION.WARP);
+          z.setType(z.ACTION.WARP);
           return;
         case a.TYPE_ITEM:
-          y.setType(y.ACTION.PICK, !0, 0);
+          z.setType(z.ACTION.PICK, !0, 0);
       }
       switch (this.display.load) {
         case this.display.TYPE.NONE:
           this.display.load = this.display.TYPE.LOADING;
           a = new C.CZ.REQNAME();
           a.AID = this.GID;
-          z.sendPacket(a);
+          y.sendPacket(a);
           break;
         case this.display.TYPE.COMPLETE:
-          (H.multiply(Q, D.projection, this.matrix),
-            this.display.render(Q),
+          (H.multiply(P, D.projection, this.matrix),
+            this.display.render(P),
             this.display.add());
       }
     }
     function c() {
       D.action.active
-        ? y.setType(y.ACTION.ROTATE)
-        : y.setType(y.ACTION.DEFAULT);
+        ? z.setType(z.ACTION.ROTATE)
+        : z.setType(z.ACTION.DEFAULT);
       this !== this.constructor.Manager.getFocusEntity() &&
         ((this.display.display = !1), this.display.remove());
     }
@@ -57,19 +57,19 @@ define(
       var a = this.constructor;
       switch (this.objecttype) {
         case a.TYPE_ITEM:
-          y.setType(y.ACTION.PICK, !0, 2);
+          z.setType(z.ACTION.PICK, !0, 2);
           a = new C.CZ.ITEM_PICKUP();
           a.ITAID = this.GID;
           if (2 < K.distance(B.Entity.position, this.position))
             return (
               (B.moveAction = a),
               (a = new C.CZ.REQUEST_MOVE()),
-              (a.dest[0] = u.world.x),
-              (a.dest[1] = u.world.y),
-              z.sendPacket(a),
+              (a.dest[0] = v.world.x),
+              (a.dest[1] = v.world.y),
+              y.sendPacket(a),
               !0
             );
-          z.sendPacket(a);
+          y.sendPacket(a);
           B.Entity.lookTo(this.position[0], this.position[1]);
           return !0;
         case a.TYPE_NPC:
@@ -78,12 +78,12 @@ define(
             (a = new C.CZ.CONTACTNPC()),
             (a.NAID = this.GID),
             (a.type = 1),
-            z.sendPacket(a),
+            y.sendPacket(a),
             B.Entity.lookTo(this.position[0], this.position[1]),
             (a = new C.CZ.CHANGE_DIRECTION()),
             (a.headDir = B.Entity.headDir),
             (a.dir = B.Entity.direction),
-            z.sendPacket(a),
+            y.sendPacket(a),
             !0
           );
         case a.TYPE_WARP:
@@ -92,7 +92,7 @@ define(
             (a = new C.CZ.REQUEST_MOVE()),
             (a.dest[0] = this.position[0]),
             (a.dest[1] = this.position[1]),
-            z.sendPacket(a),
+            y.sendPacket(a),
             !0
           );
       }
@@ -119,7 +119,7 @@ define(
           L.addElement(
             p.getMessage(87).replace("%s", this.display.name),
             function () {
-              M.reqExchange(b.GID, b.display.name);
+              N.reqExchange(b.GID, b.display.name);
             },
           );
           B.hasGuild &&
@@ -166,7 +166,7 @@ define(
             function () {
               var a = new C.CZ.EQUIPWIN_MICROSCOPE();
               a.AID = b.GID;
-              z.sendPacket(a);
+              y.sendPacket(a);
               G("UI/Components/Equipment/Equipment").setCharacter(b);
             },
           );
@@ -191,7 +191,7 @@ define(
               var a = new C.CZ.WHISPER();
               a.receiver = "";
               a.msg = "@kick " + b.display.name;
-              z.sendPacket(a);
+              y.sendPacket(a);
             });
           break;
         case a.TYPE_HOM:
@@ -216,21 +216,21 @@ define(
       var a = this.constructor,
         b = B.Entity,
         c = G("Renderer/EntityManager").getFocusEntity();
-      if (S)
+      if (R)
         F.showMessageBox("You are temporarily restricted from clicking.", "ok");
       else {
-        1 === N &&
+        1 === M &&
           setTimeout(function () {
-            N = 0;
+            M = 0;
           }, 5e3);
-        if (30 < N)
-          ((S = !0),
+        if (30 < M)
+          ((R = !0),
             F.showMessageBox(
               "Click limit exceeded. You are restricted for 10s.",
               "ok",
             ),
             setTimeout(function () {
-              S = !1;
+              R = !1;
               F.showMessageBox(
                 "Restriction lifted. You can click again.",
                 "ok",
@@ -241,8 +241,8 @@ define(
             case a.TYPE_PC:
             case a.TYPE_ELEM:
             case a.TYPE_HOM:
-              if (!1 === v.SHIFT && !1 === A.noshift) {
-                D.action.active || y.setType(y.ACTION.DEFAULT);
+              if (!1 === u.SHIFT && !1 === A.noshift) {
+                D.action.active || z.setType(z.ACTION.DEFAULT);
                 break;
               }
             case a.TYPE_MOB:
@@ -251,7 +251,7 @@ define(
                 uid: "lockon",
                 spr: "data/sprite/cursors.spr",
                 act: "data/sprite/cursors.act",
-                frame: y.ACTION.LOCK,
+                frame: z.ACTION.LOCK,
                 repeat: !0,
                 depth: 10,
               });
@@ -275,13 +275,13 @@ define(
               b = new C.CZ.REQUEST_ACT();
               b.action = A.noctrl ? 7 : 0;
               b.targetGID = this.GID;
-              if (2 > d) return (z.sendPacket(b), !0);
+              if (2 > d) return (y.sendPacket(b), !0);
               if (1 == B.Entity.action && c == this) return !0;
               B.moveAction = b;
               b = new C.CZ.REQUEST_MOVE();
               b.dest[0] = a[2 * (d - 1) + 0];
               b.dest[1] = a[2 * (d - 1) + 1];
-              z.sendPacket(b);
+              y.sendPacket(b);
               return !0;
           }
         return !1;
@@ -296,8 +296,8 @@ define(
         case a.TYPE_PC:
         case a.TYPE_ELEM:
         case a.TYPE_HOM:
-          if (!1 === v.SHIFT && !1 === A.noshift) {
-            D.action.active || y.setType(y.ACTION.DEFAULT);
+          if (!1 === u.SHIFT && !1 === A.noshift) {
+            D.action.active || z.setType(z.ACTION.DEFAULT);
             break;
           }
         case a.TYPE_MOB:
@@ -315,13 +315,13 @@ define(
           c.GID = B.mercGID;
           c.action = 1;
           c.targetGID = this.GID;
-          if (2 > b) return (z.sendPacket(c), !0);
+          if (2 > b) return (y.sendPacket(c), !0);
           B.moveAction = c;
           c = new C.CZ.REQUEST_MOVENPC();
           c.GID = B.mercGID;
           c.dest[0] = a[2 * (b - 1) + 0];
           c.dest[1] = a[2 * (b - 1) + 1];
-          z.sendPacket(c);
+          y.sendPacket(c);
           return !0;
       }
       return !1;
@@ -335,8 +335,8 @@ define(
         case a.TYPE_PC:
         case a.TYPE_ELEM:
         case a.TYPE_HOM:
-          if (!1 === v.SHIFT && !1 === A.noshift) {
-            D.action.active || y.setType(y.ACTION.DEFAULT);
+          if (!1 === u.SHIFT && !1 === A.noshift) {
+            D.action.active || z.setType(z.ACTION.DEFAULT);
             break;
           }
         case a.TYPE_MOB:
@@ -344,7 +344,7 @@ define(
             uid: "lockon",
             spr: "data/sprite/cursors.spr",
             act: "data/sprite/cursors.act",
-            frame: y.ACTION.TARGET,
+            frame: z.ACTION.TARGET,
             repeat: !0,
             head: !0,
             depth: 10,
@@ -363,13 +363,13 @@ define(
           c.GID = B.homGID;
           c.action = 1;
           c.targetGID = this.GID;
-          if (2 > b) return (z.sendPacket(c), !0);
+          if (2 > b) return (y.sendPacket(c), !0);
           B.moveAction = c;
           c = new C.CZ.REQUEST_MOVENPC();
           c.GID = B.homGID;
           c.dest[0] = a[2 * (b - 1) + 0];
           c.dest[1] = a[2 * (b - 1) + 1];
-          z.sendPacket(c);
+          y.sendPacket(c);
           return !0;
       }
       return !1;
@@ -381,7 +381,7 @@ define(
         case a.TYPE_ELEM:
         case a.TYPE_HOM:
         case a.TYPE_MOB:
-          a.Manager.getFocusEntity() && z.sendPacket(new C.CZ.CANCEL_LOCKON());
+          a.Manager.getFocusEntity() && y.sendPacket(new C.CZ.CANCEL_LOCKON());
       }
       this.display.display = !1;
       this.display.remove();
@@ -394,7 +394,7 @@ define(
         case b.Type.SELL_SHOP:
           a = new C.CZ.REQ_CLICK_TO_BUYING_STORE();
           a.makerAID = this.room.id;
-          z.sendPacket(a);
+          y.sendPacket(a);
           break;
         case b.Type.BUY_SHOP:
           592 == this._job
@@ -404,13 +404,13 @@ define(
               (a.NAID = this.GID),
               (a.type = 1))
             : ((a = new C.CZ.REQ_BUY_FROMMC()), (a.AID = this.room.id));
-          z.sendPacket(a);
+          y.sendPacket(a);
           break;
         case b.Type.PUBLIC_CHAT:
           a = new C.CZ.REQ_ENTER_ROOM();
           a.roomID = this.room.id;
           a.passwd = "";
-          z.sendPacket(a);
+          y.sendPacket(a);
           I.type = 1;
           I.title = this.room.title;
           I.limit = this.room.limit;
@@ -425,7 +425,7 @@ define(
           J.onSubmitRequest = function (b) {
             J.remove();
             a.passwd = b;
-            z.sendPacket(a);
+            y.sendPacket(a);
             I.type = 0;
             I.title = c.room.title;
             I.limit = c.room.limit;
@@ -434,34 +434,34 @@ define(
       }
     }
     function t() {
-      N++;
+      M++;
     }
     var l = a("Utils/jquery"),
       f = a("Utils/gl-matrix"),
       n = a("Utils/PathFinding"),
       p = a("DB/DBManager"),
-      v = a("Controls/KeyEventHandler"),
-      u = a("Controls/MouseEventHandler"),
+      u = a("Controls/KeyEventHandler"),
+      v = a("Controls/MouseEventHandler"),
       A = a("Preferences/Controls"),
       D = a("Renderer/Camera"),
       B = a("Engine/SessionStorage"),
       O = a("Engine/MapEngine/Friends"),
       C = a("Network/PacketStructure"),
-      z = a("Network/NetworkManager"),
-      y = a("UI/CursorManager"),
+      y = a("Network/NetworkManager"),
+      z = a("UI/CursorManager"),
       J = a("UI/Components/InputBox/InputBox"),
       I = a("UI/Components/ChatRoom/ChatRoom"),
       L = a("UI/Components/ContextMenu/ContextMenu"),
       x = a("UI/Components/PetInformations/PetInformations"),
-      M = a("UI/Components/Trade/Trade"),
+      N = a("UI/Components/Trade/Trade"),
       E = a("UI/Components/ChatBox/ChatBox"),
       F = a("UI/UIManager"),
       G = a,
       H = f.mat4,
       K = f.vec2,
-      Q = H.create(),
-      N = 0,
-      S = !1;
+      P = H.create(),
+      M = 0,
+      R = !1;
     return function () {
       this.onAddClickCount = t;
       this.onMouseOver = b;

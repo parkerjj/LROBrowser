@@ -1,10 +1,10 @@
 define("Loaders/Targa", [], function () {
   function a() {}
-  function b(a, b, c, d, e, l, f, n, p, v) {
+  function b(a, b, c, d, e, l, f, n, p, u) {
     var g, k, t;
     g = 0;
     for (t = e; t !== f; t += l)
-      for (k = n; k !== v; k += p, g++)
+      for (k = n; k !== u; k += p, g++)
         ((e = b[g]),
           (a[4 * (k + d * t) + 3] = 255),
           (a[4 * (k + d * t) + 2] = c[3 * e + 0]),
@@ -12,11 +12,11 @@ define("Loaders/Targa", [], function () {
           (a[4 * (k + d * t) + 0] = c[3 * e + 2]));
     return a;
   }
-  function c(a, b, c, d, e, l, f, n, p, v) {
+  function c(a, b, c, d, e, l, f, n, p, u) {
     var g, k;
     c = 0;
     for (k = e; k !== f; k += l)
-      for (g = n; g !== v; g += p, c += 2)
+      for (g = n; g !== u; g += p, c += 2)
         ((e = b[c + 0] | (b[c + 1] << 8)),
           (a[4 * (g + d * k) + 0] = (e & 31744) >> 7),
           (a[4 * (g + d * k) + 1] = (e & 992) >> 2),
@@ -24,33 +24,33 @@ define("Loaders/Targa", [], function () {
           (a[4 * (g + d * k) + 3] = e & 32768 ? 0 : 255));
     return a;
   }
-  function d(a, b, c, d, e, l, f, n, p, v) {
+  function d(a, b, c, d, e, l, f, n, p, u) {
     var g;
     c = 0;
     for (g = e; g !== f; g += l)
-      for (e = n; e !== v; e += p, c += 3)
+      for (e = n; e !== u; e += p, c += 3)
         ((a[4 * (e + d * g) + 3] = 255),
           (a[4 * (e + d * g) + 2] = b[c + 0]),
           (a[4 * (e + d * g) + 1] = b[c + 1]),
           (a[4 * (e + d * g) + 0] = b[c + 2]));
     return a;
   }
-  function e(a, b, c, d, e, l, f, n, p, v) {
+  function e(a, b, c, d, e, l, f, n, p, u) {
     var g;
     c = 0;
     for (g = e; g !== f; g += l)
-      for (e = n; e !== v; e += p, c += 4)
+      for (e = n; e !== u; e += p, c += 4)
         ((a[4 * (e + d * g) + 2] = b[c + 0]),
           (a[4 * (e + d * g) + 1] = b[c + 1]),
           (a[4 * (e + d * g) + 0] = b[c + 2]),
           (a[4 * (e + d * g) + 3] = b[c + 3]));
     return a;
   }
-  function m(a, b, c, d, e, l, f, n, p, v) {
+  function m(a, b, c, d, e, l, f, n, p, u) {
     var g, k;
     c = 0;
     for (k = e; k !== f; k += l)
-      for (g = n; g !== v; g += p, c++)
+      for (g = n; g !== u; g += p, c++)
         ((e = b[c]),
           (a[4 * (g + d * k) + 0] = e),
           (a[4 * (g + d * k) + 1] = e),
@@ -58,11 +58,11 @@ define("Loaders/Targa", [], function () {
           (a[4 * (g + d * k) + 3] = 255));
     return a;
   }
-  function h(a, b, c, d, e, l, f, n, p, v) {
+  function h(a, b, c, d, e, l, f, n, p, u) {
     var g;
     c = 0;
     for (g = e; g !== f; g += l)
-      for (e = n; e !== v; e += p, c += 2)
+      for (e = n; e !== u; e += p, c += 2)
         ((a[4 * (e + d * g) + 0] = b[c + 0]),
           (a[4 * (e + d * g) + 1] = b[c + 0]),
           (a[4 * (e + d * g) + 2] = b[c + 0]),

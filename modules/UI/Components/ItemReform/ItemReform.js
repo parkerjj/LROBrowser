@@ -49,7 +49,7 @@ define(
           RefiningLevel: g.RefiningLevel + a.ChangeRefineValue,
         },
         n = m.getItemInfo(a.ResultItem),
-        t = m.getItemInfo(a.BaseItem);
+        q = m.getItemInfo(a.BaseItem);
       b = e(
         '\x3cdiv class\x3d"item result" data-itid\x3d"' +
           a.ResultItem +
@@ -81,7 +81,7 @@ define(
         },
       );
       h.loadFile(
-        m.INTERFACE_PATH + "item/" + t.identifiedResourceName + ".bmp",
+        m.INTERFACE_PATH + "item/" + q.identifiedResourceName + ".bmp",
         function (b) {
           c.find('.item[data-itid\x3d"' + a.BaseItem + '"] .icon').css(
             "backgroundImage",
@@ -95,22 +95,22 @@ define(
       );
       g = Object.keys(a.Material);
       for (n = 0; n < g.length; n++) {
-        t = parseInt(g[n]);
-        b = a.Material[t];
-        var k = m.getItemInfo(t),
-          q = l.getItemById(t);
-        q || (q = { ITID: t, IsIdentified: !0, count: 0 });
+        q = parseInt(g[n]);
+        b = a.Material[q];
+        var k = m.getItemInfo(q),
+          t = l.getItemById(q);
+        t || (t = { ITID: q, IsIdentified: !0, count: 0 });
         f.append(
           '\x3cdiv class\x3d"item" data-itid\x3d"' +
-            t +
+            q +
             '" \x3e\x3cdiv class\x3d"icon"\x3e\x3c/div\x3e\x3cdiv class\x3d"amount"\x3e' +
-            q.count +
+            t.count +
             "/" +
             b +
             " \x3c/div\x3e\x3c/div\x3e",
         );
-        q.count < b && (D = !1);
-        d(f, q, k);
+        t.count < b && (D = !1);
+        d(f, t, k);
       }
     }
     function d(a, b, c) {
@@ -137,8 +137,8 @@ define(
       n = a("text!./ItemReform.html");
     a = a("text!./ItemReform.css");
     var p = new t("ItemReform", n, a),
-      v = [],
-      u = -1,
+      u = [],
+      v = -1,
       A = -1,
       D = !0,
       B = null;
@@ -149,9 +149,9 @@ define(
         p.remove();
       });
       p.ui.find(".apply").on("click", function () {
-        if (-1 == u || -1 == A || !D) return !1;
+        if (-1 == v || -1 == A || !D) return !1;
         var a = new k.CZ.ITEM_REFORM();
-        a.ITID = u;
+        a.ITID = v;
         a.index = A;
         q.sendPacket(a);
       });
@@ -186,8 +186,8 @@ define(
         e(this).addClass("sd");
         A = b;
         a: {
-          for (var d = 0; d < v.length; d++) {
-            var f = m.ItemReformInfo[v[d]];
+          for (var d = 0; d < u.length; d++) {
+            var f = m.ItemReformInfo[u[d]];
             if (f && f.ResultItem == a) {
               B = f;
               break a;
@@ -206,8 +206,8 @@ define(
       });
     };
     p.onRemove = function () {
-      v = [];
-      A = u = -1;
+      u = [];
+      A = v = -1;
       D = !0;
       B = null;
       this.ui.find(".main .right").empty();
@@ -217,11 +217,11 @@ define(
     p.setData = function (a) {
       var c = m.getItemInfo(a);
       this.ui.find(".title_bar .title").text(c.identifiedDiSPlayName);
-      u = a;
-      v = m.ItemReformList[a];
-      if (0 == v.length) return !1;
-      for (a = 0; a < v.length; a++)
-        (c = m.ItemReformInfo[v[a]]) &&
+      v = a;
+      u = m.ItemReformList[a];
+      if (0 == u.length) return !1;
+      for (a = 0; a < u.length; a++)
+        (c = m.ItemReformInfo[u[a]]) &&
           b({ ITID: c.ResultItem, IsIdentified: !0, index: -1 });
     };
     return g.addComponent(p);

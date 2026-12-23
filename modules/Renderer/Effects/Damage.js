@@ -46,11 +46,11 @@ define(
         5: "lucky",
       },
       p = Array(6),
-      v = Array(6),
-      u = [],
+      u = Array(6),
+      v = [],
       A = window.devicePixelRatio;
     b.init = function (a) {
-      (f[0] && p.miss && v.miss) ||
+      (f[0] && p.miss && u.miss) ||
         d.getFiles(
           [
             "data/sprite/\u00c0\u00cc\u00c6\u00d1\u00c6\u00ae/\u00bc\u00fd\u00c0\u00da.spr",
@@ -118,8 +118,8 @@ define(
                   l.width,
                   l.height,
                 ),
-                (v[n[b]] = { texture: a.createTexture(), canvas: d }),
-                a.bindTexture(a.TEXTURE_2D, v[n[b]].texture),
+                (u[n[b]] = { texture: a.createTexture(), canvas: d }),
+                a.bindTexture(a.TEXTURE_2D, u[n[b]].texture),
                 a.texImage2D(
                   a.TEXTURE_2D,
                   0,
@@ -144,7 +144,7 @@ define(
         );
     };
     b.add = function (a, d, e, n, k) {
-      if (!(0 > a) && f[0] && p.miss && v.miss) {
+      if (!(0 > a) && f[0] && p.miss && u.miss) {
         a = Math.floor(a);
         var h,
           t,
@@ -152,7 +152,7 @@ define(
           B = D.getContext("2d"),
           A = a.toString().split(""),
           O = 0,
-          z = 0,
+          y = 0,
           C = m.gl,
           G = new b();
         G.type = k || (a ? b.TYPE.DAMAGE : b.TYPE.MISS);
@@ -191,7 +191,7 @@ define(
                     (k.height = 0.6 * p.critbg.canvas.height),
                     (k.offset = [0, -6]),
                     (k.isDisposable = !1),
-                    u.push(k),
+                    v.push(k),
                     g.spam({
                       effectId: 1,
                       ownerAID: d.GID,
@@ -208,25 +208,25 @@ define(
                       (k.delay = 1500),
                       (k.startTick = e),
                       (k.entity = d),
-                      (k.texture = v.critbg.texture),
-                      (k.width = 0.6 * v.critbg.canvas.width),
-                      (k.height = 0.6 * v.critbg.canvas.height),
+                      (k.texture = u.critbg.texture),
+                      (k.width = 0.6 * u.critbg.canvas.width),
+                      (k.height = 0.6 * u.critbg.canvas.height),
                       (k.offset = [0, -6]),
                       (k.isDisposable = !1),
-                      u.push(k))
+                      v.push(k))
                     : ((G.color[0] = 1), (G.color[1] = 1), (G.color[2] = 1));
         if (a) {
           a = 0;
           for (e = A.length; a < e; ++a)
-            ((t = f[A[a]]), (O += t.width + 2.8), (z = Math.max(z, t.height)));
+            ((t = f[A[a]]), (O += t.width + 2.8), (y = Math.max(y, t.height)));
           B.canvas.width = c.toPowerOfTwo(O);
-          B.canvas.height = c.toPowerOfTwo(z);
+          B.canvas.height = c.toPowerOfTwo(y);
           k = (B.canvas.width - O) >> 1;
-          h = (B.canvas.height - z) >> 1;
+          h = (B.canvas.height - y) >> 1;
           a = O = 0;
           for (e = A.length; a < e; ++a)
             ((t = f[A[a]]),
-              B.drawImage(t, k + O, h + ((z - t.height) >> 1)),
+              B.drawImage(t, k + O, h + ((y - t.height) >> 1)),
               (O += t.width + 2.8));
           B = C.createTexture();
           C.bindTexture(C.TEXTURE_2D, B);
@@ -241,25 +241,25 @@ define(
           if (d.objecttype === l.TYPE_PC) H = q.getJobHitSound(d._job);
           else if (n || 0 === n) H = q.getWeaponHitSound(n);
           H && (G.soundFile = H[0]);
-          u.push(G);
+          v.push(G);
         } else
           r.miss &&
             ((G.texture = p.miss.texture),
             (G.width = p.miss.canvas.width),
             (G.height = p.miss.canvas.height),
             (G.isDisposable = !1),
-            u.push(G));
+            v.push(G));
       }
     };
     b.free = function (a) {
       var b, c;
       b = 0;
-      for (c = u.length; b < c; ++b)
-        u[b].isDisposable && a.deleteTexture(u[b].texture);
-      u.length = 0;
+      for (c = v.length; b < c; ++b)
+        v[b].isDisposable && a.deleteTexture(v[b].texture);
+      v.length = 0;
     };
     b.render = function (a, c, d, e, f) {
-      if (u.length) {
+      if (v.length) {
         h.bind3DContext(a, c, d, e);
         h.shadow = 1;
         h.angle = 0;
@@ -267,11 +267,11 @@ define(
         h.image.palette = null;
         var g, l;
         c = 0;
-        for (d = u.length; c < d; ++c)
-          if (((g = u[c]), !(g.startTick > f)))
+        for (d = v.length; c < d; ++c)
+          if (((g = v[c]), !(g.startTick > f)))
             if (g.startTick + g.delay < f)
               (g.isDisposable && a.deleteTexture(g.texture),
-                u.splice(c, 1),
+                v.splice(c, 1),
                 d--,
                 c--);
             else {

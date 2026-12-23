@@ -68,8 +68,8 @@ define(
     a = a("text!./LaphineUpgrade.css");
     var n = new g("LaphineUpgrade", f, a),
       p = -1,
-      v = -1,
-      u = [],
+      u = -1,
+      v = [],
       A = 0;
     n.init = function () {
       n.ui.find(".close").on("click", function () {
@@ -78,10 +78,10 @@ define(
         n.remove();
       });
       n.ui.find(".apply").on("click", function () {
-        if (-1 == p || -1 == v || 0 == A) return !1;
+        if (-1 == p || -1 == u || 0 == A) return !1;
         var a = new q.CZ.REQ_RANDOM_UPGRADE_ITEM();
         a.ITID = p;
-        a.index = v;
+        a.index = u;
         r.sendPacket(a);
       });
       n.ui.find(".left").on("contextmenu", ".item", function () {
@@ -111,16 +111,16 @@ define(
         var a = parseInt(this.getAttribute("data-index"), 10),
           b;
         a: {
-          for (b = 0; b < u.length; b++)
-            if (u[b].index == a) {
-              b = u[b];
+          for (b = 0; b < v.length; b++)
+            if (v[b].index == a) {
+              b = v[b];
               break a;
             }
           b = void 0;
         }
         b &&
           (d(this).hasClass("disabled")
-            ? ((v = -1),
+            ? ((u = -1),
               A--,
               d(this).removeClass("disabled").attr("disabled", !1),
               (a = b),
@@ -129,7 +129,7 @@ define(
                 .find('.item[data-index\x3d"' + a.index + '"]')
                 .remove())
             : 0 == A &&
-              ((v = a),
+              ((u = a),
               d(this).addClass("disabled").attr("disabled", !0),
               A++,
               c(b)));
@@ -143,8 +143,8 @@ define(
       });
     };
     n.onRemove = function () {
-      u = [];
-      v = p = -1;
+      v = [];
+      u = p = -1;
       A = 0;
       this.ui.find(".main .right").empty();
       this.ui.find(".main .left_header_top .materialString").empty();
@@ -157,8 +157,8 @@ define(
       a = e.getLaphineUpgradeItem(a);
       if (!a) return !1;
       this.ui.find(".left .materialString").text(a.NeedSource_String);
-      if ((u = t.getItemByUpgradeLimits(a)))
-        for (a = 0; a < u.length; a++) b(u[a]);
+      if ((v = t.getItemByUpgradeLimits(a)))
+        for (a = 0; a < v.length; a++) b(v[a]);
     };
     return k.addComponent(n);
   },

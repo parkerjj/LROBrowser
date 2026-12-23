@@ -1053,16 +1053,16 @@
           m = c[2],
           q = c[3],
           r = c[4],
-          M = c[5],
+          N = c[5],
           E = c[6],
           F = c[7];
         c = c[8];
         a[0] = t * d + h * n + m * l;
         a[1] = t * f + h * g + m * k;
         a[2] = t * e + h * p + m * b;
-        a[3] = q * d + r * n + M * l;
-        a[4] = q * f + r * g + M * k;
-        a[5] = q * e + r * p + M * b;
+        a[3] = q * d + r * n + N * l;
+        a[4] = q * f + r * g + N * k;
+        a[5] = q * e + r * p + N * b;
         a[6] = E * d + F * n + c * l;
         a[7] = E * f + F * g + c * k;
         a[8] = E * e + F * p + c * b;
@@ -1185,31 +1185,31 @@
         q = b[11],
         r = b[12],
         x = b[13],
-        M = b[14];
+        N = b[14];
       b = b[15];
       var E = c * g - d * n,
         F = c * l - f * n,
         G = c * k - e * n,
         H = d * l - f * g,
         K = d * k - e * g,
-        Q = f * k - e * l,
-        N = t * x - h * r,
-        S = t * M - m * r,
+        P = f * k - e * l,
+        M = t * x - h * r,
+        R = t * N - m * r,
         t = t * b - q * r,
-        P = h * M - m * x,
+        Q = h * N - m * x,
         h = h * b - q * x,
-        m = m * b - q * M,
-        q = E * m - F * h + G * P + H * t - K * S + Q * N;
+        m = m * b - q * N,
+        q = E * m - F * h + G * Q + H * t - K * R + P * M;
       if (!q) return null;
       q = 1 / q;
-      a[0] = (g * m - l * h + k * P) * q;
-      a[1] = (l * t - n * m - k * S) * q;
-      a[2] = (n * h - g * t + k * N) * q;
-      a[3] = (f * h - d * m - e * P) * q;
-      a[4] = (c * m - f * t + e * S) * q;
-      a[5] = (d * t - c * h - e * N) * q;
-      a[6] = (x * Q - M * K + b * H) * q;
-      a[7] = (M * G - r * Q - b * F) * q;
+      a[0] = (g * m - l * h + k * Q) * q;
+      a[1] = (l * t - n * m - k * R) * q;
+      a[2] = (n * h - g * t + k * M) * q;
+      a[3] = (f * h - d * m - e * Q) * q;
+      a[4] = (c * m - f * t + e * R) * q;
+      a[5] = (d * t - c * h - e * M) * q;
+      a[6] = (x * P - N * K + b * H) * q;
+      a[7] = (N * G - r * P - b * F) * q;
       a[8] = (r * K - x * G + b * E) * q;
       return a;
     };
@@ -1370,39 +1370,39 @@
           q = b[11],
           r = b[12],
           x = b[13],
-          M = b[14];
+          N = b[14];
         b = b[15];
         var E = c * g - d * n,
           F = c * l - f * n,
           G = c * k - e * n,
           H = d * l - f * g,
           K = d * k - e * g,
-          Q = f * k - e * l,
-          N = t * x - h * r,
-          S = t * M - m * r,
-          P = t * b - q * r,
-          ea = h * M - m * x,
-          U = h * b - q * x,
-          V = m * b - q * M,
-          ca = E * V - F * U + G * ea + H * P - K * S + Q * N;
-        if (!ca) return null;
-        ca = 1 / ca;
-        a[0] = (g * V - l * U + k * ea) * ca;
-        a[1] = (f * U - d * V - e * ea) * ca;
-        a[2] = (x * Q - M * K + b * H) * ca;
-        a[3] = (m * K - h * Q - q * H) * ca;
-        a[4] = (l * P - n * V - k * S) * ca;
-        a[5] = (c * V - f * P + e * S) * ca;
-        a[6] = (M * G - r * Q - b * F) * ca;
-        a[7] = (t * Q - m * G + q * F) * ca;
-        a[8] = (n * U - g * P + k * N) * ca;
-        a[9] = (d * P - c * U - e * N) * ca;
-        a[10] = (r * K - x * G + b * E) * ca;
-        a[11] = (h * G - t * K - q * E) * ca;
-        a[12] = (g * S - n * ea - l * N) * ca;
-        a[13] = (c * ea - d * S + f * N) * ca;
-        a[14] = (x * F - r * H - M * E) * ca;
-        a[15] = (t * H - h * F + m * E) * ca;
+          P = f * k - e * l,
+          M = t * x - h * r,
+          R = t * N - m * r,
+          Q = t * b - q * r,
+          ea = h * N - m * x,
+          T = h * b - q * x,
+          W = m * b - q * N,
+          da = E * W - F * T + G * ea + H * Q - K * R + P * M;
+        if (!da) return null;
+        da = 1 / da;
+        a[0] = (g * W - l * T + k * ea) * da;
+        a[1] = (f * T - d * W - e * ea) * da;
+        a[2] = (x * P - N * K + b * H) * da;
+        a[3] = (m * K - h * P - q * H) * da;
+        a[4] = (l * Q - n * W - k * R) * da;
+        a[5] = (c * W - f * Q + e * R) * da;
+        a[6] = (N * G - r * P - b * F) * da;
+        a[7] = (t * P - m * G + q * F) * da;
+        a[8] = (n * T - g * Q + k * M) * da;
+        a[9] = (d * Q - c * T - e * M) * da;
+        a[10] = (r * K - x * G + b * E) * da;
+        a[11] = (h * G - t * K - q * E) * da;
+        a[12] = (g * R - n * ea - l * M) * da;
+        a[13] = (c * ea - d * R + f * M) * da;
+        a[14] = (x * F - r * H - N * E) * da;
+        a[15] = (t * H - h * F + m * E) * da;
         return a;
       },
       adjoint: function (a, b) {
@@ -1420,29 +1420,29 @@
           q = b[11],
           r = b[12],
           x = b[13],
-          M = b[14];
+          N = b[14];
         b = b[15];
-        a[0] = n * (m * b - q * M) - h * (l * b - k * M) + x * (l * q - k * m);
+        a[0] = n * (m * b - q * N) - h * (l * b - k * N) + x * (l * q - k * m);
         a[1] = -(
-          d * (m * b - q * M) -
-          h * (f * b - e * M) +
+          d * (m * b - q * N) -
+          h * (f * b - e * N) +
           x * (f * q - e * m)
         );
-        a[2] = d * (l * b - k * M) - n * (f * b - e * M) + x * (f * k - e * l);
+        a[2] = d * (l * b - k * N) - n * (f * b - e * N) + x * (f * k - e * l);
         a[3] = -(
           d * (l * q - k * m) -
           n * (f * q - e * m) +
           h * (f * k - e * l)
         );
         a[4] = -(
-          g * (m * b - q * M) -
-          t * (l * b - k * M) +
+          g * (m * b - q * N) -
+          t * (l * b - k * N) +
           r * (l * q - k * m)
         );
-        a[5] = c * (m * b - q * M) - t * (f * b - e * M) + r * (f * q - e * m);
+        a[5] = c * (m * b - q * N) - t * (f * b - e * N) + r * (f * q - e * m);
         a[6] = -(
-          c * (l * b - k * M) -
-          g * (f * b - e * M) +
+          c * (l * b - k * N) -
+          g * (f * b - e * N) +
           r * (f * k - e * l)
         );
         a[7] = c * (l * q - k * m) - g * (f * q - e * m) + t * (f * k - e * l);
@@ -1459,14 +1459,14 @@
           t * (d * k - e * n)
         );
         a[12] = -(
-          g * (h * M - m * x) -
-          t * (n * M - l * x) +
+          g * (h * N - m * x) -
+          t * (n * N - l * x) +
           r * (n * m - l * h)
         );
-        a[13] = c * (h * M - m * x) - t * (d * M - f * x) + r * (d * m - f * h);
+        a[13] = c * (h * N - m * x) - t * (d * N - f * x) + r * (d * m - f * h);
         a[14] = -(
-          c * (n * M - l * x) -
-          g * (d * M - f * x) +
+          c * (n * N - l * x) -
+          g * (d * N - f * x) +
           r * (d * l - f * n)
         );
         a[15] = c * (n * m - l * h) - g * (d * m - f * h) + t * (d * l - f * n);
@@ -1512,7 +1512,7 @@
           m = b[10],
           q = b[11],
           r = b[12],
-          M = b[13],
+          N = b[13],
           E = b[14];
         b = b[15];
         var F = c[0],
@@ -1520,7 +1520,7 @@
           H = c[2],
           K = c[3];
         a[0] = F * d + G * n + H * t + K * r;
-        a[1] = F * f + G * l + H * h + K * M;
+        a[1] = F * f + G * l + H * h + K * N;
         a[2] = F * e + G * p + H * m + K * E;
         a[3] = F * g + G * k + H * q + K * b;
         F = c[4];
@@ -1528,7 +1528,7 @@
         H = c[6];
         K = c[7];
         a[4] = F * d + G * n + H * t + K * r;
-        a[5] = F * f + G * l + H * h + K * M;
+        a[5] = F * f + G * l + H * h + K * N;
         a[6] = F * e + G * p + H * m + K * E;
         a[7] = F * g + G * k + H * q + K * b;
         F = c[8];
@@ -1536,7 +1536,7 @@
         H = c[10];
         K = c[11];
         a[8] = F * d + G * n + H * t + K * r;
-        a[9] = F * f + G * l + H * h + K * M;
+        a[9] = F * f + G * l + H * h + K * N;
         a[10] = F * e + G * p + H * m + K * E;
         a[11] = F * g + G * k + H * q + K * b;
         F = c[12];
@@ -1544,7 +1544,7 @@
         H = c[14];
         K = c[15];
         a[12] = F * d + G * n + H * t + K * r;
-        a[13] = F * f + G * l + H * h + K * M;
+        a[13] = F * f + G * l + H * h + K * N;
         a[14] = F * e + G * p + H * m + K * E;
         a[15] = F * g + G * k + H * q + K * b;
         return a;
@@ -1555,7 +1555,7 @@
       var d = c[0],
         f = c[1];
       c = c[2];
-      var e, g, n, l, p, k, t, h, m, q, r, M;
+      var e, g, n, l, p, k, t, h, m, q, r, N;
       b === a
         ? ((a[12] = b[0] * d + b[4] * f + b[8] * c + b[12]),
           (a[13] = b[1] * d + b[5] * f + b[9] * c + b[13]),
@@ -1572,7 +1572,7 @@
           (m = b[8]),
           (q = b[9]),
           (r = b[10]),
-          (M = b[11]),
+          (N = b[11]),
           (a[0] = e),
           (a[1] = g),
           (a[2] = n),
@@ -1584,11 +1584,11 @@
           (a[8] = m),
           (a[9] = q),
           (a[10] = r),
-          (a[11] = M),
+          (a[11] = N),
           (a[12] = e * d + p * f + m * c + b[12]),
           (a[13] = g * d + k * f + q * c + b[13]),
           (a[14] = n * d + t * f + r * c + b[14]),
-          (a[15] = l * d + h * f + M * c + b[15]));
+          (a[15] = l * d + h * f + N * c + b[15]));
       return a;
     };
     t.scale = function (a, b, c) {
@@ -1623,20 +1623,20 @@
         k,
         t,
         h,
-        v,
+        u,
         m,
         q,
         r,
-        M,
+        N,
         E,
         F,
         G,
         H,
         K,
-        Q,
-        N,
-        S,
         P,
+        M,
+        R,
+        Q,
         ea;
       if (Math.abs(n) < b) return null;
       n = 1 / n;
@@ -1650,32 +1650,32 @@
       n = c[1];
       t = c[2];
       h = c[3];
-      v = c[4];
+      u = c[4];
       m = c[5];
       q = c[6];
       r = c[7];
-      M = c[8];
+      N = c[8];
       E = c[9];
       F = c[10];
       G = c[11];
       H = f * f * k + p;
       K = g * f * k + e * l;
-      Q = e * f * k - g * l;
-      N = f * g * k - e * l;
-      S = g * g * k + p;
-      P = e * g * k + f * l;
+      P = e * f * k - g * l;
+      M = f * g * k - e * l;
+      R = g * g * k + p;
+      Q = e * g * k + f * l;
       ea = f * e * k + g * l;
       f = g * e * k - f * l;
       g = e * e * k + p;
-      a[0] = d * H + v * K + M * Q;
-      a[1] = n * H + m * K + E * Q;
-      a[2] = t * H + q * K + F * Q;
-      a[3] = h * H + r * K + G * Q;
-      a[4] = d * N + v * S + M * P;
-      a[5] = n * N + m * S + E * P;
-      a[6] = t * N + q * S + F * P;
-      a[7] = h * N + r * S + G * P;
-      a[8] = d * ea + v * f + M * g;
+      a[0] = d * H + u * K + N * P;
+      a[1] = n * H + m * K + E * P;
+      a[2] = t * H + q * K + F * P;
+      a[3] = h * H + r * K + G * P;
+      a[4] = d * M + u * R + N * Q;
+      a[5] = n * M + m * R + E * Q;
+      a[6] = t * M + q * R + F * Q;
+      a[7] = h * M + r * R + G * Q;
+      a[8] = d * ea + u * f + N * g;
       a[9] = n * ea + m * f + E * g;
       a[10] = t * ea + q * f + F * g;
       a[11] = h * ea + r * f + G * g;
@@ -1916,7 +1916,7 @@
         k,
         p,
         h,
-        v,
+        u,
         m = c[0],
         q = c[1];
       c = c[2];
@@ -1931,21 +1931,21 @@
       d = m - h;
       e = q - e;
       h = c - f;
-      v = 1 / Math.sqrt(d * d + e * e + h * h);
-      d *= v;
-      e *= v;
-      h *= v;
+      u = 1 / Math.sqrt(d * d + e * e + h * h);
+      d *= u;
+      e *= u;
+      h *= u;
       f = n * h - g * e;
       g = g * d - l * h;
       l = l * e - n * d;
-      (v = Math.sqrt(f * f + g * g + l * l))
-        ? ((v = 1 / v), (f *= v), (g *= v), (l *= v))
+      (u = Math.sqrt(f * f + g * g + l * l))
+        ? ((u = 1 / u), (f *= u), (g *= u), (l *= u))
         : (l = g = f = 0);
       n = e * l - h * g;
       k = h * f - d * l;
       p = d * g - e * f;
-      (v = Math.sqrt(n * n + k * k + p * p))
-        ? ((v = 1 / v), (n *= v), (k *= v), (p *= v))
+      (u = Math.sqrt(n * n + k * k + p * p))
+        ? ((u = 1 / u), (n *= u), (k *= u), (p *= u))
         : (p = k = n = 0);
       a[0] = f;
       a[1] = n;

@@ -20,7 +20,7 @@ define(
       this.light.direction[2] = -Math.sin(a) * Math.sin(b);
     }
     function d(a) {
-      var b = u.getContext();
+      var b = v.getContext();
       this.water.mesh = a.waterMesh;
       this.water.vertCount = a.waterVertCount;
       J.init(b, a);
@@ -34,7 +34,7 @@ define(
           (this.sounds[b].pos[2] = d),
           (this.sounds[b].range *= 0.2),
           (this.sounds[b].tick = 0),
-          M.add(this.sounds[b]));
+          N.add(this.sounds[b]));
       c = this.effects.length;
       for (b = 0; b < c; ++b)
         ((d = -this.effects[b].pos[1]),
@@ -47,12 +47,12 @@ define(
       this.sounds.length = 0;
     }
     function e(a) {
-      var b = u.getContext();
+      var b = v.getContext();
       I.init(a);
-      y.init(b);
+      z.init(b);
     }
     function m(a) {
-      x.init(u.getContext(), a);
+      x.init(v.getContext(), a);
     }
     function h(a, b) {
       var c = this.currentMap.replace(/\.gat$/i, ".rsw"),
@@ -65,19 +65,19 @@ define(
             (this.fog.far = 460 * d.fog.far),
             (this.fog.factor = d.fog.factor),
             this.fog.color.set(d.fog.color)),
-          u.init(),
-          (a = u.getContext()),
+          v.init(),
+          (a = v.getContext()),
           F.init(a),
           H.init(a, c),
           K.init(a),
           G.init(a),
           l.remove(function () {
-            N.loading = !1;
-            v.intersect = !0;
-            N.onLoad();
+            M.loading = !1;
+            u.intersect = !0;
+            M.onLoad();
             H.setUpCloudData();
-            u.show();
-            u.render(N.onRender);
+            v.show();
+            v.render(M.onRender);
           }))
         : t.showErrorBox(b).ui.css("zIndex", 1e3);
     }
@@ -90,27 +90,27 @@ define(
       f = a("UI/CursorManager"),
       n = a("Engine/SessionStorage"),
       p = a("Core/MemoryManager"),
-      v = a("Controls/MouseEventHandler"),
-      u = a("Renderer/Renderer"),
+      u = a("Controls/MouseEventHandler"),
+      v = a("Renderer/Renderer"),
       A = a("Renderer/CartObject"),
       D = a("Renderer/FalconObject"),
       B = a("Renderer/WolfObject"),
       O = a("Renderer/Camera"),
       C = a("Renderer/EntityManager"),
-      z = a("Renderer/GhostManager"),
-      y = a("Renderer/Map/GridSelector"),
+      y = a("Renderer/GhostManager"),
+      z = a("Renderer/Map/GridSelector"),
       J = a("Renderer/Map/Ground"),
       I = a("Renderer/Map/Altitude"),
       L = a("Renderer/Map/Water"),
       x = a("Renderer/Map/Models"),
-      M = a("Renderer/Map/Sounds"),
+      N = a("Renderer/Map/Sounds"),
       E = a("Renderer/Map/Effects"),
       F = a("Renderer/SpriteRenderer"),
       G = a("Renderer/EffectManager"),
       H = a("Renderer/Effects/Sky"),
       K = a("Renderer/Effects/Damage"),
-      Q = a("Preferences/Map"),
-      N = {
+      P = a("Preferences/Map"),
+      M = {
         currentMap: "",
         light: null,
         water: null,
@@ -119,20 +119,20 @@ define(
         loading: !1,
         infos: null,
       };
-    N.fog = {
-      use: Q.fog,
+    M.fog = {
+      use: P.fog,
       exist: !0,
       far: 30,
       near: 180,
       factor: 1,
       color: new Float32Array([1, 1, 1]),
     };
-    N.setMap = function (a) {
+    M.setMap = function (a) {
       if (!this.loading || this.currentMap != a)
         if (
           ((a = a.replace(/^(\d{3})(\d@)/, "$2").replace(/^\d{3}#/, "")),
           q.stop(),
-          u.stop(),
+          v.stop(),
           f.setType(f.ACTION.DEFAULT),
           t.removeComponents(),
           this.currentMap !== a)
@@ -142,33 +142,33 @@ define(
           this.currentMap = a;
           var g = a.replace(/\.gat$/i, ".rsw");
           l.setLoading(function () {
-            r.hook("MAP_PROGRESS", b.bind(N));
-            r.hook("MAP_WORLD", c.bind(N));
-            r.hook("MAP_GROUND", d.bind(N));
-            r.hook("MAP_ALTITUDE", e.bind(N));
-            r.hook("MAP_MODELS", m.bind(N));
-            N.free();
-            u.remove();
-            r.send("LOAD_MAP", g, h.bind(N));
+            r.hook("MAP_PROGRESS", b.bind(M));
+            r.hook("MAP_WORLD", c.bind(M));
+            r.hook("MAP_GROUND", d.bind(M));
+            r.hook("MAP_ALTITUDE", e.bind(M));
+            r.hook("MAP_MODELS", m.bind(M));
+            M.free();
+            v.remove();
+            r.send("LOAD_MAP", g, h.bind(M));
           });
         } else
-          ((a = u.getContext()),
-            z.free(),
+          ((a = v.getContext()),
+            y.free(),
             C.free(),
             K.free(a),
             G.free(a),
             l.remove(function () {
-              N.onLoad();
+              M.onLoad();
               H.setUpCloudData();
-              u.render(N.onRender);
+              v.render(M.onRender);
             }));
     };
-    N.free = function () {
-      var a = u.getContext();
-      z.free();
+    M.free = function () {
+      var a = v.getContext();
+      y.free();
       C.free();
-      y.free(a);
-      M.free();
+      z.free(a);
+      N.free();
       E.free();
       J.free(a);
       L.free(a);
@@ -177,56 +177,56 @@ define(
       G.free(a);
       q.stop();
       k.stop();
-      v.intersect = !1;
-      v.padOn = !1;
+      u.intersect = !1;
+      u.padOn = !1;
       this.effects = this.sounds = this.water = this.light = null;
     };
-    var S = new Uint16Array(2);
-    N.onRender = function (a, b) {
-      var c = N.fog;
-      c.use = Q.fog;
-      var d = N.light,
+    var R = new Uint16Array(2);
+    M.onRender = function (a, b) {
+      var c = M.fog;
+      c.use = P.fog;
+      var d = M.light,
         e,
         f,
         g;
-      v.world.x = -1;
-      v.world.y = -1;
-      v.world.z = -1;
+      u.world.x = -1;
+      u.world.y = -1;
+      u.world.z = -1;
       b.clear(b.COLOR_BUFFER_BIT | b.DEPTH_BUFFER_BIT);
       O.update(a);
       e = O.modelView;
       f = O.projection;
       g = O.normalMat;
       H.render(b, e, f, c, a);
-      "rogue" == N.currentMap.replace(/\.gat$/i, "")
+      "rogue" == M.currentMap.replace(/\.gat$/i, "")
         ? J.render(b, e, f, g, c, d, !0)
         : J.render(b, e, f, g, c, d, !1);
-      x.render(b, e, f, g, c, d, Q.lightmap);
+      x.render(b, e, f, g, c, d, P.lightmap);
       L.render(b, e, f, c, d, a);
-      v.intersect &&
-        I.intersect(e, f, S) &&
-        ((d = S[0]),
-        (g = S[1]),
+      u.intersect &&
+        I.intersect(e, f, R) &&
+        ((d = R[0]),
+        (g = R[1]),
         I.getCellType(d, g) & I.TYPE.WALKABLE &&
-          (y.render(b, e, f, c, d, g),
-          (v.world.x = d),
-          (v.world.y = g),
-          (v.world.z = I.getCellHeight(d, g))));
+          (z.render(b, e, f, c, d, g),
+          (u.world.x = d),
+          (u.world.y = g),
+          (u.world.z = I.getCellHeight(d, g))));
       A.render();
       D.render();
       B.render();
       G.render(b, e, f, c, a, !0);
-      z.render(b, e, f, c);
+      y.render(b, e, f, c);
       C.render(b, e, f, c, !0);
       C.render(b, e, f, c, !1);
       G.render(b, e, f, c, a, !1);
       K.render(b, e, f, c, a);
       E.spam(n.Entity.position, a);
-      M.render(n.Entity.position, a);
-      v.intersect && !v.padOn && ((c = C.intersect()), C.setOverEntity(c));
+      N.render(n.Entity.position, a);
+      u.intersect && !u.padOn && ((c = C.intersect()), C.setOverEntity(c));
       p.clean(b, a);
     };
-    N.onLoad = function () {};
-    return N;
+    M.onLoad = function () {};
+    return M;
   },
 );

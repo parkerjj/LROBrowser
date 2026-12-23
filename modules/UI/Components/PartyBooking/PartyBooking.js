@@ -27,8 +27,8 @@ define(
     var f = new q("PartyBooking", l, a),
       n = [],
       p = [],
-      v = 0,
-      u = 1,
+      u = 0,
+      v = 1,
       A = 1,
       D = !1;
     f.init = function () {
@@ -40,19 +40,19 @@ define(
         f.ui.hide();
       });
       this.ui.find(".page .prev").on("click", function () {
-        --u;
-        0 >= u && (u = 1);
+        --v;
+        0 >= v && (v = 1);
         f.setBooks();
       });
       this.ui.find(".page .next").on("click", function () {
-        u += 1;
-        u > A && (u = A);
+        v += 1;
+        v > A && (v = A);
         f.setBooks();
       });
       this.ui.find(".titlebar .tabs").on("click", "button", function () {
         e(".titlebar .tabs button.sd").removeClass("sd");
         e(this).addClass("sd");
-        v = e(this).index();
+        u = e(this).index();
         var a = new FormData();
         a.append("AuthToken", m.AuthToken);
         a.append("AID", m.Entity.GID);
@@ -213,8 +213,8 @@ define(
     f.setBooks = function () {
       p = [];
       f.ui.find(".container .content").empty();
-      0 == u && (u = 1);
-      switch (v) {
+      0 == v && (v = 1);
+      switch (u) {
         case 0:
           for (var a = 0; a < n.length; a++)
             n[a] && 0 == n[a].ISTATE && p.push(n[a]);
@@ -229,14 +229,14 @@ define(
               (n[a].AID != m.AID && n[a].AID != m.partyLeaderAID) ||
               p.push(n[a]);
       }
-      for (a = 10 * (u - 1); a < 10 * (u - 1) + 10; a++)
+      for (a = 10 * (v - 1); a < 10 * (v - 1) + 10; a++)
         p[a] && f.addBook(p[a]);
       this.setPage();
     };
     f.setPage = function () {
       A = Math.ceil(p.length / 10);
-      u > A && (u = A);
-      this.ui.find(".currentPage").text(u);
+      v > A && (v = A);
+      this.ui.find(".currentPage").text(v);
       this.ui.find(".totalPages").text(A);
       this.ui.find(".page").show();
     };

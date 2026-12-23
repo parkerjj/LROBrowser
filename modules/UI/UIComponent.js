@@ -254,22 +254,22 @@ define(
         e = a.data("hover"),
         n = a.data("down"),
         k = a.data("text"),
-        v = null,
-        u = null;
+        u = null,
+        v = null;
       k && m.getMessage(k, "") && a.text(m.getMessage(k, ""));
       b &&
         h.loadFile(m.INTERFACE_PATH + b, function (b) {
-          v = b;
-          a.css("backgroundImage", "url(" + v + ")");
+          u = b;
+          a.css("backgroundImage", "url(" + u + ")");
         });
       e &&
         h.loadFile(m.INTERFACE_PATH + e, function (b) {
-          u = b;
+          v = b;
           a.mouseover(function () {
-            this.style.backgroundImage = "url(" + u + ")";
+            this.style.backgroundImage = "url(" + v + ")";
           });
           a.mouseout(function () {
-            this.style.backgroundImage = "url(" + v + ")";
+            this.style.backgroundImage = "url(" + u + ")";
           });
         });
       n &&
@@ -279,12 +279,12 @@ define(
             a.stopImmediatePropagation();
           });
           a.mouseup(function () {
-            this.style.backgroundImage = "url(" + (u || v) + ")";
+            this.style.backgroundImage = "url(" + (v || u) + ")";
           });
         }),
         e ||
           a.mouseout(function () {
-            this.style.backgroundImage = "url(" + v + ")";
+            this.style.backgroundImage = "url(" + u + ")";
           }));
       if (c) {
         b = c.split(";");

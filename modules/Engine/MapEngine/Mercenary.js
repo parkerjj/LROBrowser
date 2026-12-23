@@ -14,9 +14,9 @@ define(
               ((a = new q.CZ.REQUEST_MOVETOOWNER()),
               (a.GID = g.mercGID),
               r.sendPacket(a)),
-            k.clearTimeout(v),
-            (v = k.setTimeout(b, 200)))
-          : ((g.mercGID = 0), k.clearTimeout(v));
+            k.clearTimeout(u),
+            (u = k.setTimeout(b, 200)))
+          : ((g.mercGID = 0), k.clearTimeout(u));
       }
     }
     function c(a) {
@@ -53,7 +53,7 @@ define(
     a("UI/Components/ChatBox/ChatBox");
     var n = a("UI/Components/Mercenary/MercenaryInformations"),
       p = a("UI/Components/Mercenary/MercenaryskillList"),
-      v = null;
+      u = null;
     n.reqFired = function () {
       f.showPromptBox(m.getMessage(1370), "ok", "cancel", function () {
         n.remove();
@@ -96,7 +96,7 @@ define(
     };
     n.WalkEnd = function () {
       var a = t.get(g.mercGID);
-      v = k.setTimeout(b, 200);
+      u = k.setTimeout(b, 200);
       a.onWalkEnd = e;
     };
     return function () {

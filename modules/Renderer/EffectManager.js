@@ -15,7 +15,7 @@ define(
               (a.effect.rand[1] - a.effect.rand[0]) * Math.random(),
           ),
         ));
-      y.add(
+      z.add(
         new t(
           "data/texture/effect/" + b + ".str",
           a.Inst.position,
@@ -54,7 +54,7 @@ define(
         frame: a.effect.frame,
         delay: a.effect.delayFrame,
       });
-      c && v.add(b);
+      c && u.add(b);
     }
     var d = a("DB/Effects/EffectTable"),
       e = a("DB/Skills/SkillEffect"),
@@ -69,61 +69,61 @@ define(
       f = a("Renderer/Effects/ThreeDEffect"),
       n = a("Renderer/Effects/GroundEffect"),
       p = a("Renderer/Entity/Entity"),
-      v = a("Renderer/EntityManager"),
-      u = a("Renderer/Renderer"),
+      u = a("Renderer/EntityManager"),
+      v = a("Renderer/Renderer"),
       A = a("Renderer/Map/Altitude"),
       D = a("Audio/SoundManager"),
       B = a("Preferences/Map"),
       O = a("Renderer/Effects/QuadHorn"),
       C,
-      z = {},
       y = {},
+      z = {},
       J = 1;
-    y.init = function (a) {
+    z.init = function (a) {
       C = a;
     };
-    y.add = function (a, b) {
+    z.add = function (a, b) {
       if (C) {
         var c = a.constructor._uid || (a.constructor._uid = J++);
-        c in z ||
-          ((z[c] = []),
+        c in y ||
+          ((y[c] = []),
           a.constructor.init && a.constructor.init(C),
           a.constructor.renderBeforeEntities ||
             (a.constructor.renderBeforeEntities = !1));
         a.init && a.init(C);
         a._Params = b;
-        z[c].push(a);
+        y[c].push(a);
       }
     };
-    y.remove = (function () {
+    z.remove = (function () {
       function a(a, b, c) {
         var d,
           e,
           f,
           g = Array.isArray(c) ? c : [c];
-        d = z[a];
+        d = y[a];
         f = d.length;
         for (e = 0; e < f; ++e)
           (!b || (b && d[e]._Params.Init.ownerAID === b)) &&
             (!c || (c && g.includes(d[e]._Params.Inst.effectID))) &&
             (d[e].free && d[e].free(C), d.splice(e, 1), e--, f--);
-        f || delete z[a];
+        f || delete y[a];
       }
       return function (b, c, d) {
-        if (b) b._uid in z && a(b._uid, c, d);
+        if (b) b._uid in y && a(b._uid, c, d);
         else {
           var e,
-            f = Object.keys(z);
+            f = Object.keys(y);
           b = 0;
           for (e = f.length; b < e; ++b) a(f[b], c, d);
         }
       };
     })();
-    y.removeSpirits = (function () {
+    z.removeSpirits = (function () {
       return function (a) {
         var b,
           c,
-          d = Object.keys(z);
+          d = Object.keys(y);
         b = 0;
         for (c = d.length; b < c; ++b) {
           var e = d[b],
@@ -133,18 +133,18 @@ define(
             k,
             l,
             n = Array.isArray(g) ? g : [g];
-          h = z[e];
+          h = y[e];
           l = h.length;
           for (k = 0; k < l; ++k)
             (!f || (f && h[k]._Params.Init.ownerAID === f)) &&
               (!g || (g && n.includes(h[k]._Params.Inst.effectID))) &&
               (h[k].free && h[k].free(C), h.splice(k, 1), k--, l--);
-          l || delete z[e];
+          l || delete y[e];
         }
       };
     })();
-    y.free = function (a) {
-      var b = Object.keys(z),
+    z.free = function (a) {
+      var b = Object.keys(y),
         c,
         d,
         e,
@@ -153,16 +153,16 @@ define(
         h;
       c = 0;
       for (f = b.length; c < f; ++c) {
-        g = z[b[c]];
+        g = y[b[c]];
         h = g[0].constructor;
         d = 0;
         for (e = g.length; d < e; ++d) g[d].free && g[d].free(a);
         h.free && h.free(a);
-        delete z[b[c]];
+        delete y[b[c]];
       }
     };
-    y.render = function (a, b, c, d, e, f) {
-      var g = Object.keys(z),
+    z.render = function (a, b, c, d, e, f) {
+      var g = Object.keys(y),
         h,
         k = g.length,
         l,
@@ -170,7 +170,7 @@ define(
         m,
         p;
       for (h = 0; h < k; ++h)
-        if (((m = z[g[h]]), m.length)) {
+        if (((m = y[g[h]]), m.length)) {
           if (
             ((p = m[0].constructor), p.renderBeforeEntities === f && p.ready)
           ) {
@@ -190,7 +190,7 @@ define(
                   if (
                     q.Inst.duration &&
                     0 < q.Inst.duration &&
-                    u.tick > q.Inst.endTick + q.Inst.repeatDelay
+                    v.tick > q.Inst.endTick + q.Inst.repeatDelay
                   ) {
                     if (
                       !q.Inst.repeatEnd ||
@@ -200,10 +200,10 @@ define(
                   } else
                     t.needCleanUp &&
                       (!q.Inst.repeatEnd ||
-                        q.Inst.repeatEnd > u.tick + q.Inst.repeatDelay) &&
-                      (r = u.tick + q.Inst.repeatDelay);
+                        q.Inst.repeatEnd > v.tick + q.Inst.repeatDelay) &&
+                      (r = v.tick + q.Inst.repeatDelay);
                   if (r) {
-                    y.spamEffect({
+                    z.spamEffect({
                       effect: q.effect,
                       Inst: {
                         effectID: q.Inst.effectID,
@@ -222,22 +222,22 @@ define(
               }
               n += t;
               m[l].noLifeTime
-                ? v.get(m[l]._Params.Init.ownerAID) ||
+                ? u.get(m[l]._Params.Init.ownerAID) ||
                   (m[l].free && m[l].free(a), m.splice(l, 1), l--, n--)
                 : m[l].needCleanUp &&
                   (m[l].free && m[l].free(a), m.splice(l, 1), l--, n--);
             }
             p.afterRender && p.afterRender(a);
-            0 === n && (p.free && p.free(a), delete z[g[h]]);
+            0 === n && (p.free && p.free(a), delete y[g[h]]);
           }
-        } else delete z[g[h]];
+        } else delete y[g[h]];
     };
-    y.endRepeat = (function () {
+    z.endRepeat = (function () {
       function a(a, b, c) {
         var d,
           e,
           f = Array.isArray(c) ? c : [c];
-        a = z[a];
+        a = y[a];
         e = a.length;
         for (d = 0; d < e; ++d)
           (!b || (b && a[d]._Params.Init.ownerAID === b)) &&
@@ -247,16 +247,16 @@ define(
             a[d]._Params.Inst.repeatEnd && (a[d]._Params.Inst.repeatEnd = !1));
       }
       return function (b, c, d) {
-        if (b && b.name in z) a(b.name, c, d);
+        if (b && b.name in y) a(b.name, c, d);
         else {
           var e,
-            f = Object.keys(z);
+            f = Object.keys(y);
           b = 0;
           for (e = f.length; b < e; ++b) a(f[b], c, d);
         }
       };
     })();
-    y.spam = function (a) {
+    z.spam = function (a) {
       if (a && B.effect) {
         var b = {
             effectId: -1,
@@ -274,9 +274,9 @@ define(
             otherPosition: null,
           },
           b = Object.assign(b, a);
-        b.startTick || (b.startTick = u.tick);
-        b.ownerEntity = v.get(b.ownerAID);
-        b.otherEntity = v.get(b.otherAID);
+        b.startTick || (b.startTick = v.tick);
+        b.ownerEntity = u.get(b.ownerAID);
+        b.otherEntity = u.get(b.otherAID);
         a = b;
         if (a.effectId in d) {
           var b = d[a.effectId],
@@ -299,7 +299,7 @@ define(
               e < b[c].duplicate;
               ++e
             )
-              y.spamEffect({
+              z.spamEffect({
                 effect: b[c],
                 Inst: {
                   effectID: a.effectId,
@@ -311,7 +311,7 @@ define(
         }
       }
     };
-    y.spamEffect = function (a) {
+    z.spamEffect = function (a) {
       var d;
       a.Inst.position = a.Init.position;
       a.Inst.otherPosition = a.Init.otherPosition;
@@ -356,7 +356,7 @@ define(
           },
           a.Inst.startTick +
             (isNaN(a.effect.delayWav) ? 0 : a.effect.delayWav) -
-            u.tick,
+            v.tick,
         ));
       a.Inst.direction =
         a.effect.attachedEntity && a.Init.ownerEntity
@@ -394,22 +394,22 @@ define(
           b(a);
           break;
         case "CYLINDER":
-          y.add(new g(a.effect, a.Inst, a.Init), a);
+          z.add(new g(a.effect, a.Inst, a.Init), a);
           break;
         case "2D":
-          y.add(new l(a.effect, a.Inst, a.Init), a);
+          z.add(new l(a.effect, a.Inst, a.Init), a);
           break;
         case "3D":
-          y.add(new f(a.effect, a.Inst, a.Init), a);
+          z.add(new f(a.effect, a.Inst, a.Init), a);
           break;
         case "QuadHorn":
-          y.add(new O(a.effect, a.Inst, a.Init), a);
+          z.add(new O(a.effect, a.Inst, a.Init), a);
           break;
         case "GROUND":
-          y.add(new n(a.effect, a.Inst, a.Init), a);
+          z.add(new n(a.effect, a.Inst, a.Init), a);
           break;
         case "TRAP":
-          y.add(new k(a.effect, a.Inst, a.Init), a);
+          z.add(new k(a.effect, a.Inst, a.Init), a);
           break;
         case "FUNC":
           a.effect.func &&
@@ -418,8 +418,8 @@ define(
               : a.effect.func.call(this, a));
       }
     };
-    y.spamSkillZone = function (a, b, c, f, g) {
-      var k = v.get(g),
+    z.spamSkillZone = function (a, b, c, f, g) {
+      var k = u.get(g),
         l = [h.UNT_ICEWALL, h.UNT_REVERBERATION],
         n = [h.UNT_PRE_WARPPORTAL],
         t = [
@@ -457,7 +457,7 @@ define(
           k = m[a];
         }
         if (k in d) {
-          var q = v.get(f),
+          var q = u.get(f),
             r = !1;
           q ||
             ((q = new p()),
@@ -473,29 +473,29 @@ define(
                   : q.constructor.TYPE_EFFECT),
             (q.creatorGID = g),
             (r = !0));
-          r && v.add(q);
-          y.remove(null, f);
+          r && u.add(q);
+          z.remove(null, f);
           a = {
             effectId: k,
             ownerAID: f,
             position: [b, c, A.getCellHeight(b, c)],
-            startTick: u.tick,
+            startTick: v.tick,
             persistent: !0,
             duration: -1,
             otherAID: g,
           };
-          y.spam(a);
+          z.spam(a);
         }
       }
     };
-    y.spamSkill = function (a, b, c, d, f) {
+    z.spamSkill = function (a, b, c, d, f) {
       if (a in e) {
         if (e[a].effectId) {
           var g = Array.isArray(e[a].effectId)
             ? e[a].effectId
             : [e[a].effectId];
           g.forEach(function (a) {
-            y.spam({
+            z.spam({
               effectId: a,
               ownerAID: b,
               position: c,
@@ -510,7 +510,7 @@ define(
             ? e[a].effectIdOnCaster
             : [e[a].effectIdOnCaster]),
           g.forEach(function (a) {
-            y.spam({
+            z.spam({
               effectId: a,
               ownerAID: f,
               position: c,
@@ -520,14 +520,14 @@ define(
           }));
       }
     };
-    y.spamSkillSuccess = function (a, b, c, d) {
+    z.spamSkillSuccess = function (a, b, c, d) {
       if (a in e) {
         if (e[a].successEffectId) {
           var f = Array.isArray(e[a].successEffectId)
             ? e[a].successEffectId
             : [e[a].successEffectId];
           f.forEach(function (a) {
-            y.spam({ effectId: a, ownerAID: b, startTick: c, otherAID: d });
+            z.spam({ effectId: a, ownerAID: b, startTick: c, otherAID: d });
           });
         }
         e[a].successEffectIdOnCaster &&
@@ -535,28 +535,28 @@ define(
             ? e[a].successEffectIdOnCaster
             : [e[a].successEffectIdOnCaster]),
           f.forEach(function (a) {
-            y.spam({ effectId: a, ownerAID: d, startTick: c, otherAID: b });
+            z.spam({ effectId: a, ownerAID: d, startTick: c, otherAID: b });
           }));
       }
     };
-    y.spamSkillHit = function (a, b, c, d) {
+    z.spamSkillHit = function (a, b, c, d) {
       a in e &&
         e[a].hitEffectId &&
         (Array.isArray(e[a].hitEffectId)
           ? e[a].hitEffectId
           : [e[a].hitEffectId]
         ).forEach(function (a) {
-          y.spam({ effectId: a, ownerAID: b, startTick: c, otherAID: d });
+          z.spam({ effectId: a, ownerAID: b, startTick: c, otherAID: d });
         });
     };
-    y.spamSkillBeforeHit = function (a, b, c, d) {
+    z.spamSkillBeforeHit = function (a, b, c, d) {
       if (a in e) {
         if (e[a].beforeHitEffectId) {
           var f = Array.isArray(e[a].beforeHitEffectId)
             ? e[a].beforeHitEffectId
             : [e[a].beforeHitEffectId];
           f.forEach(function (a) {
-            y.spam({ effectId: a, ownerAID: b, startTick: c, otherAID: d });
+            z.spam({ effectId: a, ownerAID: b, startTick: c, otherAID: d });
           });
         }
         e[a].beforeHitEffectIdOnCaster &&
@@ -564,28 +564,28 @@ define(
             ? e[a].beforeHitEffectIdOnCaster
             : [e[a].beforeHitEffectIdOnCaster]),
           f.forEach(function (a) {
-            y.spam({ effectId: a, ownerAID: d, startTick: c, otherAID: b });
+            z.spam({ effectId: a, ownerAID: d, startTick: c, otherAID: b });
           }));
       }
     };
-    y.spamSkillCast = function (a, b, c, d) {
+    z.spamSkillCast = function (a, b, c, d) {
       a in e &&
         e[a].beginCastEffectId &&
         (Array.isArray(e[a].beginCastEffectId)
           ? e[a].beginCastEffectId
           : [e[a].beginCastEffectId]
         ).forEach(function (a) {
-          y.spam({ effectId: a, ownerAID: b, startTick: c, otherAID: d });
+          z.spam({ effectId: a, ownerAID: b, startTick: c, otherAID: d });
         });
     };
-    y.spamItem = function (a, b, c, d, e) {
+    z.spamItem = function (a, b, c, d, e) {
       if (a in r) {
         if (r[a].effectId) {
           var f = Array.isArray(r[a].effectId)
             ? r[a].effectId
             : [r[a].effectId];
           f.forEach(function (a) {
-            y.spam({
+            z.spam({
               effectId: a,
               ownerAID: b,
               position: c,
@@ -600,7 +600,7 @@ define(
             ? r[a].effectIdOnCaster
             : [r[a].effectIdOnCaster]),
           f.forEach(function (a) {
-            y.spam({
+            z.spam({
               effectId: a,
               ownerAID: e,
               position: c,
@@ -610,6 +610,6 @@ define(
           }));
       }
     };
-    return y;
+    return z;
   },
 );

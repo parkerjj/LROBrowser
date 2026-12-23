@@ -19,7 +19,7 @@ define(
       f = !1,
       n,
       p = new r(),
-      v = 0;
+      u = 0;
     k.init = function () {
       this.ui = b("\x3ccanvas/\x3e")
         .attr({ width: 270, height: 260, id: "SlotMachine" })
@@ -36,8 +36,8 @@ define(
           g = a;
           t = b;
           l = 0;
-          v = h.tick;
-          this.ui[0].parentNode && h.render(u);
+          u = h.tick;
+          this.ui[0].parentNode && h.render(v);
         }.bind(this),
       );
       this.ui.mousedown(function (a) {
@@ -46,39 +46,39 @@ define(
     };
     k.onAppend = function () {
       l = 0;
-      v = h.tick;
-      g && t && h.render(u);
+      u = h.tick;
+      g && t && h.render(v);
     };
     k.onRemove = function () {
-      h.stop(u);
+      h.stop(v);
     };
     k.setResult = function (a) {
       l = 1;
       f = a;
-      v = h.tick;
+      u = h.tick;
     };
-    var u = (function () {
+    var v = (function () {
       var a = new Uint16Array([0, 0]);
       return function B() {
         var b, c, d;
         switch (l) {
           case 0:
             c = t.actions[0];
-            d = Math.floor(((h.tick - v) / c.delay) * 2);
+            d = Math.floor(((h.tick - u) / c.delay) * 2);
             break;
           case 1:
             c = t.actions[1];
             b = c.animations.length + (f ? 7 : 3);
-            d = h.tick - v;
+            d = h.tick - u;
             d = Math.floor(d / c.delay);
             d = Math.min(d, b);
-            d === b && ((l = f ? 2 : 3), (v = h.tick));
+            d === b && ((l = f ? 2 : 3), (u = h.tick));
             break;
           case 2:
           case 3:
             ((c = t.actions[l]),
               (b = c.animations.length),
-              (d = h.tick - v),
+              (d = h.tick - u),
               (d = Math.floor(d / c.delay)),
               d >= b &&
                 (h.stop(B),

@@ -15,7 +15,7 @@ define(
     function c(a) {
       var b = a.msg.split("\x3cmsg\x3e");
       if (3 == b.length && "" == b[0] && "" != b[1] && "" == b[2])
-        return (va.setMsg(b[1]), !1);
+        return (Fa.setMsg(b[1]), !1);
       if (
         "\u60a8\u73b0\u5728\u4f7f\u7528\u7684\u662f:99MaxEathena v8.9.0" !=
           a.msg &&
@@ -32,11 +32,11 @@ define(
             "\u5df2\u5173\u95ed\u81ea\u52a8\u6218\u6597" == a.msg ||
             "@autoattack \u6267\u884c\u5931\u8d25" == a.msg
           )
-            R.autoattack = !1;
+            S.autoattack = !1;
           "[ \u79ef\u5206 ]" == a.msg
-            ? xa.setType_(1)
+            ? ra.setType_(1)
             : "[ \u5546\u57ce ]" == a.msg
-              ? xa.setType_(2)
+              ? ra.setType_(2)
               : a.msg == "[ " + ha.Entity.GID + "\u5145\u503c ]"
                 ? ((a = navigator.userAgent.toLowerCase()),
                   /micromessenger/.test(a)
@@ -47,24 +47,24 @@ define(
                         "http://game.lastro.cn?r\x3dpay/index"))
                 : ((b = a.msg.split(" ")),
                   3 == b.length && "\u9501\u5b9a\u5750\u6807" == b[0]
-                    ? Ba.addDestination(b[1], b[2])
-                    : ra.isOpen
-                      ? ra.message(a.msg)
+                    ? Aa.addDestination(b[1], b[2])
+                    : ba.isOpen
+                      ? ba.message(a.msg)
                       : (Y.addText(a.msg, Y.TYPE.PUBLIC | Y.TYPE.SELF),
                         ha.Entity && ha.Entity.dialog.set(a.msg)));
         }
     }
     function d(a) {
-      Y.addText(ka.getMessage(a.msg).replace("%d", a.value), Y.TYPE.PUBLIC);
+      Y.addText(ma.getMessage(a.msg).replace("%d", a.value), Y.TYPE.PUBLIC);
       ha.Entity &&
-        ha.Entity.dialog.set(ka.getMessage(a.msg).replace("%d", a.value));
+        ha.Entity.dialog.set(ma.getMessage(a.msg).replace("%d", a.value));
     }
     function e(a) {
-      var b = qa.get(a.targetAID);
+      var b = ta.get(a.targetAID);
       b && b.dialog.set(a.msg);
     }
     function m(a) {
-      if ((a = qa.get(a.targetAID))) a.onFocus();
+      if ((a = ta.get(a.targetAID))) a.onFocus();
     }
     function h(a) {
       ha.Entity.attack_range = a.currentAttRange;
@@ -135,7 +135,7 @@ define(
                   a.hasOwnProperty("maxCount") &
                   a.hasOwnProperty("curWeight") &
                   a.hasOwnProperty("maxWeight")
-                ? na
+                ? ka
                 : -1;
       a.hasOwnProperty("amount")
         ? (b = a.amount)
@@ -156,20 +156,20 @@ define(
           ha.Entity.walk.speed = b;
           break;
         case ga.EXP:
-          W.base_exp = b;
-          W.base_exp_next && W.update("bexp", W.base_exp, W.base_exp_next);
+          V.base_exp = b;
+          V.base_exp_next && V.update("bexp", V.base_exp, V.base_exp_next);
           break;
         case ga.JOBEXP:
-          W.job_exp = b;
-          W.job_exp_next && W.update("jexp", W.job_exp, W.job_exp_next);
+          V.job_exp = b;
+          V.job_exp_next && V.update("jexp", V.job_exp, V.job_exp_next);
           break;
         case ga.HP:
           ha.Entity.life.hp = b;
           ha.Entity.life.update();
           -1 < ha.Entity.life.hp_max &&
-            (W.update("hp", ha.Entity.life.hp, ha.Entity.life.hp_max),
+            (V.update("hp", ha.Entity.life.hp, ha.Entity.life.hp_max),
             ha.hasParty &&
-              ia.updateMemberLife(
+              ja.updateMemberLife(
                 ha.AID,
                 ha.Entity.life.canvas,
                 ha.Entity.life.hp,
@@ -180,9 +180,9 @@ define(
           ha.Entity.life.hp_max = b;
           ha.Entity.life.update();
           -1 < ha.Entity.life.hp &&
-            (W.update("hp", ha.Entity.life.hp, ha.Entity.life.hp_max),
+            (V.update("hp", ha.Entity.life.hp, ha.Entity.life.hp_max),
             ha.hasParty &&
-              ia.updateMemberLife(
+              ja.updateMemberLife(
                 ha.AID,
                 ha.Entity.life.canvas,
                 ha.Entity.life.hp,
@@ -193,24 +193,24 @@ define(
           ha.Entity.life.sp = b;
           ha.Entity.life.update();
           -1 < ha.Entity.life.sp_max &&
-            W.update("sp", ha.Entity.life.sp, ha.Entity.life.sp_max);
+            V.update("sp", ha.Entity.life.sp, ha.Entity.life.sp_max);
           break;
         case ga.MAXSP:
           ha.Entity.life.sp_max = b;
           ha.Entity.life.update();
           -1 < ha.Entity.life.sp &&
-            W.update("sp", ha.Entity.life.sp, ha.Entity.life.sp_max);
+            V.update("sp", ha.Entity.life.sp, ha.Entity.life.sp_max);
           break;
         case ga.POINT:
           aa.update("statuspoint", b);
           break;
         case ga.CLEVEL:
           ha.Entity.clevel = b;
-          W.update("blvl", b);
-          ma.onLevelUp();
+          V.update("blvl", b);
+          sa.onLevelUp();
           break;
         case ga.SKPOINT:
-          ja.setPoints(b);
+          la.setPoints(b);
           break;
         case ga.STR:
           aa.update("str", a.defaultStatus);
@@ -237,23 +237,23 @@ define(
           aa.update("luk2", a.plusStatus);
           break;
         case ga.MONEY:
-          W.update("zeny", b);
+          V.update("zeny", b);
           break;
         case ga.MAXEXP:
-          W.base_exp_next = b;
-          -1 < W.base_exp && W.update("bexp", W.base_exp, W.base_exp_next);
+          V.base_exp_next = b;
+          -1 < V.base_exp && V.update("bexp", V.base_exp, V.base_exp_next);
           break;
         case ga.MAXJOBEXP:
-          W.job_exp_next = b;
-          -1 < W.job_exp && W.update("jexp", W.job_exp, W.job_exp_next);
+          V.job_exp_next = b;
+          -1 < V.job_exp && V.update("jexp", V.job_exp, V.job_exp_next);
           break;
         case ga.WEIGHT:
-          W.weight = b;
-          -1 < W.weight_max && W.update("weight", W.weight, W.weight_max);
+          V.weight = b;
+          -1 < V.weight_max && V.update("weight", V.weight, V.weight_max);
           break;
         case ga.MAXWEIGHT:
-          W.weight_max = b;
-          -1 < W.weight && W.update("weight", W.weight, W.weight_max);
+          V.weight_max = b;
+          -1 < V.weight && V.update("weight", V.weight, V.weight_max);
           break;
         case ga.STANDARD_STR:
           aa.update("str3", b);
@@ -313,21 +313,21 @@ define(
           aa.update("aspd", b);
           break;
         case ga.JOBLEVEL:
-          W.update("jlvl", b);
-          ja.onLevelUp();
+          V.update("jlvl", b);
+          la.onLevelUp();
           break;
-        case na:
-          na.update(d);
+        case ka:
+          ka.update(d);
           break;
         case ga.BPOWER:
-          Ja.update2(2e3, 1, 0, b);
+          Ea.update2(2e3, 1, 0, b);
       }
     }
     function g(a) {
       var b = 0,
         c,
         d;
-      d = qa.get(ha.mercGID);
+      d = ta.get(ha.mercGID);
       c = a.hasOwnProperty("varID")
         ? a.varID
         : a.hasOwnProperty("param")
@@ -340,7 +340,7 @@ define(
                   a.hasOwnProperty("maxCount") &
                   a.hasOwnProperty("curWeight") &
                   a.hasOwnProperty("maxWeight")
-                ? na
+                ? ka
                 : -1;
       a.hasOwnProperty("amount")
         ? (b = a.amount)
@@ -417,12 +417,12 @@ define(
             ? ((b = "#FFFF00"), (a.msg = a.msg.substr(4)))
             : (b = "#FFFF00");
       Y.addText2(a.msg, Y.TYPE.ANNOUNCE, b);
-      sa.append();
+      va.append();
       a = a.msg.replace(/<[^>]*>/g, "");
-      sa.set(a, b);
+      va.set(a, b);
     }
     function l(a) {
-      var b = ka.getItemInfo(a.itemID);
+      var b = ma.getItemInfo(a.itemID);
       a =
         0 < a.status
           ? "[" +
@@ -440,64 +440,64 @@ define(
             b.identifiedDiSPlayName +
             "]\u5931\u8d25";
       Y.addText2(a, Y.TYPE.ANNOUNCE, "#FFFF00");
-      sa.append();
+      va.append();
       a = a.replace(/<[^>]*>/g, "");
-      sa.set(a, "#FFFF00");
+      va.set(a, "#FFFF00");
     }
     function f(a) {
-      Y.addText(ka.getMessage(178).replace("%d", a.count), Y.TYPE.INFO);
+      Y.addText(ma.getMessage(178).replace("%d", a.count), Y.TYPE.INFO);
     }
     function n(a) {
       switch (a.Config) {
         case 0:
-          (ma.setEquipConfig(a.Value),
-            Y.addText(ka.getMessage(1358 + (a.Value ? 1 : 0)), Y.TYPE.INFO));
+          (sa.setEquipConfig(a.Value),
+            Y.addText(ma.getMessage(1358 + (a.Value ? 1 : 0)), Y.TYPE.INFO));
       }
     }
     function p(a) {
       switch (a.errorCode) {
         case 0:
-          Y.addText(ka.getMessage(242), Y.TYPE.ERROR);
+          Y.addText(ma.getMessage(242), Y.TYPE.ERROR);
           break;
         case 1:
-          Y.addText(ka.getMessage(243), Y.TYPE.ERROR);
+          Y.addText(ma.getMessage(243), Y.TYPE.ERROR);
           break;
         case 2:
-          Y.addText(ka.getMessage(244), Y.TYPE.ERROR);
+          Y.addText(ma.getMessage(244), Y.TYPE.ERROR);
           break;
         case 3:
-          Y.addText(ka.getMessage(245), Y.TYPE.BLUE);
+          Y.addText(ma.getMessage(245), Y.TYPE.BLUE);
       }
     }
-    function v(a) {
-      Y.addText(ka.getMessage(a.msg), Y.TYPE.PUBLIC);
-    }
     function u(a) {
+      Y.addText(ma.getMessage(a.msg), Y.TYPE.PUBLIC);
+    }
+    function v(a) {
       switch (a.varID) {
         case ga.HP:
-          ba.add(a.amount, ha.Entity, w.tick, null, ba.TYPE.HEAL);
-          var b = { effectId: la.EF_HPTIME, ownerAID: ha.Entity.GID };
-          pa.spam(b);
+          ia.add(a.amount, ha.Entity, w.tick, null, ia.TYPE.HEAL);
+          var b = { effectId: oa.EF_HPTIME, ownerAID: ha.Entity.GID };
+          qa.spam(b);
           ha.Entity.life.hp += a.amount;
           ha.Entity.life.update();
           -1 < ha.Entity.life.hp_max &&
-            W.update("hp", ha.Entity.life.hp, ha.Entity.life.hp_max);
+            V.update("hp", ha.Entity.life.hp, ha.Entity.life.hp_max);
           break;
         case ga.SP:
-          (ba.add(a.amount, ha.Entity, w.tick, null, ba.TYPE.HEAL | ba.TYPE.SP),
-            (b = { effectId: la.EF_SPTIME, ownerAID: ha.Entity.GID }),
-            pa.spam(b),
+          (ia.add(a.amount, ha.Entity, w.tick, null, ia.TYPE.HEAL | ia.TYPE.SP),
+            (b = { effectId: oa.EF_SPTIME, ownerAID: ha.Entity.GID }),
+            qa.spam(b),
             (ha.Entity.life.sp += a.amount),
             ha.Entity.life.update(),
             -1 < ha.Entity.life.sp_max &&
-              W.update("sp", ha.Entity.life.sp, ha.Entity.life.sp_max));
+              V.update("sp", ha.Entity.life.sp, ha.Entity.life.sp_max));
       }
     }
     function A(a) {
-      na.addItem(oa.extend({}, a));
+      ka.addItem(na.extend({}, a));
     }
     function D(a) {
-      na.removeItem(a.index, a.count);
+      ka.removeItem(a.index, a.count);
     }
     function B(a) {
       var b = "";
@@ -586,7 +586,7 @@ define(
           Y.TYPE.SELF,
         ));
     }
-    function z(a) {
+    function y(a) {
       for (
         var b = ha.AID.toString().slice(-4),
           c = a.pincode,
@@ -604,19 +604,19 @@ define(
       b = "";
       for (e = 0; e < c.length; e++)
         for (f = 0; f < d.length; f++) c[e] == d[f] && (b += f);
-      d = new Z.CZ.CHECK_BIN();
+      d = new X.CZ.CHECK_BIN();
       d.AID = a.AID;
       d.pinCode = b;
-      X.sendPacket(d);
+      Z.sendPacket(d);
     }
-    function y(a) {
-      Aa.setloadInfo(a);
+    function z(a) {
+      Ba.setloadInfo(a);
     }
     function J(a) {
-      Aa.setReloadInfo(a);
+      Ba.setReloadInfo(a);
     }
     function I(a) {
-      Aa.setTarget(a);
+      Ba.setTarget(a);
     }
     function L(a) {
       if (a.op) {
@@ -733,26 +733,26 @@ define(
       0 < e && (c = c + e + "\u79d2");
       return c;
     }
-    function M(a) {
+    function N(a) {
       switch (a.ui_type) {
         case 7:
-          wa.setData(a.data);
+          xa.setData(a.data);
       }
     }
     function E(a) {
-      wa.getreward(a.data);
+      xa.getreward(a.data);
     }
     function F(a) {
-      ya.append();
-      ya.toggle();
+      wa.append();
+      wa.toggle();
     }
     function G(a) {
-      ya.setData(a);
+      wa.setData(a);
     }
     function H(a) {
       switch (a.response) {
         case 2:
-          va.setMsg(
+          Fa.setMsg(
             "\u80cc\u5305\u4e2d\u627e\u4e0d\u5230\u4f20\u9001\u5377\u8f74\u6216\u4f1a\u5458\u5361",
           );
           Y.addText(
@@ -761,7 +761,7 @@ define(
           );
           break;
         case 3:
-          va.setMsg(
+          Fa.setMsg(
             "\u8be5\u5730\u56fe\u4e0d\u652f\u6301\u4f20\u9001\u529f\u80fd",
           );
           Y.addText(
@@ -770,161 +770,161 @@ define(
           );
           break;
         case 4:
-          (va.setMsg("\u672a\u77e5\u5730\u56fe"),
+          (Fa.setMsg("\u672a\u77e5\u5730\u56fe"),
             Y.addText("\u672a\u77e5\u5730\u56fe", Y.TYPE.SELF));
       }
     }
     function K(a) {
-      za.rechargeList(a);
-    }
-    function Q(a) {
-      za.updateList(a);
-    }
-    function N(a) {
-      za.setActivate(a);
-    }
-    function S(a) {
-      za.setEnable(a);
+      Da.rechargeList(a);
     }
     function P(a) {
-      za.removeCard(a);
+      Da.updateList(a);
+    }
+    function M(a) {
+      Da.setActivate(a);
+    }
+    function R(a) {
+      Da.setEnable(a);
+    }
+    function Q(a) {
+      Da.removeCard(a);
     }
     function ea(a) {
-      W.setGoldPccafe(a);
-    }
-    function U(a) {
-      a = new Z.CZ.CONTACTNPC();
-      a.NAID = ha.goldpcid;
-      a.type = 1;
-      X.sendPacket(a);
-    }
-    function V(a) {
-      Ha.append();
-      Ha.setData(a.ITID);
-    }
-    function ca(a) {
-      Ha.remove();
+      V.setGoldPccafe(a);
     }
     function T(a) {
+      a = new X.CZ.CONTACTNPC();
+      a.NAID = ha.goldpcid;
+      a.type = 1;
+      Z.sendPacket(a);
+    }
+    function W(a) {
+      ya.append();
+      ya.setData(a.ITID);
+    }
+    function da(a) {
+      ya.remove();
+    }
+    function U(a) {
+      Ga.append();
+      Ga.setData(a.ITID);
+    }
+    function ca(a) {
+      switch (a.result) {
+        case 0:
+          a = new X.CZ.RANDOM_COMBINE_ITEM_UI_CLOSE();
+          Z.sendPacket(a);
+          Ga.remove();
+          break;
+        case 5:
+          Fa.setMsg("\u6750\u6599\u6570\u91cf\u4e0d\u8db3");
+          break;
+        case 7:
+          Fa.setMsg("\u6750\u6599\u4e0d\u7b26\u5408");
+      }
+    }
+    function pa(a) {
       Ca.append();
       Ca.setData(a.ITID);
     }
     function fa(a) {
-      switch (a.result) {
-        case 0:
-          a = new Z.CZ.RANDOM_COMBINE_ITEM_UI_CLOSE();
-          X.sendPacket(a);
-          Ca.remove();
-          break;
-        case 5:
-          va.setMsg("\u6750\u6599\u6570\u91cf\u4e0d\u8db3");
-          break;
-        case 7:
-          va.setMsg("\u6750\u6599\u4e0d\u7b26\u5408");
-      }
+      a = new X.CZ.RANDOM_UPGRADE_ITEM_UI_CLOSE();
+      Z.sendPacket(a);
+      Ca.remove();
     }
-    function da(a) {
-      Fa.append();
-      Fa.setData(a.ITID);
-    }
-    function ta(a) {
-      a = new Z.CZ.RANDOM_UPGRADE_ITEM_UI_CLOSE();
-      X.sendPacket(a);
-      Fa.remove();
-    }
-    var ka = a("DB/DBManager"),
-      oa = a("Utils/jquery"),
+    var ma = a("DB/DBManager"),
+      na = a("Utils/jquery"),
       ga = a("DB/Status/StatusProperty"),
-      la = a("DB/Effects/EffectConst"),
+      oa = a("DB/Effects/EffectConst"),
       ha = a("Engine/SessionStorage"),
-      X = a("Network/NetworkManager"),
-      Z = a("Network/PacketStructure"),
-      qa = a("Renderer/EntityManager"),
-      pa = a("Renderer/EffectManager"),
+      Z = a("Network/NetworkManager"),
+      X = a("Network/PacketStructure"),
+      ta = a("Renderer/EntityManager"),
+      qa = a("Renderer/EffectManager"),
       w = a("Renderer/Renderer"),
-      ba = a("Renderer/Effects/Damage"),
-      R = a("Preferences/Controls");
+      ia = a("Renderer/Effects/Damage"),
+      S = a("Preferences/Controls");
     a("UI/UIManager");
     var Y = a("UI/Components/ChatBox/ChatBox"),
-      ra = a("UI/Components/ChatRoom/ChatRoom"),
-      W = a("UI/Components/BasicInfo/BasicInfo"),
+      ba = a("UI/Components/ChatRoom/ChatRoom"),
+      V = a("UI/Components/BasicInfo/BasicInfo"),
       aa = a("UI/Components/WinStats/WinStats"),
-      sa = a("UI/Components/Announce/Announce"),
-      ma = a("UI/Components/Equipment/Equipment"),
-      ja = a("UI/Components/SkillList/SkillList"),
-      ia = a("UI/Components/PartyFriends/PartyFriends"),
-      na = a("UI/Components/OnPushCart/OnPushCart"),
-      xa = a("UI/Components/NpcStore/NpcStore"),
+      va = a("UI/Components/Announce/Announce"),
+      sa = a("UI/Components/Equipment/Equipment"),
+      la = a("UI/Components/SkillList/SkillList"),
+      ja = a("UI/Components/PartyFriends/PartyFriends"),
+      ka = a("UI/Components/OnPushCart/OnPushCart"),
+      ra = a("UI/Components/NpcStore/NpcStore"),
       ua = a("UI/Components/Mercenary/MercenaryInformations"),
-      Ba = a("UI/Components/MiniMap/MiniMap"),
-      Aa = a("UI/Components/vbk/vbk"),
-      wa = a("UI/Components/Attendance/Attendance"),
-      ya = a("UI/Components/RefineUI/RefineUI"),
-      za = a("UI/Components/CardConnection/CardConnection2");
+      Aa = a("UI/Components/MiniMap/MiniMap"),
+      Ba = a("UI/Components/vbk/vbk"),
+      xa = a("UI/Components/Attendance/Attendance"),
+      wa = a("UI/Components/RefineUI/RefineUI"),
+      Da = a("UI/Components/CardConnection/CardConnection2");
     a("UI/Components/PartyBooking/PartyBooking");
-    var Ja = a("UI/Components/StatusIcons/StatusIcons"),
-      va = a("UI/Components/ItemObtain/ItemObtain"),
-      Ha = a("UI/Components/ItemReform/ItemReform"),
-      Ca = a("UI/Components/LaphineSynthesis/LaphineSynthesis"),
-      Fa = a("UI/Components/LaphineUpgrade/LaphineUpgrade");
+    var Ea = a("UI/Components/StatusIcons/StatusIcons"),
+      Fa = a("UI/Components/ItemObtain/ItemObtain"),
+      ya = a("UI/Components/ItemReform/ItemReform"),
+      Ga = a("UI/Components/LaphineSynthesis/LaphineSynthesis"),
+      Ca = a("UI/Components/LaphineUpgrade/LaphineUpgrade");
     return function () {
-      X.hookPacket(Z.ZC.ACK_RANKING, B);
-      X.hookPacket(Z.ZC.STARSKILL, O);
-      X.hookPacket(Z.ZC.ADD_ITEM_TO_CART, A);
-      X.hookPacket(Z.ZC.ADD_ITEM_TO_CART2, A);
-      X.hookPacket(Z.ZC.ADD_ITEM_TO_CART3, A);
-      X.hookPacket(Z.ZC.ADD_ITEM_TO_CART4, A);
-      X.hookPacket(Z.ZC.DELETE_ITEM_FROM_CART, D);
-      X.hookPacket(Z.ZC.NOTIFY_PLAYERMOVE, b);
-      X.hookPacket(Z.ZC.PAR_CHANGE, k);
-      X.hookPacket(Z.ZC.LONGPAR_CHANGE, k);
-      X.hookPacket(Z.ZC.STATUS_CHANGE, k);
-      X.hookPacket(Z.ZC.MER_PAR_CHANGE, g);
-      X.hookPacket(Z.ZC.NOTIFY_CARTITEM_COUNTINFO, k);
-      X.hookPacket(Z.ZC.COUPLESTATUS, k);
-      X.hookPacket(Z.ZC.UPDATE_EXP, k);
-      X.hookPacket(Z.ZC.NOTIFY_EXP, k);
-      X.hookPacket(Z.ZC.STATUS, r);
-      X.hookPacket(Z.ZC.STATUS_CHANGE_ACK, q);
-      X.hookPacket(Z.ZC.ATTACK_RANGE, h);
-      X.hookPacket(Z.ZC.BROADCAST, t);
-      X.hookPacket(Z.ZC.BROADCAST2, t);
-      X.hookPacket(Z.ZC.BROADCAST_ITEMREFINING_RESULT, l);
-      X.hookPacket(Z.ZC.USER_COUNT, f);
-      X.hookPacket(Z.ZC.NOTIFY_PLAYERCHAT, c);
-      X.hookPacket(Z.ZC.MSG_VALUE, d);
-      X.hookPacket(Z.ZC.SHOWSCRIPT, e);
-      X.hookPacket(Z.ZC.ATTACK_FAILURE_FOR_DISTANCE, m);
-      X.hookPacket(Z.ZC.CONFIG, n);
-      X.hookPacket(Z.ZC.ACTION_FAILURE, p);
-      X.hookPacket(Z.ZC.MSG, v);
-      X.hookPacket(Z.ZC.MSG_COLOR, v);
-      X.hookPacket(Z.ZC.RECOVERY, u);
-      X.hookPacket(Z.ZC.RECOVERY2, u);
-      X.hookPacket(Z.ZC.MEMORIALDUNGEON_INFO, C);
-      X.hookPacket(Z.ZC.SECOND_CHECK, z);
-      X.hookPacket(Z.ZC.NOTIFY_LOADINFO, y);
-      X.hookPacket(Z.ZC.NOTIFY_OFFLINEMSG, L);
-      X.hookPacket(Z.ZC.NOTIFY_RELOADINFOS, J);
-      X.hookPacket(Z.ZC.NOTIFY_SETTARGET, I);
-      X.hookPacket(Z.ZC.UI_OPEN, M);
-      X.hookPacket(Z.ZC.NOTIFY_ATTENDANCE, E);
-      X.hookPacket(Z.ZC.REFINE_OPEN_WINDOW, F);
-      X.hookPacket(Z.ZC.REFINE_ADD_ITEM, G);
-      X.hookPacket(Z.ZC.PRIVATE_AIRSHIP_RESPONSE, H);
-      X.hookPacket(Z.ZC.CARDCONNECTION_RECHARGE_LIST, K);
-      X.hookPacket(Z.ZC.CARDCONNECTION_RECHARGE_UPDATE, Q);
-      X.hookPacket(Z.ZC.CARDCONNECTION_ACTIVATE_UPDATE, N);
-      X.hookPacket(Z.ZC.CARDCONNECTION_ENABLE_UPDATE, S);
-      X.hookPacket(Z.ZC.CARDCONNECTION_CANCEL_UPDATE, P);
-      X.hookPacket(Z.ZC.GOLDPCCAFE_POINT, ea);
-      X.hookPacket(Z.ZC.DYNAMICNPC_CREATE_RESULT, U);
-      X.hookPacket(Z.ZC.OPEN_REFORM_UI, V);
-      X.hookPacket(Z.ZC.ITEM_REFORM_ACK, ca);
-      X.hookPacket(Z.ZC.RANDOM_COMBINE_ITEM_UI_OPEN, T);
-      X.hookPacket(Z.ZC.ACK_RANDOM_COMBINE_ITEM, fa);
-      X.hookPacket(Z.ZC.RANDOM_UPGRADE_ITEM_UI_OPEN, da);
-      X.hookPacket(Z.ZC.ACK_RANDOM_UPGRADE_ITEM, ta);
+      Z.hookPacket(X.ZC.ACK_RANKING, B);
+      Z.hookPacket(X.ZC.STARSKILL, O);
+      Z.hookPacket(X.ZC.ADD_ITEM_TO_CART, A);
+      Z.hookPacket(X.ZC.ADD_ITEM_TO_CART2, A);
+      Z.hookPacket(X.ZC.ADD_ITEM_TO_CART3, A);
+      Z.hookPacket(X.ZC.ADD_ITEM_TO_CART4, A);
+      Z.hookPacket(X.ZC.DELETE_ITEM_FROM_CART, D);
+      Z.hookPacket(X.ZC.NOTIFY_PLAYERMOVE, b);
+      Z.hookPacket(X.ZC.PAR_CHANGE, k);
+      Z.hookPacket(X.ZC.LONGPAR_CHANGE, k);
+      Z.hookPacket(X.ZC.STATUS_CHANGE, k);
+      Z.hookPacket(X.ZC.MER_PAR_CHANGE, g);
+      Z.hookPacket(X.ZC.NOTIFY_CARTITEM_COUNTINFO, k);
+      Z.hookPacket(X.ZC.COUPLESTATUS, k);
+      Z.hookPacket(X.ZC.UPDATE_EXP, k);
+      Z.hookPacket(X.ZC.NOTIFY_EXP, k);
+      Z.hookPacket(X.ZC.STATUS, r);
+      Z.hookPacket(X.ZC.STATUS_CHANGE_ACK, q);
+      Z.hookPacket(X.ZC.ATTACK_RANGE, h);
+      Z.hookPacket(X.ZC.BROADCAST, t);
+      Z.hookPacket(X.ZC.BROADCAST2, t);
+      Z.hookPacket(X.ZC.BROADCAST_ITEMREFINING_RESULT, l);
+      Z.hookPacket(X.ZC.USER_COUNT, f);
+      Z.hookPacket(X.ZC.NOTIFY_PLAYERCHAT, c);
+      Z.hookPacket(X.ZC.MSG_VALUE, d);
+      Z.hookPacket(X.ZC.SHOWSCRIPT, e);
+      Z.hookPacket(X.ZC.ATTACK_FAILURE_FOR_DISTANCE, m);
+      Z.hookPacket(X.ZC.CONFIG, n);
+      Z.hookPacket(X.ZC.ACTION_FAILURE, p);
+      Z.hookPacket(X.ZC.MSG, u);
+      Z.hookPacket(X.ZC.MSG_COLOR, u);
+      Z.hookPacket(X.ZC.RECOVERY, v);
+      Z.hookPacket(X.ZC.RECOVERY2, v);
+      Z.hookPacket(X.ZC.MEMORIALDUNGEON_INFO, C);
+      Z.hookPacket(X.ZC.SECOND_CHECK, y);
+      Z.hookPacket(X.ZC.NOTIFY_LOADINFO, z);
+      Z.hookPacket(X.ZC.NOTIFY_OFFLINEMSG, L);
+      Z.hookPacket(X.ZC.NOTIFY_RELOADINFOS, J);
+      Z.hookPacket(X.ZC.NOTIFY_SETTARGET, I);
+      Z.hookPacket(X.ZC.UI_OPEN, N);
+      Z.hookPacket(X.ZC.NOTIFY_ATTENDANCE, E);
+      Z.hookPacket(X.ZC.REFINE_OPEN_WINDOW, F);
+      Z.hookPacket(X.ZC.REFINE_ADD_ITEM, G);
+      Z.hookPacket(X.ZC.PRIVATE_AIRSHIP_RESPONSE, H);
+      Z.hookPacket(X.ZC.CARDCONNECTION_RECHARGE_LIST, K);
+      Z.hookPacket(X.ZC.CARDCONNECTION_RECHARGE_UPDATE, P);
+      Z.hookPacket(X.ZC.CARDCONNECTION_ACTIVATE_UPDATE, M);
+      Z.hookPacket(X.ZC.CARDCONNECTION_ENABLE_UPDATE, R);
+      Z.hookPacket(X.ZC.CARDCONNECTION_CANCEL_UPDATE, Q);
+      Z.hookPacket(X.ZC.GOLDPCCAFE_POINT, ea);
+      Z.hookPacket(X.ZC.DYNAMICNPC_CREATE_RESULT, T);
+      Z.hookPacket(X.ZC.OPEN_REFORM_UI, W);
+      Z.hookPacket(X.ZC.ITEM_REFORM_ACK, da);
+      Z.hookPacket(X.ZC.RANDOM_COMBINE_ITEM_UI_OPEN, U);
+      Z.hookPacket(X.ZC.ACK_RANDOM_COMBINE_ITEM, ca);
+      Z.hookPacket(X.ZC.RANDOM_UPGRADE_ITEM_UI_OPEN, pa);
+      Z.hookPacket(X.ZC.ACK_RANDOM_UPGRADE_ITEM, fa);
     };
   },
 );

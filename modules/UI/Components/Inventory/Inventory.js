@@ -28,12 +28,12 @@ define(
             (g = h),
             b.height() === b[0].scrollHeight ? c.show() : c.hide());
       }, 30);
-      u(window).on("mouseup.resize", function (a) {
-        1 === a.which && (clearInterval(h), u(window).off("mouseup.resize"));
+      v(window).on("mouseup.resize", function (a) {
+        1 === a.which && (clearInterval(h), v(window).off("mouseup.resize"));
       });
     }
     function d() {
-      var a = u(this).index();
+      var a = v(this).index();
       H.tab = parseInt(a, 10);
       A.loadFile(
         f.INTERFACE_PATH + "basic_interface/tab_itm_0" + (a + 1) + ".bmp",
@@ -57,7 +57,7 @@ define(
       var b, c;
       try {
         c = JSON.parse(a.originalEvent.dataTransfer.getData("Text"));
-      } catch (S) {
+      } catch (R) {
         return !1;
       }
       a.stopImmediatePropagation();
@@ -128,7 +128,7 @@ define(
     function r() {
       var a = parseInt(this.getAttribute("data-index"), 10);
       if ((a = F.getItemByIndex(a))) {
-        var b = u(this).position(),
+        var b = v(this).position(),
           c = F.ui.find(".overlay");
         c.show();
         c.css({ top: b.top, left: b.left + 35 });
@@ -178,7 +178,7 @@ define(
       return !1;
     }
     function l(a) {
-      if (!u("#CashShop").is(":visible")) {
+      if (!v("#CashShop").is(":visible")) {
         var b = parseInt(this.getAttribute("data-index"), 10);
         if ((b = F.getItemByIndex(b))) (F.useItem(b), q());
         a.stopImmediatePropagation();
@@ -188,23 +188,23 @@ define(
     var f = a("DB/DBManager"),
       n = a("Network/NetworkManager"),
       p = a("Network/PacketStructure"),
-      v = a("DB/Items/ItemType"),
-      u = a("Utils/jquery"),
+      u = a("DB/Items/ItemType"),
+      v = a("Utils/jquery"),
       A = a("Core/Client"),
       D = a("Core/Preferences"),
       B = a("Renderer/Renderer"),
       O = a("Controls/KeyEventHandler"),
       C = a("Controls/MouseEventHandler"),
-      z = a("UI/UIManager"),
-      y = a("UI/UIComponent"),
+      y = a("UI/UIManager"),
+      z = a("UI/UIComponent"),
       J = a("UI/Components/InputBox/InputBox"),
       I = a("UI/Components/ItemInfo/ItemInfo"),
       L = a("UI/Components/Equipment/Equipment");
     a("UI/Components/ChatBox/ChatBox");
     var x = a("text!./Inventory.html"),
-      M = a("text!./Inventory.css"),
+      N = a("text!./Inventory.css"),
       E = a,
-      F = new y("Inventory", x, M);
+      F = new z("Inventory", x, N);
     F.TAB = { USABLE: 0, EQUIP: 1, ETC: 2 };
     F.list = [];
     var G = 0,
@@ -261,7 +261,7 @@ define(
     F.onRemove = function () {
       this.ui.find(".container .content").empty();
       this.list.length = 0;
-      u(".ItemInfo").remove();
+      v(".ItemInfo").remove();
       H.show = this.ui.is(":visible");
       H.reduce = !!G;
       H.y = parseInt(this.ui.css("top"), 10);
@@ -398,7 +398,7 @@ define(
             .find('.item[data-index\x3d"' + a.index + '"] .count')
             .text(b.count),
           this.onUpdateItem(b.ITID, b.count))
-        : ((b = u.extend({}, a)),
+        : ((b = v.extend({}, a)),
           this.addItemSub(b) &&
             (this.list.push(b), this.onUpdateItem(b.ITID, b.count)));
       a = F.list.length + L.getAmount();
@@ -412,7 +412,7 @@ define(
             .find('.item[data-index\x3d"' + a.index + '"] .count')
             .text(b.count),
           this.onUpdateItem(b.ITID, b.count))
-        : ((b = u.extend({}, a)),
+        : ((b = v.extend({}, a)),
           this.addItemSub(b) &&
             ((b.count += 1),
             this.list.push(b),
@@ -437,25 +437,25 @@ define(
     F.addItemSub = function (a) {
       var b;
       switch (a.type) {
-        case v.HEALING:
-        case v.USABLE:
-        case v.USABLE_SKILL:
-        case v.USABLE_UNK:
+        case u.HEALING:
+        case u.USABLE:
+        case u.USABLE_SKILL:
+        case u.USABLE_UNK:
           b = F.TAB.USABLE;
           break;
-        case v.WEAPON:
-        case v.EQUIP:
-        case v.PETEQUIP:
+        case u.WEAPON:
+        case u.EQUIP:
+        case u.PETEQUIP:
           b = F.TAB.EQUIP;
           break;
         default:
-        case v.ETC:
-        case v.CARD:
-        case v.AMMO:
-        case v.PETEGG:
+        case u.ETC:
+        case u.CARD:
+        case u.AMMO:
+        case u.PETEGG:
           b = F.TAB.ETC;
       }
-      if (a.WearState && a.type !== v.AMMO && a.type !== v.CARD)
+      if (a.WearState && a.type !== u.AMMO && a.type !== u.CARD)
         return (L.equip(a), !1);
       if (b === H.tab) {
         b = f.getItemInfo(a.ITID);
@@ -554,18 +554,18 @@ define(
     };
     F.useItem = function (a) {
       switch (a.type) {
-        case v.HEALING:
-        case v.USABLE:
-        case v.USABLE_UNK:
+        case u.HEALING:
+        case u.USABLE:
+        case u.USABLE_UNK:
           F.onUseItem(a.index);
           break;
-        case v.CARD:
+        case u.CARD:
           F.onUseCard(a.index);
           break;
-        case v.WEAPON:
-        case v.EQUIP:
-        case v.PETEQUIP:
-        case v.AMMO:
+        case u.WEAPON:
+        case u.EQUIP:
+        case u.PETEQUIP:
+        case u.AMMO:
           if (a.IsIdentified && !a.IsDamaged)
             F.onEquipItem(a.index, a.location);
       }
@@ -577,6 +577,6 @@ define(
     F.onUseCard = function () {};
     F.onEquipItem = function () {};
     F.onUpdateItem = function () {};
-    return z.addComponent(F);
+    return y.addComponent(F);
   },
 );

@@ -94,7 +94,7 @@ var requirejs, require, define;
     }
   }
   function m(a, d) {
-    return M.call(a, d);
+    return N.call(a, d);
   }
   function h(a, d) {
     return m(a, d) && a[d];
@@ -150,14 +150,14 @@ var requirejs, require, define;
         g,
         m,
         l = d && d.split("/"),
-        k = ra.map,
-        u = k && k["*"];
+        k = ba.map,
+        v = k && k["*"];
       if (a && "." === a.charAt(0))
         if (d) {
           e = l.slice(0, l.length - 1);
           a = a.split("/");
           d = a.length - 1;
-          ra.nodeIdCompat && I.test(a[d]) && (a[d] = a[d].replace(I, ""));
+          ba.nodeIdCompat && I.test(a[d]) && (a[d] = a[d].replace(I, ""));
           e = a = e.concat(a);
           n = e.length;
           for (d = 0; d < n; d++)
@@ -168,7 +168,7 @@ var requirejs, require, define;
               else break;
           a = a.join("/");
         } else 0 === a.indexOf("./") && (a = a.substring(2));
-      if (b && k && (l || u)) {
+      if (b && k && (l || v)) {
         e = a.split("/");
         d = e.length;
         a: for (; 0 < d; --d) {
@@ -181,27 +181,27 @@ var requirejs, require, define;
                   p = d;
                   break a;
                 }
-          !g && u && h(u, n) && ((g = h(u, n)), (m = d));
+          !g && v && h(v, n) && ((g = h(v, n)), (m = d));
         }
         !c && g && ((c = g), (p = m));
         c && (e.splice(0, p, c), (a = e.join("/")));
       }
-      return (c = h(ra.pkgs, a)) ? c : a;
+      return (c = h(ba.pkgs, a)) ? c : a;
     }
-    function u(a) {
+    function v(a) {
       F &&
         d(document.getElementsByTagName("script"), function (d) {
           if (
             d.getAttribute("data-requiremodule") === a &&
-            d.getAttribute("data-requirecontext") === ba.contextName
+            d.getAttribute("data-requirecontext") === ia.contextName
           )
             return (d.parentNode.removeChild(d), !0);
         });
     }
-    function v(a) {
-      var d = h(ra.paths, a);
+    function u(a) {
+      var d = h(ba.paths, a);
       if (d && c(d) && 1 < d.length)
-        return (d.shift(), ba.require.undef(a), ba.require([a]), !0);
+        return (d.shift(), ia.require.undef(a), ia.require([a]), !0);
     }
     function A(a) {
       var d,
@@ -217,11 +217,11 @@ var requirejs, require, define;
         m = a,
         l = !0,
         k = "";
-      a || ((l = !1), (a = "_@r" + (xa += 1)));
+      a || ((l = !1), (a = "_@r" + (ra += 1)));
       a = A(a);
       n = a[0];
       a = a[1];
-      n && ((n = p(n, g, c)), (f = h(ja, n)));
+      n && ((n = p(n, g, c)), (f = h(la, n)));
       a &&
         (n
           ? (k =
@@ -235,7 +235,7 @@ var requirejs, require, define;
             (n = a[0]),
             (k = a[1]),
             (b = !0),
-            (e = ba.nameToUrl(k))));
+            (e = ia.nameToUrl(k))));
       b = !n || f || b ? "" : "_unnormalized" + (ua += 1);
       return {
         prefix: n,
@@ -250,25 +250,25 @@ var requirejs, require, define;
     }
     function O(a) {
       var d = a.id,
-        b = h(W, d);
-      b || (b = W[d] = new ba.Module(a));
+        b = h(V, d);
+      b || (b = V[d] = new ia.Module(a));
       return b;
     }
-    function y(a, d, b) {
+    function z(a, d, b) {
       var c = a.id,
-        e = h(W, c);
-      if (!m(ja, c) || (e && !e.defineEmitComplete))
+        e = h(V, c);
+      if (!m(la, c) || (e && !e.defineEmitComplete))
         if (((e = O(a)), e.error && "error" === d)) b(e.error);
         else e.on(d, b);
-      else "defined" === d && b(ja[c]);
+      else "defined" === d && b(la[c]);
     }
-    function z(a, b) {
+    function y(a, b) {
       var c = a.requireModules,
         e = !1;
       if (b) b(a);
       else if (
         (d(c, function (d) {
-          if ((d = h(W, d)))
+          if ((d = h(V, d)))
             ((d.error = a), d.events.error && ((e = !0), d.emit("error", a)));
         }),
         !e)
@@ -276,10 +276,10 @@ var requirejs, require, define;
         n.onError(a);
     }
     function x() {
-      S.length && (E.apply(ma, [ma.length, 0].concat(S)), (S = []));
+      R.length && (E.apply(sa, [sa.length, 0].concat(R)), (R = []));
     }
     function C(a) {
-      delete W[a];
+      delete V[a];
       delete aa[a];
     }
     function ea(a, b, c) {
@@ -289,30 +289,30 @@ var requirejs, require, define;
         : ((b[e] = !0),
           d(a.depMaps, function (d, e) {
             d = d.id;
-            var f = h(W, d);
+            var f = h(V, d);
             f &&
               !a.depMatched[e] &&
               !c[d] &&
-              (h(b, d) ? (a.defineDep(e, ja[d]), a.check()) : ea(f, b, c));
+              (h(b, d) ? (a.defineDep(e, la[d]), a.check()) : ea(f, b, c));
           }),
           (c[e] = !0));
     }
-    function J() {
+    function M() {
       var a,
         b,
         c =
-          (a = 1e3 * ra.waitSeconds) && ba.startTime + a < new Date().getTime(),
+          (a = 1e3 * ba.waitSeconds) && ia.startTime + a < new Date().getTime(),
         e = [],
         f = [],
         h = !1,
         n = !0;
-      if (!pa) {
-        pa = !0;
+      if (!qa) {
+        qa = !0;
         r(aa, function (a) {
           var d = a.map,
             p = d.id;
           if (a.enabled && (d.isDefine || f.push(a), !a.error))
-            if (!a.inited && c) v(p) ? (h = b = !0) : (e.push(p), u(p));
+            if (!a.inited && c) u(p) ? (h = b = !0) : (e.push(p), v(p));
             else if (
               !a.inited &&
               a.fetched &&
@@ -324,8 +324,8 @@ var requirejs, require, define;
         if (c && e.length)
           return (
             (a = l("timeout", "Load timeout for modules: " + e, null, e)),
-            (a.contextName = ba.contextName),
-            z(a)
+            (a.contextName = ia.contextName),
+            y(a)
           );
         n &&
           d(f, function (a) {
@@ -337,44 +337,44 @@ var requirejs, require, define;
           Y ||
           (Y = setTimeout(function () {
             Y = 0;
-            J();
+            M();
           }, 50));
-        pa = !1;
+        qa = !1;
       }
     }
-    function N(a) {
-      m(ja, a[0]) || O(D(a[0], null, !0)).init(a[1], a[2]);
+    function J(a) {
+      m(la, a[0]) || O(D(a[0], null, !0)).init(a[1], a[2]);
     }
-    function Q(a) {
+    function P(a) {
       a = a.currentTarget || a.srcElement;
-      var d = ba.onScriptLoad;
+      var d = ia.onScriptLoad;
       a.detachEvent && !K
         ? a.detachEvent("onreadystatechange", d)
         : a.removeEventListener("load", d, !1);
-      d = ba.onScriptError;
+      d = ia.onScriptError;
       (a.detachEvent && !K) || a.removeEventListener("error", d, !1);
       return { node: a, id: a && a.getAttribute("data-requiremodule") };
     }
-    function M() {
+    function N() {
       var a;
-      for (x(); ma.length;) {
-        a = ma.shift();
+      for (x(); sa.length;) {
+        a = sa.shift();
         if (null === a[0])
-          return z(
+          return y(
             l(
               "mismatch",
               "Mismatched anonymous define() module: " + a[a.length - 1],
             ),
           );
-        N(a);
+        J(a);
       }
     }
-    var pa,
+    var qa,
       w,
-      ba,
-      R,
+      ia,
+      S,
       Y,
-      ra = {
+      ba = {
         waitSeconds: 7,
         baseUrl: "./",
         paths: {},
@@ -383,25 +383,25 @@ var requirejs, require, define;
         shim: {},
         config: {},
       },
-      W = {},
+      V = {},
       aa = {},
-      sa = {},
-      ma = [],
+      va = {},
+      sa = [],
+      la = {},
       ja = {},
-      ia = {},
-      na = {},
-      xa = 1,
+      ka = {},
+      ra = 1,
       ua = 1;
-    R = {
+    S = {
       require: function (a) {
-        return a.require ? a.require : (a.require = ba.makeRequire(a.map));
+        return a.require ? a.require : (a.require = ia.makeRequire(a.map));
       },
       exports: function (a) {
         a.usingExports = !0;
         if (a.map.isDefine)
           return a.exports
-            ? (ja[a.map.id] = a.exports)
-            : (a.exports = ja[a.map.id] = {});
+            ? (la[a.map.id] = a.exports)
+            : (a.exports = la[a.map.id] = {});
       },
       module: function (a) {
         return a.module
@@ -410,16 +410,16 @@ var requirejs, require, define;
               id: a.map.id,
               uri: a.map.url,
               config: function () {
-                return h(ra.config, a.map.id) || {};
+                return h(ba.config, a.map.id) || {};
               },
               exports: a.exports || (a.exports = {}),
             });
       },
     };
     w = function (a) {
-      this.events = h(sa, a.id) || {};
+      this.events = h(va, a.id) || {};
       this.map = a;
-      this.shim = h(ra.shim, a.id);
+      this.shim = h(ba.shim, a.id);
       this.depExports = [];
       this.depMaps = [];
       this.depMatched = [];
@@ -453,10 +453,10 @@ var requirejs, require, define;
       fetch: function () {
         if (!this.fetched) {
           this.fetched = !0;
-          ba.startTime = new Date().getTime();
+          ia.startTime = new Date().getTime();
           var a = this.map;
           if (this.shim)
-            ba.makeRequire(this.map, { enableBuildCallback: !0 })(
+            ia.makeRequire(this.map, { enableBuildCallback: !0 })(
               this.shim.deps || [],
               k(this, function () {
                 return a.prefix ? this.callPlugin() : this.load();
@@ -467,7 +467,7 @@ var requirejs, require, define;
       },
       load: function () {
         var a = this.map.url;
-        ia[a] || ((ia[a] = !0), ba.load(this.map.id, a));
+        ja[a] || ((ja[a] = !0), ia.load(this.map.id, a));
       },
       check: function () {
         if (this.enabled && !this.enabling) {
@@ -489,11 +489,11 @@ var requirejs, require, define;
                       n.onError !== g
                     )
                       try {
-                        e = ba.execCb(c, f, d, e);
-                      } catch (Ja) {
-                        a = Ja;
+                        e = ia.execCb(c, f, d, e);
+                      } catch (Ea) {
+                        a = Ea;
                       }
-                    else e = ba.execCb(c, f, d, e);
+                    else e = ia.execCb(c, f, d, e);
                     this.map.isDefine &&
                       void 0 === e &&
                       ((d = this.module)
@@ -508,16 +508,16 @@ var requirejs, require, define;
                         (a.requireType = this.map.isDefine
                           ? "define"
                           : "require"),
-                        z((this.error = a))
+                        y((this.error = a))
                       );
                   } else e = f;
                   this.exports = e;
                   if (
                     this.map.isDefine &&
                     !this.ignore &&
-                    ((ja[c] = e), n.onResourceLoad)
+                    ((la[c] = e), n.onResourceLoad)
                   )
-                    n.onResourceLoad(ba, this.map, this.depMaps);
+                    n.onResourceLoad(ia, this.map, this.depMaps);
                   C(c);
                   this.defined = !0;
                 }
@@ -537,15 +537,15 @@ var requirejs, require, define;
           d = a.id,
           b = D(a.prefix);
         this.depMaps.push(b);
-        y(
+        z(
           b,
           "defined",
           k(this, function (b) {
             var c, e;
-            e = h(na, this.map.id);
+            e = h(ka, this.map.id);
             var f = this.map.name,
               g = this.map.parentMap ? this.map.parentMap.name : null,
-              u = ba.makeRequire(a.parentMap, { enableBuildCallback: !0 });
+              v = ia.makeRequire(a.parentMap, { enableBuildCallback: !0 });
             if (this.map.unnormalized) {
               if (
                 (b.normalize &&
@@ -554,7 +554,7 @@ var requirejs, require, define;
                       return p(a, g, !0);
                     }) || ""),
                 (b = D(a.prefix + "!" + f, this.map.parentMap)),
-                y(
+                z(
                   b,
                   "defined",
                   k(this, function (a) {
@@ -568,7 +568,7 @@ var requirejs, require, define;
                     );
                   }),
                 ),
-                (e = h(W, b.id)))
+                (e = h(V, b.id)))
               ) {
                 this.depMaps.push(b);
                 if (this.events.error)
@@ -582,7 +582,7 @@ var requirejs, require, define;
               }
             } else
               e
-                ? ((this.map.url = ba.nameToUrl(e)), this.load())
+                ? ((this.map.url = ia.nameToUrl(e)), this.load())
                 : ((c = k(this, function (a) {
                     this.init(
                       [],
@@ -597,41 +597,41 @@ var requirejs, require, define;
                     this.inited = !0;
                     this.error = a;
                     a.requireModules = [d];
-                    r(W, function (a) {
+                    r(V, function (a) {
                       0 === a.map.id.indexOf(d + "_unnormalized") &&
                         C(a.map.id);
                     });
-                    z(a);
+                    y(a);
                   })),
                   (c.fromText = k(this, function (b, e) {
                     var f = a.name,
                       h = D(f),
-                      p = P;
+                      p = Q;
                     e && (b = e);
-                    p && (P = !1);
+                    p && (Q = !1);
                     O(h);
-                    m(ra.config, d) && (ra.config[f] = ra.config[d]);
+                    m(ba.config, d) && (ba.config[f] = ba.config[d]);
                     try {
                       n.exec(b);
-                    } catch (Da) {
-                      return z(
+                    } catch (za) {
+                      return y(
                         l(
                           "fromtexteval",
-                          "fromText eval for " + d + " failed: " + Da,
-                          Da,
+                          "fromText eval for " + d + " failed: " + za,
+                          za,
                           [d],
                         ),
                       );
                     }
-                    p && (P = !0);
+                    p && (Q = !0);
                     this.depMaps.push(h);
-                    ba.completeLoad(f);
-                    u([f], c);
+                    ia.completeLoad(f);
+                    v([f], c);
                   })),
-                  b.load(a.name, u, c, ra));
+                  b.load(a.name, v, c, ba));
           }),
         );
-        ba.enable(b, this);
+        ia.enable(b, this);
         this.pluginMaps[b.id] = b;
       },
       enable: function () {
@@ -649,12 +649,12 @@ var requirejs, require, define;
                 !this.skipMap,
               );
               this.depMaps[d] = a;
-              if ((b = h(R, a.id))) {
+              if ((b = h(S, a.id))) {
                 this.depExports[d] = b(this);
                 return;
               }
               this.depCount += 1;
-              y(
+              z(
                 a,
                 "defined",
                 k(this, function (a) {
@@ -662,18 +662,18 @@ var requirejs, require, define;
                   this.check();
                 }),
               );
-              this.errback && y(a, "error", k(this, this.errback));
+              this.errback && z(a, "error", k(this, this.errback));
             }
             b = a.id;
-            c = W[b];
-            !m(R, b) && c && !c.enabled && ba.enable(a, this);
+            c = V[b];
+            !m(S, b) && c && !c.enabled && ia.enable(a, this);
           }),
         );
         r(
           this.pluginMaps,
           k(this, function (a) {
-            var d = h(W, a.id);
-            d && !d.enabled && ba.enable(a, this);
+            var d = h(V, a.id);
+            d && !d.enabled && ia.enable(a, this);
           }),
         );
         this.enabling = !1;
@@ -691,30 +691,30 @@ var requirejs, require, define;
         "error" === a && delete this.events[a];
       },
     };
-    ba = {
-      config: ra,
+    ia = {
+      config: ba,
       contextName: f,
-      registry: W,
-      defined: ja,
-      urlFetched: ia,
-      defQueue: ma,
+      registry: V,
+      defined: la,
+      urlFetched: ja,
+      defQueue: sa,
       Module: w,
       makeModuleMap: D,
       nextTick: n.nextTick,
-      onError: z,
+      onError: y,
       configure: function (a) {
         a.baseUrl &&
           "/" !== a.baseUrl.charAt(a.baseUrl.length - 1) &&
           (a.baseUrl += "/");
-        var b = ra.shim,
+        var b = ba.shim,
           e = { paths: !0, bundles: !0, config: !0, map: !0 };
         r(a, function (a, d) {
-          e[d] ? (ra[d] || (ra[d] = {}), q(ra[d], a, !0, !0)) : (ra[d] = a);
+          e[d] ? (ba[d] || (ba[d] = {}), q(ba[d], a, !0, !0)) : (ba[d] = a);
         });
         a.bundles &&
           r(a.bundles, function (a, b) {
             d(a, function (a) {
-              a !== b && (na[a] = b);
+              a !== b && (ka[a] = b);
             });
           });
         a.shim &&
@@ -722,23 +722,23 @@ var requirejs, require, define;
             c(a) && (a = { deps: a });
             (!a.exports && !a.init) ||
               a.exportsFn ||
-              (a.exportsFn = ba.makeShimExports(a));
+              (a.exportsFn = ia.makeShimExports(a));
             b[d] = a;
           }),
-          (ra.shim = b));
+          (ba.shim = b));
         a.packages &&
           d(a.packages, function (a) {
             var d;
             a = "string" === typeof a ? { name: a } : a;
             d = a.name;
-            a.location && (ra.paths[d] = a.location);
-            ra.pkgs[d] =
+            a.location && (ba.paths[d] = a.location);
+            ba.pkgs[d] =
               a.name + "/" + (a.main || "main").replace(L, "").replace(I, "");
           });
-        r(W, function (a, d) {
+        r(V, function (a, d) {
           a.inited || a.map.unnormalized || (a.map = D(d));
         });
-        (a.deps || a.callback) && ba.require(a.deps || [], a.callback);
+        (a.deps || a.callback) && ia.require(a.deps || [], a.callback);
       },
       makeShimExports: function (d) {
         return function () {
@@ -752,14 +752,14 @@ var requirejs, require, define;
           var g, k;
           d.enableBuildCallback && h && b(h) && (h.__requireJsBuild = !0);
           if ("string" === typeof e) {
-            if (b(h)) return z(l("requireargs", "Invalid require call"), p);
-            if (a && m(R, e)) return R[e](W[a.id]);
-            if (n.get) return n.get(ba, e, a, c);
+            if (b(h)) return y(l("requireargs", "Invalid require call"), p);
+            if (a && m(S, e)) return S[e](V[a.id]);
+            if (n.get) return n.get(ia, e, a, c);
             g = D(e, a, !1, !0);
             g = g.id;
-            return m(ja, g)
-              ? ja[g]
-              : z(
+            return m(la, g)
+              ? la[g]
+              : y(
                   l(
                     "notloaded",
                     'Module name "' +
@@ -770,13 +770,13 @@ var requirejs, require, define;
                   ),
                 );
           }
-          M();
-          ba.nextTick(function () {
-            M();
+          N();
+          ia.nextTick(function () {
+            N();
             k = O(D(null, a));
             k.skipMap = d.skipMap;
             k.init(e, h, p, { enabled: !0 });
-            J();
+            M();
           });
           return c;
         }
@@ -790,66 +790,66 @@ var requirejs, require, define;
             -1 !== c &&
               (("." !== e && ".." !== e) || 1 < c) &&
               ((b = d.substring(c, d.length)), (d = d.substring(0, c)));
-            return ba.nameToUrl(p(d, a && a.id, !0), b, !0);
+            return ia.nameToUrl(p(d, a && a.id, !0), b, !0);
           },
           defined: function (d) {
-            return m(ja, D(d, a, !1, !0).id);
+            return m(la, D(d, a, !1, !0).id);
           },
           specified: function (d) {
             d = D(d, a, !1, !0).id;
-            return m(ja, d) || m(W, d);
+            return m(la, d) || m(V, d);
           },
         });
         a ||
           (c.undef = function (d) {
             x();
             var b = D(d, a, !0),
-              c = h(W, d);
-            u(d);
-            delete ja[d];
-            delete ia[b.url];
-            delete sa[d];
-            e(ma, function (a, b) {
-              a[0] === d && ma.splice(b, 1);
+              c = h(V, d);
+            v(d);
+            delete la[d];
+            delete ja[b.url];
+            delete va[d];
+            e(sa, function (a, b) {
+              a[0] === d && sa.splice(b, 1);
             });
-            c && (c.events.defined && (sa[d] = c.events), C(d));
+            c && (c.events.defined && (va[d] = c.events), C(d));
           });
         return c;
       },
       enable: function (a) {
-        h(W, a.id) && O(a).enable();
+        h(V, a.id) && O(a).enable();
       },
       completeLoad: function (a) {
         var d,
           b,
-          c = h(ra.shim, a) || {},
+          c = h(ba.shim, a) || {},
           e = c.exports;
-        for (x(); ma.length;) {
-          b = ma.shift();
+        for (x(); sa.length;) {
+          b = sa.shift();
           if (null === b[0]) {
             b[0] = a;
             if (d) break;
             d = !0;
           } else b[0] === a && (d = !0);
-          N(b);
+          J(b);
         }
-        b = h(W, a);
-        if (!d && !m(ja, a) && b && !b.inited) {
-          if (ra.enforceDefine && (!e || !t(e)))
-            return v(a)
+        b = h(V, a);
+        if (!d && !m(la, a) && b && !b.inited) {
+          if (ba.enforceDefine && (!e || !t(e)))
+            return u(a)
               ? void 0
-              : z(l("nodefine", "No define call for " + a, null, [a]));
-          N([a, c.deps || [], c.exportsFn]);
+              : y(l("nodefine", "No define call for " + a, null, [a]));
+          J([a, c.deps || [], c.exportsFn]);
         }
-        J();
+        M();
       },
       nameToUrl: function (a, d, b) {
         var e, f, p;
-        (e = h(ra.pkgs, a)) && (a = e);
-        if ((e = h(na, a))) return ba.nameToUrl(e, d, b);
+        (e = h(ba.pkgs, a)) && (a = e);
+        if ((e = h(ka, a))) return ia.nameToUrl(e, d, b);
         if (n.jsExtRegExp.test(a)) e = a + (d || "");
         else {
-          e = ra.paths;
+          e = ba.paths;
           a = a.split("/");
           for (f = a.length; 0 < f; --f)
             if (((p = a.slice(0, f).join("/")), (p = h(e, p)))) {
@@ -862,14 +862,14 @@ var requirejs, require, define;
           e =
             ("/" === e.charAt(0) || e.match(/^[\w\+\.\-]+:/)
               ? ""
-              : ra.baseUrl) + e;
+              : ba.baseUrl) + e;
         }
-        return ra.urlArgs
-          ? e + ((-1 === e.indexOf("?") ? "?" : "\x26") + ra.urlArgs)
+        return ba.urlArgs
+          ? e + ((-1 === e.indexOf("?") ? "?" : "\x26") + ba.urlArgs)
           : e;
       },
       load: function (a, d) {
-        n.load(ba, a, d);
+        n.load(ia, a, d);
       },
       execCb: function (a, d, b, c) {
         return d.apply(c, b);
@@ -879,34 +879,34 @@ var requirejs, require, define;
           "load" === a.type ||
           H.test((a.currentTarget || a.srcElement).readyState)
         )
-          ((B = null), (a = Q(a)), ba.completeLoad(a.id));
+          ((B = null), (a = P(a)), ia.completeLoad(a.id));
       },
       onScriptError: function (a) {
-        var d = Q(a);
-        if (!v(d.id))
-          return z(l("scripterror", "Script error for: " + d.id, a, [d.id]));
+        var d = P(a);
+        if (!u(d.id))
+          return y(l("scripterror", "Script error for: " + d.id, a, [d.id]));
       },
     };
-    ba.require = ba.makeRequire();
-    return ba;
+    ia.require = ia.makeRequire();
+    return ia;
   }
   var n,
     p,
-    v,
     u,
+    v,
     A,
     D,
     B,
     O,
     C,
-    z,
-    y = /(\/\*([\s\S]*?)\*\/|([^:]|^)\/\/(.*)$)/gm,
+    y,
+    z = /(\/\*([\s\S]*?)\*\/|([^:]|^)\/\/(.*)$)/gm,
     J = /[^.]\s*require\s*\(\s*["']([^'"\s]+)["']\s*\)/g,
     I = /\.js$/,
     L = /^\.\//;
   p = Object.prototype;
   var x = p.toString,
-    M = p.hasOwnProperty,
+    N = p.hasOwnProperty,
     E = Array.prototype.splice,
     F = !(
       "undefined" === typeof window ||
@@ -919,19 +919,19 @@ var requirejs, require, define;
         ? /^complete$/
         : /^(complete|loaded)$/,
     K = "undefined" !== typeof opera && "[object Opera]" === opera.toString(),
-    Q = {},
-    N = {},
-    S = [],
-    P = !1;
+    P = {},
+    M = {},
+    R = [],
+    Q = !1;
   if ("undefined" === typeof define) {
     if ("undefined" !== typeof requirejs) {
       if (b(requirejs)) return;
-      N = requirejs;
+      M = requirejs;
       requirejs = void 0;
     }
     "undefined" !== typeof require &&
       !b(require) &&
-      ((N = require), (require = void 0));
+      ((M = require), (require = void 0));
     n = requirejs = function (a, d, b, e) {
       var f,
         p = "_";
@@ -939,7 +939,7 @@ var requirejs, require, define;
         "string" !== typeof a &&
         ((f = a), c(d) ? ((a = d), (d = b), (b = e)) : (a = []));
       f && f.context && (p = f.context);
-      (e = h(Q, p)) || (e = Q[p] = n.s.newContext(p));
+      (e = h(P, p)) || (e = P[p] = n.s.newContext(p));
       f && e.configure(f);
       return e.require(a, d, b);
     };
@@ -958,18 +958,18 @@ var requirejs, require, define;
     n.version = "2.1.11";
     n.jsExtRegExp = /^\/|:|\?|\.js$/;
     n.isBrowser = F;
-    p = n.s = { contexts: Q, newContext: f };
+    p = n.s = { contexts: P, newContext: f };
     n({});
     d(["toUrl", "undef", "defined", "specified"], function (a) {
       n[a] = function () {
-        var d = Q._;
+        var d = P._;
         return d.require[a].apply(d, arguments);
       };
     });
     F &&
-      ((v = p.head = document.getElementsByTagName("head")[0]),
-      (u = document.getElementsByTagName("base")[0])) &&
-      (v = p.head = u.parentNode);
+      ((u = p.head = document.getElementsByTagName("head")[0]),
+      (v = document.getElementsByTagName("base")[0])) &&
+      (u = p.head = v.parentNode);
     n.onError = g;
     n.createNode = function (a) {
       var d = a.xhtml
@@ -996,42 +996,42 @@ var requirejs, require, define;
           K
             ? (c.addEventListener("load", a.onScriptLoad, !1),
               c.addEventListener("error", a.onScriptError, !1))
-            : ((P = !0), c.attachEvent("onreadystatechange", a.onScriptLoad)),
+            : ((Q = !0), c.attachEvent("onreadystatechange", a.onScriptLoad)),
           (c.src = b),
           (O = c),
-          u ? v.insertBefore(c, u) : v.appendChild(c),
+          v ? u.insertBefore(c, v) : u.appendChild(c),
           (O = null),
           c
         );
       if (G)
         try {
           (importScripts(b), a.completeLoad(d));
-        } catch (T) {
+        } catch (U) {
           a.onError(
             l(
               "importscripts",
               "importScripts failed for " + d + " at " + b,
-              T,
+              U,
               [d],
             ),
           );
         }
     };
     F &&
-      !N.skipDataMain &&
+      !M.skipDataMain &&
       e(document.getElementsByTagName("script"), function (a) {
-        v || (v = a.parentNode);
+        u || (u = a.parentNode);
         if ((A = a.getAttribute("data-main")))
           return (
             (C = A),
-            N.baseUrl ||
+            M.baseUrl ||
               ((D = C.split("/")),
               (C = D.pop()),
-              (z = D.length ? D.join("/") + "/" : "./"),
-              (N.baseUrl = z)),
+              (y = D.length ? D.join("/") + "/" : "./"),
+              (M.baseUrl = y)),
             (C = C.replace(I, "")),
             n.jsExtRegExp.test(C) && (C = A),
-            (N.deps = N.deps ? N.deps.concat(C) : [C]),
+            (M.deps = M.deps ? M.deps.concat(C) : [C]),
             !0
           );
       });
@@ -1045,14 +1045,14 @@ var requirejs, require, define;
         f.length &&
           (f
             .toString()
-            .replace(y, "")
+            .replace(z, "")
             .replace(J, function (a, b) {
               d.push(b);
             }),
           (d = (
             1 === f.length ? ["require"] : ["require", "exports", "module"]
           ).concat(d))));
-      P &&
+      Q &&
         ((h = O) ||
           ((B && "interactive" === B.readyState) ||
             e(document.getElementsByTagName("script"), function (a) {
@@ -1061,14 +1061,14 @@ var requirejs, require, define;
           (h = B)),
         h &&
           (a || (a = h.getAttribute("data-requiremodule")),
-          (n = Q[h.getAttribute("data-requirecontext")])));
-      (n ? n.defQueue : S).push([a, d, f]);
+          (n = P[h.getAttribute("data-requirecontext")])));
+      (n ? n.defQueue : R).push([a, d, f]);
     };
     define.amd = { jQuery: !0 };
     n.exec = function (a) {
       return eval(a);
     };
-    n(N);
+    n(M);
   }
 })(this);
 var wybt = "\u4ed9\u5883\u7684\u4f20\u8bf4";

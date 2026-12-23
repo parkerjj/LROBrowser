@@ -17,7 +17,7 @@ define(
     function d(a, b) {
       var c = a.depth + (isNaN(a.GID) ? 0 : a.GID % 100) / 1e3,
         d = b.depth + (isNaN(b.GID) ? 0 : b.GID % 100) / 1e3;
-      v
+      u
         ? ((c -= 100 * h.PickingPriority.Support[a.objecttype]),
           (d -= 100 * h.PickingPriority.Support[b.objecttype]))
         : ((c -= 100 * h.PickingPriority.Normal[a.objecttype]),
@@ -46,7 +46,7 @@ define(
       f = null,
       n = !1,
       p = null,
-      v = !1;
+      u = !1;
     a = {
       free: function () {
         var a,
@@ -162,7 +162,7 @@ define(
         }
       },
       setSupportPicking: function (a) {
-        v = a;
+        u = a;
       },
     };
     return (h.Manager = a);

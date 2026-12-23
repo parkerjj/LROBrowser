@@ -85,10 +85,10 @@ define(
       f = a("Engine/SessionStorage"),
       n = a("Preferences/Controls"),
       p = a("UI/UIManager"),
-      v = a("UI/UIComponent"),
-      u = a("UI/CursorManager"),
-      A = new v("SkillTargetSelection");
-    A.mouseMode = v.MouseMode.CROSS;
+      u = a("UI/UIComponent"),
+      v = a("UI/CursorManager"),
+      A = new u("SkillTargetSelection");
+    A.mouseMode = u.MouseMode.CROSS;
     A.TYPE = {
       ENEMY: 1,
       PLACE: 2,
@@ -103,11 +103,11 @@ define(
       B,
       O,
       C,
-      z;
+      y;
     A.init = function () {
       O = document.createElement("canvas");
       C = document.createElement("canvas");
-      z = document.createElement("canvas");
+      y = document.createElement("canvas");
       O.style.position = "absolute";
       O.style.top = "45px";
       O.style.zIndex = 100;
@@ -118,13 +118,13 @@ define(
       C.style.zIndex = 100;
       C.style.borderRadius = "3px";
       C.style.border = "1px solid #555";
-      z.style.position = "absolute";
-      z.style.left = 0;
-      z.style.top = 0;
-      z.style.zIndex = 100;
+      y.style.position = "absolute";
+      y.style.left = 0;
+      y.style.top = 0;
+      y.style.zIndex = 100;
       k(window).mousemove(function (a) {
-        z.style.left = a.pageX + 20 + "px";
-        z.style.top = a.pageY - 18 + "px";
+        y.style.left = a.pageX + 20 + "px";
+        y.style.top = a.pageY - 18 + "px";
       });
       b(m.getMessage(234), C);
       this.ui = k('\x3cdiv id \x3d"SkillTargetSelection"/\x3e');
@@ -134,7 +134,7 @@ define(
       var a;
       O.parentNode || document.body.appendChild(O);
       C.parentNode || document.body.appendChild(C);
-      z.parentNode || document.body.appendChild(z);
+      y.parentNode || document.body.appendChild(y);
       a = k._data(window, "events").keydown;
       a.unshift(a.pop());
       k(window).one("mousedown.targetselection", d);
@@ -148,13 +148,13 @@ define(
     };
     A.onRemove = function () {
       k(window).off("mousedown.targetselection");
-      u.blockMagnetism = !1;
-      u.freeze = !1;
-      u.setType(u.ACTION.DEFAULT);
+      v.blockMagnetism = !1;
+      v.freeze = !1;
+      v.setType(v.ACTION.DEFAULT);
       l.setSupportPicking(!1);
       O.parentNode && document.body.removeChild(O);
       C.parentNode && document.body.removeChild(C);
-      z.parentNode && document.body.removeChild(z);
+      y.parentNode && document.body.removeChild(y);
       q.state = q.MOUSE_STATE.NORMAL;
     };
     A.set = function (a, d, e) {
@@ -174,14 +174,14 @@ define(
           A.remove();
           return;
         }
-        D & A.TYPE.PLACE && (u.blockMagnetism = !0);
+        D & A.TYPE.PLACE && (v.blockMagnetism = !0);
         q.state = q.MOUSE_STATE.USESKILL;
         l.setSupportPicking(0 < (D & A.TYPE.FRIEND));
         a = m.getSkillInfo(a.SKID);
         b(e || a.SkillName, O);
-        c(B.useLevel ? B.useLevel : B.level, z);
-        u.setType(u.ACTION.TARGET);
-        u.freeze = !0;
+        c(B.useLevel ? B.useLevel : B.level, y);
+        v.setType(v.ACTION.TARGET);
+        v.freeze = !0;
       }
     };
     A.setSkillLevelDelta = function (a) {
@@ -190,7 +190,7 @@ define(
         (B.useLevel += a),
         1 > B.useLevel && (B.useLevel = 1),
         B.useLevel > B.level && (B.useLevel = B.level),
-        c(B.useLevel, z));
+        c(B.useLevel, y));
     };
     A.intersectEntityId = function (a) {
       (a = l.get(a)) && e(a);

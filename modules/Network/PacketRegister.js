@@ -626,6 +626,7 @@ define("Network/PacketRegister", ["./PacketStructure"], function (a) {
     2608: a.ZC.ACK_REQNAMEALL2,
     2805: a.ZC.NOTIFY_LOADINFO,
     2812: a.ZC.NOTIFY_OFFLINEMSG,
+    2813: a.ZC.GUILD_POSITION,
     2806: a.ZC.NOTIFY_RELOADINFOS,
     2801: a.ZC.NOTIFY_SETTARGET,
     2808: a.ZC.NOTIFY_SETTARGET2,

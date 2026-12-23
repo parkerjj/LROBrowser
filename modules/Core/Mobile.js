@@ -41,8 +41,8 @@ define(
       f,
       n,
       p,
-      v,
       u,
+      v,
       A = -1;
     t.init = function () {};
     var D = (function () {
@@ -59,20 +59,20 @@ define(
         if (!l) {
           A = -1;
           if (t.onTouchStart) t.onTouchStart();
-          if (!u && t.onTouchEnd) t.onTouchEnd();
-          k.intersect = u;
+          if (!v && t.onTouchEnd) t.onTouchEnd();
+          k.intersect = v;
         }
       }
       return function (d) {
         D();
-        v = d.originalEvent.touches;
+        u = d.originalEvent.touches;
         d.stopImmediatePropagation();
         -1 < A && (r.clearTimeout(A), (A = -1));
-        if (1 < v.length)
-          return ((f = b(v)), (n = c(v)), (p = q.angle[1]), (l = !0), !1);
-        k.screen.x = v[0].pageX;
-        k.screen.y = v[0].pageY;
-        u = k.intersect = !0;
+        if (1 < u.length)
+          return ((f = b(u)), (n = c(u)), (p = q.angle[1]), (l = !0), !1);
+        k.screen.x = u[0].pageX;
+        k.screen.y = u[0].pageY;
+        v = k.intersect = !0;
         A = r.setTimeout(a, 200);
         return !1;
       };
@@ -87,7 +87,7 @@ define(
       .on("touchstart", a)
       .on("touchend", function (a) {
         if (l) ((l = !1), (g.SHIFT = !1), q.rotate(!1), q.save());
-        else if (-1 < A) u = !1;
+        else if (-1 < A) v = !1;
         else {
           if (t.onTouchEnd) t.onTouchEnd();
           k.intersect = !1;
@@ -101,8 +101,8 @@ define(
         if (l) {
           a = b(h) - f;
           var t = c(h) - n + p,
-            m = Math.abs(d(v, h)),
-            h = Math.abs(e(v, h));
+            m = Math.abs(d(u, h)),
+            h = Math.abs(e(u, h));
           !q.action.active && (10 < m || 10 < h)
             ? ((g.SHIFT = h > m), q.rotate(!0))
             : (10 < Math.abs(a) &&

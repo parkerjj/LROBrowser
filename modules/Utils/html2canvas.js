@@ -386,11 +386,11 @@ define("Utils/html2canvas", [], function () {
           n,
           k,
           m,
-          u;
+          v;
         d.width = b.width;
         d.height = b.height;
         f = h.Generate.parseGradient(a, b);
-        u = new Image();
+        v = new Image();
         if (f)
           if ("linear" === f.type) {
             n = g.createLinearGradient(f.x0, f.y0, f.x1, f.y1);
@@ -412,7 +412,7 @@ define("Utils/html2canvas", [], function () {
               }
             g.fillStyle = n;
             g.fillRect(0, 0, b.width, b.height);
-            u.src = d.toDataURL();
+            v.src = d.toDataURL();
           } else if ("circle" === f.type) {
             n = g.createRadialGradient(f.cx, f.cy, 0, f.cx, f.cy, f.rx);
             k = 0;
@@ -433,7 +433,7 @@ define("Utils/html2canvas", [], function () {
               }
             g.fillStyle = n;
             g.fillRect(0, 0, b.width, b.height);
-            u.src = d.toDataURL();
+            v.src = d.toDataURL();
           } else if ("ellipse" === f.type) {
             b = c.createElement("canvas");
             var q = b.getContext("2d");
@@ -465,11 +465,11 @@ define("Utils/html2canvas", [], function () {
             B = new Image();
             B.onload = function () {
               g.drawImage(B, f.cx - f.rx, f.cy - f.ry, 2 * f.rx, 2 * f.ry);
-              u.src = d.toDataURL();
+              v.src = d.toDataURL();
             };
             B.src = b.toDataURL();
           }
-        return u;
+        return v;
       };
       h.Generate.ListAlpha = function (a) {
         var b = "",
@@ -506,7 +506,7 @@ define("Utils/html2canvas", [], function () {
         };
       }
       function t(a, b) {
-        a = parseInt(Q(a, b), 10);
+        a = parseInt(P(a, b), 10);
         return isNaN(a) ? 0 : a;
       }
       function l(a, b, c, d, f, e) {
@@ -532,34 +532,34 @@ define("Utils/html2canvas", [], function () {
       }
       function p(a, b, c) {
         c = c.ctx;
-        var e = Q(a, "fontFamily"),
-          g = Q(a, "fontSize"),
-          p = Q(a, "color"),
-          t = Q(a, "textDecoration"),
-          m = Q(a, "textAlign"),
-          u = Q(a, "letterSpacing"),
-          v,
-          P,
-          q = Q(a, "fontWeight"),
-          r = Q(a, "fontStyle"),
-          B = Q(a, "fontVariant"),
+        var e = P(a, "fontFamily"),
+          g = P(a, "fontSize"),
+          p = P(a, "color"),
+          t = P(a, "textDecoration"),
+          m = P(a, "textAlign"),
+          v = P(a, "letterSpacing"),
+          u,
+          Q,
+          q = P(a, "fontWeight"),
+          r = P(a, "fontStyle"),
+          B = P(a, "fontVariant"),
           D = 0,
           A;
-        b.nodeValue = f(b.nodeValue, Q(a, "textTransform"));
+        b.nodeValue = f(b.nodeValue, P(a, "textTransform"));
         if (0 < n(b.nodeValue).length) {
           if ("none" !== t)
-            if (I[e + "-" + g] !== d) P = I[e + "-" + g];
+            if (I[e + "-" + g] !== d) Q = I[e + "-" + g];
             else {
-              P = L.createElement("div");
+              Q = L.createElement("div");
               a = L.createElement("img");
               A = L.createElement("span");
               var x;
-              P.style.visibility = "hidden";
-              P.style.fontFamily = e;
-              P.style.fontSize = g;
-              P.style.margin = 0;
-              P.style.padding = 0;
-              M.appendChild(P);
+              Q.style.visibility = "hidden";
+              Q.style.fontFamily = e;
+              Q.style.fontSize = g;
+              Q.style.margin = 0;
+              Q.style.padding = 0;
+              N.appendChild(Q);
               a.src =
                 "data:image/gif;base64,R0lGODlhAQABAIABAP///wAAACwAAAAAAQABAAACAkQBADs\x3d";
               a.width = 1;
@@ -572,27 +572,27 @@ define("Utils/html2canvas", [], function () {
               A.style.margin = 0;
               A.style.padding = 0;
               A.appendChild(L.createTextNode("Hidden Text"));
-              P.appendChild(A);
-              P.appendChild(a);
+              Q.appendChild(A);
+              Q.appendChild(a);
               x = a.offsetTop - A.offsetTop + 1;
-              P.removeChild(A);
-              P.appendChild(L.createTextNode("Hidden Text"));
-              P.style.lineHeight = "normal";
+              Q.removeChild(A);
+              Q.appendChild(L.createTextNode("Hidden Text"));
+              Q.style.lineHeight = "normal";
               a.style.verticalAlign = "super";
               a = {
                 baseline: x,
                 lineWidth: 1,
-                middle: a.offsetTop - P.offsetTop + 1,
+                middle: a.offsetTop - Q.offsetTop + 1,
               };
               I[e + "-" + g] = a;
-              M.removeChild(P);
-              P = a;
+              N.removeChild(Q);
+              Q = a;
             }
           m = m.replace(["-webkit-auto"], ["auto"]);
           m =
             !1 === k.letterRendering &&
             /^(left|right|justify|auto)$/.test(m) &&
-            /^(normal|none)$/.test(u)
+            /^(normal|none)$/.test(v)
               ? b.nodeValue.split(/(\b| )/)
               : b.nodeValue.split("");
           switch (parseInt(q, 10)) {
@@ -609,55 +609,55 @@ define("Utils/html2canvas", [], function () {
           q = 0;
           for (e = m.length; q < e; q += 1) {
             r = null;
-            if (y.rangeBounds) {
+            if (z.rangeBounds) {
               if ("none" !== t || 0 !== n(m[q]).length)
                 ((r = m[q]),
                   L.createRange
-                    ? ((v = L.createRange()),
-                      v.setStart(b, D),
-                      v.setEnd(b, D + r.length))
-                    : (v = M.createTextRange()),
-                  (v = v.getBoundingClientRect()
-                    ? v.getBoundingClientRect()
+                    ? ((u = L.createRange()),
+                      u.setStart(b, D),
+                      u.setEnd(b, D + r.length))
+                    : (u = N.createTextRange()),
+                  (u = u.getBoundingClientRect()
+                    ? u.getBoundingClientRect()
                     : {}));
             } else {
               if ("string" !== typeof g.nodeValue) continue;
               B = g.splitText(m[q].length);
-              u = g.parentNode;
+              v = g.parentNode;
               a = L.createElement("wrapper");
               A = g.cloneNode(!0);
               a.appendChild(g.cloneNode(!0));
-              u.replaceChild(a, g);
-              v = h.Util.Bounds(a);
+              v.replaceChild(a, g);
+              u = h.Util.Bounds(a);
               r = g.nodeValue;
               g = B;
-              u.replaceChild(A, a);
+              v.replaceChild(A, a);
             }
             null !== r &&
-              ((B = v.left),
-              (u = v.bottom),
+              ((B = u.left),
+              (v = u.bottom),
               (a = c),
-              0 < n(r).length && a.fillText(r, B, u));
+              0 < n(r).length && a.fillText(r, B, v));
             switch (t) {
               case "underline":
                 l(
                   c,
-                  v.left,
-                  Math.round(v.top + P.baseline + P.lineWidth),
-                  v.width,
+                  u.left,
+                  Math.round(u.top + Q.baseline + Q.lineWidth),
+                  u.width,
                   1,
                   p,
                 );
                 break;
               case "overline":
-                l(c, v.left, v.top, v.width, 1, p);
+                l(c, u.left, u.top, u.width, 1, p);
                 break;
               case "line-through":
                 l(
                   c,
-                  v.left,
-                  Math.ceil(v.top + P.middle + P.lineWidth),
-                  v.width,
+                  u.left,
+                  Math.ceil(u.top + Q.middle + Q.lineWidth),
+                  u.width,
                   1,
                   p,
                 );
@@ -666,10 +666,10 @@ define("Utils/html2canvas", [], function () {
           }
         }
       }
-      function v(b) {
+      function u(b) {
         return (b = a[b]) && !0 === b.succeeded ? b.img : !1;
       }
-      function u(a, b) {
+      function v(a, b) {
         var c = Math.max(a.left, b.left),
           d = Math.max(a.top, b.top);
         return {
@@ -680,8 +680,8 @@ define("Utils/html2canvas", [], function () {
         };
       }
       function q(a, b, c, d) {
-        var e = c.left,
-          f = c.top,
+        var f = c.left,
+          e = c.top,
           g = c.width;
         c = c.height;
         var l,
@@ -690,15 +690,15 @@ define("Utils/html2canvas", [], function () {
           p,
           h,
           m,
-          v,
-          P = (function (a) {
+          u,
+          Q = (function (a) {
             var b = [],
               c = ["Top", "Right", "Bottom", "Left"],
               d;
             for (d = 0; 4 > d; d += 1)
               b.push({
                 width: t(a, "border" + c[d] + "Width"),
-                color: Q(a, "border" + c[d] + "Color"),
+                color: P(a, "border" + c[d] + "Color"),
               });
             return b;
           })(a);
@@ -706,67 +706,67 @@ define("Utils/html2canvas", [], function () {
           var b = [],
             c = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"],
             d;
-          for (d = 0; 4 > d; d += 1) b.push(Q(a, "border" + c[d] + "Radius"));
+          for (d = 0; 4 > d; d += 1) b.push(P(a, "border" + c[d] + "Radius"));
           return b;
         })(a);
         for (a = 0; 4 > a; a += 1)
-          if (((l = P[a]), (v = []), 0 < l.width)) {
-            n = e;
-            k = f;
+          if (((l = Q[a]), (u = []), 0 < l.width)) {
+            n = f;
+            k = e;
             p = g;
-            h = c - P[2].width;
+            h = c - Q[2].width;
             switch (a) {
               case 0:
-                h = P[0].width;
+                h = Q[0].width;
                 m = 0;
-                v[m++] = ["line", n, k];
-                v[m++] = ["line", n + p, k];
-                v[m++] = ["line", n + p - P[1].width, k + h];
-                v[m++] = ["line", n + P[3].width, k + h];
+                u[m++] = ["line", n, k];
+                u[m++] = ["line", n + p, k];
+                u[m++] = ["line", n + p - Q[1].width, k + h];
+                u[m++] = ["line", n + Q[3].width, k + h];
                 break;
               case 1:
-                n = e + g - P[1].width;
-                p = P[1].width;
+                n = f + g - Q[1].width;
+                p = Q[1].width;
                 m = 0;
-                v[m++] = ["line", n, k + P[0].width];
-                v[m++] = ["line", n + p, k];
-                v[m++] = ["line", n + p, k + h + P[2].width];
-                v[m++] = ["line", n, k + h];
+                u[m++] = ["line", n, k + Q[0].width];
+                u[m++] = ["line", n + p, k];
+                u[m++] = ["line", n + p, k + h + Q[2].width];
+                u[m++] = ["line", n, k + h];
                 break;
               case 2:
-                k = k + c - P[2].width;
-                h = P[2].width;
+                k = k + c - Q[2].width;
+                h = Q[2].width;
                 m = 0;
-                v[m++] = ["line", n + P[3].width, k];
-                v[m++] = ["line", n + p - P[2].width, k];
-                v[m++] = ["line", n + p, k + h];
-                v[m++] = ["line", n, k + h];
+                u[m++] = ["line", n + Q[3].width, k];
+                u[m++] = ["line", n + p - Q[2].width, k];
+                u[m++] = ["line", n + p, k + h];
+                u[m++] = ["line", n, k + h];
                 break;
               case 3:
-                ((p = P[3].width),
+                ((p = Q[3].width),
                   (m = 0),
-                  (v[m++] = ["line", n, k]),
-                  (v[m++] = ["line", n + p, k + P[0].width]),
-                  (v[m++] = ["line", n + p, k + h]),
-                  (v[m++] = ["line", n, k + h + P[2].width]));
+                  (u[m++] = ["line", n, k]),
+                  (u[m++] = ["line", n + p, k + Q[0].width]),
+                  (u[m++] = ["line", n + p, k + h]),
+                  (u[m++] = ["line", n, k + h + Q[2].width]));
             }
             m = { left: n, top: k, width: p, height: h };
-            d && (m = u(m, d));
+            d && (m = v(m, d));
             if (0 < m.width && 0 < m.height && "transparent" !== l.color)
               for (
                 b.setVariable("fillStyle", l.color),
                   l = b.drawShape(),
-                  n = v.length,
+                  n = u.length,
                   m = 0;
                 m < n;
                 m++
               )
-                l[0 === m ? "moveTo" : v[m][0] + "To"].apply(
+                l[0 === m ? "moveTo" : u[m][0] + "To"].apply(
                   null,
-                  v[m].slice(1),
+                  u[m].slice(1),
                 );
           }
-        return P;
+        return Q;
       }
       function r(a, b, c) {
         var d = L.createElement("valuewrap"),
@@ -781,11 +781,11 @@ define("Utils/html2canvas", [], function () {
         for (l = f.length; g < l; g += 1) {
           n = f[g];
           try {
-            d.style[n] = Q(a, n);
-          } catch (fa) {
+            d.style[n] = P(a, n);
+          } catch (ca) {
             e(
               "html2canvas: Parse: Exception caught in renderFormValue: " +
-                fa.message,
+                ca.message,
             );
           }
         }
@@ -797,16 +797,16 @@ define("Utils/html2canvas", [], function () {
           /^(submit|reset|button|text|password)$/.test(a.type) ||
           "SELECT" === a.nodeName
         )
-          d.style.lineHeight = Q(a, "height");
+          d.style.lineHeight = P(a, "height");
         d.style.top = b.top + "px";
         d.style.left = b.left + "px";
         b = L.createTextNode(
           "SELECT" === a.nodeName ? a.options[a.selectedIndex].text : a.value,
         );
         d.appendChild(b);
-        M.appendChild(d);
+        N.appendChild(d);
         p(a, b, c);
-        M.removeChild(d);
+        N.removeChild(d);
       }
       function B(a, b, c, d, f, e, g, l) {
         var n = 0,
@@ -831,121 +831,121 @@ define("Utils/html2canvas", [], function () {
           p = c.width,
           D = c.height,
           A,
-          y = Q(a, "backgroundColor"),
-          I = Q(a, "position"),
-          z,
-          C = Q(a, "opacity"),
+          z = P(a, "backgroundColor"),
+          I = P(a, "position"),
+          y,
+          C = P(a, "opacity"),
           E;
         b ? (K = {}) : ((K = g()), (b = { opacity: 1 }));
-        E = Q(a, "zIndex");
-        (z = b.zIndex)
+        E = P(a, "zIndex");
+        (y = b.zIndex)
           ? "auto" !== E &&
-            ((E = { zindex: E, children: [] }), z.children.push(E), (z = E))
-          : (z = E = { zindex: 0, children: [] });
+            ((E = { zindex: E, children: [] }), y.children.push(E), (y = E))
+          : (y = E = { zindex: 0, children: [] });
         E = {
           ctx: m(K.width || p, K.height || D),
-          zIndex: z,
+          zIndex: y,
           opacity: C * b.opacity,
           cssPosition: I,
         };
         b.clip && (E.clip = h.Util.Extend({}, b.clip));
         !0 === k.useOverflow &&
-          !0 === /(hidden|scroll|auto)/.test(Q(a, "overflow")) &&
+          !0 === /(hidden|scroll|auto)/.test(P(a, "overflow")) &&
           !1 === /(BODY)/i.test(a.nodeName) &&
-          (E.clip = E.clip ? u(E.clip, c) : c);
-        b = z.children.push(E);
-        C = z.children[b - 1].ctx;
+          (E.clip = E.clip ? v(E.clip, c) : c);
+        b = y.children.push(E);
+        C = y.children[b - 1].ctx;
         C.setVariable("globalAlpha", E.opacity);
         I = q(a, C, c, !1);
         E.borders = I;
         x.test(a.nodeName) &&
           "transparent" !== k.iframeDefault &&
-          (y = "default" === k.iframeDefault ? "#efefef" : k.iframeDefault);
+          (z = "default" === k.iframeDefault ? "#efefef" : k.iframeDefault);
         p = {
           left: d + I[3].width,
           top: f + I[0].width,
           width: p - (I[1].width + I[3].width),
           height: D - (I[0].width + I[2].width),
         };
-        E.clip && (p = u(p, E.clip));
+        E.clip && (p = v(p, E.clip));
         if (0 < p.height && 0 < p.width) {
-          l(C, p.left, p.top, p.width, p.height, y);
+          l(C, p.left, p.top, p.width, p.height, z);
           var F = p,
-            S = Q(a, "backgroundImage"),
-            J = Q(a, "backgroundRepeat").split(",")[0],
-            M,
+            R = P(a, "backgroundImage"),
+            J = P(a, "backgroundRepeat").split(",")[0],
             N,
+            M,
             G;
-          /data:image\/.*;base64,/i.test(S) ||
-            /^(-webkit|-moz|linear-gradient|-o-)/.test(S) ||
-            (S = S.split(",")[0]);
-          if ("undefined" !== typeof S && !1 === /^(1|none)$/.test(S))
+          /data:image\/.*;base64,/i.test(R) ||
+            /^(-webkit|-moz|linear-gradient|-o-)/.test(R) ||
+            (R = R.split(",")[0]);
+          if ("undefined" !== typeof R && !1 === /^(1|none)$/.test(R))
             if (
-              ((S = h.Util.backgroundImage(S)),
-              (y = v(S)),
-              (D = h.Util.BackgroundPosition(a, F, y)),
-              y)
+              ((R = h.Util.backgroundImage(R)),
+              (z = u(R)),
+              (D = h.Util.BackgroundPosition(a, F, z)),
+              z)
             )
               switch (J) {
                 case "repeat-x":
-                  O(C, y, D, F.left, F.top, F.width, F.height);
+                  O(C, z, D, F.left, F.top, F.width, F.height);
                   break;
                 case "repeat-y":
-                  S = F.left;
+                  R = F.left;
                   J = F.top;
-                  M = F.height;
-                  N = Math.min(y.width, F.width);
-                  D.top -= Math.ceil(D.top / y.height) * y.height;
-                  for (G = J + D.top; G < M + J;)
+                  N = F.height;
+                  M = Math.min(z.width, F.width);
+                  D.top -= Math.ceil(D.top / z.height) * z.height;
+                  for (G = J + D.top; G < N + J;)
                     ((F =
-                      Math.floor(G + y.height) > M + J ? M + J - G : y.height),
-                      B(C, y, S + D.left, G, N, F, S, J),
-                      (G = Math.floor(G + y.height)));
+                      Math.floor(G + z.height) > N + J ? N + J - G : z.height),
+                      B(C, z, R + D.left, G, M, F, R, J),
+                      (G = Math.floor(G + z.height)));
                   break;
                 case "no-repeat":
-                  S = F.width - D.left;
+                  R = F.width - D.left;
                   G = F.height - D.top;
                   J = D.left;
-                  M = D.top;
-                  N = D.left + F.left;
+                  N = D.top;
+                  M = D.left + F.left;
                   D = D.top + F.top;
                   0 > J
                     ? ((J = Math.abs(J)),
-                      (N += J),
-                      (S = Math.min(F.width, y.width - J)))
-                    : ((S = Math.min(S, y.width)), (J = 0));
-                  0 > M
-                    ? ((M = Math.abs(M)),
-                      (D += M),
-                      (G = Math.min(F.height, y.height - M)))
-                    : ((G = Math.min(G, y.height)), (M = 0));
-                  0 < G && 0 < S && C.drawImage(y, J, M, S, G, N, D, S, G);
+                      (M += J),
+                      (R = Math.min(F.width, z.width - J)))
+                    : ((R = Math.min(R, z.width)), (J = 0));
+                  0 > N
+                    ? ((N = Math.abs(N)),
+                      (D += N),
+                      (G = Math.min(F.height, z.height - N)))
+                    : ((G = Math.min(G, z.height)), (N = 0));
+                  0 < G && 0 < R && C.drawImage(z, J, N, R, G, M, D, R, G);
                   break;
                 default:
                   for (
-                    D.top -= Math.ceil(D.top / y.height) * y.height,
-                      S = F.top + D.top;
-                    S < F.height + F.top;
+                    D.top -= Math.ceil(D.top / z.height) * z.height,
+                      R = F.top + D.top;
+                    R < F.height + F.top;
                   )
-                    ((J = Math.min(y.height, F.height + F.top - S)),
+                    ((J = Math.min(z.height, F.height + F.top - R)),
                       (J =
-                        Math.floor(S + y.height) > J + S
-                          ? J + S - S
-                          : y.height),
-                      S < F.top ? ((M = F.top - S), (S = F.top)) : (M = 0),
-                      O(C, y, D, F.left, S, F.width, J),
-                      0 < M && (D.top += M),
-                      (S = Math.floor(S + y.height) - M));
+                        Math.floor(R + z.height) > J + R
+                          ? J + R - R
+                          : z.height),
+                      R < F.top ? ((N = F.top - R), (R = F.top)) : (N = 0),
+                      O(C, z, D, F.left, R, F.width, J),
+                      0 < N && (D.top += N),
+                      (R = Math.floor(R + z.height) - N));
               }
-            else e("html2canvas: Error loading background:" + S);
+            else e("html2canvas: Error loading background:" + R);
         }
         switch (a.nodeName) {
           case "IMG":
             E = a.getAttribute("src");
-            (A = v(E))
+            (A = u(E))
               ? ((E = t(a, "paddingLeft")),
                 (p = t(a, "paddingTop")),
-                (y = t(a, "paddingRight")),
+                (z = t(a, "paddingRight")),
                 (D = t(a, "paddingBottom")),
                 C.drawImage(
                   A,
@@ -955,7 +955,7 @@ define("Utils/html2canvas", [], function () {
                   A.height,
                   d + E + I[3].width,
                   f + p + I[0].width,
-                  c.width - (I[1].width + I[3].width + E + y),
+                  c.width - (I[1].width + I[3].width + E + z),
                   c.height - (I[0].width + I[2].width + p + D),
                 ))
               : e("html2canvas: Error loading \x3cimg\x3e:" + E);
@@ -973,9 +973,9 @@ define("Utils/html2canvas", [], function () {
             break;
           case "LI":
             c = p;
-            d = Q(a, "listStylePosition");
-            I = Q(a, "listStyleType");
-            f = Q(a, "fontWeight");
+            d = P(a, "listStylePosition");
+            I = P(a, "listStyleType");
+            f = P(a, "fontWeight");
             if (
               /^(decimal|decimal-leading-zero|upper-alpha|upper-latin|upper-roman|lower-alpha|lower-greek|lower-latin|lower-roman)$/i.test(
                 I,
@@ -1027,18 +1027,18 @@ define("Utils/html2canvas", [], function () {
                 case 400:
                   f = "normal";
               }
-              H.setVariable("fillStyle", Q(a, "color"));
+              H.setVariable("fillStyle", P(a, "color"));
               H.setVariable(
                 "font",
-                Q(a, "fontVariant") +
+                P(a, "fontVariant") +
                   " " +
                   f +
                   " " +
-                  Q(a, "fontStyle") +
+                  P(a, "fontStyle") +
                   " " +
-                  Q(a, "fontSize") +
+                  P(a, "fontSize") +
                   " " +
-                  Q(a, "fontFamily"),
+                  P(a, "fontFamily"),
               );
               "inside" === d &&
                 (H.setVariable("textAlign", "left"),
@@ -1051,7 +1051,7 @@ define("Utils/html2canvas", [], function () {
           case "CANVAS":
             ((E = t(a, "paddingLeft")),
               (p = t(a, "paddingTop")),
-              (y = t(a, "paddingRight")),
+              (z = t(a, "paddingRight")),
               (D = t(a, "paddingBottom")),
               C.drawImage(
                 a,
@@ -1061,16 +1061,16 @@ define("Utils/html2canvas", [], function () {
                 a.height,
                 d + E + I[3].width,
                 f + p + I[0].width,
-                c.width - (I[1].width + I[3].width + E + y),
+                c.width - (I[1].width + I[3].width + E + z),
                 c.height - (I[0].width + I[2].width + p + D),
               ));
         }
-        return z.children[b - 1];
+        return y.children[b - 1];
       }
-      function z(a, b) {
+      function y(a, b) {
         if (
-          "none" !== Q(a, "display") &&
-          "hidden" !== Q(a, "visibility") &&
+          "none" !== P(a, "display") &&
+          "hidden" !== P(a, "visibility") &&
           !a.hasAttribute("data-html2canvas-ignore") &&
           ((b = C(a, b) || b), (H = b.ctx), !x.test(a.nodeName))
         ) {
@@ -1081,11 +1081,11 @@ define("Utils/html2canvas", [], function () {
           d = 0;
           for (e = c.length; d < e; d += 1)
             ((f = c[d]),
-              1 === f.nodeType ? z(f, b) : 3 === f.nodeType && p(a, f, b));
+              1 === f.nodeType ? y(f, b) : 3 === f.nodeType && p(a, f, b));
         }
       }
       b.scroll(0, 0);
-      var y = {
+      var z = {
           rangeBounds: !1,
           svgRendering:
             k.svgRendering &&
@@ -1110,7 +1110,7 @@ define("Utils/html2canvas", [], function () {
         I = {},
         L = J.ownerDocument,
         x = new RegExp("(" + k.ignoreElements + ")"),
-        M = L.body,
+        N = L.body,
         E,
         F,
         G,
@@ -1123,15 +1123,15 @@ define("Utils/html2canvas", [], function () {
           ((F = L.createElement("boundtest")),
           (F.style.height = "123px"),
           (F.style.display = "block"),
-          M.appendChild(F),
+          N.appendChild(F),
           E.selectNode(F),
           (E = E.getBoundingClientRect()),
           (E = E.height),
-          123 === E && (y.rangeBounds = !0),
-          M.removeChild(F)));
-      var Q = h.Util.getCSS;
+          123 === E && (z.rangeBounds = !0),
+          N.removeChild(F)));
+      var P = h.Util.getCSS;
       G = C(J, null);
-      y.svgRendering &&
+      z.svgRendering &&
         (function (a) {
           function b(a) {
             a = h.Util.Children(a);
@@ -1185,8 +1185,8 @@ define("Utils/html2canvas", [], function () {
         })(c.documentElement);
       F = 0;
       J = J.children;
-      for (E = J.length; F < E; F += 1) z(J[F], G);
-      G.backgroundColor = Q(c.documentElement, "backgroundColor");
+      for (E = J.length; F < E; F += 1) y(J[F], G);
+      G.backgroundColor = P(c.documentElement, "backgroundColor");
       return G;
     };
     h.Preload = function (a) {
@@ -1217,7 +1217,7 @@ define("Utils/html2canvas", [], function () {
           h;
         O.href = c;
         c = O.href;
-        n = "html2canvas_" + u++;
+        n = "html2canvas_" + v++;
         g.callbackname = n;
         p = -1 < p.indexOf("?") ? p + "\x26" : p + "?";
         p += "url\x3d" + encodeURIComponent(c) + "\x26callback\x3d" + n;
@@ -1314,14 +1314,14 @@ define("Utils/html2canvas", [], function () {
         n,
         p,
         m,
-        u = 0;
+        v = 0;
       m = a.elements[0] || c.body;
       var q = m.ownerDocument,
         r = q.images,
         B = r.length,
         O = q.createElement("a"),
         C = new Image().crossOrigin !== d,
-        z;
+        y;
       O.href = b.location.href;
       n = O.protocol + O.host;
       p = {
@@ -1400,10 +1400,10 @@ define("Utils/html2canvas", [], function () {
           }
         },
         renderingDone: function () {
-          z && b.clearTimeout(z);
+          y && b.clearTimeout(y);
         },
       };
-      0 < a.timeout && (z = b.setTimeout(p.cleanupDOM, a.timeout));
+      0 < a.timeout && (y = b.setTimeout(p.cleanupDOM, a.timeout));
       e("html2canvas: Preload starts: finding background-images");
       f.firstRun = !0;
       t(m);
@@ -1540,15 +1540,15 @@ define("Utils/html2canvas", [], function () {
           if (!l) return ((h = arguments), k);
           var p = k.getContext("2d"),
             m,
-            u,
             v,
+            u,
             q,
             r,
             D,
             A = c.createElement("canvas");
           r = A.getContext !== d;
           var x,
-            M,
+            N,
             A = r ? A.getContext("2d") : {};
           D = [];
           k.width = k.style.width = g
@@ -1564,7 +1564,7 @@ define("Utils/html2canvas", [], function () {
           if (b.svgRendering && a.svgRender !== d)
             p.drawImage(a.svgRender, 0, 0);
           else
-            for (u = 0, v = n.length; u < v; u += 1) {
+            for (v = 0, u = n.length; v < u; v += 1) {
               m = n.splice(0, 1)[0];
               m.canvasPosition = m.canvasPosition || {};
               p.textBaseline = "bottom";
@@ -1575,40 +1575,40 @@ define("Utils/html2canvas", [], function () {
                 p.clip());
               if (m.ctx.storage)
                 for (q = 0, x = m.ctx.storage.length; q < x; q += 1)
-                  switch (((M = m.ctx.storage[q]), M.type)) {
+                  switch (((N = m.ctx.storage[q]), N.type)) {
                     case "variable":
-                      p[M.name] = M.arguments;
+                      p[N.name] = N.arguments;
                       break;
                     case "function":
-                      if ("fillRect" === M.name)
+                      if ("fillRect" === N.name)
                         (!g ||
-                          (2880 > M.arguments[0] + M.arguments[2] &&
-                            2880 > M.arguments[1] + M.arguments[3])) &&
-                          p.fillRect.apply(p, M.arguments);
-                      else if ("drawShape" === M.name) {
-                        M = M.arguments;
+                          (2880 > N.arguments[0] + N.arguments[2] &&
+                            2880 > N.arguments[1] + N.arguments[3])) &&
+                          p.fillRect.apply(p, N.arguments);
+                      else if ("drawShape" === N.name) {
+                        N = N.arguments;
                         var E,
-                          F = M.length;
+                          F = N.length;
                         p.beginPath();
                         for (E = 0; E < F; E++)
-                          p[M[E].name].apply(p, M[E].arguments);
+                          p[N[E].name].apply(p, N[E].arguments);
                         p.closePath();
                         p.fill();
-                      } else if ("fillText" === M.name)
+                      } else if ("fillText" === N.name)
                         (!g ||
-                          (2880 > M.arguments[1] && 2880 > M.arguments[2])) &&
-                          p.fillText.apply(p, M.arguments);
+                          (2880 > N.arguments[1] && 2880 > N.arguments[2])) &&
+                          p.fillText.apply(p, N.arguments);
                       else if (
-                        "drawImage" === M.name &&
-                        0 < M.arguments[8] &&
-                        M.arguments[7]
+                        "drawImage" === N.name &&
+                        0 < N.arguments[8] &&
+                        N.arguments[7]
                       ) {
                         if (
                           r &&
                           b.taintTest &&
-                          -1 === D.indexOf(M.arguments[0].src)
+                          -1 === D.indexOf(N.arguments[0].src)
                         ) {
-                          A.drawImage(M.arguments[0], 0, 0);
+                          A.drawImage(N.arguments[0], 0, 0);
                           try {
                             A.getImageData(0, 0, 1, 1);
                           } catch (G) {
@@ -1616,9 +1616,9 @@ define("Utils/html2canvas", [], function () {
                             A = A.getContext("2d");
                             continue;
                           }
-                          D.push(M.arguments[0].src);
+                          D.push(N.arguments[0].src);
                         }
-                        p.drawImage.apply(p, M.arguments);
+                        p.drawImage.apply(p, N.arguments);
                       }
                   }
               m.clip && p.restore();
@@ -1626,8 +1626,8 @@ define("Utils/html2canvas", [], function () {
           e(
             "html2canvas: Renderer: Canvas renderer done - returning canvas obj",
           );
-          v = b.elements.length;
-          return 1 === v &&
+          u = b.elements.length;
+          return 1 === u &&
             "object" === typeof b.elements[0] &&
             "BODY" !== b.elements[0].nodeName &&
             !1 === g
@@ -1662,7 +1662,7 @@ define("Utils/html2canvas", [], function () {
         n,
         p,
         m,
-        u,
+        v,
         q = {},
         r,
         B,
@@ -1696,46 +1696,46 @@ define("Utils/html2canvas", [], function () {
                     break;
                   case "function":
                     "fillRect" === m.name
-                      ? ((u = g.createElementNS(
+                      ? ((v = g.createElementNS(
                           "http://www.w3.org/2000/svg",
                           "rect",
                         )),
-                        u.setAttribute("x", m.arguments[0]),
-                        u.setAttribute("y", m.arguments[1]),
-                        u.setAttribute("width", m.arguments[2]),
-                        u.setAttribute("height", m.arguments[3]),
-                        u.setAttribute("fill", q.fillStyle),
-                        b.appendChild(u))
+                        v.setAttribute("x", m.arguments[0]),
+                        v.setAttribute("y", m.arguments[1]),
+                        v.setAttribute("width", m.arguments[2]),
+                        v.setAttribute("height", m.arguments[3]),
+                        v.setAttribute("fill", q.fillStyle),
+                        b.appendChild(v))
                       : "fillText" === m.name
-                        ? ((u = g.createElementNS(
+                        ? ((v = g.createElementNS(
                             "http://www.w3.org/2000/svg",
                             "text",
                           )),
                           (B = q.font.split(" ")),
-                          (u.style.fontVariant = B.splice(0, 1)[0]),
-                          (u.style.fontWeight = B.splice(0, 1)[0]),
-                          (u.style.fontStyle = B.splice(0, 1)[0]),
-                          (u.style.fontSize = B.splice(0, 1)[0]),
-                          u.setAttribute("x", m.arguments[1]),
-                          u.setAttribute(
+                          (v.style.fontVariant = B.splice(0, 1)[0]),
+                          (v.style.fontWeight = B.splice(0, 1)[0]),
+                          (v.style.fontStyle = B.splice(0, 1)[0]),
+                          (v.style.fontSize = B.splice(0, 1)[0]),
+                          v.setAttribute("x", m.arguments[1]),
+                          v.setAttribute(
                             "y",
                             m.arguments[2] -
-                              (parseInt(u.style.fontSize, 10) + 3),
+                              (parseInt(v.style.fontSize, 10) + 3),
                           ),
-                          u.setAttribute("fill", q.fillStyle),
-                          (u.style.dominantBaseline = "text-before-edge"),
-                          (u.style.fontFamily = B.join(" ")),
+                          v.setAttribute("fill", q.fillStyle),
+                          (v.style.dominantBaseline = "text-before-edge"),
+                          (v.style.fontFamily = B.join(" ")),
                           (r = g.createTextNode(m.arguments[0])),
-                          u.appendChild(r),
-                          b.appendChild(u))
+                          v.appendChild(r),
+                          b.appendChild(v))
                         : "drawImage" === m.name &&
                           0 < m.arguments[8] &&
                           m.arguments[7] &&
-                          ((u = g.createElementNS(
+                          ((v = g.createElementNS(
                             "http://www.w3.org/2000/svg",
                             "clipPath",
                           )),
-                          u.setAttribute("id", "clipId" + O),
+                          v.setAttribute("id", "clipId" + O),
                           (r = g.createElementNS(
                             "http://www.w3.org/2000/svg",
                             "rect",
@@ -1744,24 +1744,24 @@ define("Utils/html2canvas", [], function () {
                           r.setAttribute("y", m.arguments[6]),
                           r.setAttribute("width", m.arguments[3]),
                           r.setAttribute("height", m.arguments[4]),
-                          u.appendChild(r),
-                          d.appendChild(u),
-                          (u = g.createElementNS(
+                          v.appendChild(r),
+                          d.appendChild(v),
+                          (v = g.createElementNS(
                             "http://www.w3.org/2000/svg",
                             "image",
                           )),
-                          u.setAttributeNS(
+                          v.setAttributeNS(
                             "http://www.w3.org/1999/xlink",
                             "xlink:href",
                             m.arguments[0].src,
                           ),
-                          u.setAttribute("width", m.arguments[7]),
-                          u.setAttribute("height", m.arguments[8]),
-                          u.setAttribute("x", m.arguments[5]),
-                          u.setAttribute("y", m.arguments[6]),
-                          u.setAttribute("clip-path", "url(#clipId" + O + ")"),
-                          u.setAttribute("preserveAspectRatio", "none"),
-                          b.appendChild(u),
+                          v.setAttribute("width", m.arguments[7]),
+                          v.setAttribute("height", m.arguments[8]),
+                          v.setAttribute("x", m.arguments[5]),
+                          v.setAttribute("y", m.arguments[6]),
+                          v.setAttribute("clip-path", "url(#clipId" + O + ")"),
+                          v.setAttribute("preserveAspectRatio", "none"),
+                          b.appendChild(v),
                           (O += 1));
                 }
           e("html2canvas: Renderer: SVG Renderer done - returning SVG DOM obj");

@@ -13,77 +13,77 @@ define(
           a.attr("class"))
         ) {
           case "autoskillid":
-            y.ui.find(".autoskilllv").val("0");
-            y.ui.find(".autoskillPro").val("0");
+            z.ui.find(".autoskilllv").val("0");
+            z.ui.find(".autoskillPro").val("0");
             a = a.find("option:selected").index();
             if (0 < a) {
               var f = G[a - 1].SKID;
               if (0 < f) {
                 d = e.getSkillInfo(f);
                 "undefined" == d.bSeperateLv
-                  ? y.ui.find(".autoskilllv").attr("disabled", "disabled")
-                  : y.ui.find(".autoskilllv").removeAttr("disabled");
-                y.ui.find(".autoskilllv").parent().show();
-                y.ui.find(".autoskillPro").parent().show();
+                  ? z.ui.find(".autoskilllv").attr("disabled", "disabled")
+                  : z.ui.find(".autoskilllv").removeAttr("disabled");
+                z.ui.find(".autoskilllv").parent().show();
+                z.ui.find(".autoskillPro").parent().show();
                 d = f;
                 break;
               }
             }
-            y.ui.find(".autoskilllv").parent().hide();
-            y.ui.find(".autoskillPro").parent().hide();
+            z.ui.find(".autoskilllv").parent().hide();
+            z.ui.find(".autoskillPro").parent().hide();
             d = 0;
             break;
           case "qoautoskillid":
-            y.ui.find(".qoautoskilllv").val("0");
+            z.ui.find(".qoautoskilllv").val("0");
             a = a.find("option:selected").index();
-            if (0 < a && ((f = Q[a - 1].SKID), 0 < f)) {
-              y.ui.find(".qoautoskilllv").parent().show();
+            if (0 < a && ((f = P[a - 1].SKID), 0 < f)) {
+              z.ui.find(".qoautoskilllv").parent().show();
               d = f;
               break;
             }
-            y.ui.find(".qoautoskilllv").parent().hide();
+            z.ui.find(".qoautoskilllv").parent().hide();
             d = 0;
             break;
           case "addiskillid":
-            y.ui.find(".addiskilllv").val("0");
-            y.ui.find(".addiskillop").prop("checked", !1);
+            z.ui.find(".addiskilllv").val("0");
+            z.ui.find(".addiskillop").prop("checked", !1);
             a = a.find("option:selected").index();
             if (0 < a && ((f = H[a - 1].SKID), 0 < f)) {
               d = e.getSkillInfo(f);
               d.bSeperateLv
-                ? y.ui.find(".addiskilllv").removeAttr("disabled")
-                : y.ui.find(".addiskilllv").attr("disabled", "disabled");
-              y.ui.find(".addiskilllv").parent().show();
-              y.ui.find(".addiskillop").parent().show();
+                ? z.ui.find(".addiskilllv").removeAttr("disabled")
+                : z.ui.find(".addiskilllv").attr("disabled", "disabled");
+              z.ui.find(".addiskilllv").parent().show();
+              z.ui.find(".addiskillop").parent().show();
               279 == f
-                ? y.ui.find(".container .automatic").show()
-                : y.ui.find(".container .automatic").hide();
+                ? z.ui.find(".container .automatic").show()
+                : z.ui.find(".container .automatic").hide();
               2286 == f
-                ? y.ui.find(".container .autoshadow").show()
-                : y.ui.find(".container .autoshadow").hide();
+                ? z.ui.find(".container .autoshadow").show()
+                : z.ui.find(".container .autoshadow").hide();
               d = f;
               break;
             }
-            y.ui.find(".addiskilllv").parent().hide();
-            y.ui.find(".addiskillop").parent().hide();
-            y.ui.find(".container .automatic").hide();
-            y.ui.find(".container .autoshadow").hide();
-            y.ui.find(".adt").hide();
+            z.ui.find(".addiskilllv").parent().hide();
+            z.ui.find(".addiskillop").parent().hide();
+            z.ui.find(".container .automatic").hide();
+            z.ui.find(".container .autoshadow").hide();
+            z.ui.find(".adt").hide();
             d = 0;
             break;
           case "touchskillid":
-            y.ui.find(".touchskillop").prop("checked", !1);
+            z.ui.find(".touchskillop").prop("checked", !1);
             a = a.find("option:selected").index();
             if (0 < a && ((f = K[a - 1].SKID), 0 < f)) {
-              y.ui.find(".touchskillop").parent().show();
+              z.ui.find(".touchskillop").parent().show();
               d = f;
               break;
             }
-            y.ui.find(".touchskillop").parent().hide();
+            z.ui.find(".touchskillop").parent().hide();
             d = 0;
             break;
           case "autoUseItem":
-            y.ui.find(".UseItemid").prop("checked", !1);
+            z.ui.find(".UseItemid").prop("checked", !1);
             a = a.find("option:selected").data("index");
             if (0 < a) {
               switch (a) {
@@ -97,9 +97,9 @@ define(
                 case 6:
                   c("UseItemid", "spList");
               }
-              y.ui.find(".UseItemid").parent().show();
+              z.ui.find(".UseItemid").parent().show();
               d = a;
-            } else (y.ui.find(".UseItemid").parent().hide(), (d = 0));
+            } else (z.ui.find(".UseItemid").parent().hide(), (d = 0));
             break;
           case "UseItemid":
             f = $(".autoUseItem option:selected").data("index");
@@ -109,27 +109,27 @@ define(
               0 < f && 4 > f
                 ? (d = g.hpList.ITID[a - 1])
                 : 3 < f && 7 > f && (d = g.spList.ITID[a - 1]);
-              y.ui.find(".touchskillop").parent().show();
+              z.ui.find(".touchskillop").parent().show();
               break;
             }
-            y.ui.find(".touchskillop").parent().hide();
+            z.ui.find(".touchskillop").parent().hide();
             d = 0;
             break;
           case "AutoUseItem_Protectionid":
-            y.ui.find(".AutoUseItem_Protectionop").prop("checked", !1);
+            z.ui.find(".AutoUseItem_Protectionop").prop("checked", !1);
             a = a.find("option:selected").data("index");
             0 < a
-              ? (y.ui.find(".AutoUseItem_Protectionop").parent().show(),
+              ? (z.ui.find(".AutoUseItem_Protectionop").parent().show(),
                 (d = a))
-              : (y.ui.find(".AutoUseItem_Protectionop").parent().hide(),
+              : (z.ui.find(".AutoUseItem_Protectionop").parent().hide(),
                 (d = 0));
             break;
           case "AutoUseItem_Dishid":
-            (y.ui.find(".AutoUseItem_Dishop").prop("checked", !1),
+            (z.ui.find(".AutoUseItem_Dishop").prop("checked", !1),
               (a = a.find("option:selected").data("index")),
               0 < a
-                ? (y.ui.find(".AutoUseItem_Dishop").parent().show(), (d = a))
-                : (y.ui.find(".AutoUseItem_Dishop").parent().hide(), (d = 0)));
+                ? (z.ui.find(".AutoUseItem_Dishop").parent().show(), (d = a))
+                : (z.ui.find(".AutoUseItem_Dishop").parent().hide(), (d = 0)));
         }
       else
         "checkbox" == a.context.type
@@ -145,18 +145,18 @@ define(
       f.id = b;
       f.value = d;
       n.sendPacket(f);
-      y.setReloadInfo(f);
+      z.setReloadInfo(f);
     }
     function c(a, b, c) {
       c || (c = "\u5173\u95ed");
-      y.ui
+      z.ui
         .find("." + a)
         .empty()
         .append("\x3coption data-index\x3d'0'\x3e" + c + "\x3c/option\x3e");
       c = q.useItemid;
       for (var d = 0; d < c[b].ITID.length; d++) {
         var f = { ITID: c[b].ITID[d] };
-        y.ui
+        z.ui
           .find("." + a)
           .append(
             "\x3coption data-index\x3d'" +
@@ -166,11 +166,11 @@ define(
               "\x3c/option\x3e",
           );
       }
-      1 == y.ui.find("." + a + " option").length &&
-        y.ui.find("." + a + " option[data-index\x3d'0']").text("\u7a7a");
+      1 == z.ui.find("." + a + " option").length &&
+        z.ui.find("." + a + " option[data-index\x3d'0']").text("\u7a7a");
     }
     function d() {
-      var a = y.ui.find(".btns .tagconent");
+      var a = z.ui.find(".btns .tagconent");
       a.empty();
       var b = Object.keys(r[e.nid][E]);
       if (0 == b.length) return !1;
@@ -202,9 +202,9 @@ define(
     var f = a("Engine/SessionStorage"),
       n = a("Network/NetworkManager"),
       p = a("Network/PacketStructure"),
-      v = a("Preferences/Controls");
+      u = a("Preferences/Controls");
     a("Preferences/Graphics");
-    var u = a("UI/UIManager"),
+    var v = a("UI/UIManager"),
       A = a("UI/UIComponent"),
       D = a("UI/Components/ChatBox/ChatBox");
     a("UI/Components/Emoticons/Emoticons");
@@ -213,26 +213,26 @@ define(
     a("UI/Components/StatusIcons/StatusIcons");
     var O = a("UI/Components/Quest/Quest"),
       C = a("UI/Components/SkillList/SkillList"),
-      z = a("text!./vbk.html");
+      y = a("text!./vbk.html");
     a = a("text!./vbk.css");
-    var y = new A("vbk", z, a),
+    var z = new A("vbk", y, a),
       J,
       I = "attack",
       L = "guide";
-    y.ready = 0;
-    y.reReady = 0;
-    y.noMapsame = 0;
+    z.ready = 0;
+    z.reReady = 0;
+    z.noMapsame = 0;
     var x = [],
-      M = [],
+      N = [],
       E = "guide",
       F = [],
       G = [],
       H = [],
       K = [],
-      Q = [],
-      N = 0,
-      S = !1;
-    y.init = function () {
+      P = [],
+      M = 0,
+      R = !1;
+    z.init = function () {
       k("#vbk .btn button").on("click", function () {
         k("#vbk .btns").removeClass(J);
         "minimap" == J && B.renderStop();
@@ -319,7 +319,7 @@ define(
       this.ui.find(".btn.menu .tagconent").on("click", ".logGo", function () {
         var a = k(this).attr("data-id"),
           b = r[e.nid][E][a];
-        u.showPromptBox(
+        v.showPromptBox(
           "\u786e\u5b9a\u524d\u5f80\u6307\u5b9a\u76ee\u6807\u5417\uff1f",
           "ok",
           "cancel",
@@ -330,28 +330,28 @@ define(
         );
       });
       this.ui.find(".openattack").change(function () {
-        if (1 == v.talk || 1 == y.reReady) return !1;
-        if (S)
-          u.showMessageBox(
+        if (1 == u.talk || 1 == z.reReady) return !1;
+        if (R)
+          v.showMessageBox(
             "You are temporarily restricted from clicking.",
             "ok",
           );
         else if (
-          (N++,
-          1 === N &&
+          (M++,
+          1 === M &&
             setTimeout(function () {
-              N = 0;
+              M = 0;
             }, 5e3),
-          30 < N)
+          30 < M)
         )
-          ((S = !0),
-            u.showMessageBox(
+          ((R = !0),
+            v.showMessageBox(
               "Click limit exceeded. You are restricted for 10s.",
               "ok",
             ),
             setTimeout(function () {
-              S = !1;
-              u.showMessageBox(
+              R = !1;
+              v.showMessageBox(
                 "Restriction lifted. You can click again.",
                 "ok",
               );
@@ -376,28 +376,28 @@ define(
         }
       });
       this.ui.find(".openpick").change(function () {
-        if (1 == v.talk || 1 == y.reReady) return !1;
-        if (S)
-          u.showMessageBox(
+        if (1 == u.talk || 1 == z.reReady) return !1;
+        if (R)
+          v.showMessageBox(
             "You are temporarily restricted from clicking.",
             "ok",
           );
         else if (
-          (N++,
-          1 === N &&
+          (M++,
+          1 === M &&
             setTimeout(function () {
-              N = 0;
+              M = 0;
             }, 5e3),
-          30 < N)
+          30 < M)
         )
-          ((S = !0),
-            u.showMessageBox(
+          ((R = !0),
+            v.showMessageBox(
               "Click limit exceeded. You are restricted for 10s.",
               "ok",
             ),
             setTimeout(function () {
-              S = !1;
-              u.showMessageBox(
+              R = !1;
+              v.showMessageBox(
                 "Restriction lifted. You can click again.",
                 "ok",
               );
@@ -421,28 +421,28 @@ define(
         }
       });
       this.ui.find(".openeat").change(function () {
-        if (1 == v.talk || 1 == y.reReady) return !1;
-        if (S)
-          u.showMessageBox(
+        if (1 == u.talk || 1 == z.reReady) return !1;
+        if (R)
+          v.showMessageBox(
             "You are temporarily restricted from clicking.",
             "ok",
           );
         else if (
-          (N++,
-          1 === N &&
+          (M++,
+          1 === M &&
             setTimeout(function () {
-              N = 0;
+              M = 0;
             }, 5e3),
-          30 < N)
+          30 < M)
         )
-          ((S = !0),
-            u.showMessageBox(
+          ((R = !0),
+            v.showMessageBox(
               "Click limit exceeded. You are restricted for 10s.",
               "ok",
             ),
             setTimeout(function () {
-              S = !1;
-              u.showMessageBox(
+              R = !1;
+              v.showMessageBox(
                 "Restriction lifted. You can click again.",
                 "ok",
               );
@@ -466,28 +466,28 @@ define(
         }
       });
       this.ui.find(".openfollow").change(function () {
-        if (1 == v.talk || 1 == y.reReady) return !1;
-        if (S)
-          u.showMessageBox(
+        if (1 == u.talk || 1 == z.reReady) return !1;
+        if (R)
+          v.showMessageBox(
             "You are temporarily restricted from clicking.",
             "ok",
           );
         else if (
-          (N++,
-          1 === N &&
+          (M++,
+          1 === M &&
             setTimeout(function () {
-              N = 0;
+              M = 0;
             }, 5e3),
-          30 < N)
+          30 < M)
         )
-          ((S = !0),
-            u.showMessageBox(
+          ((R = !0),
+            v.showMessageBox(
               "Click limit exceeded. You are restricted for 10s.",
               "ok",
             ),
             setTimeout(function () {
-              S = !1;
-              u.showMessageBox(
+              R = !1;
+              v.showMessageBox(
                 "Restriction lifted. You can click again.",
                 "ok",
               );
@@ -518,26 +518,26 @@ define(
           window.scrollTo(0, 0);
         })
         .change(function () {
-          if (1 == v.talk || 1 == y.reReady) return !1;
-          S
-            ? u.showMessageBox(
+          if (1 == u.talk || 1 == z.reReady) return !1;
+          R
+            ? v.showMessageBox(
                 "You are temporarily restricted from clicking.",
                 "ok",
               )
-            : (N++,
-              1 === N &&
+            : (M++,
+              1 === M &&
                 setTimeout(function () {
-                  N = 0;
+                  M = 0;
                 }, 5e3),
-              30 < N
-                ? ((S = !0),
-                  u.showMessageBox(
+              30 < M
+                ? ((R = !0),
+                  v.showMessageBox(
                     "Click limit exceeded. You are restricted for 10s.",
                     "ok",
                   ),
                   setTimeout(function () {
-                    S = !1;
-                    u.showMessageBox(
+                    R = !1;
+                    v.showMessageBox(
                       "Restriction lifted. You can click again.",
                       "ok",
                     );
@@ -552,28 +552,28 @@ define(
                   )));
         });
       this.ui.find(".onlyattack_block").on("change", "input", function () {
-        if (1 == v.talk || 1 == y.reReady) return !1;
-        if (S)
-          u.showMessageBox(
+        if (1 == u.talk || 1 == z.reReady) return !1;
+        if (R)
+          v.showMessageBox(
             "You are temporarily restricted from clicking.",
             "ok",
           );
         else if (
-          (N++,
-          1 === N &&
+          (M++,
+          1 === M &&
             setTimeout(function () {
-              N = 0;
+              M = 0;
             }, 5e3),
-          30 < N)
+          30 < M)
         )
-          ((S = !0),
-            u.showMessageBox(
+          ((R = !0),
+            v.showMessageBox(
               "Click limit exceeded. You are restricted for 10s.",
               "ok",
             ),
             setTimeout(function () {
-              S = !1;
-              u.showMessageBox(
+              R = !1;
+              v.showMessageBox(
                 "Restriction lifted. You can click again.",
                 "ok",
               );
@@ -584,7 +584,7 @@ define(
             c = new p.CZ.NOTIFY_ONLYTARGET();
           c.id = a;
           if (k(this).prop("checked")) {
-            if (20 <= M.length)
+            if (20 <= N.length)
               return (
                 k(this).removeAttr("checked"),
                 D.addText(
@@ -594,14 +594,14 @@ define(
                 !1
               );
             D.addText("\u68c0\u6d4b\u76ee\u6807 " + b, D.TYPE.SELF);
-            y.setAttackList(a);
+            z.setAttackList(a);
             c.value = 1;
           } else
             (D.addText(
               "\u53d6\u6d88\u68c0\u6d4b\u76ee\u6807 " + b,
               D.TYPE.SELF,
             ),
-              y.delAttackList(a),
+              z.delAttackList(a),
               (c.value = 0));
           n.sendPacket(c);
           k(this).attr("disabled", "disabled");
@@ -614,7 +614,7 @@ define(
         }
       });
     };
-    y.renderFaces = function () {
+    z.renderFaces = function () {
       var a,
         b,
         c = f.Entity;
@@ -648,64 +648,64 @@ define(
         c.riding_ = m;
         c.costume = n;
         c.effectState = p;
-        y.ui.find(".rolekey").html(a);
+        z.ui.find(".rolekey").html(a);
       }
     };
-    y.setAttackList = function (a) {
-      for (var b = 0; b < M.length; b++) if (M[b] == a) return;
-      M.push(a);
+    z.setAttackList = function (a) {
+      for (var b = 0; b < N.length; b++) if (N[b] == a) return;
+      N.push(a);
     };
-    y.delAttackList = function (a) {
-      for (var b = 0; b < M.length; b++) M[b] == a && M.splice(b, 1);
+    z.delAttackList = function (a) {
+      for (var b = 0; b < N.length; b++) N[b] == a && N.splice(b, 1);
     };
-    y.getAttackList = function (a) {
-      for (var b = 0; b < M.length; b++) if (M[b] == a) return !0;
+    z.getAttackList = function (a) {
+      for (var b = 0; b < N.length; b++) if (N[b] == a) return !0;
       return !1;
     };
-    y.setTarget = function (a) {
+    z.setTarget = function (a) {
       var b = a.value;
       this.ui
         .find(".onlyattack_block input[data-id\x3d" + a.mobid + "]")
         .prop("checked", b);
     };
-    y.setObjList = function (a) {
+    z.setObjList = function (a) {
       for (var b = 0; b < F.length; b++) if (F[b] && F[b].GID == a.GID) return;
       F.push(a);
     };
-    y.delobjlist = function (a) {
+    z.delobjlist = function (a) {
       for (var b = 0; b < F.length; b++)
         F[b] && F[b].GID == a && F.splice(b, 1);
     };
-    y.getObjList = function (a) {
+    z.getObjList = function (a) {
       for (var b = 0; b < F.length; b++)
         if (F[b] && F[b].display.name == a) return F[b];
     };
-    y.onAppend = function () {
+    z.onAppend = function () {
       this.addonlytarget();
-      y.ready || this.addSoption();
+      z.ready || this.addSoption();
       k("html").removeClass("gray");
       d();
     };
-    y.onRemove = function () {};
-    y.clean = function () {
-      y.ready = 0;
-      M = [];
+    z.onRemove = function () {};
+    z.clean = function () {
+      z.ready = 0;
+      N = [];
       G = [];
       H = [];
       K = [];
-      Q = [];
-      y.ui &&
-        (y.removeskillOption("autoskillid", "\u5173\u95ed"),
-        y.removeskillOption("addiskillid", "\u8bf7\u9009\u62e9"),
-        y.removeskillOption("touchskillid", "\u8bf7\u9009\u62e9"),
-        y.removeskillOption("qoautoskillid", "\u5173\u95ed"));
+      P = [];
+      z.ui &&
+        (z.removeskillOption("autoskillid", "\u5173\u95ed"),
+        z.removeskillOption("addiskillid", "\u8bf7\u9009\u62e9"),
+        z.removeskillOption("touchskillid", "\u8bf7\u9009\u62e9"),
+        z.removeskillOption("qoautoskillid", "\u5173\u95ed"));
     };
-    y.setloadInfo = function (a) {
+    z.setloadInfo = function (a) {
       this.ready = 1;
       x = a;
       this.loadInfo();
     };
-    y.setReloadInfo = function (a) {
+    z.setReloadInfo = function (a) {
       switch (a.id) {
         case 0:
           this.ui
@@ -827,8 +827,8 @@ define(
             .prop("selected", "selected");
           x.AutoAttackstatus = a.value;
           1 == a.value || 2 == a.value
-            ? y.ui.find(".follow.block").addClass("addis")
-            : y.ui.find(".follow.block").removeClass("addis");
+            ? z.ui.find(".follow.block").addClass("addis")
+            : z.ui.find(".follow.block").removeClass("addis");
           break;
         case 28:
           this.ui
@@ -865,25 +865,25 @@ define(
         case 34:
           this.ui.find(".openattack").prop("checked", a.value);
           (x.startAutoAtk = a.value)
-            ? ((v.autoattack = !0),
+            ? ((u.autoattack = !0),
               f.Entity.dialog.set("\u5f00\u59cb\u81ea\u52a8\u6218\u6597"))
-            : ((v.autoattack = !1),
+            : ((u.autoattack = !1),
               f.Entity.dialog.set("\u5173\u95ed\u81ea\u52a8\u6218\u6597"));
           break;
         case 35:
           this.ui.find(".openpick").prop("checked", a.value);
           x.startAutoLoot = a.value;
-          v.autopick = a.value ? !0 : !1;
+          u.autopick = a.value ? !0 : !1;
           break;
         case 36:
           this.ui.find(".openeat").prop("checked", a.value);
           x.startAutopots = a.value;
-          v.autoeat = a.value ? !0 : !1;
+          u.autoeat = a.value ? !0 : !1;
           break;
         case 37:
           this.ui.find(".openfollow").prop("checked", a.value);
           x.startAutofollow = a.value;
-          v.autofollow = a.value ? !0 : !1;
+          u.autofollow = a.value ? !0 : !1;
           break;
         case 38:
           this.ui
@@ -1024,11 +1024,11 @@ define(
             .find(".addiskillid option[data-index\x3d" + a.value + "]")
             .prop("selected", "selected");
           279 == a.value
-            ? y.ui.find(".automatic").show()
-            : y.ui.find(".automatic").hide();
+            ? z.ui.find(".automatic").show()
+            : z.ui.find(".automatic").hide();
           2286 == a.value
-            ? y.ui.find(".autoshadow").show()
-            : y.ui.find(".autoshadow").hide();
+            ? z.ui.find(".autoshadow").show()
+            : z.ui.find(".autoshadow").hide();
           break;
         case 54:
           a.value &&
@@ -1036,8 +1036,8 @@ define(
               this.ui.find(".addiskillid option:selected").data("index"),
             )),
             b.bSeperateLv
-              ? y.ui.find(".addiskilllv").removeAttr("disabled")
-              : y.ui.find(".addiskilllv").attr("disabled", "disabled"),
+              ? z.ui.find(".addiskilllv").removeAttr("disabled")
+              : z.ui.find(".addiskilllv").attr("disabled", "disabled"),
             this.ui.find(".addiskilllv").val(a.value),
             this.ui.find(".addiskilllv").parent().show());
           this.ui.find(".addiskillid option:selected").data("index") ||
@@ -1121,7 +1121,7 @@ define(
           this.ui.find(".ProtectTeam").prop("checked", a.value);
       }
     };
-    y.loadInfo = function () {
+    z.loadInfo = function () {
       if (0 == x.length) return !1;
       this.ui
         .find(".onlynoattack option[data-index\x3d" + x.onlynoattack + "]")
@@ -1238,9 +1238,9 @@ define(
       k("html").removeClass("gray");
       this.ui.show();
     };
-    y.addonlytarget = function () {
-      if (y.noMapsame) {
-        M = [];
+    z.addonlytarget = function () {
+      if (z.noMapsame) {
+        N = [];
         this.ui.find(".onlyattack_block input").prop("checked", !1);
         this.ui.find(".onlyattack_block").empty();
         var a = t.currentMap.split(".");
@@ -1254,16 +1254,16 @@ define(
                   a[b] +
                   '"\x3e\x3c/label\x3e',
               );
-              y.ui.find(".onlyattack_block").append(c);
+              z.ui.find(".onlyattack_block").append(c);
             }
             return !1;
           }
-        y.ui
+        z.ui
           .find(".onlyattack_block")
           .html("\u627e\u4e0d\u5230\u53ef\u653b\u51fb\u7684\u9b54\u7269");
       }
     };
-    y.addoption = function (a) {
+    z.addoption = function (a) {
       a = k("#vbk .nav_content ." + a);
       a.empty();
       for (var b = 0; b <= a.attr("data-max"); b++) {
@@ -1273,13 +1273,13 @@ define(
         );
       }
     };
-    y.addSoption = function () {
-      y.removeskillOption("autoskillid", "\u5173\u95ed");
-      y.removeskillOption("addiskillid", "\u8bf7\u9009\u62e9");
-      y.removeskillOption("touchskillid", "\u8bf7\u9009\u62e9");
-      y.removeskillOption("qoautoskillid", "\u5173\u95ed");
+    z.addSoption = function () {
+      z.removeskillOption("autoskillid", "\u5173\u95ed");
+      z.removeskillOption("addiskillid", "\u8bf7\u9009\u62e9");
+      z.removeskillOption("touchskillid", "\u8bf7\u9009\u62e9");
+      z.removeskillOption("qoautoskillid", "\u5173\u95ed");
     };
-    y.addskillOption = function (a, b, c) {
+    z.addskillOption = function (a, b, c) {
       switch (b) {
         case "autoskillid":
           G = a;
@@ -1291,16 +1291,16 @@ define(
           K = a;
           break;
         case "qoautoskillid":
-          Q = a;
+          P = a;
       }
       for (c = 0; c < a.length; c++)
         if (
           0 ==
-          y.ui.find("." + b + " option[data-index\x3d" + a[c].SKID + "]").length
+          z.ui.find("." + b + " option[data-index\x3d" + a[c].SKID + "]").length
         ) {
           var d = e.getSkillInfo(a[c].SKID);
           d &&
-            y.ui
+            z.ui
               .find("." + b)
               .append(
                 "\x3coption data-index\x3d'" +
@@ -1311,17 +1311,17 @@ define(
               );
         }
     };
-    y.addskillOption2 = function (a) {
+    z.addskillOption2 = function (a) {
       var b = a.SKID;
       a = a.why;
       for (var c = 0; c < b.length; c++)
         if (
           0 ==
-          y.ui.find(".autoshadowid option[data-index\x3d" + b[c] + "]").length
+          z.ui.find(".autoshadowid option[data-index\x3d" + b[c] + "]").length
         ) {
           var d = e.getSkillInfo(b[c]);
           d &&
-            y.ui
+            z.ui
               .find(".autoshadowid")
               .append(
                 "\x3coption data-index\x3d'" +
@@ -1331,17 +1331,17 @@ define(
                   "\x3c/option\x3e",
               );
         }
-      y.ui
+      z.ui
         .find(".autoshadowid option[data-index\x3d" + a + "]")
         .prop("selected", "selected");
     };
-    y.removeskillOption = function (a, b) {
-      y.ui
+    z.removeskillOption = function (a, b) {
+      z.ui
         .find("." + a)
         .empty()
         .append("\x3coption data-index\x3d'0'\x3e" + b + "\x3c/option\x3e");
     };
-    y.updateSkill = function () {
+    z.updateSkill = function () {
       for (var a = C.getList(), b = 0; b < a.length; b++)
         if (0 < a[b].level) {
           var c = q.autoskill.SKID.includes(a[b].SKID);
@@ -1352,7 +1352,7 @@ define(
                 break;
               }
             d ||
-              (y.ui
+              (z.ui
                 .find(".autoskillid")
                 .append(
                   "\x3coption data-index\x3d'" +
@@ -1372,7 +1372,7 @@ define(
                   break;
                 }
               d ||
-                (y.ui
+                (z.ui
                   .find(".addiskillid")
                   .append(
                     "\x3coption data-index\x3d'" +
@@ -1392,7 +1392,7 @@ define(
                   break;
                 }
               d ||
-                (y.ui
+                (z.ui
                   .find(".touchskillid")
                   .append(
                     "\x3coption data-index\x3d'" +
@@ -1406,13 +1406,13 @@ define(
           if ((c = q.qoautoskill.SKID.includes(a[b].SKID)))
             if ((c = e.getSkillInfo(a[b].SKID))) {
               d = !1;
-              for (f = 0; f < Q.length; f++)
-                if (Q[f].SKID == a[b].SKID) {
+              for (f = 0; f < P.length; f++)
+                if (P[f].SKID == a[b].SKID) {
                   d = !0;
                   break;
                 }
               d ||
-                (y.ui
+                (z.ui
                   .find(".qoautoskillid")
                   .append(
                     "\x3coption data-index\x3d'" +
@@ -1421,11 +1421,11 @@ define(
                       c.SkillName +
                       "\x3c/option\x3e",
                   ),
-                Q.push(a[b]));
+                P.push(a[b]));
             }
         }
     };
-    y.onShortCut = function (a) {
+    z.onShortCut = function (a) {
       switch (a.cmd) {
         case "Role":
           k("#vbk .btns").removeClass(J);
@@ -1450,35 +1450,35 @@ define(
           k("#vbk .btns").addClass(J);
           break;
         case "autoattack":
-          if (v.talk) return !1;
-          if (S) {
-            u.showMessageBox(
+          if (u.talk) return !1;
+          if (R) {
+            v.showMessageBox(
               "You are temporarily restricted from clicking.",
               "ok",
             );
             break;
           }
-          N++;
-          1 === N &&
+          M++;
+          1 === M &&
             setTimeout(function () {
-              N = 0;
+              M = 0;
             }, 5e3);
-          30 < N
-            ? ((S = !0),
-              u.showMessageBox(
+          30 < M
+            ? ((R = !0),
+              v.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
                 "ok",
               ),
               setTimeout(function () {
-                S = !1;
-                u.showMessageBox(
+                R = !1;
+                v.showMessageBox(
                   "Restriction lifted. You can click again.",
                   "ok",
                 );
               }, 1e4))
-            : (y.ui.find(".openattack").prop("checked")
-                ? y.ui.find(".openattack").removeAttr("checked")
-                : y.ui.find(".openattack").prop("checked", "checked"),
+            : (z.ui.find(".openattack").prop("checked")
+                ? z.ui.find(".openattack").removeAttr("checked")
+                : z.ui.find(".openattack").prop("checked", "checked"),
               3 == e.nid
                 ? ((a = new p.CZ.WHISPER()),
                   (a.receiver = "NPC:setautoattack"),
@@ -1490,34 +1490,34 @@ define(
               B.removeDestination());
           break;
         case "autoloot":
-          if (S) {
-            u.showMessageBox(
+          if (R) {
+            v.showMessageBox(
               "You are temporarily restricted from clicking.",
               "ok",
             );
             break;
           }
-          N++;
-          1 === N &&
+          M++;
+          1 === M &&
             setTimeout(function () {
-              N = 0;
+              M = 0;
             }, 5e3);
-          30 < N
-            ? ((S = !0),
-              u.showMessageBox(
+          30 < M
+            ? ((R = !0),
+              v.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
                 "ok",
               ),
               setTimeout(function () {
-                S = !1;
-                u.showMessageBox(
+                R = !1;
+                v.showMessageBox(
                   "Restriction lifted. You can click again.",
                   "ok",
                 );
               }, 1e4))
-            : (y.ui.find(".openpick").prop("checked")
-                ? y.ui.find(".openpick").removeAttr("checked")
-                : y.ui.find(".openpick").prop("checked", "checked"),
+            : (z.ui.find(".openpick").prop("checked")
+                ? z.ui.find(".openpick").removeAttr("checked")
+                : z.ui.find(".openpick").prop("checked", "checked"),
               3 == e.nid
                 ? ((a = new p.CZ.WHISPER()),
                   (a.receiver = "NPC:setautopick"),
@@ -1528,34 +1528,34 @@ define(
               n.sendPacket(a));
           break;
         case "autopots":
-          if (S) {
-            u.showMessageBox(
+          if (R) {
+            v.showMessageBox(
               "You are temporarily restricted from clicking.",
               "ok",
             );
             break;
           }
-          N++;
-          1 === N &&
+          M++;
+          1 === M &&
             setTimeout(function () {
-              N = 0;
+              M = 0;
             }, 5e3);
-          30 < N
-            ? ((S = !0),
-              u.showMessageBox(
+          30 < M
+            ? ((R = !0),
+              v.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
                 "ok",
               ),
               setTimeout(function () {
-                S = !1;
-                u.showMessageBox(
+                R = !1;
+                v.showMessageBox(
                   "Restriction lifted. You can click again.",
                   "ok",
                 );
               }, 1e4))
-            : (y.ui.find(".openeat").prop("checked")
-                ? y.ui.find(".openeat").removeAttr("checked")
-                : y.ui.find(".openeat").prop("checked", "checked"),
+            : (z.ui.find(".openeat").prop("checked")
+                ? z.ui.find(".openeat").removeAttr("checked")
+                : z.ui.find(".openeat").prop("checked", "checked"),
               3 == e.nid
                 ? ((a = new p.CZ.WHISPER()),
                   (a.receiver = "NPC:setautoeat"),
@@ -1566,33 +1566,33 @@ define(
               n.sendPacket(a));
           break;
         case "autofollow":
-          if (v.talk) return !1;
-          S
-            ? u.showMessageBox(
+          if (u.talk) return !1;
+          R
+            ? v.showMessageBox(
                 "You are temporarily restricted from clicking.",
                 "ok",
               )
-            : (N++,
-              1 === N &&
+            : (M++,
+              1 === M &&
                 setTimeout(function () {
-                  N = 0;
+                  M = 0;
                 }, 5e3),
-              30 < N
-                ? ((S = !0),
-                  u.showMessageBox(
+              30 < M
+                ? ((R = !0),
+                  v.showMessageBox(
                     "Click limit exceeded. You are restricted for 10s.",
                     "ok",
                   ),
                   setTimeout(function () {
-                    S = !1;
-                    u.showMessageBox(
+                    R = !1;
+                    v.showMessageBox(
                       "Restriction lifted. You can click again.",
                       "ok",
                     );
                   }, 1e4))
-                : (y.ui.find(".openfollow").prop("checked")
-                    ? y.ui.find(".openfollow").removeAttr("checked")
-                    : y.ui.find(".openfollow").prop("checked", "checked"),
+                : (z.ui.find(".openfollow").prop("checked")
+                    ? z.ui.find(".openfollow").removeAttr("checked")
+                    : z.ui.find(".openfollow").prop("checked", "checked"),
                   3 == e.nid
                     ? ((a = new p.CZ.WHISPER()),
                       (a.receiver = "NPC:setfollow"),
@@ -1603,6 +1603,6 @@ define(
                   n.sendPacket(a)));
       }
     };
-    return u.addComponent(y);
+    return v.addComponent(z);
   },
 );

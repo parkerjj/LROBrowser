@@ -36,7 +36,7 @@ define(
       C.append();
       C.setInformations(a);
       if (p.petId) {
-        var b = v.get(p.petId);
+        var b = u.get(p.petId);
         if (b) {
           var c = p.pet.hungry || a.nFullness;
           p.pet.job = a.job;
@@ -70,7 +70,7 @@ define(
         );
     }
     function h(a) {
-      var b = v.get(a.GID),
+      var b = u.get(a.GID),
         c;
       if (b)
         switch (a.type) {
@@ -119,7 +119,7 @@ define(
         }
     }
     function r(a) {
-      var b = v.get(a.GID);
+      var b = u.get(a.GID);
       if (b)
         if (5e3 > a.data)
           ((a = parseInt(a.data / 10)),
@@ -132,7 +132,7 @@ define(
               depth: 5,
             }));
         else if ((b = k.getPetTalk(a.data)))
-          ((a = v.get(a.GID)),
+          ((a = u.get(a.GID)),
             O.addText(a.display.name + " : " + b, O.TYPE.PUBLIC),
             a.dialog.set(b));
     }
@@ -142,18 +142,18 @@ define(
         case 1:
         case 2:
         case 3:
-          z.setMsg("\u8fdb\u5316\u5931\u8d25");
+          y.setMsg("\u8fdb\u5316\u5931\u8d25");
           break;
         case 4:
-          z.setMsg("\u8fdb\u5316\u6750\u6599\u4e0d\u8db3");
+          y.setMsg("\u8fdb\u5316\u6750\u6599\u4e0d\u8db3");
           break;
         case 5:
-          z.setMsg(
+          y.setMsg(
             "\u4eb2\u5bc6\u5ea6\u4e3a\u975e\u5e38\u4eb2\u5bc6\u624d\u80fd\u8fdb\u5316",
           );
           break;
         case 6:
-          z.setMsg("\u8fdb\u5316\u6210\u529f");
+          y.setMsg("\u8fdb\u5316\u6210\u529f");
       }
     }
     var k = a("DB/DBManager"),
@@ -163,16 +163,16 @@ define(
       f = a("Network/PacketStructure"),
       n = a("Core/Client"),
       p = a("Engine/SessionStorage"),
-      v = a("Renderer/EntityManager"),
-      u = a("UI/UIManager"),
+      u = a("Renderer/EntityManager"),
+      v = a("UI/UIManager"),
       A = a("UI/Components/SlotMachine/SlotMachine"),
       D = a("UI/Components/SkillTargetSelection/SkillTargetSelection"),
       B = a("UI/Components/ItemSelection/ItemSelection"),
       O = a("UI/Components/ChatBox/ChatBox"),
       C = a("UI/Components/PetInformations/PetInformations"),
-      z = a("UI/Components/ItemObtain/ItemObtain");
+      y = a("UI/Components/ItemObtain/ItemObtain");
     C.reqPetFeed = function () {
-      u.showPromptBox(k.getMessage(601), "ok", "cancel", function () {
+      v.showPromptBox(k.getMessage(601), "ok", "cancel", function () {
         var a = new f.CZ.COMMAND_PET();
         a.cSub = 1;
         l.sendPacket(a);

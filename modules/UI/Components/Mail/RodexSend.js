@@ -6,9 +6,9 @@ define(
   function (a) {
     function b() {
       var a = parseInt(this.getAttribute("data-index"), 10);
-      if ((a = z.getItemByIndex(a))) {
+      if ((a = y.getItemByIndex(a))) {
         var b = t(this).position(),
-          c = z.ui.find(".overlay");
+          c = y.ui.find(".overlay");
         c.show();
         c.css({ top: b.top - 22, left: b.left });
         c.text(k.getItemName(a));
@@ -16,7 +16,7 @@ define(
       }
     }
     function c() {
-      z.ui.find(".overlay").hide();
+      y.ui.find(".overlay").hide();
     }
     function d(a) {
       var b, c;
@@ -50,7 +50,7 @@ define(
     }
     function m(a) {
       var b = parseInt(this.getAttribute("data-index"), 10);
-      if ((b = z.getItemByIndex(b))) {
+      if ((b = y.getItemByIndex(b))) {
         var d = new Image(),
           e = this.firstChild.style.backgroundImage.match(/\(([^\)]+)/)[1];
         d.src = e.replace(/^\"/, "").replace(/\"$/, "");
@@ -74,7 +74,7 @@ define(
     }
     function q(a) {
       a = parseInt(this.getAttribute("data-itid"), 10);
-      for (var b, c = 0; c < y.length; c++) y[c].ITID == a && (b = y[c]);
+      for (var b, c = 0; c < z.length; c++) z[c].ITID == a && (b = z[c]);
       b &&
         (D.uid != b.ITID
           ? (D.append(),
@@ -91,19 +91,19 @@ define(
       f = a("Network/NetworkManager"),
       n = a("Network/PacketStructure"),
       p = a("Engine/SessionStorage"),
-      v = a("UI/UIManager"),
-      u = a("UI/UIComponent"),
+      u = a("UI/UIManager"),
+      v = a("UI/UIComponent"),
       A = a("UI/Components/MiniMap/MiniMap"),
       D = a("UI/Components/ItemInfo/ItemInfo"),
       B = a("UI/Components/InputBox/InputBox"),
       O = a("UI/Components/Inventory/Inventory"),
       C = a("text!./RodexSend.html");
     a = a("text!./RodexSend.css");
-    var z = new u("RodexSend", C, a),
-      y = [],
+    var y = new v("RodexSend", C, a),
+      z = [],
       J = 0,
       I = 0;
-    z.init = function () {
+    y.init = function () {
       this.ui
         .on("drop", d)
         .on("dragover", e)
@@ -114,13 +114,13 @@ define(
         .on("dragstart", ".item", m)
         .on("dragend", ".item", h);
       this.ui.find(".titlebar .close").on("click", function () {
-        z.remove();
+        y.remove();
         event.stopImmediatePropagation();
       });
       this.ui.find(".checkBtn").on("click", function () {
-        if (z.ui.find(".name").val()) {
-          var a = z.ui.find(".name").val();
-          v.showPromptBox(
+        if (y.ui.find(".name").val()) {
+          var a = y.ui.find(".name").val();
+          u.showPromptBox(
             "\u786e\u5b9a\u540d\u5b57\u662f" + a + "\u5417\uff1f",
             "ok",
             "cancel",
@@ -132,7 +132,7 @@ define(
             null,
           );
         } else
-          v.showMessageBox(
+          u.showMessageBox(
             "\u8bf7\u8f93\u5165\u6536\u4ef6\u4eba\u59d3\u540d",
             "ok",
             null,
@@ -140,39 +140,39 @@ define(
         event.stopImmediatePropagation();
       });
       this.ui.find(".sendBtn").on("click", function () {
-        if (!z.ui.find(".checkName").text())
+        if (!y.ui.find(".checkName").text())
           return (
-            v.showMessageBox(
+            u.showMessageBox(
               "\u8bf7\u68c0\u67e5\u6536\u4ef6\u4eba\u59d3\u540d",
               "ok",
               null,
             ),
             !1
           );
-        if (!z.ui.find(".title").val())
+        if (!y.ui.find(".title").val())
           return (
-            v.showMessageBox(
+            u.showMessageBox(
               "\u6807\u9898\u5fc5\u987b\u4e3a4\u4e2a\u5b57\u4ee5\u4e0a16\u4e2a\u5b57\u4ee5\u4e0b",
               "ok",
               null,
             ),
             !1
           );
-        v.showPromptBox(
+        u.showPromptBox(
           "\u786e\u5b9a\u53d1\u9001\u8be5\u90ae\u4ef6\uff1f",
           "ok",
           "cancel",
           function () {
-            for (var a = 0; a < y.length; a++) O.addItem(y[a]);
+            for (var a = 0; a < z.length; a++) O.addItem(z[a]);
             a = new n.CZ.REQ_WRITE_MAIL2();
-            a.ReceiveName = z.ui.find(".checkName").text();
+            a.ReceiveName = y.ui.find(".checkName").text();
             a.ToName = p.Character.name;
-            a.Zeny = z.ui.find(".turnZeny").val() | 0;
-            a.HeaderSize = r(z.ui.find(".title").val()) + 1;
-            a.BodySize = r(z.ui.find(".main textarea").val()) + 1;
+            a.Zeny = y.ui.find(".turnZeny").val() | 0;
+            a.HeaderSize = r(y.ui.find(".title").val()) + 1;
+            a.BodySize = r(y.ui.find(".main textarea").val()) + 1;
             a.CharId = 0;
-            a.Header = z.ui.find(".title").val() + " ";
-            a.msg = z.ui.find(".main textarea").val() + " ";
+            a.Header = y.ui.find(".title").val() + " ";
+            a.msg = y.ui.find(".main textarea").val() + " ";
             f.sendPacket(a);
           },
           null,
@@ -180,20 +180,20 @@ define(
       });
       this.ui.find(".turnZeny").on("blur", function () {
         J = 0.02 * t(this).val();
-        z.ui.find(".tax").text(J + I);
+        y.ui.find(".tax").text(J + I);
       });
       this.draggable(this.ui.find(".titlebar"));
     };
-    z.getItemByIndex = function (a) {
+    y.getItemByIndex = function (a) {
       var b, c;
       b = 0;
-      for (c = y.length; b < c; ++b) if (y[b].index === a) return y[b];
+      for (c = z.length; b < c; ++b) if (z[b].index === a) return z[b];
       return null;
     };
-    z.clearList = function () {
-      y = [];
+    y.clearList = function () {
+      z = [];
     };
-    z.onAppend = function () {
+    y.onAppend = function () {
       A.clearWalk();
       var a = p.zeny.toString().split(""),
         b,
@@ -201,59 +201,59 @@ define(
         d = "";
       for (b = 0; b < c; b++)
         d = a[c - b - 1] + (b && 0 === b % 3 ? "," : "") + d;
-      z.ui.find(".zeny").text(d);
-      z.ui.find(".tax").text("0");
+      y.ui.find(".zeny").text(d);
+      y.ui.find(".tax").text("0");
       l.writemail = !0;
     };
-    z.onRemove = function () {
+    y.onRemove = function () {
       I = J = 0;
-      z.ui.find(".checkBtn").show();
-      z.ui.find(".checkok").hide();
-      z.ui.find(".checkName").text("").hide();
-      z.ui.find(".name").val("").show();
-      z.ui.find(".title").val("");
-      z.ui.find("textarea").val("");
-      z.ui.find(".zeny").text("0");
-      z.ui.find(".turnZeny").val("0");
-      z.ui.find(".itemBar").empty();
-      if (0 < y.length)
-        for (var a = 0; a < y.length; a++)
-          z.reqRemoveItem(y[a].index, y[a].count);
-      z.ui.find(".currentWeight").text("0");
+      y.ui.find(".checkBtn").show();
+      y.ui.find(".checkok").hide();
+      y.ui.find(".checkName").text("").hide();
+      y.ui.find(".name").val("").show();
+      y.ui.find(".title").val("");
+      y.ui.find("textarea").val("");
+      y.ui.find(".zeny").text("0");
+      y.ui.find(".turnZeny").val("0");
+      y.ui.find(".itemBar").empty();
+      if (0 < z.length)
+        for (var a = 0; a < z.length; a++)
+          y.reqRemoveItem(z[a].index, z[a].count);
+      y.ui.find(".currentWeight").text("0");
       a = new n.CZ.REQ_CANCEL_WRITE_MAIL();
       f.sendPacket(a);
       l.writemail = !1;
     };
-    z.checkName = function (a) {
+    y.checkName = function (a) {
       0 < a.GID
-        ? (z.ui.find(".checkBtn").hide(),
-          z.ui.find(".checkok").show(),
-          z.ui.find(".checkName").text(z.ui.find(".name").val()).show(),
-          z.ui.find(".name").hide(),
+        ? (y.ui.find(".checkBtn").hide(),
+          y.ui.find(".checkok").show(),
+          y.ui.find(".checkName").text(y.ui.find(".name").val()).show(),
+          y.ui.find(".name").hide(),
           (a = new n.CZ.REQ_OPEN_WRITE_MAIL()),
-          (a.ReceiveName = z.ui.find(".name").val()),
+          (a.ReceiveName = y.ui.find(".name").val()),
           f.sendPacket(a))
-        : v.showMessageBox(
+        : u.showMessageBox(
             "\u8bf7\u68c0\u67e5\u6536\u4ef6\u4eba\u59d3\u540d\u662f\u5426\u6709\u8bef",
             "ok",
             null,
           );
     };
-    z.mailReply = function (a) {
-      a.success && z.append();
+    y.mailReply = function (a) {
+      a.success && y.append();
       a.receiver &&
-        (z.ui.find(".name").hide(),
-        z.ui.find(".checkBtn").hide(),
-        z.ui.find(".checkok").show(),
-        z.ui.find(".checkName").text(a.receiver).show());
+        (y.ui.find(".name").hide(),
+        y.ui.find(".checkBtn").hide(),
+        y.ui.find(".checkok").show(),
+        y.ui.find(".checkName").text(a.receiver).show());
     };
-    z.addItem = function (a) {
-      for (var b = 0, c = 0; c < y.length; c++)
-        y[c].ITID == a.ITID &&
-          4 != y[c].type &&
-          5 != y[c].type &&
-          8 != y[c].type &&
-          ((y[c].count += a.count), (b = 1));
+    y.addItem = function (a) {
+      for (var b = 0, c = 0; c < z.length; c++)
+        z[c].ITID == a.ITID &&
+          4 != z[c].type &&
+          5 != z[c].type &&
+          8 != z[c].type &&
+          ((z[c].count += a.count), (b = 1));
       0 == b &&
         ((c = {}),
         (c.ITID = a.ITID),
@@ -265,18 +265,18 @@ define(
         (c.count = a.count),
         (c.slot = a.slot),
         (c.type = a.type),
-        y.push(c));
+        z.push(c));
       if (1 == b)
         return (
-          (b = z.ui.find(".item[data-ITID\x3d" + a.ITID + "] .count")),
+          (b = y.ui.find(".item[data-ITID\x3d" + a.ITID + "] .count")),
           b.text(parseInt(b.text()) + a.count),
           !1
         );
-      z.addItemSub(a);
-      I = 2500 * y.length;
-      z.ui.find(".tax").text(J + I);
+      y.addItemSub(a);
+      I = 2500 * z.length;
+      y.ui.find(".tax").text(J + I);
     };
-    z.addItemSub = function (a) {
+    y.addItemSub = function (a) {
       var b = k.getItemInfo(a.ITID),
         c = this.ui.find(".itemBar"),
         d = a.ITID;
@@ -310,7 +310,7 @@ define(
         },
       );
     };
-    z.reqRemoveItem = function (a, b) {
+    y.reqRemoveItem = function (a, b) {
       if (!(0 >= b)) {
         var c = new n.CZ.REQ_REMOVE_ITEM_MAIL();
         c.index = a;
@@ -318,24 +318,24 @@ define(
         f.sendPacket(c);
       }
     };
-    z.removeItem = function (a) {
-      for (var b = this.ui.find(".itemBar"), c = 0; c < y.length; c++)
-        if (y[c].index == a.index)
-          if (y[c].count == a.count)
-            (O.addItem(y[c]),
-              y.splice(c, 1),
+    y.removeItem = function (a) {
+      for (var b = this.ui.find(".itemBar"), c = 0; c < z.length; c++)
+        if (z[c].index == a.index)
+          if (z[c].count == a.count)
+            (O.addItem(z[c]),
+              z.splice(c, 1),
               b.find('.item[data-index\x3d"' + a.index + '"]').remove());
           else {
-            var d = y[c].count - a.count;
-            y[c].count = a.count;
-            O.addItem(y[c]);
-            y[c].count = d;
+            var d = z[c].count - a.count;
+            z[c].count = a.count;
+            O.addItem(z[c]);
+            z[c].count = d;
             b.find('.item[data-index\x3d"' + a.index + '"] .count').text(d);
           }
       D.ui && D.ui.is(":visible") && D.remove();
-      I = 2500 * y.length;
-      z.ui.find(".tax").text(J + I);
+      I = 2500 * z.length;
+      y.ui.find(".tax").text(J + I);
     };
-    return v.addComponent(z);
+    return u.addComponent(y);
   },
 );

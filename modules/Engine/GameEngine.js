@@ -10,13 +10,13 @@ define(
       a.add(function () {
         G
           ? a._next()
-          : (v.hook("THREAD_ERROR", h),
-            v.hook("THREAD_LOG", r),
-            v.hook("THREAD_READY", function () {
+          : (u.hook("THREAD_ERROR", h),
+            u.hook("THREAD_LOG", r),
+            u.hook("THREAD_READY", function () {
               G = !0;
               a._next();
             }),
-            v.init());
+            u.init());
       });
       a.add(function () {
         q.init();
@@ -27,7 +27,7 @@ define(
         p.onFilesLoaded = function (c) {
           b || c || window.requireNode
             ? a._next()
-            : (u.Is.APP || alert("No client to initialize roBrowser"),
+            : (v.Is.APP || alert("No client to initialize roBrowser"),
               L.remove(),
               L.append());
         };
@@ -42,23 +42,23 @@ define(
         f.onProgress = function (a, b) {
           I.setPercent(Math.floor((a / b) * 100));
         };
-        z.removeComponents();
+        y.removeComponents();
         I.init();
         I.resize(B.width, B.height);
         f.init();
       });
       a.add(function () {
-        v.send("CLIENT_FILES_ALIAS", f.mapalias);
+        u.send("CLIENT_FILES_ALIAS", f.mapalias);
         a.next();
       });
       a.add(function () {
         J.init();
-        y.init(a.next);
+        z.init(a.next);
       });
       a.add(function () {
         c();
       });
-      u.checkSupport();
+      v.checkSupport();
       a.run();
     }
     function c() {
@@ -75,7 +75,7 @@ define(
       x.init();
       l.setAvailableExtensions(n.get("BGMFileExtension", ["mp3"]));
       l.play("01.mp3");
-      z.removeComponents();
+      y.removeComponents();
       D.close();
       C.playCG
         ? E.setMap()
@@ -95,7 +95,7 @@ define(
         c,
         f = a.length;
       if (0 === f)
-        z.showMessageBox(
+        y.showMessageBox(
           "\u62b1\u6b49\uff0c\u627e\u4e0d\u5230\u670d\u52a1\u7ebf\u8def\u3002",
           "ok",
           b,
@@ -105,25 +105,25 @@ define(
       else {
         for (c = 0; c < f; ++c) a[c] = F[c].display;
         k(".cont").hide();
-        M.append();
-        M.setList(F, 0);
+        N.append();
+        N.setList(F, 0);
       }
       B.stop();
       O.free();
       l.play("01.mp3");
-      M.onIndexSelected = e;
-      M.onExitRequest = m;
+      N.onIndexSelected = e;
+      N.onExitRequest = m;
     }
     function e(a) {
       t.play("dl.wav");
-      M.remove();
+      N.remove();
       A.onExitRequest = c;
       A.init(F[a]);
     }
     function m() {
       t.stop();
       B.stop();
-      z.removeComponents();
+      y.removeComponents();
       I.remove(b);
     }
     function h(a) {
@@ -141,20 +141,20 @@ define(
       f = a("DB/DBManager"),
       n = a("Core/Configs"),
       p = a("Core/Client"),
-      v = a("Core/Thread"),
-      u = a("Core/Context"),
+      u = a("Core/Thread"),
+      v = a("Core/Context"),
       A = a("Engine/LoginEngine"),
       D = a("Network/NetworkManager"),
       B = a("Renderer/Renderer"),
       O = a("Renderer/MapRenderer"),
       C = a("Preferences/Graphics"),
-      z = a("UI/UIManager"),
-      y = a("UI/CursorManager"),
+      y = a("UI/UIManager"),
+      z = a("UI/CursorManager"),
       J = a("UI/Scrollbar"),
       I = a("UI/Background"),
       L = a("UI/Components/Intro/Intro"),
       x = a("UI/Components/Intro/Particle"),
-      M = a("UI/Components/WinList/WinList"),
+      N = a("UI/Components/WinList/WinList"),
       E = a("AC/CG01"),
       F = [];
     (a = n.get("ClientVer")) || (a = 0);

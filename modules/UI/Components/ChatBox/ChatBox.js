@@ -12,7 +12,7 @@ define(
         "\uff0c\u6211\u7684\u8eab\u4efd\u662f\u626e\u6f14\u4e00\u4e2a\u5bcc\u6709\u751f\u547d\u529b\uff0c\u79ef\u6781\u9633\u5149\uff0c\u5e7d\u9ed8\uff0c\u5177\u6709\u521b\u9020\u529b\u7684\u6e38\u620f\u89d2\u8272\uff0c\u89d2\u8272\u7b49\u7ea7\u4e3a" +
         D.Entity.clevel +
         "\u7ea7\uff0c\u6211\u7684\u4efb\u52a1\u5c31\u662f\u4e3a\u73a9\u5bb6\uff0c\u5c31\u662f\u4f60\u89e3\u7b54\u95ee\u9898\u548c\u51b3\u7b56\u65b9\u6848\u3002";
-      var c = z("AI/Delegate"),
+      var c = y("AI/Delegate"),
         d = D.Entity.display.name + " : ",
         e = { _csrf: h("#_csrf").val(), msg: G };
       $.ajax({
@@ -127,7 +127,7 @@ define(
                     "\u516c\u5f00\u53d1\u8a00\u9891\u9053",
                     x.TYPE.SELF,
                   );
-        M = a;
+        N = a;
       };
     }
     var m = a("DB/DBManager"),
@@ -142,19 +142,19 @@ define(
       f = a("Controls/BattleMode"),
       n = a("Preferences/Controls"),
       p = a("./History"),
-      v = a("UI/UIManager"),
-      u = a("UI/UIComponent"),
+      u = a("UI/UIManager"),
+      v = a("UI/UIComponent"),
       A = a("UI/Components/ContextMenu/ContextMenu"),
       D = a("Engine/SessionStorage"),
       B = a("text!./ChatBox.html"),
       O = a("text!./ChatBox.css"),
       C = a("Controls/ProcessCommand"),
-      z = a,
-      y = new p(),
+      y = a,
+      z = new p(),
       J = new p(!0),
       I = 2,
       L = t.get("ChatBox", { x: 5, y: Infinity, height: 3 }, 1.2),
-      x = new u("ChatBox", B, O);
+      x = new v("ChatBox", B, O);
     x.TYPE = {
       SELF: 1,
       PUBLIC: 2,
@@ -170,7 +170,7 @@ define(
       GPTU: 2048,
       GPTA: 4096,
     };
-    var M = x.TYPE.PUBLIC;
+    var N = x.TYPE.PUBLIC;
     x.PrivateMessageStorage = { nick: "", msg: "" };
     var E = 0,
       F = 0,
@@ -178,9 +178,9 @@ define(
       H = !1,
       K = { role: "system", content: "" };
     G.push(K);
-    var Q = 0,
-      N = 0,
-      S = !1;
+    var P = 0,
+      M = 0,
+      R = !1;
     x.init = function () {
       I = L.height - 1;
       x.updateHeight();
@@ -308,7 +308,7 @@ define(
       G = [];
       G.push(K);
       H = !1;
-      y.clear();
+      z.clear();
       J.clear();
     };
     x.onAppend = function () {
@@ -363,7 +363,7 @@ define(
         case l.UP:
           if (!h("#NpcMenu").length) {
             if (document.activeElement === b[0]) {
-              b.val(y.previous()).select();
+              b.val(z.previous()).select();
               break;
             }
             if (document.activeElement === c[0]) {
@@ -375,7 +375,7 @@ define(
         case l.DOWN:
           if (!h("#NpcMenu").length) {
             if (document.activeElement === b[0]) {
-              b.val(y.next()).select();
+              b.val(z.next()).select();
               break;
             }
             if (document.activeElement === c[0]) {
@@ -403,7 +403,7 @@ define(
         d = a.find(".message"),
         e = c.val(),
         c = d.val();
-      if (M & x.TYPE.GPTA && H)
+      if (N & x.TYPE.GPTA && H)
         ItemObtain.setMsg("\u8bf4\u8bdd\u592a\u5feb\u4e86");
       else {
         if (!D.Entity.isAdmin) {
@@ -421,12 +421,12 @@ define(
               (this.PrivateMessageStorage.msg = c),
               J.push(e),
               J.previous()),
-            y.push(c),
+            z.push(c),
             d.val(""),
             "/" === c[0])
           )
             C.call(this, c.substr(1));
-          else if (M & x.TYPE.GPTA) {
+          else if (N & x.TYPE.GPTA) {
             Date.now() >= E && ((F = 0), (E = Date.now() + 6e4));
             if (30 <= F)
               return (
@@ -449,32 +449,32 @@ define(
               !0,
             );
             b();
-          } else if (S)
-            v.showMessageBox(
+          } else if (R)
+            u.showMessageBox(
               "You are temporarily restricted from sending data.",
               "ok",
             );
           else if (
-            (N++,
-            1 === N &&
+            (M++,
+            1 === M &&
               setTimeout(function () {
-                N = 0;
+                M = 0;
               }, 5e3),
-            10 < N)
+            10 < M)
           )
-            ((S = !0),
-              v.showMessageBox(
+            ((R = !0),
+              u.showMessageBox(
                 "Send limit exceeded. You are restricted for 10s.",
                 "ok",
               ),
               setTimeout(function () {
-                S = !1;
-                v.showMessageBox(
+                R = !1;
+                u.showMessageBox(
                   "Restriction lifted. You can send data again.",
                   "ok",
                 );
               }, 1e4));
-          else this.onRequestTalk(e, c, M);
+          else this.onRequestTalk(e, c, N);
         else
           (a.toggle(),
             this.ui.find(".battlemode").toggle(),
@@ -562,7 +562,7 @@ define(
           .find("span")
           .on("click", function (a) {
             var b = f.split("#");
-            v.showPromptBox(
+            u.showPromptBox(
               "\u786e\u5b9a\u524d\u5f80\u6d3b\u52a8\u5730\u56fe\u5417?",
               "ok",
               "cancel",
@@ -646,27 +646,27 @@ define(
           break;
         case "autoattack":
           if (n.talk) return !1;
-          if (S) {
-            v.showMessageBox(
+          if (R) {
+            u.showMessageBox(
               "You are temporarily restricted from clicking.",
               "ok",
             );
             break;
           }
-          Q++;
-          1 === Q &&
+          P++;
+          1 === P &&
             setTimeout(function () {
-              Q = 0;
+              P = 0;
             }, 5e3);
-          30 < Q
-            ? ((S = !0),
-              v.showMessageBox(
+          30 < P
+            ? ((R = !0),
+              u.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
                 "ok",
               ),
               setTimeout(function () {
-                S = !1;
-                v.showMessageBox(
+                R = !1;
+                u.showMessageBox(
                   "Restriction lifted. You can click again.",
                   "ok",
                 );
@@ -679,30 +679,30 @@ define(
                   (a.id = 34),
                   (a.value = 1)),
               q.sendPacket(a),
-              z("UI/Components/MiniMap/MiniMap").removeDestination());
+              y("UI/Components/MiniMap/MiniMap").removeDestination());
           break;
         case "autoloot":
-          if (S) {
-            v.showMessageBox(
+          if (R) {
+            u.showMessageBox(
               "You are temporarily restricted from clicking.",
               "ok",
             );
             break;
           }
-          Q++;
-          1 === Q &&
+          P++;
+          1 === P &&
             setTimeout(function () {
-              Q = 0;
+              P = 0;
             }, 5e3);
-          30 < Q
-            ? ((S = !0),
-              v.showMessageBox(
+          30 < P
+            ? ((R = !0),
+              u.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
                 "ok",
               ),
               setTimeout(function () {
-                S = !1;
-                v.showMessageBox(
+                R = !1;
+                u.showMessageBox(
                   "Restriction lifted. You can click again.",
                   "ok",
                 );
@@ -717,27 +717,27 @@ define(
               q.sendPacket(a));
           break;
         case "autopots":
-          if (S) {
-            v.showMessageBox(
+          if (R) {
+            u.showMessageBox(
               "You are temporarily restricted from clicking.",
               "ok",
             );
             break;
           }
-          Q++;
-          1 === Q &&
+          P++;
+          1 === P &&
             setTimeout(function () {
-              Q = 0;
+              P = 0;
             }, 5e3);
-          30 < Q
-            ? ((S = !0),
-              v.showMessageBox(
+          30 < P
+            ? ((R = !0),
+              u.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
                 "ok",
               ),
               setTimeout(function () {
-                S = !1;
-                v.showMessageBox(
+                R = !1;
+                u.showMessageBox(
                   "Restriction lifted. You can click again.",
                   "ok",
                 );
@@ -753,25 +753,25 @@ define(
           break;
         case "autofollow":
           if (n.talk) return !1;
-          S
-            ? v.showMessageBox(
+          R
+            ? u.showMessageBox(
                 "You are temporarily restricted from clicking.",
                 "ok",
               )
-            : (Q++,
-              1 === Q &&
+            : (P++,
+              1 === P &&
                 setTimeout(function () {
-                  Q = 0;
+                  P = 0;
                 }, 5e3),
-              30 < Q
-                ? ((S = !0),
-                  v.showMessageBox(
+              30 < P
+                ? ((R = !0),
+                  u.showMessageBox(
                     "Click limit exceeded. You are restricted for 10s.",
                     "ok",
                   ),
                   setTimeout(function () {
-                    S = !1;
-                    v.showMessageBox(
+                    R = !1;
+                    u.showMessageBox(
                       "Restriction lifted. You can click again.",
                       "ok",
                     );
@@ -786,6 +786,6 @@ define(
                   q.sendPacket(a)));
       }
     };
-    return v.addComponent(x);
+    return u.addComponent(x);
   },
 );

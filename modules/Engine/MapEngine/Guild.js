@@ -5,29 +5,29 @@ define(
   ),
   function (a) {
     function b(a) {
-      P.setSkills(a.skillList);
-      P.setSkillsPoints(a.skillPoint);
+      Q.setSkills(a.skillList);
+      Q.setSkillsPoints(a.skillPoint);
     }
     function c(a) {
-      N.addText(a.msg, N.TYPE.GUILD);
+      M.addText(a.msg, M.TYPE.GUILD);
     }
     function d(a) {
       0 > a.xPos || 0 > a.yPos
-        ? S.removeGuildMemberMark(a.AID)
-        : S.addGuildMemberMark(a.AID, a.xPos, a.yPos);
+        ? R.removeGuildMemberMark(a.AID)
+        : R.addGuildMemberMark(a.AID, a.xPos, a.yPos);
     }
     function e(a) {
-      P.setGuildInformations(a);
+      Q.setGuildInformations(a);
     }
     function m(a) {
-      U.guild_id = a.GDID;
-      P.changeGuildInfo(a);
+      T.guild_id = a.GDID;
+      Q.changeGuildInfo(a);
     }
     function h(a) {
-      P.setAccess(a.guildMemuFlag);
+      Q.setAccess(a.guildMemuFlag);
     }
     function r(a) {
-      U.guild_id = a.GDID;
+      T.guild_id = a.GDID;
       G.hasGuild = !0;
       G.guildRight = a.right;
       G.isGuildMaster = !!a.isMaster;
@@ -35,64 +35,64 @@ define(
       G.Entity.GEmblemVer = a.emblemVersion;
     }
     function q(a) {
-      P.setRelations(a.relatedGuildList);
+      Q.setRelations(a.relatedGuildList);
     }
     function k(a) {
-      P.setMembers(a.memberInfo);
+      Q.setMembers(a.memberInfo);
     }
     function g(a) {
       var b = !1;
       a instanceof K.ZC.POSITION_INFO
         ? ((a = a.memberInfo), (b = !0))
         : (a = a.memberList);
-      P.setPositions(a, b);
+      Q.setPositions(a, b);
     }
     function t(a) {
-      P.setPositionsName(a.memberList);
+      Q.setPositionsName(a.memberList);
     }
     function l(a) {
-      P.setMember(a.Info);
+      Q.setMember(a.Info);
     }
     function f(a) {
-      P.updateMemberPosition(a.AID, a.GID, a.positionID);
+      Q.updateMemberPosition(a.AID, a.GID, a.positionID);
     }
     function n(a) {
-      N.addText("[ " + a.subject + " ]", N.TYPE.GUILD, "#FFFF63");
-      N.addText("[ " + a.notice + " ]", N.TYPE.GUILD, "#FFFF63");
-      P.setNotice(a.subject, a.notice);
+      M.addText("[ " + a.subject + " ]", M.TYPE.GUILD, "#FFFF63");
+      M.addText("[ " + a.notice + " ]", M.TYPE.GUILD, "#FFFF63");
+      Q.setNotice(a.subject, a.notice);
     }
     function p(a) {
-      P.setExpelList(a.banList);
+      Q.setExpelList(a.banList);
     }
-    function v(a) {
+    function u(a) {
       switch (a.result) {
         case 0:
           G.hasGuild = !0;
-          N.addText(x.getMessage(374), N.TYPE.BLUE);
-          P.show();
+          M.addText(x.getMessage(374), M.TYPE.BLUE);
+          Q.show();
           break;
         case 1:
-          N.addText(x.getMessage(375), N.TYPE.ERROR);
+          M.addText(x.getMessage(375), M.TYPE.ERROR);
           break;
         case 2:
-          N.addText(x.getMessage(376), N.TYPE.ERROR);
+          M.addText(x.getMessage(376), M.TYPE.ERROR);
           break;
         case 3:
-          N.addText(x.getMessage(405), N.TYPE.ERROR);
+          M.addText(x.getMessage(405), M.TYPE.ERROR);
       }
     }
-    function u(a) {
+    function v(a) {
       switch (a.reason) {
         case 0:
-          P.hide();
+          Q.hide();
           G.hasGuild = !1;
-          N.addText(x.getMessage(400), N.TYPE.BLUE);
+          M.addText(x.getMessage(400), M.TYPE.BLUE);
           break;
         case 1:
-          N.addText(x.getMessage(401), N.TYPE.ERROR);
+          M.addText(x.getMessage(401), M.TYPE.ERROR);
           break;
         case 2:
-          N.addText(x.getMessage(402), N.TYPE.ERROR);
+          M.addText(x.getMessage(402), M.TYPE.ERROR);
       }
     }
     function A(a) {
@@ -116,24 +116,24 @@ define(
     function D(a) {
       switch (a.answer) {
         case 0:
-          N.addText(x.getMessage(378), N.TYPE.ERROR);
+          M.addText(x.getMessage(378), M.TYPE.ERROR);
           break;
         case 1:
-          N.addText(x.getMessage(379), N.TYPE.ERROR);
+          M.addText(x.getMessage(379), M.TYPE.ERROR);
           break;
         case 2:
-          N.addText(x.getMessage(380), N.TYPE.BLUE);
+          M.addText(x.getMessage(380), M.TYPE.BLUE);
           break;
         case 3:
-          N.addText(x.getMessage(381), N.TYPE.ERROR);
+          M.addText(x.getMessage(381), M.TYPE.ERROR);
       }
     }
     function B(a) {
-      P.updateMemberStatus(a);
+      Q.updateMemberStatus(a);
     }
     function O(a) {
       if (G.GID == a.charID || a.charName === G.Entity.display.name)
-        (P.hide(),
+        (Q.hide(),
           (G.hasGuild = !1),
           (G.isGuildMaster = !1),
           (G.guildRight = 0),
@@ -141,17 +141,17 @@ define(
     }
     function C(a) {
       if (G.GID == a.charID || a.charName === G.Entity.display.name)
-        (P.hide(),
+        (Q.hide(),
           (G.hasGuild = !1),
           (G.isGuildMaster = !1),
           (G.guildRight = 0),
           (G.Entity.GUID = 0));
     }
-    function z(a) {
-      P.removeRelation(a.OpponentGDID, a.Relation);
-    }
     function y(a) {
-      P.addRelation(a.Info);
+      Q.removeRelation(a.OpponentGDID, a.Relation);
+    }
+    function z(a) {
+      Q.addRelation(a.Info);
     }
     function J(a) {
       function b(a) {
@@ -174,54 +174,54 @@ define(
     function I(a) {
       switch (a.answer) {
         case 0:
-          N.addText(x.getMessage(394), N.TYPE.ERROR);
+          M.addText(x.getMessage(394), M.TYPE.ERROR);
           break;
         case 1:
-          N.addText(x.getMessage(395), N.TYPE.ERROR);
+          M.addText(x.getMessage(395), M.TYPE.ERROR);
           break;
         case 2:
-          N.addText(x.getMessage(396), N.TYPE.BLUE);
+          M.addText(x.getMessage(396), M.TYPE.BLUE);
           break;
         case 3:
-          N.addText(x.getMessage(397), N.TYPE.ERROR);
+          M.addText(x.getMessage(397), M.TYPE.ERROR);
           break;
         case 4:
-          N.addText(x.getMessage(398), N.TYPE.ERROR);
+          M.addText(x.getMessage(398), M.TYPE.ERROR);
           break;
         case 5:
-          N.addText(x.getMessage(1717), N.TYPE.ERROR);
+          M.addText(x.getMessage(1717), M.TYPE.ERROR);
       }
     }
     function L(a) {
       switch (a.result) {
         case 0:
-          N.addText(x.getMessage(495), N.TYPE.BLUE);
+          M.addText(x.getMessage(495), M.TYPE.BLUE);
           break;
         case 1:
-          N.addText(x.getMessage(496), N.TYPE.ERROR);
+          M.addText(x.getMessage(496), M.TYPE.ERROR);
           break;
         case 2:
-          N.addText(x.getMessage(497), N.TYPE.ERROR);
+          M.addText(x.getMessage(497), M.TYPE.ERROR);
           break;
         case 3:
-          N.addText(x.getMessage(1718), N.TYPE.ERROR);
+          M.addText(x.getMessage(1718), M.TYPE.ERROR);
       }
     }
     var x = a("DB/DBManager"),
-      M = a("Utils/Inflate"),
+      N = a("Utils/Inflate"),
       E = a("Utils/Texture"),
       F = a("Utils/BinaryWriter"),
       G = a("Engine/SessionStorage"),
       H = a("Network/NetworkManager"),
       K = a("Network/PacketStructure"),
-      Q = a("Renderer/EntityManager"),
-      N = a("UI/Components/ChatBox/ChatBox"),
-      S = a("UI/Components/MiniMap/MiniMap"),
-      P = a("UI/Components/Guild/Guild"),
+      P = a("Renderer/EntityManager"),
+      M = a("UI/Components/ChatBox/ChatBox"),
+      R = a("UI/Components/MiniMap/MiniMap"),
+      Q = a("UI/Components/Guild/Guild"),
       ea = a("UI/UIManager"),
-      U = {},
-      V = {};
-    U.init = function () {
+      T = {},
+      W = {};
+    T.init = function () {
       H.hookPacket(K.ZC.GUILD_SKILLINFO, b);
       H.hookPacket(K.ZC.GUILD_CHAT, c);
       H.hookPacket(K.ZC.NOTIFY_POSITION_TO_GUILDM, d);
@@ -231,7 +231,7 @@ define(
       H.hookPacket(K.ZC.GUILD_INFO4, e);
       H.hookPacket(K.ZC.CHANGE_GUILD2, m);
       H.hookPacket(K.ZC.MYGUILD_BASIC_INFO, q);
-      H.hookPacket(K.ZC.GUILD_EMBLEM_IMG, ca);
+      H.hookPacket(K.ZC.GUILD_EMBLEM_IMG, da);
       H.hookPacket(K.ZC.MEMBERMGR_INFO, k);
       H.hookPacket(K.ZC.MEMBERMGR_INFO2, k);
       H.hookPacket(K.ZC.PKT_MC_GUILDMEMBERLIST2, k);
@@ -242,10 +242,10 @@ define(
       H.hookPacket(K.ZC.GUILD_NOTICE, n);
       H.hookPacket(K.ZC.ACK_REQ_CHANGE_MEMBERS, f);
       H.hookPacket(K.ZC.ACK_GUILD_MENUINTERFACE, h);
-      H.hookPacket(K.ZC.RESULT_MAKE_GUILD, v);
+      H.hookPacket(K.ZC.RESULT_MAKE_GUILD, u);
       H.hookPacket(K.ZC.UPDATE_GDID, r);
       H.hookPacket(K.ZC.BAN_LIST, p);
-      H.hookPacket(K.ZC.ACK_DISORGANIZE_GUILD_RESULT, u);
+      H.hookPacket(K.ZC.ACK_DISORGANIZE_GUILD_RESULT, v);
       H.hookPacket(K.ZC.REQ_JOIN_GUILD, A);
       H.hookPacket(K.ZC.ACK_REQ_JOIN_GUILD, D);
       H.hookPacket(K.ZC.UPDATE_CHARSTAT, B);
@@ -255,33 +255,33 @@ define(
       H.hookPacket(K.ZC.ACK_BAN_GUILD_SSO2, O);
       H.hookPacket(K.ZC.ACK_LEAVE_GUILD, C);
       H.hookPacket(K.ZC.ACK_LEAVE_GUILD2, C);
-      H.hookPacket(K.ZC.DELETE_RELATED_GUILD, z);
-      H.hookPacket(K.ZC.ADD_RELATED_GUILD, y);
+      H.hookPacket(K.ZC.DELETE_RELATED_GUILD, y);
+      H.hookPacket(K.ZC.ADD_RELATED_GUILD, z);
       H.hookPacket(K.ZC.REQ_ALLY_GUILD, J);
       H.hookPacket(K.ZC.ACK_REQ_ALLY_GUILD, I);
       H.hookPacket(K.ZC.ACK_REQ_HOSTILE_GUILD, L);
-      P.onGuildInfoRequest = U.requestInfo;
-      P.onPositionUpdateRequest = U.requestPositionUpdate;
-      P.onNoticeUpdateRequest = U.requestNoticeUpdate;
-      P.onRequestLeave = U.requestLeave;
-      P.onRequestMemberExpel = U.requestMemberExpel;
-      P.onRequestMemberInfo = U.requestMemberInfo;
-      P.onRequestDeleteRelation = U.requestDeleteRelatedGuild;
-      P.onRequestAccess = U.requestAccess;
-      P.onRequestGuildEmblem = U.requestGuildEmblem;
-      P.onSendEmblem = U.sendEmblem;
+      Q.onGuildInfoRequest = T.requestInfo;
+      Q.onPositionUpdateRequest = T.requestPositionUpdate;
+      Q.onNoticeUpdateRequest = T.requestNoticeUpdate;
+      Q.onRequestLeave = T.requestLeave;
+      Q.onRequestMemberExpel = T.requestMemberExpel;
+      Q.onRequestMemberInfo = T.requestMemberInfo;
+      Q.onRequestDeleteRelation = T.requestDeleteRelatedGuild;
+      Q.onRequestAccess = T.requestAccess;
+      Q.onRequestGuildEmblem = T.requestGuildEmblem;
+      Q.onSendEmblem = T.sendEmblem;
     };
-    U.requestInfo = function (a) {
+    T.requestInfo = function (a) {
       if (!(4 < a)) {
         var b = new K.CZ.REQ_GUILD_MENU();
         b.Type = a;
         H.sendPacket(b);
       }
     };
-    U.requestGuildEmblem = function (a, b, c) {
+    T.requestGuildEmblem = function (a, b, c) {
       var d;
-      V[a] || (V[a] = { version: -1, image: new Image(), callback: [] });
-      d = V[a];
+      W[a] || (W[a] = { version: -1, image: new Image(), callback: [] });
+      d = W[a];
       b <= d.version
         ? c(d.image)
         : ((b = new K.CZ.REQ_GUILD_EMBLEM_IMG()),
@@ -289,79 +289,79 @@ define(
           H.sendPacket(b),
           d.callback.push(c));
     };
-    U.requestAccess = function () {
+    T.requestAccess = function () {
       H.sendPacket(new K.CZ.REQ_GUILD_MENUINTERFACE());
     };
-    U.createGuild = function (a) {
+    T.createGuild = function (a) {
       var b = new K.CZ.REQ_MAKE_GUILD();
       b.GID = G.GID;
       b.GName = a;
       H.sendPacket(b);
     };
-    U.breakGuild = function (a) {
+    T.breakGuild = function (a) {
       var b = new K.CZ.REQ_DISORGANIZE_GUILD();
       b.key = a;
       H.sendPacket(b);
     };
-    U.requestPositionUpdate = function (a) {
+    T.requestPositionUpdate = function (a) {
       var b = new K.CZ.REG_CHANGE_GUILD_POSITIONINFO();
       b.memberList = a;
       H.sendPacket(b);
     };
-    U.requestNoticeUpdate = function (a, b) {
+    T.requestNoticeUpdate = function (a, b) {
       var c = new K.CZ.GUILD_NOTICE();
-      c.GDID = U.guild_id;
+      c.GDID = T.guild_id;
       c.subject = a;
       c.notice = b;
       H.sendPacket(c);
     };
-    U.requestPlayerInvitation = function (a) {
+    T.requestPlayerInvitation = function (a) {
       var b = new K.CZ.REQ_JOIN_GUILD();
       b.AID = a;
       b.MyAID = G.AID;
       b.MyGID = G.GID;
       H.sendPacket(b);
     };
-    U.requestAlliance = function (a) {
+    T.requestAlliance = function (a) {
       var b = new K.CZ.REQ_ALLY_GUILD();
       b.AID = a;
       b.MyAID = G.AID;
       b.MyGID = G.GID;
       H.sendPacket(b);
     };
-    U.requestHostility = function (a) {
+    T.requestHostility = function (a) {
       var b = new K.CZ.REQ_HOSTILE_GUILD();
       b.AID = a;
       H.sendPacket(b);
     };
-    U.requestLeave = function (a, b, c) {
+    T.requestLeave = function (a, b, c) {
       var d = new K.CZ.REQ_LEAVE_GUILD();
-      d.GDID = U.guild_id;
+      d.GDID = T.guild_id;
       d.AID = a;
       d.GID = b;
       d.reasonDesc = c;
       H.sendPacket(d);
     };
-    U.requestMemberExpel = function (a, b, c) {
+    T.requestMemberExpel = function (a, b, c) {
       var d = new K.CZ.REQ_BAN_GUILD();
-      d.GDID = U.guild_id;
+      d.GDID = T.guild_id;
       d.AID = a;
       d.GID = b;
       d.reasonDesc = c;
       H.sendPacket(d);
     };
-    U.requestMemberInfo = function (a) {
+    T.requestMemberInfo = function (a) {
       var b = new K.CZ.REQ_OPEN_MEMBER_INFO();
       b.AID = a;
       H.sendPacket(b);
     };
-    U.requestDeleteRelatedGuild = function (a, b) {
+    T.requestDeleteRelatedGuild = function (a, b) {
       var c = new K.CZ.REQ_DELETE_RELATED_GUILD();
       c.OpponentGDID = a;
       c.Relation = b;
       H.sendPacket(c);
     };
-    U.sendEmblem = (function () {
+    T.sendEmblem = (function () {
       function a(a) {
         for (var b = 0, c = a.length, d = 1, e = 0; b < c; b++)
           ((d = (d + a[b]) % 65521), (e = (e + d) % 65521));
@@ -382,24 +382,24 @@ define(
         H.sendPacket(b);
       };
     })();
-    U.guild_id = -1;
-    var ca = (function () {
+    T.guild_id = -1;
+    var da = (function () {
       var a = new Uint8Array(2048);
       return function (b) {
         var c, d, e;
-        V[b.GDID] ||
-          (V[b.GDID] = { version: -1, image: new Image(), callback: [] });
-        d = new M(b.img).getBytes(a);
+        W[b.GDID] ||
+          (W[b.GDID] = { version: -1, image: new Image(), callback: [] });
+        d = new N(b.img).getBytes(a);
         d = URL.createObjectURL(
           new Blob([a.subarray(0, d).buffer], { type: "image/bmp" }),
         );
-        c = V[b.GDID];
+        c = W[b.GDID];
         e = new Image();
         e.onload = function () {
           c.image = this;
-          for (b.GDID === U.guild_id && P.setEmblem(this); c.callback.length;)
+          for (b.GDID === T.guild_id && Q.setEmblem(this); c.callback.length;)
             c.callback.shift().call(null, this);
-          Q.forEach(function (a) {
+          P.forEach(function (a) {
             a.GUID === b.GDID &&
               ((a.display.emblem = e),
               a.display.update(
@@ -417,6 +417,6 @@ define(
         });
       };
     })();
-    return U;
+    return T;
   },
 );

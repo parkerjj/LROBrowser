@@ -20,7 +20,7 @@ define(
     var f = 0,
       n = new k("Attendance", l, a),
       p = !1,
-      v = !1;
+      u = !1;
     n.init = function () {
       this.ui.on("click", function () {
         event.stopImmediatePropagation();
@@ -96,7 +96,7 @@ define(
             },
           )
         : c != f ||
-          v ||
+          u ||
           (h.find('.item[data-itid\x3d"' + a.id + '"]').addClass("sd"),
           r.loadFile(
             b.INTERFACE_PATH + "check_attendance/bt_slot_complete.tga",
@@ -127,7 +127,7 @@ define(
     };
     n.setData = function (a) {
       f = Math.round(a / 10);
-      v = a % 10;
+      u = a % 10;
       n.showUI();
     };
     n.getreward = function (a) {

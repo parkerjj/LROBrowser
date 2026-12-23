@@ -36,7 +36,7 @@ define(
     function h() {
       var a = g(this),
         a = m(parseInt(a.data("index"), 10));
-      u.uid != a.SKID ? (u.append(), u.setSkill(a.SKID)) : u.remove();
+      v.uid != a.SKID ? (v.append(), v.setSkill(a.SKID)) : v.remove();
     }
     function r() {
       D.ui.hide();
@@ -72,8 +72,8 @@ define(
     a("Renderer/Renderer");
     var n = a("UI/UIManager"),
       p = a("UI/UIComponent"),
-      v = a("UI/Components/SkillTargetSelection/SkillTargetSelection"),
-      u = a("UI/Components/SkillDescription/SkillDescription"),
+      u = a("UI/Components/SkillTargetSelection/SkillTargetSelection"),
+      v = a("UI/Components/SkillDescription/SkillDescription"),
       A = a("text!./HomuncskillList.html");
     a = a("text!./HomuncskillList.css");
     var D = new p("HomuncskillList", A, a),
@@ -212,12 +212,12 @@ define(
         var d = Date.now();
         if (!(200 > d - a)) {
           a = d;
-          if (b.type & v.TYPE.SELF) this.onUseSkill(b.SKID, c);
-          b.type & v.TYPE.TARGET &&
-            (v.append(),
+          if (b.type & u.TYPE.SELF) this.onUseSkill(b.SKID, c);
+          b.type & u.TYPE.TARGET &&
+            (u.append(),
             (b.useLevel = c),
-            v.set(b, b.type),
-            (v.onUseSkillToId = D.onUseSkill));
+            u.set(b, b.type),
+            (u.onUseSkillToId = D.onUseSkill));
         }
       };
     })();

@@ -190,40 +190,40 @@ define("Utils/Inflate", [], function () {
         var n = this.generateHuffmanTable(c, 0, 19),
           a = 0,
           p,
-          v,
           u,
+          v,
           l = 0,
           f = t + f;
         l < f;
       ) {
-        u = this.getCode(n);
-        if (16 === u) ((p = 2), (v = 3), (u = a));
-        else if (17 === u) ((v = p = 3), (u = a = 0));
-        else if (18 === u) ((p = 7), (v = 11), (u = a = 0));
+        v = this.getCode(n);
+        if (16 === v) ((p = 2), (u = 3), (v = a));
+        else if (17 === v) ((u = p = 3), (v = a = 0));
+        else if (18 === v) ((p = 7), (u = 11), (v = a = 0));
         else {
-          e[l++] = a = u;
+          e[l++] = a = v;
           continue;
         }
-        for (p = this.getBits(p) + v; 0 < p--;) e[l++] = u;
+        for (p = this.getBits(p) + u; 0 < p--;) e[l++] = v;
       }
       l = this.generateHuffmanTable(e, 0, t);
       t = this.generateHuffmanTable(e, t, f);
     } else throw Error("Unknown block type in flate stream");
     n = this.buffer;
     for (f = this.bufferPos; ;)
-      if (((u = this.getCode(l)), 256 > u)) n[f++] = u;
+      if (((v = this.getCode(l)), 256 > v)) n[f++] = v;
       else {
-        if (256 == u) return ((this.bufferPos = f), g);
-        u = m[u - 257];
-        p = u >> 16;
+        if (256 == v) return ((this.bufferPos = f), g);
+        v = m[v - 257];
+        p = v >> 16;
         0 < p && (p = this.getBits(p));
-        a = (u & 65535) + p;
-        u = this.getCode(t);
-        u = h[u];
-        p = u >> 16;
+        a = (v & 65535) + p;
+        v = this.getCode(t);
+        v = h[v];
+        p = v >> 16;
         0 < p && (p = this.getBits(p));
-        u = (u & 65535) + p;
-        for (p = 0; p < a; ++p, ++f) n[f] = n[f - u];
+        v = (v & 65535) + p;
+        for (p = 0; p < a; ++p, ++f) n[f] = n[f - v];
       }
   };
   return a;

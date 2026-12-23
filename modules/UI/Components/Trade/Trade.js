@@ -13,11 +13,11 @@ define(
       return d;
     }
     function c(a, b) {
-      a in y
+      a in z
         ? O.addText(t.getMessage(51), O.TYPE.ERROR)
         : 10 < J.length
           ? O.addText(t.getMessage(297), O.TYPE.ERROR)
-          : ((y[a] = b), z.reqAddItem(a, b));
+          : ((z[a] = b), y.reqAddItem(a, b));
     }
     function d(a) {
       a.stopImmediatePropagation();
@@ -25,16 +25,16 @@ define(
     }
     function e() {
       this.remove();
-      z.onCancel();
+      y.onCancel();
     }
     function m() {
-      var a = parseInt(z.ui.find(".zeny.send").val(), 10) || 0,
+      var a = parseInt(y.ui.find(".zeny.send").val(), 10) || 0,
         a = Math.min(Math.max(0, a), n.zeny);
       c(0, a);
-      z.onConclude();
+      y.onConclude();
     }
     function h() {
-      z.onTradeSubmit();
+      y.onTradeSubmit();
       this.ui.find(".trade.enabled").hide();
       this.ui.find(".trade.disabled").show();
     }
@@ -66,7 +66,7 @@ define(
       if ((a = this.parentNode.className.match(/send/i) ? J[a] : I[a])) {
         var b = l(this),
           c = b.parent().position(),
-          d = z.ui.find(".overlay");
+          d = y.ui.find(".overlay");
         c.left += b.position().left;
         c.top += b.position().top;
         d.show();
@@ -76,7 +76,7 @@ define(
       }
     }
     function k() {
-      z.ui.find(".overlay").hide();
+      y.ui.find(".overlay").hide();
     }
     function g(a) {
       var b = parseInt(this.getAttribute("data-index"), 10),
@@ -93,20 +93,20 @@ define(
       f = a("Core/Client"),
       n = a("Engine/SessionStorage"),
       p = a("Renderer/Renderer"),
-      v = a("UI/UIManager"),
-      u = a("UI/UIComponent"),
+      u = a("UI/UIManager"),
+      v = a("UI/UIComponent"),
       A = a("UI/Components/InputBox/InputBox"),
       D = a("UI/Components/ItemInfo/ItemInfo"),
       B = a("UI/Components/Inventory/Inventory"),
       O = a("UI/Components/ChatBox/ChatBox"),
       C = a("text!./Trade.html");
     a = a("text!./Trade.css");
-    var z = new u("Trade", C, a),
-      y = {},
+    var y = new v("Trade", C, a),
+      z = {},
       J = [],
       I = [];
-    z.title = "";
-    z.init = function () {
+    y.title = "";
+    y.init = function () {
       this.ui.find(".ok.enabled").click(m);
       this.ui.find(".trade.enabled").click(h.bind(this));
       this.ui.find(".cancel").click(e.bind(this));
@@ -121,7 +121,7 @@ define(
         .on("contextmenu", ".item", g);
       this.draggable(this.ui.find(".titlebar"));
     };
-    z.onAppend = function () {
+    y.onAppend = function () {
       this.onRemove();
       this.ui.find(".titlebar .title").text(this.title);
       this.ui.css({
@@ -129,8 +129,8 @@ define(
         left: (p.width - this.ui.width()) / 2,
       });
     };
-    z.onRemove = function () {
-      y = {};
+    y.onRemove = function () {
+      z = {};
       I.length = 0;
       J.length = 0;
       this.ui.find(".overlay").hide();
@@ -144,20 +144,20 @@ define(
         .attr("disabled", !1);
       this.ui.find(".zeny.recv").text("0");
     };
-    z.addItemFromInventory = function (a, c) {
+    y.addItemFromInventory = function (a, c) {
       if (c)
-        if (0 === a) 0 < y[a] && this.ui.find(".zeny.send").val(b(y[a]));
+        if (0 === a) 0 < z[a] && this.ui.find(".zeny.send").val(b(z[a]));
         else {
-          c = l.extend({}, B.removeItem(a, y[a]));
+          c = l.extend({}, B.removeItem(a, z[a]));
           var d = t.getItemInfo(c.ITID),
             e = J.push(c) - 1,
             g = this.ui.find(".box.send");
-          c.count = y[a];
+          c.count = z[a];
           g.append(
             '\x3cdiv class\x3d"item" data-index\x3d"' +
               e +
               '"\x3e\x3cdiv class\x3d"icon"\x3e\x3c/div\x3e\x3cdiv class\x3d"amount"\x3e\x3cspan class\x3d"count"\x3e' +
-              (y[a] || 1) +
+              (z[a] || 1) +
               '\x3c/span\x3e\x3c/div\x3e\x3cspan class\x3d"name"\x3e' +
               l.escape(t.getItemName(c)) +
               "\x3c/span\x3e\x3c/div\x3e",
@@ -177,9 +177,9 @@ define(
             }.bind(this),
           );
         }
-      else delete y[a];
+      else delete z[a];
     };
-    z.addItem = function (a) {
+    y.addItem = function (a) {
       if (0 === a.ITID) this.ui.find(".zeny.recv").text(b(a.count));
       else {
         var c = t.getItemInfo(a.ITID),
@@ -210,7 +210,7 @@ define(
         );
       }
     };
-    z.conclude = function (a) {
+    y.conclude = function (a) {
       this.ui.find(".box." + a).addClass("disabled");
       "send" === a &&
         (this.ui.find(".ok.disabled").show(),
@@ -221,10 +221,10 @@ define(
         (this.ui.find(".trade.enabled").show(),
         this.ui.find(".trade.disabled").hide());
     };
-    z.onConclude = function () {};
-    z.onTradeSubmit = function () {};
-    z.reqAddItem = function () {};
-    z.onCancel = function () {};
-    return v.addComponent(z);
+    y.onConclude = function () {};
+    y.onTradeSubmit = function () {};
+    y.reqAddItem = function () {};
+    y.onCancel = function () {};
+    return u.addComponent(y);
   },
 );

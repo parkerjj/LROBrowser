@@ -44,8 +44,8 @@ define("Renderer/SpriteRenderer", [
       c.uniform4fv(b.uSpriteRendererColor, this.color);
       c.uniform2fv(b.uSpriteRendererSize, O);
       c.uniform2fv(b.uSpriteRendererOffset, C);
-      if (g !== t || u !== this.image.texture)
-        ((t = g), c.bindTexture(c.TEXTURE_2D, (u = this.image.texture)));
+      if (g !== t || v !== this.image.texture)
+        ((t = g), c.bindTexture(c.TEXTURE_2D, (v = this.image.texture)));
       c.drawArrays(c.TRIANGLE_STRIP, 0, 4);
       m.blendMode && c.depthMask(!0);
       c.blendFunc(c.SRC_ALPHA, c.ONE_MINUS_SRC_ALPHA);
@@ -73,8 +73,8 @@ define("Renderer/SpriteRenderer", [
     f = null,
     n = null,
     p = !0,
-    v = !0,
-    u = null,
+    u = !0,
+    v = null,
     A = null,
     D = new Int16Array(2),
     B = new Float32Array(16),
@@ -134,7 +134,7 @@ define("Renderer/SpriteRenderer", [
     D[0] = b;
     D[1] = c;
     this.center = d ? !0 : !1;
-    this.render = z;
+    this.render = y;
     this.ySize = this.xSize = 5;
     this.sharedCanvas ||
       ((this.sharedCanvas = document.createElement("canvas")),
@@ -147,22 +147,22 @@ define("Renderer/SpriteRenderer", [
   };
   m.runWithDepth = function (a, b, c, d) {
     if (k) {
-      var f = v,
+      var f = u,
         e = p,
         g = this.disableDepthCorrection;
-      v !== a && ((v = a) ? k.enable(k.DEPTH_TEST) : k.disable(k.DEPTH_TEST));
+      u !== a && ((u = a) ? k.enable(k.DEPTH_TEST) : k.disable(k.DEPTH_TEST));
       p !== b && ((p = b), k.depthMask(b));
       this.disableDepthCorrection !== c && (this.disableDepthCorrection = c);
       d();
-      v !== f && ((v = f) ? k.enable(k.DEPTH_TEST) : k.disable(k.DEPTH_TEST));
+      u !== f && ((u = f) ? k.enable(k.DEPTH_TEST) : k.disable(k.DEPTH_TEST));
       p !== e && ((p = e), k.depthMask(e));
       this.disableDepthCorrection !== g && (this.disableDepthCorrection = g);
     } else d();
   };
-  var z = (function () {
+  var y = (function () {
     return function () {
       if (!(0 >= this.sprite.width || 0 >= this.sprite.height)) {
-        var a, b, c, d, f, e, g, l, n, k, p, h, t, m, u;
+        var a, b, c, d, f, e, g, l, n, k, p, h, t, m, v;
         b = a = 1;
         this.center
           ? ((g = D[0] + this.offset[0]), (l = D[1]))
@@ -174,54 +174,54 @@ define("Renderer/SpriteRenderer", [
         O.set(this.size);
         0 > O[0] && ((a *= -1), (O[0] *= -1));
         0 > O[1] && ((b *= -1), (O[1] *= -1));
-        var v = this.sharedCanvas,
+        var u = this.sharedCanvas,
           r = this.sharedCtx;
-        if (n > v.width || k > v.height)
+        if (n > u.width || k > u.height)
           if (
-            ((v.width = Math.max(v.width, n)),
-            (v.height = Math.max(v.height, k)),
-            0 < v.width && 0 < v.height)
+            ((u.width = Math.max(u.width, n)),
+            (u.height = Math.max(u.height, k)),
+            0 < u.width && 0 < u.height)
           )
-            this.sharedImageData = r.createImageData(v.width, v.height);
+            this.sharedImageData = r.createImageData(u.width, u.height);
           else {
             console.error(
               "Canvas width or height is invalid:",
-              v.width,
-              v.height,
+              u.width,
+              u.height,
             );
             return;
           }
         if (this.sharedImageData) {
           var B = this.sharedImageData;
-          if ((u = B.data)) {
+          if ((v = B.data)) {
             m = c.data;
             t = this.color;
-            p = v.width;
+            p = u.width;
             if (1 === this.sprite.type)
               for (e = 0; e < k; ++e)
                 for (f = 0; f < n; ++f)
                   ((c = 4 * (f + e * p)),
                     (d = 4 * (f + e * n)),
-                    (u[c + 0] = m[d + 0] * t[0]),
-                    (u[c + 1] = m[d + 1] * t[1]),
-                    (u[c + 2] = m[d + 2] * t[2]),
-                    (u[c + 3] = m[d + 3] * t[3]));
+                    (v[c + 0] = m[d + 0] * t[0]),
+                    (v[c + 1] = m[d + 1] * t[1]),
+                    (v[c + 2] = m[d + 2] * t[2]),
+                    (v[c + 3] = m[d + 3] * t[3]));
             else
               for (e = 0; e < k; ++e)
                 for (f = 0; f < n; ++f)
                   ((c = 4 * (e * p + f)),
                     (d = 4 * m[e * n + f]),
-                    (u[c + 0] = h[d + 0] * t[0]),
-                    (u[c + 1] = h[d + 1] * t[1]),
-                    (u[c + 2] = h[d + 2] * t[2]),
-                    (u[c + 3] = m[e * n + f] ? 255 * t[3] : 0));
+                    (v[c + 0] = h[d + 0] * t[0]),
+                    (v[c + 1] = h[d + 1] * t[1]),
+                    (v[c + 2] = h[d + 2] * t[2]),
+                    (v[c + 3] = m[e * n + f] ? 255 * t[3] : 0));
             r.putImageData(B, 0, 0);
             q.save();
             q.translate(g | 0, l | 0);
             q.rotate((this.angle / 180) * Math.PI);
             q.scale(a, b);
             q.drawImage(
-              v,
+              u,
               0,
               0,
               n,

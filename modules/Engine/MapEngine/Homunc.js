@@ -18,12 +18,12 @@ define(
         : t.clearTimeout(D);
     }
     function c(a) {
-      u.initData(a);
+      v.initData(a);
     }
     function d(a) {
       0 < a.nRelationship
-        ? u.setInformations(a)
-        : ((l.homGID = 0), (u.info = null));
+        ? v.setInformations(a)
+        : ((l.homGID = 0), (v.info = null));
     }
     function e(a) {
       A.append();
@@ -41,11 +41,11 @@ define(
     }
     function h(a) {
       a.cRet ||
-        v.addText(
+        u.addText(
           r
             .getMessage(591)
             .replace("%s", r.getItemInfo(a.ITID).identifiedDiSPlayName),
-          v.TYPE.ERROR,
+          u.TYPE.ERROR,
         );
     }
     var r = a("DB/DBManager"),
@@ -61,11 +61,11 @@ define(
     a("UI/Components/SlotMachine/SlotMachine");
     a("UI/Components/SkillTargetSelection/SkillTargetSelection");
     a("UI/Components/ItemSelection/ItemSelection");
-    var v = a("UI/Components/ChatBox/ChatBox"),
-      u = a("UI/Components/Homunc/HomuncInformations"),
+    var u = a("UI/Components/ChatBox/ChatBox"),
+      v = a("UI/Components/Homunc/HomuncInformations"),
       A = a("UI/Components/Homunc/HomuncskillList"),
       D = null;
-    u.reqPetFeed = function (a) {
+    v.reqPetFeed = function (a) {
       p.showPromptBox(r.getMessage(601), "ok", "cancel", function () {
         var a = new g.CZ.COMMAND_MER();
         a.type = 0;
@@ -73,16 +73,16 @@ define(
         k.sendPacket(a);
       });
     };
-    u.reqNameEdit = function (a) {
+    v.reqNameEdit = function (a) {
       p.showPromptBox(r.getMessage(683), "ok", "cancel", function () {
         var b = new g.CZ.RENAME_MER();
         b.name = a;
         k.sendPacket(b);
       });
     };
-    u.reqFired = function () {
+    v.reqFired = function () {
       p.showPromptBox(r.getMessage(955), "ok", "cancel", function () {
-        u.remove();
+        v.remove();
         A.remove();
         var a = new g.CZ.COMMAND_MER();
         a.type = 0;
@@ -126,7 +126,7 @@ define(
               (e.dest[1] = m[2 * (p - 1) + 1])),
             k.sendPacket(e));
     };
-    u.WalkEnd = function () {
+    v.WalkEnd = function () {
       var a = f.get(l.homGID);
       D = t.setTimeout(b, 200);
       a.onWalkEnd = m;

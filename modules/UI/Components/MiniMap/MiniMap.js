@@ -5,7 +5,7 @@ define(
   ),
   function (a) {
     function b(a) {
-      var b = X.replace(/\.gat$/i, ""),
+      var b = Z.replace(/\.gat$/i, ""),
         c = A.width,
         d = A.height,
         e = Math.max(c, d),
@@ -25,7 +25,7 @@ define(
     }
     function c() {
       I.ui.find(".mapZoom").toggle();
-      I.ui.is(":visible") ? ((U = 1), I.focus()) : (U = 0);
+      I.ui.is(":visible") ? ((T = 1), I.focus()) : (T = 0);
     }
     function d() {
       var a = this.getAttribute("data-index"),
@@ -61,51 +61,51 @@ define(
     var f = a("Preferences/Controls"),
       n = a("Network/NetworkManager"),
       p = a("Network/PacketStructure"),
-      v = a("Engine/SessionStorage"),
-      u = a("Renderer/Renderer"),
+      u = a("Engine/SessionStorage"),
+      v = a("Renderer/Renderer"),
       A = a("Renderer/Map/Altitude"),
       D = a("Controls/KeyEventHandler"),
       B = a("UI/UIManager"),
       O = a("UI/UIComponent");
     a("UI/Components/ChatBox/ChatBox");
     var C = a("UI/Components/WorldMap/WorldMap"),
-      z = a("UI/Components/ItemObtain/ItemObtain"),
-      y = a("text!./MiniMap.html"),
+      y = a("UI/Components/ItemObtain/ItemObtain"),
+      z = a("text!./MiniMap.html"),
       J = a("text!./MiniMap.css"),
-      I = new O("MiniMap", y, J);
+      I = new O("MiniMap", z, J);
     I.mouseMode = O.MouseMode.CROSS;
     var L = l.get("MiniMap", { zoom: 2, opacity: 2 }, 1.21),
       x = [],
-      M = [],
+      N = [],
       E = [],
       F = [],
       G = [],
       H = new Image(),
       K = new Image(),
-      Q = new Image(),
-      N = new Image(),
-      S,
-      P,
+      P = new Image(),
+      M = new Image(),
+      R,
+      Q,
       ea = [1, 10, 6, 3, 2],
-      U = 0,
-      V = window.devicePixelRatio,
-      ca = !1,
-      T,
+      T = 0,
+      W = window.devicePixelRatio,
+      da = !1,
+      U,
+      ca = [],
+      pa = [],
       fa = [],
-      da = [],
-      ta = [],
-      ka = 0,
-      oa,
+      ma = 0,
+      na,
       ga,
-      la,
+      oa,
       ha,
-      X,
-      Z = 2;
+      Z,
+      X = 2;
     I.changePos = !1;
-    var qa = function (a) {
+    var ta = function (a) {
         return q.getworldData(a);
       },
-      pa;
+      qa;
     I.init = function () {
       function f(a) {
         return function (b) {
@@ -114,15 +114,15 @@ define(
           return !1;
         };
       }
-      pa = a("Renderer/EffectManager");
-      S = this.ui.find("canvas")[0].getContext("2d");
-      P = this.ui.find(".mapZoom canvas")[0].getContext("2d");
+      qa = a("Renderer/EffectManager");
+      R = this.ui.find("canvas")[0].getContext("2d");
+      Q = this.ui.find(".mapZoom canvas")[0].getContext("2d");
       this.opacity = 2;
       t.loadFile(q.INTERFACE_PATH + "map/map_arrow.bmp", function (a) {
         H.src = a;
       });
       t.loadFile(q.INTERFACE_PATH + "minimap/boss_1.bmp", function (a) {
-        N.src = a;
+        M.src = a;
       });
       this.ui.mousedown(function (a) {
         a.stopImmediatePropagation();
@@ -163,39 +163,39 @@ define(
       });
       g.find(".zinfos_flow").click(b);
       g.find(".mode").click(function () {
-        1 == Z ? ((ta = []), (Z = 2)) : (Z = 1);
-        I.setMap(X);
+        1 == X ? ((fa = []), (X = 2)) : (X = 1);
+        I.setMap(Z);
       });
       this.ui.on("click", ".infos_flow", c);
     };
     I.moving = function (a, b, c, d) {
       function e(a, b) {
         setTimeout(function () {
-          pa.spam(a.id, 1, -1, -1, a.pos, null, null, null, null, 0);
-        }, P * b);
+          qa.spam(a.id, 1, -1, -1, a.pos, null, null, null, null, 0);
+        }, w * b);
       }
       function h() {
         if (f.talk)
           return (
             (r = []),
-            (ca = !1),
-            clearInterval(T),
+            (da = !1),
+            clearInterval(U),
             I.removeDestination(),
             !1
           );
         if (I.changePos) {
           I.changePos = !1;
-          for (var b = 0; b < u.length; b++)
+          for (var b = 0; b < v.length; b++)
             if (
               ((t = 0),
-              (k = u[b].map),
-              (l = u[b].x),
-              (m = u[b].y),
+              (k = v[b].map),
+              (l = v[b].x),
+              (m = v[b].y),
               (r = []),
-              (ka = 1),
+              (ma = 1),
               (x = g.searchNavigate(
-                v.Entity.position[0] | 0,
-                v.Entity.position[1] | 0,
+                u.Entity.position[0] | 0,
+                u.Entity.position[1] | 0,
                 l | 0,
                 m | 0,
                 r,
@@ -203,49 +203,49 @@ define(
               0 < x)
             ) {
               t = 1;
-              w = b;
+              Q = b;
               I.addDestination(l, m);
               1 == a
-                ? z.setMsg(
+                ? y.setMsg(
                     "\u8ba1\u7b97\u8def\u5f84\u79fb\u52a8\u81f3\u5750\u6807\uff1a" +
                       l +
                       ", " +
                       m,
                   )
-                : z.setMsg("\u79fb\u52a8\u81f3 " + q.getMapName(k + ".gat"));
+                : y.setMsg("\u79fb\u52a8\u81f3 " + q.getMapName(k + ".gat"));
               break;
             }
           if (0 == t)
             return (
               (r = []),
-              (ca = !1),
-              clearInterval(T),
+              (da = !1),
+              clearInterval(U),
               I.removeDestination(),
               !1
             );
         }
-        if (ka < x) {
-          oa = 2 * (ka - 1);
-          ga = 2 * (ka - 1) + 1;
-          la = Math.abs(v.Entity.position[0] - r[oa]);
-          ha = Math.abs(v.Entity.position[1] - r[ga]);
-          b = la + ha;
-          if (!ca || 3 > b) {
-            ca = !0;
-            ka += 6;
-            oa = 2 * (ka - 1);
-            ga = 2 * (ka - 1) + 1;
-            if (!r[oa] || !r[ga])
+        if (ma < x) {
+          na = 2 * (ma - 1);
+          ga = 2 * (ma - 1) + 1;
+          oa = Math.abs(u.Entity.position[0] - r[na]);
+          ha = Math.abs(u.Entity.position[1] - r[ga]);
+          b = oa + ha;
+          if (!da || 3 > b) {
+            da = !0;
+            ma += 6;
+            na = 2 * (ma - 1);
+            ga = 2 * (ma - 1) + 1;
+            if (!r[na] || !r[ga])
               return (
-                1 < ka && v.Entity.action != v.Entity.ACTION.WALK && --ka,
+                1 < ma && u.Entity.action != u.Entity.ACTION.WALK && --ma,
                 !1
               );
-            for (var b = ka - 6, c = 0; b < x; b++) {
+            for (var b = ma - 6, c = 0; b < x; b++) {
               var d,
                 h = [r[2 * (b - 1)], r[2 * (b - 1) + 1]],
-                P = [r[2 * (b - 1) + 2], r[2 * (b - 1) + 3]];
-              d = P[0] - h[0];
-              h = P[1] - h[1];
+                w = [r[2 * (b - 1) + 2], r[2 * (b - 1) + 3]];
+              d = w[0] - h[0];
+              h = w[1] - h[1];
               d =
                 void 0 == d || void 0 == h
                   ? -1
@@ -279,59 +279,59 @@ define(
               }
             }
             b = new p.CZ.REQUEST_MOVE();
-            b.dest[0] = r[oa];
+            b.dest[0] = r[na];
             b.dest[1] = r[ga];
             n.sendPacket(b);
           }
-          if (1 < ka && v.Entity.action != v.Entity.ACTION.WALK)
+          if (1 < ma && u.Entity.action != u.Entity.ACTION.WALK)
             return (
-              (ka -= 3),
-              (oa = 2 * (ka - 1)),
-              (ga = 2 * (ka - 1) + 1),
+              (ma -= 3),
+              (na = 2 * (ma - 1)),
+              (ga = 2 * (ma - 1) + 1),
               (b = new p.CZ.REQUEST_MOVE()),
-              (b.dest[0] = r[oa]),
+              (b.dest[0] = r[na]),
               (b.dest[1] = r[ga]),
               n.sendPacket(b),
               !1
             );
         } else if (
           ((r = []),
-          (ca = !1),
+          (da = !1),
           I.removeDestination(),
-          (la = Math.abs(v.Entity.position[0] - l)),
-          (ha = Math.abs(v.Entity.position[1] - m)),
-          (b = la + ha),
+          (oa = Math.abs(u.Entity.position[0] - l)),
+          (ha = Math.abs(u.Entity.position[1] - m)),
+          (b = oa + ha),
           12 > b &&
             ((b = new p.CZ.REQUEST_MOVE()),
             (b.dest[0] = l),
             (b.dest[1] = m),
             n.sendPacket(b),
-            w == u.length - 1))
+            Q == v.length - 1))
         )
-          return (clearInterval(T), !1);
+          return (clearInterval(U), !1);
       }
       var k = b,
         l = 0,
         m = 0,
         t = 0,
         r = [],
-        u = [],
+        v = [],
         x = 0,
-        P = v.Entity.walk.speed / 10,
-        w = 0;
+        w = u.Entity.walk.speed / 10,
+        Q = 0;
       I.changePos = !0;
-      var y = new Blob([
+      var z = new Blob([
           "\n\t\t\tself.addEventListener('message', " +
             g.calculate.toString() +
             ", false);\n\t\t",
         ]),
-        y = window.URL.createObjectURL(y),
-        B = new Worker(y);
-      ca = !1;
-      clearInterval(T);
+        z = window.URL.createObjectURL(z),
+        B = new Worker(z);
+      da = !1;
+      clearInterval(U);
       I.removeDestination();
-      if (0 == u.length) {
-        var y = X.replace(/\.gat$/i, ""),
+      if (0 == v.length) {
+        var z = Z.replace(/\.gat$/i, ""),
           C = A.getGat();
         b = {
           map: b,
@@ -339,45 +339,45 @@ define(
           y: d,
           type: a,
           type: a,
-          sx: v.Entity.position[0],
-          sy: v.Entity.position[1],
+          sx: u.Entity.position[0],
+          sy: u.Entity.position[1],
           width: C.width,
           height: C.height,
           cells: C.cells,
           types: C.types,
-          curMap: y,
+          curMap: z,
           nextMap: k,
-          warps: q.getnavigateData(y),
+          warps: q.getnavigateData(z),
         };
-        z.setMsg(
+        y.setMsg(
           "\u6b63\u5728\u8ba1\u7b97\u8def\u5f84\u548c\u79fb\u52a8\u5750\u6807",
         );
-        if (y == k) B.postMessage(b);
+        if (z == k) B.postMessage(b);
         else
-          for (c = 0; c < q.getnavigateData(y).length; c++)
-            if (k == q.getnavigateData(y)[c][2]) {
+          for (c = 0; c < q.getnavigateData(z).length; c++)
+            if (k == q.getnavigateData(z)[c][2]) {
               B.postMessage(b);
               break;
             }
       }
       B.addEventListener("message", function (a) {
-        u = a.data;
-        0 < u.length
-          ? (T = setInterval(h, 200))
-          : z.setMsg(
+        v = a.data;
+        0 < v.length
+          ? (U = setInterval(h, 200))
+          : y.setMsg(
               "\u8be5\u5750\u6807\u6709\u969c\u788d\u7269\u6216\u662f\u5176\u5b83\u539f\u56e0\u65e0\u6cd5\u5230\u8fbe",
             );
         B.terminate();
       });
     };
     I.clearWalk = function () {
-      ca = !1;
-      clearInterval(T);
+      da = !1;
+      clearInterval(U);
       I.removeDestination();
     };
     I.onAppend = function () {
       this.toggleOpacity(L.opacity + 1);
-      u.render(w);
+      v.render(w);
     };
     I.setPosition = function (a, b) {
       this.ui.find(".posx").text(a);
@@ -386,20 +386,20 @@ define(
       this.ui.find(".zy").text(b);
     };
     I.setMap = function (a) {
-      X = a;
+      Z = a;
       var b = A.getCanvasFromFrame();
       if (null == b) return !1;
       b.getContext("2d");
-      var c = X.replace(/\.gat$/i, "");
-      if (qa[c] && (c = qa[c].coordinate))
+      var c = Z.replace(/\.gat$/i, "");
+      if (ta[c] && (c = ta[c].coordinate))
         for (var d = 0; d < c.length; d++) {
           var e = c[d].split("#");
           I.addWarp(e[0], e[1]);
         }
       b = b.toDataURL();
-      Q.src =
+      P.src =
         "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw\x3d\x3d";
-      Q.src = b;
+      P.src = b;
       K.src =
         "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw\x3d\x3d";
       b =
@@ -415,10 +415,10 @@ define(
       this.ui.find(".zoverlay").hide();
       this.ui.find(".infos").empty();
       this.ui.find(".zinfos").empty();
-      this.ui.find(".posx").text(v.Entity.position[0]);
-      this.ui.find(".posy").text(v.Entity.position[1]);
-      this.ui.find(".zx").text(v.Entity.position[0]);
-      this.ui.find(".zy").text(v.Entity.position[1]);
+      this.ui.find(".posx").text(u.Entity.position[0]);
+      this.ui.find(".posy").text(u.Entity.position[1]);
+      this.ui.find(".zx").text(u.Entity.position[0]);
+      this.ui.find(".zy").text(u.Entity.position[1]);
       this.ui.find(".cname").text(q.getMapName(a));
       this.ui.find(".ename").text(a);
       q.isIndoor(a) ? I.ui.hide() : I.ui.show();
@@ -429,14 +429,14 @@ define(
         : !0;
     };
     I.onRemove = function () {
-      fa = [];
-      da = [];
+      ca = [];
+      pa = [];
       x.length = 0;
-      M.length = 0;
+      N.length = 0;
       G.length = 0;
       E.length = 0;
       F.length = 0;
-      ta.length = 0;
+      fa.length = 0;
     };
     I.addPartyMemberMark = function (a, b, c) {
       var d,
@@ -466,25 +466,25 @@ define(
         }
     };
     I.addWarp = function (a, b) {
-      ta.push({ x: a, y: b, color: "#ea0000" });
+      fa.push({ x: a, y: b, color: "#ea0000" });
     };
     I.addGuildMemberMark = function (a, b, c) {
       var d,
-        e = M.length;
+        e = N.length;
       for (d = 0; d < e; ++d)
-        if (M[d].key === a) {
-          M[d].x = b;
-          M[d].y = c;
+        if (N[d].key === a) {
+          N[d].x = b;
+          N[d].y = c;
           return;
         }
-      M.push({ key: a, x: b, y: c });
+      N.push({ key: a, x: b, y: c });
     };
     I.removeGuildMemberMark = function (a) {
       var b,
-        c = M.length;
+        c = N.length;
       for (b = 0; b < c; ++b)
-        if (M[b].key === a) {
-          M.splice(b, 1);
+        if (N[b].key === a) {
+          N.splice(b, 1);
           break;
         }
     };
@@ -496,7 +496,7 @@ define(
           G[d].x = b;
           G[d].y = c;
           G[d].color = "rgb(" + g[0] + "," + g[1] + "," + g[2] + ")";
-          G[d].tick = u.tick + e;
+          G[d].tick = v.tick + e;
           return;
         }
       G.push({
@@ -504,7 +504,7 @@ define(
         x: b,
         y: c,
         color: "rgb(" + g[0] + "," + g[1] + "," + g[2] + ")",
-        tick: u.tick + e,
+        tick: v.tick + e,
       });
     };
     I.removeNpcMark = function (a) {
@@ -518,20 +518,20 @@ define(
     };
     I.addDestination = function (a, b) {
       F = [];
-      fa = [];
+      ca = [];
       g.searchNavigate(
-        v.Entity.position[0] | 0,
-        v.Entity.position[1] | 0,
+        u.Entity.position[0] | 0,
+        u.Entity.position[1] | 0,
         a | 0,
         b | 0,
-        fa,
+        ca,
       );
-      fa.length && (da = fa);
+      ca.length && (pa = ca);
       F.push({ x: a, y: b, color: "rgb(0,128,0)" });
     };
     I.removeDestination = function () {
       F = [];
-      da = [];
+      pa = [];
     };
     I.addBossMark = function (a, b) {
       E = [];
@@ -552,11 +552,11 @@ define(
           this.ui.hide();
           break;
         case 1:
-          S.globalAlpha = 0.5;
+          R.globalAlpha = 0.5;
           this.ui.show();
           break;
         case 2:
-          ((S.globalAlpha = 1), this.ui.show());
+          ((R.globalAlpha = 1), this.ui.show());
       }
     };
     I.addInfos = function (a) {
@@ -575,7 +575,7 @@ define(
         f,
         g,
         h,
-        l = v.Entity.position;
+        l = u.Entity.position;
       if (a in q.TownInfo) {
         var m = 0,
           n = A.height,
@@ -592,38 +592,38 @@ define(
         for (n = a.next(); !n.done; d = { type: d.type }, n = a.next()) {
           n = n.value;
           d.type = void 0;
-          var u;
+          var v;
           switch (n.type) {
             case 0:
               d.type = "ToolDealer";
-              u = "store";
+              v = "store";
               break;
             case 1:
               d.type = "WeaponDealer";
-              u = "weaponshop";
+              v = "weaponshop";
               break;
             case 2:
               d.type = "ArmorDealer";
-              u = "armorshops";
+              v = "armorshops";
               break;
             case 3:
               d.type = "Smith";
-              u = "smithy";
+              v = "smithy";
               break;
             case 4:
               d.type = "Guide";
-              u = "guide";
+              v = "guide";
               break;
             case 5:
               d.type = "Inn";
-              u = "inn";
+              v = "inn";
               break;
             case 6:
               d.type = "KafraEmployee";
-              u = "kafra";
+              v = "kafra";
               break;
             case 7:
-              ((d.type = "Styling"), (u = "style"));
+              ((d.type = "Styling"), (v = "style"));
           }
           r.append(
             '\x3cdiv class\x3d"info" data-index\x3d"' +
@@ -637,7 +637,7 @@ define(
               '"\x3e\x3c/button\x3e\x3c/div\x3e',
           );
           t.loadFile(
-            q.INTERFACE_PATH + "information/" + u + ".bmp",
+            q.INTERFACE_PATH + "information/" + v + ".bmp",
             (function (a) {
               return function (b) {
                 r.find(".info .icon." + a.type + "").css(
@@ -737,100 +737,100 @@ define(
       var c, d, e, f, g, h, k;
       h = A.width;
       k = A.height;
-      g = v.Entity.position;
+      g = u.Entity.position;
       c = Math.max(h, k);
       f = (1 / c) * 453;
       d = ((c - h) / 2) * f;
       e = ((k - c) / 2) * f;
-      P.clearRect(0, 0, 453, 453);
-      1 == Z
-        ? Q.complete &&
-          Q.width &&
-          ((c = Q.width),
-          (h = Q.height),
+      Q.clearRect(0, 0, 453, 453);
+      1 == X
+        ? P.complete &&
+          P.width &&
+          ((c = P.width),
+          (h = P.height),
           c == h
-            ? P.drawImage(Q, 0, 0, 453, 453)
+            ? Q.drawImage(P, 0, 0, 453, 453)
             : h > c
-              ? ((c = (453 * c) / h), P.drawImage(Q, (453 - c) / 2, 0, c, 453))
-              : ((c = (453 * h) / c), P.drawImage(Q, 0, (453 - c) / 2, 453, c)),
-          (P.globalAlpha = 1))
+              ? ((c = (453 * c) / h), Q.drawImage(P, (453 - c) / 2, 0, c, 453))
+              : ((c = (453 * h) / c), Q.drawImage(P, 0, (453 - c) / 2, 453, c)),
+          (Q.globalAlpha = 1))
         : K.complete &&
           K.width &&
           ((c = K.width),
           (h = K.height),
           c == h
-            ? P.drawImage(K, 0, 0, 453, 453)
+            ? Q.drawImage(K, 0, 0, 453, 453)
             : h > c
-              ? ((c = (453 * c) / h), P.drawImage(K, (453 - c) / 2, 0, c, 453))
-              : ((c = (453 * h) / c), P.drawImage(K, 0, (453 - c) / 2, 453, c)),
-          (P.globalAlpha = 1));
+              ? ((c = (453 * c) / h), Q.drawImage(K, (453 - c) / 2, 0, c, 453))
+              : ((c = (453 * h) / c), Q.drawImage(K, 0, (453 - c) / 2, 453, c)),
+          (Q.globalAlpha = 1));
       H.complete &&
         H.width &&
-        (P.save(),
-        P.translate(a(g[0]), b(g[1])),
-        P.rotate((45 * (v.Entity.direction + 4) * Math.PI) / 180),
-        P.drawImage(H, 0.5 * -H.width, 0.5 * -H.height),
-        P.restore());
+        (Q.save(),
+        Q.translate(a(g[0]), b(g[1])),
+        Q.rotate((45 * (u.Entity.direction + 4) * Math.PI) / 180),
+        Q.drawImage(H, 0.5 * -H.width, 0.5 * -H.height),
+        Q.restore());
       h = G.length;
       for (c = 0; c < h; ++c)
         ((k = G[c]),
-          k.tick < u.tick
+          k.tick < v.tick
             ? (G.splice(c, 1), c--, h--)
-            : ((P.fillStyle = k.color),
-              P.fillRect(a(k.x) - 1, b(k.y) - 4, 2, 8),
-              P.fillRect(a(k.x) - 4, b(k.y) - 1, 8, 2)));
+            : ((Q.fillStyle = k.color),
+              Q.fillRect(a(k.x) - 1, b(k.y) - 4, 2, 8),
+              Q.fillRect(a(k.x) - 4, b(k.y) - 1, 8, 2)));
       h = x.length;
       for (c = 0; c < h; ++c)
         ((k = x[c]),
-          (P.fillStyle = "white"),
-          P.fillRect(a(k.x) - 3, b(k.y) - 3, 6, 6),
-          (P.fillStyle = k.color),
-          P.fillRect(a(k.x) - 2, b(k.y) - 2, 4, 4));
-      h = ta.length;
+          (Q.fillStyle = "white"),
+          Q.fillRect(a(k.x) - 3, b(k.y) - 3, 6, 6),
+          (Q.fillStyle = k.color),
+          Q.fillRect(a(k.x) - 2, b(k.y) - 2, 4, 4));
+      h = fa.length;
       for (c = 0; c < h; ++c)
-        ((k = ta[c]),
-          (P.fillStyle = k.color),
-          P.fillRect(a(k.x) - 2, b(k.y) - 2, 4, 4));
-      if ((h = M.length)) {
-        P.fillStyle = "rgb(245,175,200)";
-        P.strokeStyle = "white";
-        P.lineWidth = 2;
+        ((k = fa[c]),
+          (Q.fillStyle = k.color),
+          Q.fillRect(a(k.x) - 2, b(k.y) - 2, 4, 4));
+      if ((h = N.length)) {
+        Q.fillStyle = "rgb(245,175,200)";
+        Q.strokeStyle = "white";
+        Q.lineWidth = 2;
         for (c = 0; c < h; ++c)
-          ((k = M[c]),
-            P.beginPath(),
-            P.moveTo(a(k.x) + 0, b(k.y) - 4),
-            P.lineTo(a(k.x) + 4, b(k.y) + 4),
-            P.lineTo(a(k.x) - 4, b(k.y) + 4),
-            P.lineTo(a(k.x) + 0, b(k.y) - 4));
-        P.stroke();
-        P.fill();
+          ((k = N[c]),
+            Q.beginPath(),
+            Q.moveTo(a(k.x) + 0, b(k.y) - 4),
+            Q.lineTo(a(k.x) + 4, b(k.y) + 4),
+            Q.lineTo(a(k.x) - 4, b(k.y) + 4),
+            Q.lineTo(a(k.x) + 0, b(k.y) - 4));
+        Q.stroke();
+        Q.fill();
       }
       h = E.length;
       for (c = 0; c < h; ++c)
         ((k = E[c]),
-          N.complete &&
-            N.width &&
-            (P.save(),
-            P.translate(a(k.x), b(k.y)),
-            P.drawImage(N, -N.width, -N.height, N.width, N.height),
-            P.restore()));
-      if ((h = da.length)) {
-        P.strokeStyle = "rgba(255,255,255,1)";
-        P.lineWidth = 1;
-        P.moveTo(a(g[0]), b(g[1]));
-        P.beginPath();
+          M.complete &&
+            M.width &&
+            (Q.save(),
+            Q.translate(a(k.x), b(k.y)),
+            Q.drawImage(M, -M.width, -M.height, M.width, M.height),
+            Q.restore()));
+      if ((h = pa.length)) {
+        Q.strokeStyle = "rgba(255,255,255,1)";
+        Q.lineWidth = 1;
+        Q.moveTo(a(g[0]), b(g[1]));
+        Q.beginPath();
         for (c = 2; c < h / 2; c++)
-          ((g = da[2 * (c - 1) + 1]), P.lineTo(a(da[2 * (c - 1)]), b(g)));
-        P.stroke();
+          ((g = pa[2 * (c - 1) + 1]), Q.lineTo(a(pa[2 * (c - 1)]), b(g)));
+        Q.stroke();
       }
       h = F.length;
       for (c = 0; c < h; ++c)
         ((k = F[c]),
-          (P.font = "bold " + 10 * V + "px Arial"),
-          (P.fillStyle = "red"),
-          (P.textAlign = "center"),
-          (P.textBaseline = "middle"),
-          P.fillText("x", a(k.x), b(k.y)));
+          (Q.font = "bold " + 10 * W + "px Arial"),
+          (Q.fillStyle = "red"),
+          (Q.textAlign = "center"),
+          (Q.textBaseline = "middle"),
+          Q.fillText("x", a(k.x), b(k.y)));
     };
     var w = (function () {
       function b(a) {
@@ -857,25 +857,25 @@ define(
           n = A.width;
           p = A.height;
           g = ea[L.zoom];
-          k = v.Entity.position;
+          k = u.Entity.position;
           d = Math.max(n, p);
           h = (1 / d) * 128;
           e = ((d - n) / 2) * h;
           f = ((p - d) / 2) * h;
-          S.clearRect(0, 0, 128, 128);
+          R.clearRect(0, 0, 128, 128);
           K.complete &&
             K.width &&
             (1 === g
               ? ((n = K.width),
                 (p = K.height),
                 n == p
-                  ? S.drawImage(K, 0, 0, 128, 128)
+                  ? R.drawImage(K, 0, 0, 128, 128)
                   : p > n
                     ? ((n = (128 * n) / p),
-                      S.drawImage(K, (128 - n) / 2, 0, n, 128))
+                      R.drawImage(K, (128 - n) / 2, 0, n, 128))
                     : ((n = (128 * p) / n),
-                      S.drawImage(K, 0, (128 - n) / 2, 128, n)))
-              : (S.drawImage(
+                      R.drawImage(K, 0, (128 - n) / 2, 128, n)))
+              : (R.drawImage(
                   K,
                   (4 * (e + k[0] * h) - 20 * g) | 0,
                   (4 * (f + 128 - k[1] * h) - 20 * g) | 0,
@@ -886,78 +886,78 @@ define(
                   128,
                   128,
                 ),
-                (S.globalAlpha = 1)));
+                (R.globalAlpha = 1)));
           H.complete &&
             H.width &&
-            (S.save(),
-            S.translate(b(k[0]), c(k[1])),
-            S.rotate((45 * (v.Entity.direction + 4) * Math.PI) / 180),
-            S.drawImage(H, 0.5 * -H.width, 0.5 * -H.height),
-            S.restore());
+            (R.save(),
+            R.translate(b(k[0]), c(k[1])),
+            R.rotate((45 * (u.Entity.direction + 4) * Math.PI) / 180),
+            R.drawImage(H, 0.5 * -H.width, 0.5 * -H.height),
+            R.restore());
           if (500 < m % 1e3)
             for (n = G.length, m = 0; m < n; ++m)
               ((p = G[m]),
-                p.tick < u.tick
+                p.tick < v.tick
                   ? (G.splice(m, 1), m--, n--)
-                  : ((S.fillStyle = p.color),
-                    S.fillRect(b(p.x) - 1, c(p.y) - 4, 2, 8),
-                    S.fillRect(b(p.x) - 4, c(p.y) - 1, 8, 2)));
+                  : ((R.fillStyle = p.color),
+                    R.fillRect(b(p.x) - 1, c(p.y) - 4, 2, 8),
+                    R.fillRect(b(p.x) - 4, c(p.y) - 1, 8, 2)));
           n = x.length;
           for (m = 0; m < n; ++m)
             ((p = x[m]),
-              (S.fillStyle = "white"),
-              S.fillRect(b(p.x) - 3, c(p.y) - 3, 6, 6),
-              (S.fillStyle = p.color),
-              S.fillRect(b(p.x) - 2, c(p.y) - 2, 4, 4));
-          if ((n = M.length)) {
-            S.fillStyle = "rgb(245,175,200)";
-            S.strokeStyle = "white";
-            S.lineWidth = 2;
+              (R.fillStyle = "white"),
+              R.fillRect(b(p.x) - 3, c(p.y) - 3, 6, 6),
+              (R.fillStyle = p.color),
+              R.fillRect(b(p.x) - 2, c(p.y) - 2, 4, 4));
+          if ((n = N.length)) {
+            R.fillStyle = "rgb(245,175,200)";
+            R.strokeStyle = "white";
+            R.lineWidth = 2;
             for (m = 0; m < n; ++m)
-              ((p = M[m]),
-                S.beginPath(),
-                S.moveTo(b(p.x) + 0, c(p.y) - 4),
-                S.lineTo(b(p.x) + 4, c(p.y) + 4),
-                S.lineTo(b(p.x) - 4, c(p.y) + 4),
-                S.lineTo(b(p.x) + 0, c(p.y) - 4));
-            S.stroke();
-            S.fill();
+              ((p = N[m]),
+                R.beginPath(),
+                R.moveTo(b(p.x) + 0, c(p.y) - 4),
+                R.lineTo(b(p.x) + 4, c(p.y) + 4),
+                R.lineTo(b(p.x) - 4, c(p.y) + 4),
+                R.lineTo(b(p.x) + 0, c(p.y) - 4));
+            R.stroke();
+            R.fill();
           }
           n = E.length;
           for (m = 0; m < n; ++m)
             ((p = E[m]),
-              N.complete &&
-                N.width &&
-                (S.save(),
-                S.translate(b(p.x), c(p.y)),
-                S.drawImage(
-                  N,
-                  0.5 * -N.width,
-                  0.5 * -N.height,
-                  0.5 * N.width,
-                  0.5 * N.height,
+              M.complete &&
+                M.width &&
+                (R.save(),
+                R.translate(b(p.x), c(p.y)),
+                R.drawImage(
+                  M,
+                  0.5 * -M.width,
+                  0.5 * -M.height,
+                  0.5 * M.width,
+                  0.5 * M.height,
                 ),
-                S.restore()));
-          if ((n = da.length)) {
-            S.strokeStyle = "rgba(255,255,255,1)";
-            S.lineWidth = 1;
-            S.moveTo(b(k[0]), c(k[1]));
-            S.beginPath();
+                R.restore()));
+          if ((n = pa.length)) {
+            R.strokeStyle = "rgba(255,255,255,1)";
+            R.lineWidth = 1;
+            R.moveTo(b(k[0]), c(k[1]));
+            R.beginPath();
             for (m = 2; m < n / 2; m++)
-              ((p = da[2 * (m - 1) + 1]), S.lineTo(b(da[2 * (m - 1)]), c(p)));
-            S.stroke();
+              ((p = pa[2 * (m - 1) + 1]), R.lineTo(b(pa[2 * (m - 1)]), c(p)));
+            R.stroke();
           }
           n = F.length;
           for (m = 0; m < n; ++m)
             ((p = F[m]),
-              (S.font = "bold " + 10 * V + "px Arial"),
-              (S.fillStyle = "red"),
-              (S.textAlign = "center"),
-              (S.textBaseline = "middle"),
-              S.fillText("x", b(p.x), c(p.y)));
+              (R.font = "bold " + 10 * W + "px Arial"),
+              (R.fillStyle = "red"),
+              (R.textAlign = "center"),
+              (R.textBaseline = "middle"),
+              R.fillText("x", b(p.x), c(p.y)));
           m = a("Renderer/MapRenderer").currentMap;
           I.addInfos(m.substring(0, m.length - 4));
-          U && (I.zoomRender(), I.addzInfos(m.substring(0, m.length - 4)));
+          T && (I.zoomRender(), I.addzInfos(m.substring(0, m.length - 4)));
         }
       };
     })();

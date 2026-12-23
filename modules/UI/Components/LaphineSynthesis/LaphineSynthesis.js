@@ -97,8 +97,8 @@ define(
     a = a("text!./LaphineSynthesis.css");
     var n = new g("LaphineSynthesis", f, a),
       p = -1,
-      v = [],
       u = [],
+      v = [],
       A = 0,
       D = 0;
     n.init = function () {
@@ -108,10 +108,10 @@ define(
         n.remove();
       });
       n.ui.find(".apply").on("click", function () {
-        if (0 == u.length || A < D) return !1;
+        if (0 == v.length || A < D) return !1;
         var a = new q.CZ.REQ_RANDOM_COMBINE_ITEM();
         a.ITID = p;
-        a.list = u;
+        a.list = v;
         r.sendPacket(a);
       });
       n.ui.find(".left").on("contextmenu", ".item", function () {
@@ -140,19 +140,19 @@ define(
         parseInt(this.getAttribute("data-itid"), 10);
         var a = parseInt(this.getAttribute("data-index"), 10);
         a: {
-          for (var b = 0; b < v.length; b++)
-            if (v[b].index == a) {
-              a = v[b];
+          for (var b = 0; b < u.length; b++)
+            if (u[b].index == a) {
+              a = u[b];
               break a;
             }
           a = void 0;
         }
         if (a)
           if (d(this).hasClass("disabled")) {
-            for (var b = -1, e = 0; e < u.length; e++)
-              u[e].index == a.index && (b = e);
+            for (var b = -1, e = 0; e < v.length; e++)
+              v[e].index == a.index && (b = e);
             -1 < b &&
-              (u.splice(b, 1),
+              (v.splice(b, 1),
               A--,
               n.ui.find(".main .left_header_top .materialCurAmount").text(A),
               (b = (b = d(this).find(".amount").text())
@@ -169,7 +169,7 @@ define(
           } else
             A < D &&
               ((b = { index: a.index, count: a.needAmount }),
-              u.push(b),
+              v.push(b),
               (b = a.count || 1),
               (b -= a.needAmount),
               d(this)
@@ -189,8 +189,8 @@ define(
       });
     };
     n.onRemove = function () {
-      v = [];
       u = [];
+      v = [];
       p = -1;
       D = A = 0;
       this.ui.find(".main .right").empty();
@@ -208,8 +208,8 @@ define(
       this.ui.find(".left .materialString").text(a.NeedSource_String);
       D = a.NeedCount;
       this.ui.find(".left .materialNeedAmount").text(a.NeedCount);
-      if ((v = t.getItemBySynthesisLimits(a)))
-        for (a = 0; a < v.length; a++) b(v[a]);
+      if ((u = t.getItemBySynthesisLimits(a)))
+        for (a = 0; a < u.length; a++) b(u[a]);
     };
     return k.addComponent(n);
   },

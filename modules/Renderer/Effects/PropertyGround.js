@@ -62,7 +62,7 @@ define("Renderer/Effects/PropertyGround", [
       e,
       g = [],
       t = [],
-      u = [];
+      q = [];
     for (c = 0; 20 >= c; c++)
       ((d = (c + 0) / 20),
         (e = (c + 0.5) / 20),
@@ -81,13 +81,13 @@ define("Renderer/Effects/PropertyGround", [
           0,
         ]));
     for (c = 0; 20 >= c; c++)
-      (u.push.apply(u, g[c + 0]),
-        u.push.apply(u, t[c + 0]),
-        u.push.apply(u, g[c + 1]),
-        u.push.apply(u, t[c + 0]),
-        u.push.apply(u, g[c + 1]),
-        u.push.apply(u, t[c + 1]));
-    c = new Float32Array(u);
+      (q.push.apply(q, g[c + 0]),
+        q.push.apply(q, t[c + 0]),
+        q.push.apply(q, g[c + 1]),
+        q.push.apply(q, t[c + 0]),
+        q.push.apply(q, g[c + 1]),
+        q.push.apply(q, t[c + 1]));
+    c = new Float32Array(q);
     k = c.length / 5;
     m = a.createShaderProgram(
       b,

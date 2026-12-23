@@ -49,15 +49,15 @@ define(
       if (h && "shadow" !== f && "cartshadow" !== f && h) {
         a._trailData || (a._trailData = {});
         a._trailData[f] || (a._trailData[f] = { snapshots: [], lastTick: 0 });
-        var u = a._trailData[f],
-          v = Date.now(),
+        var v = a._trailData[f],
+          u = Date.now(),
           p = 3 === t || 5 === t ? 560 : 100;
         k = 4 === t ? 1 : Math.floor(k / 2);
         h = !1;
         1 === t || 3 === t
-          ? (h = a.action === a.ACTION.WALK && v - u.lastTick > p)
+          ? (h = a.action === a.ACTION.WALK && u - v.lastTick > p)
           : 4 === t
-            ? (h = 0 === u.snapshots.length)
+            ? (h = 0 === v.snapshots.length)
             : 5 === t &&
               (h =
                 [
@@ -66,31 +66,31 @@ define(
                   a.ACTION.ATTACK2,
                   a.ACTION.ATTACK3,
                   a.ACTION.SKILL,
-                ].includes(a.action) && v - u.lastTick > p);
+                ].includes(a.action) && u - v.lastTick > p);
         h &&
-          (u.snapshots.unshift({
+          (v.snapshots.unshift({
             position: m.vec3.clone(a.position),
-            tick: v,
+            tick: u,
             layers: b,
             spr: c,
             pal: d,
             _position: new Int32Array(l),
             color: [].concat($jscomp.arrayFromIterable(a.effectColor)),
           }),
-          (u.lastTick = v),
-          u.snapshots.length > k && u.snapshots.pop());
-        if (u.snapshots.length) {
+          (v.lastTick = u),
+          v.snapshots.length > k && v.snapshots.pop());
+        if (v.snapshots.length) {
           b = m.vec3.clone(g.position);
           var q = g.zIndex;
           c = new Float32Array(a.effectColor);
           g.runWithDepth(!0, !1, !1, function () {
             for (
               var b = 4 === t || 3 === t ? 800 : 400, c = 0;
-              c < u.snapshots.length;
+              c < v.snapshots.length;
               c++
             ) {
-              var d = u.snapshots[c],
-                l = v - d.tick;
+              var d = v.snapshots[c],
+                l = u - d.tick;
               if (!(
                 (l > b && 4 !== t) ||
                 ((l = Math.max(0, 0.5 * (1 - l / b))), 0.05 >= l && 4 !== t)
@@ -369,7 +369,7 @@ define(
                   this.position[0],
                   this.position[1],
                 )),
-                v(this, this.files.shadow, "shadow", a, !1, b));
+                u(this, this.files.shadow, "shadow", a, !1, b));
               g.position.set(this.position);
               if (null != this.files.body.spr)
                 if (
@@ -378,34 +378,34 @@ define(
                     f &&
                     !this.riding &&
                     !this.riding_ &&
-                    v(this, this.files.shield, "shield", a, !0, b),
+                    u(this, this.files.shield, "shield", a, !0, b),
                   (e = (h.direction + this.direction + 8) % 8),
                   0 == e || 1 == e || 2 == e || 6 == e || 7 == e)
                 ) {
                   if (
-                    (v(this, this.files.body, "body", a, !0, b),
+                    (u(this, this.files.body, "body", a, !0, b),
                     this.objecttype === d.TYPE_PC ||
                       this.objecttype === d.TYPE_MERC)
                   )
                     (0 < this.robe &&
-                      (v(this, this.files.robe, "robe", a, !1, b),
-                      v(this, this.files.body, "body", a, !1, b)),
-                      v(this, this.files.head, "head", a, !1, b),
+                      (u(this, this.files.robe, "robe", a, !1, b),
+                      u(this, this.files.body, "body", a, !1, b)),
+                      u(this, this.files.head, "head", a, !1, b),
                       0 < this.accessory &&
-                        v(this, this.files.accessory, "head_", a, !1, b),
+                        u(this, this.files.accessory, "head_", a, !1, b),
                       0 < this.accessory3 &&
                         this.accessory3 !== this.accessory2 &&
                         this.accessory3 !== this.accessory &&
-                        v(this, this.files.accessory3, "head_", a, !1, b),
+                        u(this, this.files.accessory3, "head_", a, !1, b),
                       0 < this.accessory2 &&
                         this.accessory2 !== this.accessory &&
-                        v(this, this.files.accessory2, "head", a, !1, b),
+                        u(this, this.files.accessory2, "head", a, !1, b),
                       0 < this.weapon &&
                         !this.riding_ &&
-                        v(this, this.files.weapon, "weapon", a, !0, b),
+                        u(this, this.files.weapon, "weapon", a, !0, b),
                       0 < this.weaponeffect &&
                         !this.riding_ &&
-                        v(
+                        u(
                           this,
                           this.files.weaponeffect,
                           "weaponeffect",
@@ -417,29 +417,29 @@ define(
                         !f &&
                         !this.riding &&
                         !this.riding_ &&
-                        v(this, this.files.shield, "shield", a, !0, b));
+                        u(this, this.files.shield, "shield", a, !0, b));
                 } else if (
-                  (v(this, this.files.body, "body", a, !0, b),
+                  (u(this, this.files.body, "body", a, !0, b),
                   this.objecttype === d.TYPE_PC ||
                     this.objecttype === d.TYPE_MERC)
                 )
-                  (v(this, this.files.head, "head", a, !1, b),
+                  (u(this, this.files.head, "head", a, !1, b),
                     0 < this.accessory3 &&
                       this.accessory3 !== this.accessory2 &&
                       this.accessory3 !== this.accessory &&
-                      v(this, this.files.accessory3, "head_", a, !1, b),
+                      u(this, this.files.accessory3, "head_", a, !1, b),
                     0 < this.accessory2 &&
                       this.accessory2 !== this.accessory &&
-                      v(this, this.files.accessory2, "head", a, !1, b),
+                      u(this, this.files.accessory2, "head", a, !1, b),
                     0 < this.accessory &&
-                      v(this, this.files.accessory, "head_", a, !1, b),
-                    0 < this.robe && v(this, this.files.robe, "robe", a, !1, b),
+                      u(this, this.files.accessory, "head_", a, !1, b),
+                    0 < this.robe && u(this, this.files.robe, "robe", a, !1, b),
                     0 < this.weapon &&
                       !this.riding_ &&
-                      v(this, this.files.weapon, "weapon", a, !0, b),
+                      u(this, this.files.weapon, "weapon", a, !0, b),
                     0 < this.weaponeffect &&
                       !this.riding_ &&
-                      v(
+                      u(
                         this,
                         this.files.weaponeffect,
                         "weaponeffect",
@@ -451,12 +451,12 @@ define(
                       !f &&
                       !this.riding &&
                       !this.riding_ &&
-                      v(this, this.files.shield, "shield", a, !0, b));
+                      u(this, this.files.shield, "shield", a, !0, b));
             }
           }
         };
       })(),
-      v = (function () {
+      u = (function () {
         var a = new Int32Array(2);
         return function (b, e, f, g, l, n) {
           var p = !1;
@@ -494,13 +494,13 @@ define(
                   var m = b.getOpt3(q.Status.NJ_BUNSINJYUTSU),
                     D = b.getOpt3(q.Status.HALLUCINATIONWALK),
                     A = b.getOpt3(q.Status.ENERGYCOAT),
-                    z = b.virtue & q.OPT3.QUICKEN,
+                    y = b.virtue & q.OPT3.QUICKEN,
                     O = b.getOpt3(q.Status.OVERTHRUST),
                     C = b.getOpt3(q.Status.EXPLOSIONSPIRITS),
-                    Q = b.getOpt3(q.Status.BERSERK);
+                    P = b.getOpt3(q.Status.BERSERK);
                   c(b, B, t, v, e, f, a, n, {
                     enableTrail:
-                      A || m || D || z || O || C || Q || !!b._enableTrail,
+                      A || m || D || y || O || C || P || !!b._enableTrail,
                   });
                 }
                 m = 0;

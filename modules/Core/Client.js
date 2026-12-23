@@ -114,7 +114,7 @@ define(
       })(),
       t = (function () {
         function b(b, c, f) {
-          var n, p, g, k, t, v;
+          var n, p, g, k, t, u;
           if (b && !c)
             switch (f.filename.substr(-3)) {
               case "bmp":
@@ -134,13 +134,13 @@ define(
                     g < p[n].texcnt;
                     ++g
                   ) {
-                    v = "";
-                    if ("data/texture/effect" == t) v = p[n].texname[g];
+                    u = "";
+                    if ("data/texture/effect" == t) u = p[n].texname[g];
                     else {
-                      v = p[n].texname[g].split("\\");
-                      var u = v.pop();
-                      v.join("/");
-                      v = t + "/" + u;
+                      u = p[n].texname[g].split("\\");
+                      var v = u.pop();
+                      u.join("/");
+                      u = t + "/" + v;
                     }
                     (function (a, b, c) {
                       l.loadFile(a, function (a) {
@@ -148,7 +148,7 @@ define(
                           b[c] = a;
                         });
                       });
-                    })(v, p[n].materials, g);
+                    })(u, p[n].materials, g);
                   }
                 r.set(f.filename, b, c);
                 return;
@@ -158,7 +158,7 @@ define(
                 p = t.length;
                 for (n = 0; n < p; n++)
                   ((t[n].texture = k.createTexture()),
-                    (v = t[n].type ? k.LINEAR : k.NEAREST),
+                    (u = t[n].type ? k.LINEAR : k.NEAREST),
                     (g = t[n].type ? k.RGBA : k.LUMINANCE),
                     k.pixelStorei(k.UNPACK_ALIGNMENT, 1),
                     k.bindTexture(k.TEXTURE_2D, t[n].texture),
@@ -173,8 +173,8 @@ define(
                       k.UNSIGNED_BYTE,
                       t[n].data,
                     ),
-                    k.texParameteri(k.TEXTURE_2D, k.TEXTURE_MAG_FILTER, v),
-                    k.texParameteri(k.TEXTURE_2D, k.TEXTURE_MIN_FILTER, v),
+                    k.texParameteri(k.TEXTURE_2D, k.TEXTURE_MAG_FILTER, u),
+                    k.texParameteri(k.TEXTURE_2D, k.TEXTURE_MIN_FILTER, u),
                     k.texParameteri(
                       k.TEXTURE_2D,
                       k.TEXTURE_WRAP_S,

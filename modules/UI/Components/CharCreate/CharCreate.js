@@ -13,10 +13,10 @@ define(
         1,
         1,
         1,
-        u.entity.head,
-        u.entity.headpalette,
-        u.entity.sex,
-        u.entity.job,
+        v.entity.head,
+        v.entity.headpalette,
+        v.entity.sex,
+        v.entity.job,
       );
     }
     function c() {
@@ -26,32 +26,32 @@ define(
     function d(a, b) {
       switch (a) {
         case "head":
-          a = u.entity.head + b;
-          b = u.entity.job ? 6 : 29;
+          a = v.entity.head + b;
+          b = v.entity.job ? 6 : 29;
           a = (a + b - 1) % b;
-          u.entity.head = a + 1;
+          v.entity.head = a + 1;
           B.entity.head = a + 1;
           break;
         case "headpalette":
-          a = u.entity.headpalette += b;
+          a = v.entity.headpalette += b;
           1 > a && (a = 8);
           8 < a && (a = 1);
-          u.entity.headpalette = a;
-          B.entity.headpalette = u.entity.headpalette;
+          v.entity.headpalette = a;
+          B.entity.headpalette = v.entity.headpalette;
           break;
         case "direction":
-          u.entity.direction += b;
+          v.entity.direction += b;
           break;
         case "sex":
-          u.entity.sex = b;
+          v.entity.sex = b;
           break;
         case "class":
           B.entity.setAction({ action: 0 });
           B = b ? D : A;
-          u.entity.job = b ? 4218 : 0;
-          u.entity.head = ((u.entity.head - 1) % 6) + 1;
-          B.entity.headpalette = u.entity.headpalette;
-          B.entity.head = u.entity.head;
+          v.entity.job = b ? 4218 : 0;
+          v.entity.head = ((v.entity.head - 1) % 6) + 1;
+          B.entity.headpalette = v.entity.headpalette;
+          B.entity.head = v.entity.head;
           p.ui
             .find(".box_select")
             .removeClass("slot1 slot2 slot3")
@@ -59,7 +59,7 @@ define(
           B.entity.setAction({ action: 1, repeat: !0 });
           break;
         case "gender":
-          ((u.entity.sex = b),
+          ((v.entity.sex = b),
             (A.entity.sex = b),
             (D.entity.sex = b),
             p.changeBackground(".chargen .male", b ? 1 : 0),
@@ -68,11 +68,11 @@ define(
       e();
     }
     function e(a) {
-      u.tick + 500 < a &&
-        (u.entity.direction++, (u.entity.direction %= 8), (u.tick = a));
-      g.bind2DContext(u.ctx, 32, 115);
-      u.ctx.clearRect(0, 0, u.ctx.canvas.width, u.ctx.canvas.height);
-      u.entity.renderEntity();
+      v.tick + 500 < a &&
+        (v.entity.direction++, (v.entity.direction %= 8), (v.tick = a));
+      g.bind2DContext(v.ctx, 32, 115);
+      v.ctx.clearRect(0, 0, v.ctx.canvas.width, v.ctx.canvas.height);
+      v.entity.renderEntity();
       g.bind2DContext(A.ctx, 32, 115);
       A.ctx.clearRect(0, 0, A.ctx.canvas.width, A.ctx.canvas.height);
       A.entity.renderEntity();
@@ -92,14 +92,14 @@ define(
       n = a("text!./CharCreate.html");
     a = a("text!./CharCreate.css");
     var p = new f("CharCreate", n, a),
-      v = 0,
-      u = { entity: new k(), ctx: null, render: !1, tick: 0 },
+      u = 0,
+      v = { entity: new k(), ctx: null, render: !1, tick: 0 },
       A = { entity: new k(), ctx: null, render: !1, tick: 0 },
       D = { entity: new k(), ctx: null, render: !1, tick: 0 },
       B = A;
     h.get("ClientVer");
     p.init = function () {
-      u.ctx = this.ui.find(".chargen canvas")[0].getContext("2d");
+      v.ctx = this.ui.find(".chargen canvas")[0].getContext("2d");
       A.ctx = this.ui.find(".human canvas")[0].getContext("2d");
       D.ctx = this.ui.find(".doram canvas")[0].getContext("2d");
       this.ui.css({ top: (r.height - 358) / 2, left: (r.width - 576) / 2 });
@@ -137,14 +137,14 @@ define(
       h.get("doram") || this.ui.find(".doram").hide();
     };
     p.setAccountSex = function (a) {
-      v = a;
+      u = a;
     };
     p.onAppend = function () {
-      u.render = !0;
-      u.entity.set({ sex: v, job: 0, head: 2, action: 0 });
+      v.render = !0;
+      v.entity.set({ sex: u, job: 0, head: 2, action: 0 });
       A.render = !0;
       A.entity.set({
-        sex: v,
+        sex: u,
         job: 0,
         head: 2,
         speed: 200,
@@ -153,7 +153,7 @@ define(
       });
       D.render = !0;
       D.entity.set({
-        sex: v,
+        sex: u,
         job: 4218,
         head: 2,
         speed: 200,
@@ -162,7 +162,7 @@ define(
       });
       t.direction = 0;
       d("class", 0);
-      d("gender", v);
+      d("gender", u);
       this.ui.find(".human .name").text(m.getMessage(3016));
       this.ui.find(".human .desc").text(m.getMessage(3020));
       this.ui.find(".human .jobs").text(m.getMessage(3017));

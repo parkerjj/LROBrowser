@@ -52,14 +52,14 @@ define(
         d = b.index,
         e = b.total,
         m,
-        u,
+        v,
         A,
         D = h.tick;
       if (d < e) {
         for (; d < e;) {
           m = c[d + 0] - b.pos[0];
-          u = c[d + 1] - b.pos[1];
-          A = m && u ? b.speed / 0.7 : b.speed;
+          v = c[d + 1] - b.pos[1];
+          A = m && v ? b.speed / 0.7 : b.speed;
           if (D - b.tick <= A) break;
           b.tick += A;
           b.pos[0] = c[d + 0];
@@ -70,7 +70,7 @@ define(
         b.index = d;
         c || (c = 150);
         a[0] = b.pos[0] + m / (A / c);
-        a[1] = b.pos[1] + u / (A / c);
+        a[1] = b.pos[1] + v / (A / c);
         a[2] = r.getCellHeight(a[0], a[1]);
         this._position[0] = a[0];
         this._position[1] = a[1];
@@ -80,7 +80,7 @@ define(
         if (d < e) {
           this.direction =
             g[(0 < m ? 1 : 0 > m ? -1 : 0) + 1][
-              (0 < u ? 1 : 0 > u ? -1 : 0) + 1
+              (0 < v ? 1 : 0 > v ? -1 : 0) + 1
             ];
           return;
         }

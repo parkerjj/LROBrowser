@@ -5,10 +5,10 @@ define(
   ),
   function (a) {
     function b(a) {
-      if (!(1e3 > a - P)) {
-        P = a;
-        S++;
-        var b = 3600 - S;
+      if (!(1e3 > a - Q)) {
+        Q = a;
+        R++;
+        var b = 3600 - R;
         0 > b && (b = 0);
         a = parseInt(b / 60);
         b %= 60;
@@ -34,20 +34,20 @@ define(
       n = a("UI/Components/Inventory/Inventory");
     a("UI/Components/OnPushCart/OnPushCart");
     var p = a("UI/Components/WinStats/WinStats"),
-      v = a("UI/Components/Equipment/Equipment"),
-      u = a("UI/Components/SkillList/SkillList"),
+      u = a("UI/Components/Equipment/Equipment"),
+      v = a("UI/Components/SkillList/SkillList"),
       A = a("UI/Components/PartyFriends/PartyFriends"),
       D = a("UI/Components/ChatBox/ChatBox"),
       B = a("UI/Components/Guild/Guild"),
       O = a("UI/Components/Emoticons/Emoticons"),
       C = a("UI/Components/Escape/Escape"),
-      z = a("UI/Components/Quest/Quest"),
-      y = a("UI/Components/Mail/Rodex"),
+      y = a("UI/Components/Quest/Quest"),
+      z = a("UI/Components/Mail/Rodex"),
       J = a("UI/Components/WorldMap/WorldMap"),
       I = a("UI/Components/Achievement/Achievement"),
       L = a("UI/Components/Attendance/Attendance"),
       x = a("UI/Components/CardConnection/CardConnection2"),
-      M = a("UI/Components/ShortCut/ShortCut"),
+      N = a("UI/Components/ShortCut/ShortCut"),
       E = a("UI/Components/Shop/CashShop"),
       F = a("UI/Components/PartyBooking/PartyBooking"),
       G = a("text!./BasicInfo.html"),
@@ -59,8 +59,8 @@ define(
     K.job_exp_next = -1;
     K.weight = 0;
     K.weight_max = 1;
-    var Q = m.get("BasicInfo", { x: 0, y: 0, reduce: !0, buttons: !0 }, 1),
-      N = h.get("ClientVer");
+    var P = m.get("BasicInfo", { x: 0, y: 0, reduce: !0, buttons: !0 }, 1),
+      M = h.get("ClientVer");
     K.init = function () {
       this.ui.find(".topbar button").mousedown(function (a) {
         a.stopImmediatePropagation();
@@ -75,17 +75,17 @@ define(
             p.focus();
             break;
           case "equip":
-            v.toggle();
+            u.toggle();
             break;
           case "item":
             n.ui.toggle();
             n.focus();
             break;
           case "info":
-            v.toggle();
+            u.toggle();
             break;
           case "skill":
-            u.toggle();
+            v.toggle();
             break;
           case "option":
             C.ui.toggle();
@@ -109,8 +109,8 @@ define(
             q.sendPacket(b);
             break;
           case "quest":
-            z.toggle();
-            z.focus();
+            y.toggle();
+            y.focus();
             break;
           case "emo":
             O.ui.toggle();
@@ -120,19 +120,19 @@ define(
             J.select();
             break;
           case "mail":
-            if (y.ui && y.ui.is(":visible")) break;
-            y.ui.show();
+            if (z.ui && z.ui.is(":visible")) break;
+            z.ui.show();
             b = new k.CZ.OPEN_MAILBOX();
             b.MailTAB = 0;
             b.MailID = 0;
             q.sendPacket(b);
-            y.focus();
+            z.focus();
             break;
           case "shortcut":
-            M.setCustom();
+            N.setCustom();
             break;
           case "achievement":
-            3 == N || 4 == N || 5 == N
+            3 == M || 4 == M || 5 == M
               ? I.toggle()
               : l.showMessageBox(
                   "\u7248\u672c\u5347\u7ea7\u540e\u5f00\u653e",
@@ -140,7 +140,7 @@ define(
                 );
             break;
           case "attendance":
-            3 == N || 4 == N || 5 == N
+            3 == M || 4 == M || 5 == M
               ? L.toggle()
               : l.showMessageBox(
                   "\u7248\u672c\u5347\u7ea7\u540e\u5f00\u653e",
@@ -148,7 +148,7 @@ define(
                 );
             break;
           case "CardConnection":
-            3 == N || 4 == N || 5 == N
+            3 == M || 4 == M || 5 == M
               ? (x.ui.is(":visible") && x.ui.hide(), x.ui.show(), x.focus())
               : l.showMessageBox(
                   "\u7248\u672c\u5347\u7ea7\u540e\u5f00\u653e",
@@ -156,7 +156,7 @@ define(
                 );
             break;
           case "adventureragency":
-            3 == N || 4 == N || 5 == N
+            3 == M || 4 == M || 5 == M
               ? (a("Renderer/MapRenderer"),
                 (b = new FormData()),
                 b.append("AuthToken", t.AuthToken),
@@ -194,25 +194,25 @@ define(
         }
       });
     };
-    var S = 0;
+    var R = 0;
     K.setGoldPccafe = function (a) {
       a.isActive
-        ? ((S = a.playedTime),
+        ? ((R = a.playedTime),
           this.ui.find("#goldpcButton .points").text(a.point),
           g.stop(b),
-          0 < 3600 - S && g.render(b))
+          0 < 3600 - R && g.render(b))
         : g.stop(b);
     };
-    var P = 0;
+    var Q = 0;
     K.onAppend = function () {
       this.ui.css({
-        top: Math.min(Math.max(0, Q.y), g.height - this.ui.height()),
-        left: Math.min(Math.max(0, Q.x), g.width - this.ui.width()),
+        top: Math.min(Math.max(0, P.y), g.height - this.ui.height()),
+        left: Math.min(Math.max(0, P.x), g.width - this.ui.width()),
       });
       this.ui.removeClass("small large");
-      Q.reduce
+      P.reduce
         ? (this.ui.addClass("small"),
-          Q.buttons
+          P.buttons
             ? (this.ui.find(".buttons").show(),
               this.ui.find(".toggle_btns_hide").show(),
               this.ui.find(".toggle_btns_show").hide())
@@ -226,11 +226,11 @@ define(
       K.ui &&
         (K.ui.find("#goldpcButton .timer").text("00:00"),
         K.ui.find("#goldpcButton .points").text("0"));
-      Q.x = parseInt(this.ui.css("left"), 10);
-      Q.y = parseInt(this.ui.css("top"), 10);
-      Q.reduce = this.ui.hasClass("small");
-      Q.buttons = this.ui.find(".buttons").is(":visible");
-      Q.save();
+      P.x = parseInt(this.ui.css("left"), 10);
+      P.y = parseInt(this.ui.css("top"), 10);
+      P.reduce = this.ui.hasClass("small");
+      P.buttons = this.ui.find(".buttons").is(":visible");
+      P.save();
     };
     K.onShortCut = function (a) {
       switch (a.cmd) {
@@ -243,7 +243,7 @@ define(
       this.ui.toggleClass("small large");
       this.ui.hasClass("large")
         ? this.ui.find(".buttons").show()
-        : (Q.buttons
+        : (P.buttons
             ? (this.ui.find(".buttons").show(), (a = "off"))
             : (this.ui.find(".buttons").hide(), (a = "on")),
           e.loadFile(
@@ -257,8 +257,8 @@ define(
     };
     K.toggleButtons = function (a) {
       var b = this.ui.find(".buttons");
-      Q.buttons = !b.is(":visible");
-      Q.buttons
+      P.buttons = !b.is(":visible");
+      P.buttons
         ? (b.show(),
           this.ui.find(".toggle_btns_hide").show(),
           this.ui.find(".toggle_btns_show").hide())

@@ -28,8 +28,8 @@ define(
     a("UI/Components/ItemInfo/ItemInfo");
     a("UI/Components/ChatBox/ChatBox");
     var p = a("UI/Components/ItemObtain/ItemObtain"),
-      v = a("UI/Components/WorldMap/WorldMap"),
-      u = a("AC/CG02"),
+      u = a("UI/Components/WorldMap/WorldMap"),
+      v = a("AC/CG02"),
       A = a("text!./Quest.html"),
       D = a("text!./Quest.css"),
       B = new l("Quest", A, D);
@@ -115,14 +115,14 @@ define(
         return !1;
       });
       this.ui.find(".container").on("click", ".task .smob", function () {
-        v.select();
-        v.selectMob(m(this).text());
+        u.select();
+        u.selectMob(m(this).text());
         event.stopImmediatePropagation();
         return !1;
       });
       this.ui.find(".container").on("click", ".task .sitem", function () {
-        v.select();
-        v.selectItem(m(this).text());
+        u.select();
+        u.selectItem(m(this).text());
         event.stopImmediatePropagation();
         return !1;
       });
@@ -133,9 +133,9 @@ define(
           c = C.noMapsame,
           a = a.replace(/\.gat$/i, "");
         if (
-          a == D[Q - 1][0] &&
-          g.Entity.position[0] == D[Q - 1][1] &&
-          g.Entity.position[1] == D[Q - 1][2]
+          a == D[P - 1][0] &&
+          g.Entity.position[0] == D[P - 1][1] &&
+          g.Entity.position[1] == D[P - 1][2]
         ) {
           clearInterval(O);
           if (b.npc) {
@@ -148,8 +148,8 @@ define(
           }
           return !1;
         }
-        if ((a == r && 0 == c && B.changePos) || S) {
-          S = 0;
+        if ((a == r && 0 == c && B.changePos) || R) {
+          R = 0;
           B.changePos = !1;
           f.moving(1, r, u, v);
           if (t >= D.length - 1) return ((r = ""), !1);
@@ -248,18 +248,18 @@ define(
       var C = a("UI/Components/vbk/vbk");
       l = q.currentMap.replace(/\.gat$/i, "");
       var D = b.path,
-        Q = D.length,
+        P = D.length,
         z = JSON.parse(JSON.stringify(D)),
-        N = (y = 0),
-        S = 0;
-      if (0 < Q) {
+        M = (y = 0),
+        R = 0;
+      if (0 < P) {
         if (b.breakpoint) {
           do {
             y = 0;
             A = z.shift();
             if (
               l == A[0] &&
-              ((t = N),
+              ((t = M),
               (r = A[0]),
               (u = A[1]),
               (v = A[2]),
@@ -275,7 +275,7 @@ define(
               y = 1;
               break;
             }
-            N += 1;
+            M += 1;
           } while (0 != z.length);
         } else
           for (z = 0; z < D.length; z++)
@@ -288,7 +288,7 @@ define(
           ((r = D[t][0]),
             (u = D[t][1]),
             (v = D[t][2]),
-            l == r && (S = 1),
+            l == r && (R = 1),
             (O = setInterval(m, 200)));
         else {
           y = b.position;
@@ -305,7 +305,7 @@ define(
             (r = D[t][0]),
             (u = D[t][1]),
             (v = D[t][2]),
-            l == r && (S = 1),
+            l == r && (R = 1),
             (O = setInterval(m, 200)));
         }
       }
@@ -385,7 +385,7 @@ define(
       e = q.currentMap.replace(/\.gat$/i, "");
       b = c.getQuestInfo(a.questID);
       if (!b || !b.display) return !1;
-      B.ready && b && b.cg && b.questPos[0] == e && u.render(a.questID);
+      B.ready && b && b.cg && b.questPos[0] == e && v.render(a.questID);
       if (b) {
         e = "";
         switch (b.type) {

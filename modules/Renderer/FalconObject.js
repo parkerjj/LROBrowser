@@ -43,23 +43,23 @@ define(
             ((g.moving = !1), (g.action = -1), (g.back = !0));
           else {
             var r = g.posEnd[0] - a.position[0],
-              u = g.posEnd[1] - a.position[1];
-            10 < Math.abs(r) || 10 < Math.abs(u)
-              ? ((m = r / 10), (p = u / 10))
-              : 4 < Math.abs(r) || 4 < Math.abs(u)
-                ? ((m = r / 7), (p = u / 7))
-                : ((m = r / 3), (p = u / 3));
+              v = g.posEnd[1] - a.position[1];
+            10 < Math.abs(r) || 10 < Math.abs(v)
+              ? ((m = r / 10), (p = v / 10))
+              : 4 < Math.abs(r) || 4 < Math.abs(v)
+                ? ((m = r / 7), (p = v / 7))
+                : ((m = r / 3), (p = v / 3));
             h += m;
             f += p;
             g.action = 1;
           }
         else if (a.action == a.ACTION.WALK || g.back) {
           var r = a.position[0] - g.position[0],
-            u = a.position[1] - g.position[1],
+            v = a.position[1] - g.position[1],
             A = a.riding_ ? 1 : 0.7;
-          r > A || r < -A || u > A || u < -A
+          r > A || r < -A || v > A || v < -A
             ? ((m = r / 7),
-              (p = u / 7),
+              (p = v / 7),
               m && p && ((m *= 0.7), (p *= 0.7)),
               (h += m),
               (f += p))

@@ -192,7 +192,7 @@ define("Vendors/text-encoding", [], function () {
       return c;
     };
   }
-  function v(d, b) {
+  function u(d, b) {
     var c = b.fatal;
     this.decode = function (b) {
       var e = b.get();
@@ -203,7 +203,7 @@ define("Vendors/text-encoding", [], function () {
       return null === b ? r(c) : b;
     };
   }
-  function u(d, b) {
+  function v(d, b) {
     this.encode = function (b, c) {
       var e = c.get();
       if (-1 === e) return -1;
@@ -237,7 +237,7 @@ define("Vendors/text-encoding", [], function () {
           else {
             var p = 0;
             n = 0;
-            var m = N.gb18030,
+            var m = M.gb18030,
               l;
             for (l = 0; l < m.length; ++l) {
               var k = m[l];
@@ -262,7 +262,7 @@ define("Vendors/text-encoding", [], function () {
         c = 0;
         m = 127 > h ? 64 : 65;
         if (a(h, 64, 126) || a(h, 128, 254)) p = 190 * (n - 129) + (h - m);
-        n = null === p ? null : g(p, N.gb18030);
+        n = null === p ? null : g(p, M.gb18030);
         null === p && d.offset(-1);
         return null === n ? r(b) : n;
       }
@@ -281,7 +281,7 @@ define("Vendors/text-encoding", [], function () {
       if (-1 === e) return -1;
       c.offset(1);
       if (a(e, 0, 127)) return d.emit(e);
-      c = t(e, N.gb18030);
+      c = t(e, M.gb18030);
       if (null !== c)
         return (
           (e = b(c, 190) + 129),
@@ -289,7 +289,7 @@ define("Vendors/text-encoding", [], function () {
           d.emit(e, c + (63 > c ? 64 : 65))
         );
       var f = (c = 0),
-        h = N.gb18030,
+        h = M.gb18030,
         n;
       for (n = 0; n < h.length; ++n) {
         var p = h[n];
@@ -327,7 +327,7 @@ define("Vendors/text-encoding", [], function () {
         d = e;
         e = 0;
         var h = null;
-        a(f, 33, 126) && (h = g(190 * (d - 1) + (f + 63), N.gb18030));
+        a(f, 33, 126) && (h = g(190 * (d - 1) + (f + 63), M.gb18030));
         10 === f && (c = !1);
         return null === h ? r(b) : h;
       }
@@ -350,7 +350,7 @@ define("Vendors/text-encoding", [], function () {
       if (126 === f) return d.emit(126, 126);
       if (a(f, 0, 127)) return d.emit(f);
       if (!c) return (e.offset(-1), (c = !0), d.emit(126, 123));
-      var h = t(f, N.gb18030);
+      var h = t(f, M.gb18030);
       if (null === h) return q(f);
       e = b(h, 190) + 1;
       h = (h % 190) - 63;
@@ -377,27 +377,27 @@ define("Vendors/text-encoding", [], function () {
         if (1135 === n) return ((e = 780), 202);
         if (1164 === n) return ((e = 772), 234);
         if (1166 === n) return ((e = 780), 234);
-        f = null === n ? null : g(n, N.big5);
+        f = null === n ? null : g(n, M.big5);
         null === n && d.offset(-1);
         return null === f ? r(b) : f;
       }
       return a(f, 0, 127) ? f : a(f, 129, 254) ? ((c = f), null) : r(b);
     };
   }
-  function z(d) {
+  function y(d) {
     this.encode = function (d, c) {
       var e = c.get();
       if (-1 === e) return -1;
       c.offset(1);
       if (a(e, 0, 127)) return d.emit(e);
-      c = t(e, N.big5);
+      c = t(e, M.big5);
       if (null === c) return q(e);
       e = b(c, 157) + 129;
       c %= 157;
       return d.emit(e, c + (63 > c ? 64 : 98));
     };
   }
-  function y(d) {
+  function z(d) {
     var b = d.fatal,
       c = 0,
       e = 0;
@@ -416,7 +416,7 @@ define("Vendors/text-encoding", [], function () {
           (n = null),
           a(h, 161, 254) &&
             a(f, 161, 254) &&
-            (n = g(94 * (h - 161) + f - 161, N.jis0212)),
+            (n = g(94 * (h - 161) + f - 161, M.jis0212)),
           a(f, 161, 254) || d.offset(-1),
           null === n ? r(b) : n)
         : 142 === c && a(f, 161, 223)
@@ -429,7 +429,7 @@ define("Vendors/text-encoding", [], function () {
                 (n = null),
                 a(h, 161, 254) &&
                   a(f, 161, 254) &&
-                  (n = g(94 * (h - 161) + f - 161, N.jis0208)),
+                  (n = g(94 * (h - 161) + f - 161, M.jis0208)),
                 a(f, 161, 254) || d.offset(-1),
                 null === n ? r(b) : n)
               : a(f, 0, 127)
@@ -448,7 +448,7 @@ define("Vendors/text-encoding", [], function () {
       if (165 === e) return d.emit(92);
       if (8254 === e) return d.emit(126);
       if (a(e, 65377, 65439)) return d.emit(142, e - 65377 + 161);
-      c = t(e, N.jis0208);
+      c = t(e, M.jis0208);
       if (null === c) return q(e);
       e = b(c, 94) + 161;
       return d.emit(e, (c % 94) + 161);
@@ -507,7 +507,7 @@ define("Vendors/text-encoding", [], function () {
           n = 94 * (f - 33) + h - 33;
           a(f, 33, 126) &&
             a(h, 33, 126) &&
-            (d = !1 === e ? g(n, N.jis0208) : g(n, N.jis0212));
+            (d = !1 === e ? g(n, M.jis0208) : g(n, M.jis0212));
           return null === d ? r(b) : d;
         case 6:
           return 27 === h
@@ -535,7 +535,7 @@ define("Vendors/text-encoding", [], function () {
         return (e.offset(-1), (c = 2), d.emit(27, 40, 73));
       if (a(f, 65377, 65439)) return d.emit(f - 65377 - 33);
       if (1 !== c) return (e.offset(-1), (c = 1), d.emit(27, 36, 66));
-      e = t(f, N.jis0208);
+      e = t(f, M.jis0208);
       if (null === e) return q(f);
       f = b(e, 94) + 33;
       return d.emit(f, (e % 94) + 33);
@@ -556,7 +556,7 @@ define("Vendors/text-encoding", [], function () {
           return (
             (d = g(
               188 * (f - (160 > f ? 129 : 193)) + e - (127 > e ? 64 : 65),
-              N.jis0208,
+              M.jis0208,
             )),
             null === d ? r(b) : d
           );
@@ -572,7 +572,7 @@ define("Vendors/text-encoding", [], function () {
             : r(b);
     };
   }
-  function M(d) {
+  function N(d) {
     this.encode = function (d, c) {
       var e = c.get();
       if (-1 === e) return -1;
@@ -581,7 +581,7 @@ define("Vendors/text-encoding", [], function () {
       if (165 === e) return d.emit(92);
       if (8254 === e) return d.emit(126);
       if (a(e, 65377, 65439)) return d.emit(e - 65377 + 161);
-      c = t(e, N.jis0208);
+      c = t(e, M.jis0208);
       if (null === c) return q(e);
       e = b(c, 188);
       c %= 188;
@@ -611,7 +611,7 @@ define("Vendors/text-encoding", [], function () {
         a(f, 199, 253) &&
           a(e, 161, 254) &&
           (h = 12460 + 94 * (f - 199) + (e - 161));
-        e = null === h ? null : g(h, N["euc-kr"]);
+        e = null === h ? null : g(h, M["euc-kr"]);
         null === h && d.offset(-1);
         return null === e ? r(b) : e;
       }
@@ -624,7 +624,7 @@ define("Vendors/text-encoding", [], function () {
       if (-1 === e) return -1;
       c.offset(1);
       if (a(e, 0, 127)) return d.emit(e);
-      c = t(e, N["euc-kr"]);
+      c = t(e, M["euc-kr"]);
       if (null === c) return q(e);
       if (12460 > c)
         return (
@@ -689,7 +689,7 @@ define("Vendors/text-encoding", [], function () {
       return a(b, 0, 127) ? b : 63360 + b - 128;
     };
   }
-  function Q(d, b) {
+  function P(d, b) {
     this.encode = function (d, b) {
       var c = b.get();
       if (-1 === c) return -1;
@@ -699,7 +699,7 @@ define("Vendors/text-encoding", [], function () {
       q(c);
     };
   }
-  var N = {
+  var M = {
     big5: [
       null,
       null,
@@ -62098,7 +62098,7 @@ define("Vendors/text-encoding", [], function () {
     ],
   };
   h.prototype = Error.prototype;
-  var S = [
+  var R = [
       {
         encodings: [
           { labels: ["unicode-1-1-utf-8", "utf-8", "utf8"], name: "utf-8" },
@@ -62318,11 +62318,11 @@ define("Vendors/text-encoding", [], function () {
         heading: "Legacy miscellaneous encodings",
       },
     ],
-    P = {},
+    Q = {},
     ea = {};
-  S.forEach(function (a) {
+  R.forEach(function (a) {
     a.encodings.forEach(function (a) {
-      P[a.name] = a;
+      Q[a.name] = a;
       a.labels.forEach(function (d) {
         ea[d] = a;
       });
@@ -62377,87 +62377,87 @@ define("Vendors/text-encoding", [], function () {
       return new Uint8Array(b);
     },
   };
-  P["utf-8"].getEncoder = function (a) {
+  Q["utf-8"].getEncoder = function (a) {
     return new p(a);
   };
-  P["utf-8"].getDecoder = function (a) {
+  Q["utf-8"].getDecoder = function (a) {
     return new n(a);
   };
   (function () {
-    S.forEach(function (a) {
+    R.forEach(function (a) {
       "Legacy single-byte encodings" === a.heading &&
         a.encodings.forEach(function (a) {
-          var d = N[a.name];
+          var d = M[a.name];
           a.getDecoder = function (a) {
-            return new v(d, a);
+            return new u(d, a);
           };
           a.getEncoder = function (a) {
-            return new u(d, a);
+            return new v(d, a);
           };
         });
     });
   })();
-  P.gb18030.getEncoder = function (a) {
+  Q.gb18030.getEncoder = function (a) {
     return new D(a);
   };
-  P.gb18030.getDecoder = function (a) {
+  Q.gb18030.getDecoder = function (a) {
     return new A(a);
   };
-  P["hz-gb-2312"].getEncoder = function (a) {
+  Q["hz-gb-2312"].getEncoder = function (a) {
     return new O(a);
   };
-  P["hz-gb-2312"].getDecoder = function (a) {
+  Q["hz-gb-2312"].getDecoder = function (a) {
     return new B(a);
   };
-  P.big5.getEncoder = function (a) {
-    return new z(a);
-  };
-  P.big5.getDecoder = function (a) {
-    return new C(a);
-  };
-  P["euc-jp"].getEncoder = function (a) {
-    return new J(a);
-  };
-  P["euc-jp"].getDecoder = function (a) {
+  Q.big5.getEncoder = function (a) {
     return new y(a);
   };
-  P["iso-2022-jp"].getEncoder = function (a) {
+  Q.big5.getDecoder = function (a) {
+    return new C(a);
+  };
+  Q["euc-jp"].getEncoder = function (a) {
+    return new J(a);
+  };
+  Q["euc-jp"].getDecoder = function (a) {
+    return new z(a);
+  };
+  Q["iso-2022-jp"].getEncoder = function (a) {
     return new L(a);
   };
-  P["iso-2022-jp"].getDecoder = function (a) {
+  Q["iso-2022-jp"].getDecoder = function (a) {
     return new I(a);
   };
-  P.shift_jis.getEncoder = function (a) {
-    return new M(a);
+  Q.shift_jis.getEncoder = function (a) {
+    return new N(a);
   };
-  P.shift_jis.getDecoder = function (a) {
+  Q.shift_jis.getDecoder = function (a) {
     return new x(a);
   };
-  P["euc-kr"].getEncoder = function (a) {
+  Q["euc-kr"].getEncoder = function (a) {
     return new F(a);
   };
-  P["euc-kr"].getDecoder = function (a) {
+  Q["euc-kr"].getDecoder = function (a) {
     return new E(a);
   };
-  P["utf-16be"].getEncoder = function (a) {
+  Q["utf-16be"].getEncoder = function (a) {
     return new H(!0, a);
   };
-  P["utf-16be"].getDecoder = function (a) {
+  Q["utf-16be"].getDecoder = function (a) {
     return new G(!0, a);
   };
-  P["utf-16le"].getEncoder = function (a) {
+  Q["utf-16le"].getEncoder = function (a) {
     return new H(!1, a);
   };
-  P["utf-16le"].getDecoder = function (a) {
+  Q["utf-16le"].getDecoder = function (a) {
     return new G(!1, a);
   };
-  P["x-user-defined"].getEncoder = function (a) {
-    return new Q(!1, a);
+  Q["x-user-defined"].getEncoder = function (a) {
+    return new P(!1, a);
   };
-  P["x-user-defined"].getDecoder = function (a) {
+  Q["x-user-defined"].getDecoder = function (a) {
     return new K(!1, a);
   };
-  var U = {
+  var T = {
     charset: "gbk",
     setCharset: function (a) {
       this.charset = a;
@@ -62477,6 +62477,6 @@ define("Vendors/text-encoding", [], function () {
     TextDecoder: self.TextDecoder || l,
     TextEncoder: f,
   };
-  U.setCharset("gbk");
-  return U;
+  T.setCharset("gbk");
+  return T;
 });

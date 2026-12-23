@@ -13,7 +13,7 @@ define(
         f = n.ui.find(".state");
       c = f.length;
       for (b = e = d = 0; b < c; ++b, e += 36)
-        (e >= 36 * v && ((e = 0), (d += 36)),
+        (e >= 36 * u && ((e = 0), (d += 36)),
           (a = f[b]),
           (a.style.top = e + "px"),
           (a.style.right = d + "px"));
@@ -81,8 +81,8 @@ define(
     function e(a) {
       var b, c;
       b = n.ui.find(".state").length;
-      c = (b % v) * 36;
-      b = 36 * ((b / v) | 0);
+      c = (b % u) * 36;
+      b = 36 * ((b / u) | 0);
       a.style.top = c + "px";
       a.style.right = b + "px";
       n.ui.append(a);
@@ -211,7 +211,7 @@ define(
           : (c(a), b());
       }
     };
-    var v = 5;
+    var u = 5;
     return l.addComponent(n);
   },
 );

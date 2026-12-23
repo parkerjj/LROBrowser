@@ -7,11 +7,11 @@ define(
     function b(a) {
       function b(b) {
         return function () {
-          var c = new u.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN();
+          var c = new v.CZ.PARTY_REQ_ACK_MASTER_TO_JOIN();
           c.CID = a.CID;
           c.AID = a.AID;
           c.accept = b;
-          v.sendPacket(c);
+          u.sendPacket(c);
         };
       }
       B.showPromptBox(
@@ -27,7 +27,7 @@ define(
         case 0:
           O.addText(n.getMessage(77), O.TYPE.BLUE);
           p.hasParty = !0;
-          z.setParty(I, [
+          y.setParty(I, [
             {
               AID: p.AID,
               characterName: p.Entity.display.name,
@@ -52,11 +52,11 @@ define(
         case 0:
           p.partyLeaderAID = a.AID;
           O.addText("\u52a0\u5165\u7ec4\u961f", O.TYPE.BLUE);
-          y.setMsg("\u52a0\u5165\u7ec4\u961f");
+          z.setMsg("\u52a0\u5165\u7ec4\u961f");
           break;
         case 1:
           (O.addText("\u52a0\u5165\u5931\u8d25", O.TYPE.BLUE),
-            y.setMsg("\u52a0\u5165\u5931\u8d25"));
+            z.setMsg("\u52a0\u5165\u5931\u8d25"));
       }
     }
     function e(a) {
@@ -68,12 +68,12 @@ define(
           (d = A.get(a.groupInfo[b].AID)) &&
             d.life.display &&
             (a.groupInfo[b].life = d.life));
-      z.setParty(a.groupName, a.groupInfo);
+      y.setParty(a.groupName, a.groupInfo);
     }
     function m(a) {
       var b = A.get(a.AID);
       b && b.life.display && (a.life = b.life);
-      z.addPartyMember(a);
+      y.addPartyMember(a);
     }
     function h(a) {
       switch (a.result) {
@@ -105,7 +105,7 @@ define(
         p.hasParty = !1;
         p.partyLeaderAID = 0;
       }
-      z.removePartyMember(a.AID, a.characterName);
+      y.removePartyMember(a.AID, a.characterName);
     }
     function r(a) {
       var b = A.get(a.AID);
@@ -114,7 +114,7 @@ define(
         (b.life.hp_max = a.maxhp),
         b.life.update(),
         a.AID !== p.AID &&
-          z.updateMemberLife(a.AID, b.life.canvas, a.hp, a.maxhp));
+          y.updateMemberLife(a.AID, b.life.canvas, a.hp, a.maxhp));
     }
     function q(a) {
       var b = A.get(a.AID);
@@ -127,7 +127,7 @@ define(
         : C.addPartyMemberMark(a.AID, a.xPos, a.yPos);
     }
     function g(a) {
-      z.setOptions(a.expOption, a.ItemPickupRule, a.ItemDivisionRule);
+      y.setOptions(a.expOption, a.ItemPickupRule, a.ItemDivisionRule);
       O.addText(
         n.getMessage(291) +
           "  - " +
@@ -159,10 +159,10 @@ define(
     function l(a) {
       function b(a) {
         return function () {
-          var b = new u.CZ.PARTY_JOIN_REQ_ACK();
+          var b = new v.CZ.PARTY_JOIN_REQ_ACK();
           b.GRID = c;
           b.bAccept = a;
-          v.sendPacket(b);
+          u.sendPacket(b);
         };
       }
       var c = a.GRID;
@@ -210,61 +210,61 @@ define(
     }
     var n = a("DB/DBManager"),
       p = a("Engine/SessionStorage"),
-      v = a("Network/NetworkManager"),
-      u = a("Network/PacketStructure"),
+      u = a("Network/NetworkManager"),
+      v = a("Network/PacketStructure"),
       A = a("Renderer/EntityManager"),
       D = a("Renderer/MapRenderer"),
       B = a("UI/UIManager"),
       O = a("UI/Components/ChatBox/ChatBox"),
       C = a("UI/Components/MiniMap/MiniMap"),
-      z = a("UI/Components/PartyFriends/PartyFriends"),
-      y = a("UI/Components/ItemObtain/ItemObtain"),
+      y = a("UI/Components/PartyFriends/PartyFriends"),
+      z = a("UI/Components/ItemObtain/ItemObtain"),
       J = {},
       I = "";
     J.init = function () {
-      v.hookPacket(u.ZC.NOTIFY_HP_TO_GROUPM, r);
-      v.hookPacket(u.ZC.NOTIFY_HP_TO_GROUPM_R2, r);
-      v.hookPacket(u.ZC.NOTIFY_CHAT_PARTY, q);
-      v.hookPacket(u.ZC.GROUPINFO_CHANGE, g);
-      v.hookPacket(u.ZC.REQ_GROUPINFO_CHANGE_V2, g);
-      v.hookPacket(u.ZC.PARTY_CONFIG, t);
-      v.hookPacket(u.ZC.NOTIFY_POSITION_TO_GROUPM, k);
-      v.hookPacket(u.ZC.PARTY_JOIN_REQ, l);
-      v.hookPacket(u.ZC.PARTY_JOIN_REQ_ACK, f);
-      v.hookPacket(u.ZC.ACK_REQ_JOIN_GROUP, f);
-      v.hookPacket(u.ZC.GROUP_LIST, e);
-      v.hookPacket(u.ZC.GROUP_LIST2, e);
-      v.hookPacket(u.ZC.GROUP_LIST3, e);
-      v.hookPacket(u.ZC.ADD_MEMBER_TO_GROUP, m);
-      v.hookPacket(u.ZC.ADD_MEMBER_TO_GROUP2, m);
-      v.hookPacket(u.ZC.ADD_MEMBER_TO_GROUP3, m);
-      v.hookPacket(u.ZC.ADD_MEMBER_TO_GROUP4, m);
-      v.hookPacket(u.ZC.DELETE_MEMBER_FROM_GROUP, h);
-      v.hookPacket(u.ZC.ACK_MAKE_GROUP, c);
-      v.hookPacket(u.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, d);
-      v.hookPacket(u.ZC.PARTY_REQ_MASTER_TO_JOIN, b);
-      z.onExpelMember = J.onRequestExpel;
-      z.onRequestChangeLeader = J.onRequestChangeLeader;
-      z.onRequestLeave = J.onRequestLeave;
-      z.onRequestPartyCreation = J.onRequestCreation;
-      z.onRequestAddingMember = J.onRequestInvitation;
-      z.onRequestSettingUpdate = J.onRequestInfoUpdate;
+      u.hookPacket(v.ZC.NOTIFY_HP_TO_GROUPM, r);
+      u.hookPacket(v.ZC.NOTIFY_HP_TO_GROUPM_R2, r);
+      u.hookPacket(v.ZC.NOTIFY_CHAT_PARTY, q);
+      u.hookPacket(v.ZC.GROUPINFO_CHANGE, g);
+      u.hookPacket(v.ZC.REQ_GROUPINFO_CHANGE_V2, g);
+      u.hookPacket(v.ZC.PARTY_CONFIG, t);
+      u.hookPacket(v.ZC.NOTIFY_POSITION_TO_GROUPM, k);
+      u.hookPacket(v.ZC.PARTY_JOIN_REQ, l);
+      u.hookPacket(v.ZC.PARTY_JOIN_REQ_ACK, f);
+      u.hookPacket(v.ZC.ACK_REQ_JOIN_GROUP, f);
+      u.hookPacket(v.ZC.GROUP_LIST, e);
+      u.hookPacket(v.ZC.GROUP_LIST2, e);
+      u.hookPacket(v.ZC.GROUP_LIST3, e);
+      u.hookPacket(v.ZC.ADD_MEMBER_TO_GROUP, m);
+      u.hookPacket(v.ZC.ADD_MEMBER_TO_GROUP2, m);
+      u.hookPacket(v.ZC.ADD_MEMBER_TO_GROUP3, m);
+      u.hookPacket(v.ZC.ADD_MEMBER_TO_GROUP4, m);
+      u.hookPacket(v.ZC.DELETE_MEMBER_FROM_GROUP, h);
+      u.hookPacket(v.ZC.ACK_MAKE_GROUP, c);
+      u.hookPacket(v.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, d);
+      u.hookPacket(v.ZC.PARTY_REQ_MASTER_TO_JOIN, b);
+      y.onExpelMember = J.onRequestExpel;
+      y.onRequestChangeLeader = J.onRequestChangeLeader;
+      y.onRequestLeave = J.onRequestLeave;
+      y.onRequestPartyCreation = J.onRequestCreation;
+      y.onRequestAddingMember = J.onRequestInvitation;
+      y.onRequestSettingUpdate = J.onRequestInfoUpdate;
     };
     J.onRequestCreationEasy = function (a) {
       if (!p.hasParty) {
         I = a;
-        var b = new u.CZ.MAKE_GROUP();
+        var b = new v.CZ.MAKE_GROUP();
         b.groupName = a;
-        v.sendPacket(b);
+        u.sendPacket(b);
       }
     };
     J.onRequestCreation = function (a, b, c) {
       if (!p.hasParty) {
-        var d = new u.CZ.MAKE_GROUP2();
+        var d = new v.CZ.MAKE_GROUP2();
         d.groupName = a;
         this.ItemPickupRule = b;
         this.ItemDivisionRule = c;
-        v.sendPacket(d);
+        u.sendPacket(d);
       }
     };
     J.onRequestInvitation = function (a, b) {
@@ -278,40 +278,40 @@ define(
             ),
           O.TYPE.BLUE,
         );
-        var c = new u.CZ.REQ_JOIN_GROUP();
+        var c = new v.CZ.REQ_JOIN_GROUP();
         c.AID = a;
         c.CharName = b;
-        v.sendPacket(c);
+        u.sendPacket(c);
       }
     };
     J.onRequestLeave = function () {
       if (p.hasParty) {
-        var a = new u.CZ.REQ_LEAVE_GROUP();
-        v.sendPacket(a);
+        var a = new v.CZ.REQ_LEAVE_GROUP();
+        u.sendPacket(a);
       }
     };
     J.onRequestExpel = function (a, b) {
       if (p.hasParty && p.isPartyLeader) {
-        var c = new u.CZ.REQ_EXPEL_GROUP_MEMBER();
+        var c = new v.CZ.REQ_EXPEL_GROUP_MEMBER();
         c.AID = a;
         c.characterName = b;
-        v.sendPacket(c);
+        u.sendPacket(c);
       }
     };
     J.onRequestInfoUpdate = function (a, b, c) {
       if (p.hasParty && p.isPartyLeader) {
-        var d = new u.CZ.GROUPINFO_CHANGE_V2();
+        var d = new v.CZ.GROUPINFO_CHANGE_V2();
         d.expOption = a;
         d.ItemPickupRule = b;
         d.ItemDivisionRule = c;
-        v.sendPacket(d);
+        u.sendPacket(d);
       }
     };
     J.onRequestChangeLeader = function (a) {
       if (p.hasParty && p.isPartyLeader) {
-        var b = new u.CZ.CHANGE_GROUP_MASTER();
+        var b = new v.CZ.CHANGE_GROUP_MASTER();
         b.AID = a;
-        v.sendPacket(b);
+        u.sendPacket(b);
       }
     };
     return J;

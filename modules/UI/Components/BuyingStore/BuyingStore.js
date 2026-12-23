@@ -20,7 +20,7 @@ define(
                 (isFinite(b.count) ? b.count : "1") +
                 "\x3c/div\x3e\x3c/div\x3e",
             ),
-            v.loadFile(
+            u.loadFile(
               p.INTERFACE_PATH +
                 "item/" +
                 (b.IsIdentified
@@ -46,7 +46,7 @@ define(
             d.attr("data-index", b.index),
             d.find(".amount").html(isFinite(b.count) ? b.count : "1"),
             d.find(".name").html(n.escape(p.getItemName(b))),
-            v.loadFile(
+            u.loadFile(
               p.INTERFACE_PATH +
                 "item/" +
                 (b.IsIdentified
@@ -84,10 +84,10 @@ define(
       var e;
       e = d ? (isFinite(E[a].count) ? E[a].count : 1) : F[a].count;
       1 < e
-        ? (y.append(),
-          y.setType("number", !1, e),
-          (y.onSubmitRequest = function (e) {
-            y.remove();
+        ? (z.append(),
+          z.setType("number", !1, e),
+          (z.onSubmitRequest = function (e) {
+            z.remove();
             0 < e && K(b, c, d, a, e);
           }))
         : K(b, c, d, a, e);
@@ -97,7 +97,7 @@ define(
       a.stopImmediatePropagation();
       try {
         b = JSON.parse(a.originalEvent.dataTransfer.getData("Text"));
-      } catch (S) {
+      } catch (R) {
         return !1;
       }
       if (
@@ -120,9 +120,9 @@ define(
       b.ITID = a;
       b.IsIdentified = 1;
       b &&
-        (z.uid != b.ITID
-          ? (z.append(), (z.index = b.index), (z.uid = b.ITID), z.setItem(b))
-          : z.remove());
+        (y.uid != b.ITID
+          ? (y.append(), (y.index = b.index), (y.uid = b.ITID), y.setItem(b))
+          : y.remove());
     }
     function q() {
       var a = parseInt(this.getAttribute("data-index"), 10);
@@ -189,9 +189,9 @@ define(
       );
     }
     function f() {
-      M.select_all = !M.select_all;
-      v.loadFile(
-        p.INTERFACE_PATH + "checkbox_" + (M.select_all ? 1 : 0) + ".bmp",
+      N.select_all = !N.select_all;
+      u.loadFile(
+        p.INTERFACE_PATH + "checkbox_" + (N.select_all ? 1 : 0) + ".bmp",
         function (a) {
           this.style.backgroundImage = "url(" + a + ")";
         }.bind(this),
@@ -200,16 +200,16 @@ define(
     var n = a("Utils/jquery"),
       p = a("DB/DBManager");
     a("DB/Items/ItemType");
-    var v = a("Core/Client"),
-      u = a("Core/Preferences"),
+    var u = a("Core/Client"),
+      v = a("Core/Preferences"),
       A = a("Engine/SessionStorage"),
       D = a("Controls/MouseEventHandler");
     a("Controls/KeyEventHandler");
     var B = a("Preferences/Controls"),
       O = a("UI/UIManager"),
       C = a("UI/UIComponent"),
-      z = a("UI/Components/ItemInfo/ItemInfo"),
-      y = a("UI/Components/InputBox/InputBox"),
+      y = a("UI/Components/ItemInfo/ItemInfo"),
+      z = a("UI/Components/InputBox/InputBox"),
       J = a("UI/Components/ChatBox/ChatBox"),
       I = a("UI/Components/Inventory/Inventory");
     a("UI/Components/OnPushCart/OnPushCart");
@@ -217,7 +217,7 @@ define(
     a = a("text!./BuyingStore.css");
     var x = new C("BuyingStore", L, a);
     x.mouseMode = C.MouseMode.STOP;
-    var M = u.get(
+    var N = v.get(
         "BuyingStore",
         {
           inputWindow: { x: 50, y: 210, height: 2 },
@@ -275,17 +275,17 @@ define(
       var a = this.ui.find(".InputWindow"),
         b = this.ui.find(".OutputWindow"),
         c = this.ui.find(".SaleWindow");
-      v.loadFile(
-        p.INTERFACE_PATH + "checkbox_" + (M.select_all ? 1 : 0) + ".bmp",
+      u.loadFile(
+        p.INTERFACE_PATH + "checkbox_" + (N.select_all ? 1 : 0) + ".bmp",
         function (a) {
           this.ui
             .find(".selectall:first")
             .css("backgroundImage", "url(" + a + ")");
         }.bind(this),
       );
-      d(a.find(".container"), M.inputWindow.height);
-      d(b.find(".container"), M.outputWindow.height);
-      d(c.find(".container"), M.saleWindow.height);
+      d(a.find(".container"), N.inputWindow.height);
+      d(b.find(".container"), N.outputWindow.height);
+      d(c.find(".container"), N.saleWindow.height);
       n("#BuyingStore .curzeny").html(n("#basicinfo .zeny_value").html());
       n("#BuyingStore .curweight").html(n("#basicinfo .weight_value").html());
       n("#BuyingStore .maxweight").html(n("#basicinfo .weight_total").html());

@@ -6,7 +6,7 @@ define(
   function (a) {
     function b(a) {
       var b, c, d, e;
-      C.ui.find(".inbox .currentpage").html(y);
+      C.ui.find(".inbox .currentpage").html(z);
       C.ui.find(".inbox .totaltpage").html(J);
       C.ui.find(".inbox .content ul").empty();
       for (var f = 7 * a - 7; f < 7 * a; f++)
@@ -46,10 +46,10 @@ define(
       );
     }
     function c() {
-      1 < y && (--y, b(y));
+      1 < z && (--z, b(z));
     }
     function d() {
-      y < J && ((y += 1), b(y));
+      z < J && ((z += 1), b(z));
     }
     function e() {
       event.stopImmediatePropagation();
@@ -90,15 +90,15 @@ define(
       var b, c;
       try {
         c = JSON.parse(a.originalEvent.dataTransfer.getData("Text"));
-      } catch (M) {}
+      } catch (N) {}
       c &&
         "item" === c.type &&
         ((b = c.data),
         1 < b.count
-          ? (u.append(),
-            u.setType("number", !1, b.count),
-            (u.onSubmitRequest = function (a) {
-              u.remove();
+          ? (v.append(),
+            v.setType("number", !1, b.count),
+            (v.onSubmitRequest = function (a) {
+              v.remove();
               var c = new g.CZ.MAIL_ADD_ITEM();
               c.index = b.index;
               c.count = a || 1;
@@ -123,18 +123,18 @@ define(
       n = a("Renderer/Renderer");
     a("Controls/MouseEventHandler");
     var p = a("UI/UIManager"),
-      v = a("UI/UIComponent"),
-      u = a("UI/Components/InputBox/InputBox"),
+      u = a("UI/UIComponent"),
+      v = a("UI/Components/InputBox/InputBox"),
       A = a("UI/Components/ItemInfo/ItemInfo"),
       D = a("UI/Components/ChatBox/ChatBox");
     a("UI/Components/MailInfo/MailInfo");
     var B = a("UI/Components/Inventory/Inventory"),
       O = a("text!./Mail.html");
     a = a("text!./Mail.css");
-    var C = new v("Mail", O, a);
+    var C = new u("Mail", O, a);
     C.TAB = { Inbox: 0, Mailbox: 1 };
     C.list = [];
-    var z = f.get(
+    var y = f.get(
         "Mail",
         {
           x: 200,
@@ -147,7 +147,7 @@ define(
         },
         1.1,
       ),
-      y = 1,
+      z = 1,
       J;
     C.init = function () {
       this.ui.find(".tabs button").on("click", function () {
@@ -168,13 +168,13 @@ define(
       this.ui.find(".inbox").on("click", ".lastpage", c);
       this.ui.find(".inbox").on("click", ".nextpage", d);
       this.ui.find(".Mailbox").on("drop", r);
-      z.tab = 0;
+      y.tab = 0;
       this.draggable(this.ui.find(".titlebar"));
     };
     C.onAppend = function () {
       this.ui.css({
-        top: Math.min(Math.max(0, z.y), 0.5 * (n.height - this.ui.height())),
-        left: Math.min(Math.max(0, z.x), 0.5 * (n.width - this.ui.width())),
+        top: Math.min(Math.max(0, y.y), 0.5 * (n.height - this.ui.height())),
+        left: Math.min(Math.max(0, y.x), 0.5 * (n.width - this.ui.width())),
       });
       this.SwitchTab(0);
     };
@@ -185,13 +185,13 @@ define(
       C.ui.find(".inbox .content ul").empty();
       t(".ItemInfo").remove();
       this.list.length = 0;
-      J = y = 1;
+      J = z = 1;
     };
     C.setList = function (a) {
       for (var c = (this.list.length = 0); c < a.mailList.length; c++)
         this.list.push(a.mailList[c]);
       J = Math.ceil(C.list.length / 7);
-      b(y);
+      b(z);
     };
     C.addItem = function (a, b) {
       this.ui.find(".Mailbox .item").remove();
@@ -203,7 +203,7 @@ define(
       this.ui.find(".Mailbox .bottom .item .count").html(b);
     };
     C.SwitchTab = function (a) {
-      z.tab = parseInt(a, 10);
+      y.tab = parseInt(a, 10);
       0 == a &&
         (C.ui.find(".Mailbox .head input,.Mailbox .center textarea").val(""),
         C.ui.find(".Mailbox .zeny span input").val("0"),

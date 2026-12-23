@@ -29,8 +29,8 @@ define(
         ? f.length && f.remove()
         : f.length
           ? f.find(".amount").text(isFinite(c.count) ? c.count : "")
-          : ((f = b(c.price, S === H.Type.VENDING_STORE)),
-            0 == P &&
+          : ((f = b(c.price, R === H.Type.VENDING_STORE)),
+            0 == Q &&
               ("discountprice" in c && c.price !== c.discountprice
                 ? (f += " -\x3e " + b(c.discountprice))
                 : "overchargeprice" in c &&
@@ -45,11 +45,11 @@ define(
                     '" \x3e\x3cdiv class\x3d"icon"\x3e\x3cdiv class\x3d"amount"\x3e' +
                     (isFinite(c.count) ? c.count : "") +
                     ' \u4e2a\x3c/div\x3e\x3c/div\x3e\x3cdiv class\x3d"name"\x3e' +
-                    u.escape(A.getItemName(c)) +
+                    v.escape(A.getItemName(c)) +
                     '\x3c/div\x3e\x3cdiv class\x3d"price"\x3e' +
                     f +
                     '\x3c/div\x3e\x3cdiv class\x3d"unity"\x3e' +
-                    (0 === P ? "Z" : 1 === P ? "J" : 2 === P ? "C" : "Z") +
+                    (0 === Q ? "Z" : 1 === Q ? "J" : 2 === Q ? "C" : "Z") +
                     "\x3c/div\x3e\x3c/div\x3e",
                 )
               : a.append(
@@ -60,11 +60,11 @@ define(
                     '" \x3e\x3cdiv class\x3d"icon"\x3e\x3cdiv class\x3d"amount"\x3e' +
                     (isFinite(c.count) ? c.count : "") +
                     '\x3c/div\x3e\x3c/div\x3e\x3cdiv class\x3d"name"\x3e' +
-                    u.escape(A.getItemName(c)) +
+                    v.escape(A.getItemName(c)) +
                     '\x3c/div\x3e\x3cdiv class\x3d"price"\x3e' +
                     f +
                     '\x3c/div\x3e\x3cdiv class\x3d"unity"\x3e' +
-                    (0 === P ? "Z" : 1 === P ? "J" : 2 === P ? "C" : "Z") +
+                    (0 === Q ? "Z" : 1 === Q ? "J" : 2 === Q ? "C" : "Z") +
                     "\x3c/div\x3e\x3c/div\x3e",
                 ),
             B.loadFile(
@@ -129,7 +129,7 @@ define(
             '" \x3e\x3cdiv class\x3d"icon"\x3e\x3c/div\x3e\x3cdiv class\x3d"amount"\x3e' +
             (isFinite(b.count) ? b.count : "") +
             '\x3c/div\x3e\x3cdiv class\x3d"name"\x3e' +
-            u.escape(A.getItemName(b)) +
+            v.escape(A.getItemName(b)) +
             '\x3c/div\x3e\x3cdiv class\x3d"nicon" data-itid\x3d"' +
             b.currencyNameid +
             '"\x3e\x3c/div\x3e\x3cdiv class\x3d"price"\x3e' +
@@ -168,7 +168,7 @@ define(
       if (0 === b.count) d.length && d.remove();
       else if (!d.length) {
         var d = b.price,
-          e = u(
+          e = v(
             '\x3cdiv class\x3d"item market" draggable\x3d"true" data-index\x3d"' +
               b.index +
               '" data-itid\x3d"' +
@@ -176,11 +176,11 @@ define(
               '" \x3e\x3cdiv class\x3d"icon"\x3e\x3c/div\x3e\x3cdiv class\x3d"amount"\x3e' +
               (isFinite(b.count) ? b.count : "") +
               '\x3c/div\x3e\x3cdiv class\x3d"name"\x3e' +
-              u.escape(A.getItemName(b)) +
+              v.escape(A.getItemName(b)) +
               '\x3cdiv class\x3d"nitem"\x3e\x3c/div\x3e\x3c/div\x3e\x3cdiv class\x3d"price"\x3e' +
               d +
               '\x3c/div\x3e\x3cdiv class\x3d"unity"\x3e' +
-              (0 === P ? "Z" : 1 === P ? "J" : 2 === P ? "C" : "Z") +
+              (0 === Q ? "Z" : 1 === Q ? "J" : 2 === Q ? "C" : "Z") +
               "\x3c/div\x3e\x3c/div\x3e",
           );
         B.loadFile(
@@ -230,25 +230,25 @@ define(
         d = 0,
         e;
       e = setInterval(function () {
-        var a = Math.floor((z.screen.y - b - 20) / 32),
+        var a = Math.floor((y.screen.y - b - 20) / 32),
           a = Math.min(Math.max(a, 2), 9);
         a !== d && (r(c, a), (d = a));
       }, 30);
-      u(window).on("mouseup.resize", function (a) {
-        1 === a.which && (clearInterval(e), u(window).off("mouseup.resize"));
+      v(window).on("mouseup.resize", function (a) {
+        1 === a.which && (clearInterval(e), v(window).off("mouseup.resize"));
       });
     }
     function k(a, b, c, d) {
       var e, f, g;
-      e = d ? Q[a] : N[a];
+      e = d ? P[a] : M[a];
       g =
         e.type !== D.WEAPON &&
         e.type !== D.EQUIP &&
         e.type !== D.PETEGG &&
         e.type !== D.PETEQUIP;
-      f = d ? (isFinite(Q[a].count) ? Q[a].count : 1) : N[a].count;
+      f = d ? (isFinite(P[a].count) ? P[a].count : 1) : M[a].count;
       if (
-        (S === H.Type.BUY || S === H.Type.VENDING_STORE) &&
+        (R === H.Type.BUY || R === H.Type.VENDING_STORE) &&
         !g &&
         d &&
         c.find('.item[data-index\x3d"' + e.index + '"]:first').length
@@ -256,15 +256,15 @@ define(
         return !1;
       if (
         1 === e.count ||
-        (S === H.Type.SELL && K.select_all) ||
-        (S === H.Type.BUYING_STORE && K.select_all) ||
+        (R === H.Type.SELL && K.select_all) ||
+        (R === H.Type.BUYING_STORE && K.select_all) ||
         !g
       )
         return (ea(b, c, d, a, isFinite(e.count) ? e.count : 1), !1);
-      M.append();
-      M.setType("number", !1, f);
-      M.onSubmitRequest = function (e) {
-        M.remove();
+      N.append();
+      N.setType("number", !1, f);
+      N.onSubmitRequest = function (e) {
+        N.remove();
         0 < e && ea(b, c, d, a, e);
       };
     }
@@ -273,7 +273,7 @@ define(
       a.stopImmediatePropagation();
       try {
         b = JSON.parse(a.originalEvent.dataTransfer.getData("Text"));
-      } catch (ca) {
+      } catch (da) {
         return !1;
       }
       if (
@@ -282,17 +282,17 @@ define(
         b.container === this.className
       )
         return !1;
-      3 == S
+      3 == R
         ? k(
             b.index,
-            u("." + b.container + " .content"),
-            u(this).find(".content"),
+            v("." + b.container + " .content"),
+            v(this).find(".content"),
             "OutputWindow2" === this.className,
           )
         : k(
             b.index,
-            u("." + b.container + " .content"),
-            u(this).find(".content"),
+            v("." + b.container + " .content"),
+            v(this).find(".content"),
             "OutputWindow" === this.className,
           );
       return !1;
@@ -300,7 +300,7 @@ define(
     function t(a) {
       var b = parseInt(this.getAttribute("data-index"), 10),
         c = parseInt(this.getAttribute("data-ITID"), 10);
-      (b = Q[b]) || (b = { ITID: c, IsIdentified: !0 });
+      (b = P[b]) || (b = { ITID: c, IsIdentified: !0 });
       a.stopImmediatePropagation();
       if (!b) return !1;
       if (x.uid === b.ITID) return (x.remove(), !1);
@@ -311,10 +311,10 @@ define(
     }
     function l() {
       var a, b, c;
-      S !== H.Type.BUY &&
-        S !== H.Type.VENDING_STORE &&
+      R !== H.Type.BUY &&
+        R !== H.Type.VENDING_STORE &&
         ((a = H.ui.find(".InputWindow:first")),
-        u.contains(a.get(0), this)
+        v.contains(a.get(0), this)
           ? ((b = a), (c = H.ui.find(".OutputWindow:first")))
           : ((b = H.ui.find(".OutputWindow:first")), (c = a)),
         k(
@@ -326,7 +326,7 @@ define(
     }
     function f() {
       H.ui.find(".item.selected").removeClass("selected");
-      u(this).addClass("selected");
+      v(this).addClass("selected");
     }
     function n(a) {
       var b;
@@ -343,9 +343,9 @@ define(
       d = H.ui.find(".InputWindow2:first").get(0);
       e = H.ui.find(".OutputWindow2:first").get(0);
       b =
-        3 == S
-          ? (u.contains(d, this) ? d : e).className
-          : (u.contains(b, this) ? b : c).className;
+        3 == R
+          ? (v.contains(d, this) ? d : e).className
+          : (v.contains(b, this) ? b : c).className;
       c = new Image();
       d = this.firstChild.style.backgroundImage
         .match(/\(([^\)]+)/)[1]
@@ -364,7 +364,7 @@ define(
         ),
       );
     }
-    function v() {
+    function u() {
       K.select_all = !K.select_all;
       K.save();
       B.loadFile(
@@ -374,19 +374,19 @@ define(
         }.bind(this),
       );
     }
-    var u = a("Utils/jquery"),
+    var v = a("Utils/jquery"),
       A = a("DB/DBManager"),
       D = a("DB/Items/ItemType"),
       B = a("Core/Client"),
       O = a("Core/Preferences"),
       C = a("Engine/SessionStorage"),
-      z = a("Controls/MouseEventHandler"),
-      y = a("Controls/KeyEventHandler"),
+      y = a("Controls/MouseEventHandler"),
+      z = a("Controls/KeyEventHandler"),
       J = a("Preferences/Controls"),
       I = a("UI/UIManager"),
       L = a("UI/UIComponent"),
       x = a("UI/Components/ItemInfo/ItemInfo"),
-      M = a("UI/Components/InputBox/InputBox"),
+      N = a("UI/Components/InputBox/InputBox"),
       E = a("UI/Components/ChatBox/ChatBox"),
       F = a("UI/Components/Inventory/Inventory"),
       G = a("text!./NpcStore.html");
@@ -413,9 +413,9 @@ define(
         },
         1.12,
       ),
-      Q = [],
-      N = [],
-      S;
+      P = [],
+      M = [],
+      R;
     H.init = function () {
       var a = this.ui,
         b = a.find(".InputWindow"),
@@ -428,7 +428,7 @@ define(
         H.remove();
       });
       a.find(".btn.buy, .btn.sell").click(this.submit.bind(this));
-      a.find(".selectall").mousedown(v);
+      a.find(".selectall").mousedown(u);
       a.mousedown(function () {
         event.stopImmediatePropagation();
       });
@@ -483,7 +483,7 @@ define(
       r(c.find(".content"), K.outputWindow.height);
       r(d.find(".content"), K.inputWindow2.height);
       r(e.find(".content"), K.outputWindow2.height);
-      a = u._data(window, "events").keydown;
+      a = v._data(window, "events").keydown;
       a.unshift(a.pop());
     };
     H.onRemove = function () {
@@ -493,8 +493,8 @@ define(
         c = this.ui.find(".InputWindow2"),
         d = this.ui.find(".OutputWindow2"),
         e = this.ui.find(".ViewWindow");
-      Q.length = 0;
-      P = N.length = 0;
+      P.length = 0;
+      Q = M.length = 0;
       e.css({ top: "", left: "" });
       a.css({ top: "", left: "" });
       b.css({ top: "", left: "" });
@@ -509,7 +509,7 @@ define(
         .hide();
     };
     H.onKeyDown = function (a) {
-      return a.which === y.ESCAPE
+      return a.which === z.ESCAPE
         ? (this.remove(), a.stopImmediatePropagation(), !1)
         : !0;
     };
@@ -537,33 +537,33 @@ define(
             this.ui.find(".WinSell").show(),
             this.ui.find(".ViewWindow,.InputWindow2,.OutputWindow2").show());
       }
-      S = a;
+      R = a;
     };
-    var P = 0;
+    var Q = 0;
     H.setType_ = function (a) {
-      P = a;
+      Q = a;
     };
     H.setList = function (a) {
       var b, f, g, h, k, l, n;
       this.ui.find(".content").empty();
       this.ui.find(".total .result").text(0);
-      Q.length = 0;
-      N.length = 0;
+      P.length = 0;
+      M.length = 0;
       k = this.ui.find(".InputWindow .content");
       l = this.ui.find(".ViewWindow .content");
       n = this.ui.find(".InputWindow2 .content");
-      switch (S) {
+      switch (R) {
         case H.Type.BUY:
           b = 0;
           for (f = a.length; b < f; ++b)
             ("index" in a[b] || (a[b].index = b),
               (a[b].count = a[b].count || Infinity),
               (a[b].IsIdentified = !0),
-              (h = u.extend({}, a[b])),
+              (h = v.extend({}, a[b])),
               (h.count = 0),
               c(k, a[b]),
-              (Q[a[b].index] = a[b]),
-              (N[a[b].index] = h));
+              (P[a[b].index] = a[b]),
+              (M[a[b].index] = h));
           break;
         case H.Type.VENDING_STORE:
           b = 0;
@@ -571,39 +571,39 @@ define(
             ("index" in a[b] || (a[b].index = b),
               (a[b].count = a[b].count || Infinity),
               (a[b].IsIdentified = !0),
-              (h = u.extend({}, a[b])),
+              (h = v.extend({}, a[b])),
               (h.count = 0),
               c(k, a[b]),
-              (Q[a[b].index] = a[b]),
-              (N[a[b].index] = h));
+              (P[a[b].index] = a[b]),
+              (M[a[b].index] = h));
           break;
         case H.Type.SELL:
           b = 0;
           for (f = a.length; b < f; ++b)
             if ((g = F.getItemByIndex(a[b].index)))
-              ((g = u.extend({}, g)),
+              ((g = v.extend({}, g)),
                 (g.price = a[b].price),
                 (g.overchargeprice = a[b].overchargeprice),
                 (g.count = "count" in g ? g.count : 1),
-                (h = u.extend({}, g)),
+                (h = v.extend({}, g)),
                 (h.count = 0),
                 c(k, g),
-                (Q[g.index] = g),
-                (N[g.index] = h));
+                (P[g.index] = g),
+                (M[g.index] = h));
           break;
         case H.Type.BUYING_STORE:
           b = 0;
           for (f = a.length; b < f; ++b)
             ((g = F.getItemById(a[b].ITID)),
               "index" in a[b] || (a[b].index = b),
-              c(l, a[b], S),
+              c(l, a[b], R),
               g &&
                 ((a[b].index = g.index),
-                (h = u.extend({}, a[b])),
+                (h = v.extend({}, a[b])),
                 (h.count = 0),
                 d(n, g),
-                (Q[a[b].index] = g),
-                (N[a[b].index] = h)));
+                (P[a[b].index] = g),
+                (M[a[b].index] = h)));
           break;
         case H.Type.BARTER_BUY:
           b = 0;
@@ -613,47 +613,47 @@ define(
               (a[b].IsIdentified = !0),
               (h = F.getItemById(a[b].currencyNameid)),
               (a[b].invIndex = h ? h.index : -1),
-              (h = u.extend({}, a[b])),
+              (h = v.extend({}, a[b])),
               (h.count = 0),
               e(k, a[b]),
-              (Q[a[b].index] = a[b]),
-              (N[a[b].index] = h));
+              (P[a[b].index] = a[b]),
+              (M[a[b].index] = h));
           break;
         case H.Type.BARTER_MARKET_BUY:
           for (b = 0, f = a.length; b < f; ++b)
             ("index" in a[b] || (a[b].index = b),
               (a[b].count = a[b].count || Infinity),
               (a[b].IsIdentified = !0),
-              (h = u.extend({}, a[b])),
+              (h = v.extend({}, a[b])),
               (h.count = 0),
               m(k, a[b]),
-              (Q[a[b].index] = a[b]),
-              (N[a[b].index] = h));
+              (P[a[b].index] = a[b]),
+              (M[a[b].index] = h));
       }
     };
     H.submit = function () {
       var a, b, c;
       a = [];
-      c = N.length;
-      for (b = 0; b < c; ++b) N[b] && N[b].count && a.push(N[b]);
+      c = M.length;
+      for (b = 0; b < c; ++b) M[b] && M[b].count && a.push(M[b]);
       H.onSubmit(a);
     };
     H.calculateCost = function () {
       var a, b, c;
       c = 0;
-      b = N.length;
+      b = M.length;
       for (a = 0; a < b; ++a)
-        N[a] &&
+        M[a] &&
           (c =
-            4 == S
-              ? c + N[a].currencyAmount * N[a].count
+            4 == R
+              ? c + M[a].currencyAmount * M[a].count
               : c +
-                (N[a].discountprice || N[a].overchargeprice || N[a].price) *
-                  N[a].count);
+                (M[a].discountprice || M[a].overchargeprice || M[a].price) *
+                  M[a].count);
       this.ui.find(".total .result").text(c);
-      switch (P) {
+      switch (Q) {
         case 0:
-          4 == S
+          4 == R
             ? this.ui.find(".total .unity").text("")
             : this.ui.find(".total .unity").text("Zeny");
           break;
@@ -668,9 +668,9 @@ define(
     H.calculateCost_ = function () {
       var a, b, c;
       c = 0;
-      b = N.length;
+      b = M.length;
       for (a = 0; a < b; ++a)
-        N[a] && (c += (N[a].overchargeprice || N[a].price) * N[a].count);
+        M[a] && (c += (M[a].overchargeprice || M[a].price) * M[a].count);
       this.ui.find(".total .result").text(c);
       return c;
     };
@@ -679,37 +679,37 @@ define(
       return function (b, f, g, h, k) {
         if (g) {
           if (
-            ((0 == P && S === H.Type.BUY) || S === H.Type.VENDING_STORE) &&
-            H.calculateCost() + (Q[h].discountprice || Q[h].price) * k > C.zeny
+            ((0 == Q && R === H.Type.BUY) || R === H.Type.VENDING_STORE) &&
+            H.calculateCost() + (P[h].discountprice || P[h].price) * k > C.zeny
           ) {
             E.addText(A.getMessage(55), E.TYPE.ERROR);
             return;
           }
-          N[h].count = Math.min(N[h].count + k, Q[h].count);
-          a.ITID = Q[h].ITID;
-          a.count = Q[h].count - N[h].count;
-          a.price = Q[h].price;
-          a.index = Q[h].index;
-          a.IsIdentified = Q[h].IsIdentified;
-          4 == S
-            ? (e(b, a), e(f, N[h]))
-            : (5 == S ? m(b, a) : c(b, a), c(f, N[h]));
+          M[h].count = Math.min(M[h].count + k, P[h].count);
+          a.ITID = P[h].ITID;
+          a.count = P[h].count - M[h].count;
+          a.price = P[h].price;
+          a.index = P[h].index;
+          a.IsIdentified = P[h].IsIdentified;
+          4 == R
+            ? (e(b, a), e(f, M[h]))
+            : (5 == R ? m(b, a) : c(b, a), c(f, M[h]));
         } else {
-          k = Math.min(k, N[h].count);
+          k = Math.min(k, M[h].count);
           if (!k) return;
-          N[h].count -= k;
-          a.ITID = Q[h].ITID;
-          a.count = Q[h].count + N[h].count;
-          a.price = Q[h].price;
-          a.index = Q[h].index;
-          a.IsIdentified = Q[h].IsIdentified;
-          3 == S
-            ? (d(b, N[h]), d(f, a))
-            : 5 == S
-              ? (m(b, N[h]), m(f, a))
-              : (c(b, N[h]), c(f, a));
+          M[h].count -= k;
+          a.ITID = P[h].ITID;
+          a.count = P[h].count + M[h].count;
+          a.price = P[h].price;
+          a.index = P[h].index;
+          a.IsIdentified = P[h].IsIdentified;
+          3 == R
+            ? (d(b, M[h]), d(f, a))
+            : 5 == R
+              ? (m(b, M[h]), m(f, a))
+              : (c(b, M[h]), c(f, a));
         }
-        0 == P ? H.calculateCost() : H.calculateCost_();
+        0 == Q ? H.calculateCost() : H.calculateCost_();
       };
     })();
     H.onSubmit = function () {};

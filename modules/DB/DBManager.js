@@ -61,7 +61,7 @@ define(
                     }
                     e[g.key.name] = h;
                   }
-                R.LaphineUpgradeList[d] = e;
+                S.LaphineUpgradeList[d] = e;
               }
           b();
         },
@@ -116,7 +116,7 @@ define(
                     }
                     e[g.key.name] = h;
                   }
-                R.LaphineSynthesisList[d] = e;
+                S.LaphineSynthesisList[d] = e;
               }
           b();
         },
@@ -142,7 +142,7 @@ define(
                     d.value.value)
                 : "TableKeyString" == d.type &&
                   (a[d.key.name] = d.value.value));
-          xa = a;
+          ra = a;
           b();
         },
         b,
@@ -163,12 +163,12 @@ define(
             ) {
               var g = f.value,
                 h = g.key.raw;
-              void 0 === R.ItemReformInfo[h] && (R.ItemReformInfo[h] = {});
+              void 0 === S.ItemReformInfo[h] && (S.ItemReformInfo[h] = {});
               for (a = 0; a < g.value.fields.length; a++)
                 if ("value" in g.value.fields[a].value)
-                  R.ItemReformInfo[h][g.value.fields[a].key.name] =
+                  S.ItemReformInfo[h][g.value.fields[a].key.name] =
                     "StringLiteral" == g.value.fields[a].value.type
-                      ? xa[
+                      ? ra[
                           g.value.fields[a].value.raw
                             .substr(1)
                             .substr(0, g.value.fields[a].value.raw.length - 2)
@@ -192,13 +192,13 @@ define(
                       "TableKey" == m.type
                         ? m.key.raw &&
                           (c[
-                            xa[
+                            ra[
                               m.key.raw
                                 .substr(1)
                                 .substr(0, m.key.raw.length - 2)
                             ]
                           ] = m.value.value)
-                        : (c[xa[m.key.name]] = m.value.value);
+                        : (c[ra[m.key.name]] = m.value.value);
                     }
                   else
                     for (
@@ -215,16 +215,16 @@ define(
                         p.value.raw.substr(1).substr(0, p.value.raw.length - 2),
                       );
                     }
-                  R.ItemReformInfo[h][g.value.fields[a].key.name] = c;
+                  S.ItemReformInfo[h][g.value.fields[a].key.name] = c;
                 } else {
-                  var t =
+                  var q =
                     parseInt(g.value.fields[a].value.operator) +
                     parseInt(g.value.fields[a].value.argument.raw);
-                  R.ItemReformInfo[h][g.value.fields[a].key.name] = t;
+                  S.ItemReformInfo[h][g.value.fields[a].key.name] = q;
                 }
             }
-          } catch (Da) {
-            console.error(Da);
+          } catch (za) {
+            console.error(za);
           }
           b();
         },
@@ -253,9 +253,9 @@ define(
               g = f.next()
             )
               e.push(g.value.value.value);
-            a[xa[d.key.name]] = e;
+            a[ra[d.key.name]] = e;
           }
-          R.ItemReformList = a;
+          S.ItemReformList = a;
           b();
         },
         b,
@@ -283,7 +283,7 @@ define(
         function (a) {
           a = a.replace(/^.*<\?xml/, "\x3c?xml");
           a = new DOMParser().parseFromString(a, "application/xml");
-          a = y.xml2json(a);
+          a = z.xml2json(a);
           b.call(null, a);
           c();
         },
@@ -326,7 +326,7 @@ define(
               (h.color = f.value.fields[7].value.value);
             e[g].push(h);
           }
-          sa = e;
+          va = e;
           b();
         },
         b,
@@ -368,7 +368,7 @@ define(
               a[d.key.name].push(g);
             }
           }
-          R.TownInfo = a;
+          S.TownInfo = a;
           b();
         },
         b,
@@ -389,15 +389,15 @@ define(
             ) {
               var g = f.value,
                 h = g.key.raw;
-              void 0 === R.ItemInfo[h] && (R.ItemInfo[h] = {});
+              void 0 === S.ItemInfo[h] && (S.ItemInfo[h] = {});
               for (a = 0; a < g.value.fields.length; a++)
                 if ("value" in g.value.fields[a].value)
                   isNaN(g.value.fields[a].value.raw)
-                    ? (R.ItemInfo[h][g.value.fields[a].key.name] =
+                    ? (S.ItemInfo[h][g.value.fields[a].key.name] =
                         g.value.fields[a].value.raw
                           .substr(1)
                           .substr(0, g.value.fields[a].value.raw.length - 2))
-                    : (R.ItemInfo[h][g.value.fields[a].key.name] =
+                    : (S.ItemInfo[h][g.value.fields[a].key.name] =
                         g.value.fields[a].value.value);
                 else if ("fields" in g.value.fields[a].value) {
                   for (
@@ -412,11 +412,11 @@ define(
                       m.value.raw.substr(1).substr(0, m.value.raw.length - 2),
                     );
                   }
-                  R.ItemInfo[h][g.value.fields[a].key.name] = c;
+                  S.ItemInfo[h][g.value.fields[a].key.name] = c;
                 }
             }
-          } catch (Ma) {
-            console.error(Ma);
+          } catch (La) {
+            console.error(La);
           }
           b();
         },
@@ -438,15 +438,15 @@ define(
             ) {
               var g = f.value,
                 h = g.key.raw;
-              void 0 === R.AchList[h] && (R.AchList[h] = {});
+              void 0 === S.AchList[h] && (S.AchList[h] = {});
               for (a = 0; a < g.value.fields.length; a++)
                 if ("value" in g.value.fields[a].value)
                   isNaN(g.value.fields[a].value.raw)
-                    ? (R.AchList[h][g.value.fields[a].key.name] =
+                    ? (S.AchList[h][g.value.fields[a].key.name] =
                         g.value.fields[a].value.raw
                           .substr(1)
                           .substr(0, g.value.fields[a].value.raw.length - 2))
-                    : (R.AchList[h][g.value.fields[a].key.name] =
+                    : (S.AchList[h][g.value.fields[a].key.name] =
                         g.value.fields[a].value.value);
                 else if ("fields" in g.value.fields[a].value) {
                   for (
@@ -469,22 +469,22 @@ define(
                       for (
                         var k = {},
                           p = $jscomp.makeIterator(n.value.fields),
-                          t = p.next();
-                        !t.done;
-                        t = p.next()
+                          q = p.next();
+                        !q.done;
+                        q = p.next()
                       ) {
-                        var q = t.value;
-                        isNaN(q.value.raw)
-                          ? (k[q.key.name] = q.value.raw
+                        var t = q.value;
+                        isNaN(t.value.raw)
+                          ? (k[t.key.name] = t.value.raw
                               .substr(1)
-                              .substr(0, q.value.raw.length - 2))
-                          : (k[q.key.name] = q.value.value);
+                              .substr(0, t.value.raw.length - 2))
+                          : (k[t.key.name] = t.value.value);
                       }
                       d[n.key.raw] = k;
                     }
                   }
                   Object.keys(d).length && c.push(d);
-                  R.AchList[h][g.value.fields[a].key.name] = c;
+                  S.AchList[h][g.value.fields[a].key.name] = c;
                 }
             }
           } catch (Oa) {
@@ -509,8 +509,8 @@ define(
             d = c.next()
           )
             ((d = d.value), (a[d.key.name] = d.value.value));
-          N = a;
-          R.SkillId = N;
+          M = a;
+          S.SkillId = M;
           b();
         },
         b,
@@ -538,10 +538,10 @@ define(
               !g.done;
               g = e.next()
             )
-              ((g = g.value), (f[g.key.value] = N[g.value.identifier.name]));
-            a[Q[d.slice(3)]] = f;
+              ((g = g.value), (f[g.key.value] = M[g.value.identifier.name]));
+            a[P[d.slice(3)]] = f;
           }
-          R.SkillTreeView = a;
+          S.SkillTreeView = a;
           b();
         },
         b,
@@ -578,13 +578,13 @@ define(
                 (d[a[e.key.identifier.name]] = d[a[e.key.identifier.name]]
                   ? [d[a[e.key.identifier.name]], a[e.value.identifier.name]]
                   : a[e.value.identifier.name]));
-          R.JobInheritList = d;
+          S.JobInheritList = d;
           b();
         },
         b,
       );
     }
-    function v(a, b) {
+    function u(a, b) {
       B.loadFile(
         a,
         function (a) {
@@ -610,15 +610,15 @@ define(
                 f.push(
                   g.value.raw.substr(1).substr(0, g.value.raw.length - 2),
                 ));
-            a[N[d]] = f.join("\n");
+            a[M[d]] = f.join("\n");
           }
-          ba = a;
+          ia = a;
           b();
         },
         b,
       );
     }
-    function u(a, b) {
+    function v(a, b) {
       B.loadFile(
         a,
         function (a) {
@@ -647,11 +647,11 @@ define(
                   ((l = l.value),
                     1 < l.value.fields.length
                       ? h.push([
-                          N[l.value.fields[0].value.identifier.name],
+                          M[l.value.fields[0].value.identifier.name],
                           l.value.fields[1].value.value,
                         ])
                       : h.push([
-                          N[l.value.fields[0].value.identifier.name],
+                          M[l.value.fields[0].value.identifier.name],
                           1,
                         ]));
                 f[d.value.fields[g].key.name] = h;
@@ -664,21 +664,21 @@ define(
                       m = l.key.identifier.name,
                       n = [],
                       p = $jscomp.makeIterator(l.value.fields),
-                      t = p.next();
-                    !t.done;
-                    t = p.next()
+                      q = p.next();
+                    !q.done;
+                    q = p.next()
                   )
-                    ((t = t.value),
+                    ((q = q.value),
                       1 < l.value.fields.length
                         ? n.push([
-                            N[t.value.fields[0].value.identifier.name],
-                            t.value.fields[1].value.raw,
+                            M[q.value.fields[0].value.identifier.name],
+                            q.value.fields[1].value.raw,
                           ])
                         : n.push([
-                            N[t.value.fields[0].value.identifier.name],
+                            M[q.value.fields[0].value.identifier.name],
                             1,
                           ]));
-                  h[Q[m.slice(3)]] = n;
+                  h[P[m.slice(3)]] = n;
                 }
                 f[d.value.fields[g].key.name] = h;
               } else if ("SkillName" == d.value.fields[g].key.name)
@@ -694,7 +694,7 @@ define(
                   h.push(l.value.value.value);
                 f[d.value.fields[g].key.name] = h;
               }
-            a[N[e]] = f;
+            a[M[e]] = f;
           }
           w = a;
           b();
@@ -704,11 +704,11 @@ define(
     }
     function A(a, b) {
       a = b.replace(".gat", ".rsw");
-      (ra[a] || (ra[a] = {})).indoor = !0;
+      (ba[a] || (ba[a] = {})).indoor = !0;
     }
     function D(a, b, c, d, e, f) {
       a = parseInt(e, 16);
-      (ra[b] || (ra[b] = {})).fog = {
+      (ba[b] || (ba[b] = {})).fog = {
         near: parseFloat(c),
         far: parseFloat(d),
         color: [
@@ -722,88 +722,88 @@ define(
     var B = a("Core/Client"),
       O = a("Core/Configs"),
       C = a("Vendors/luaparse"),
-      z = a("Vendors/text-encoding"),
-      y = a("Vendors/xmlparse"),
+      y = a("Vendors/text-encoding"),
+      z = a("Vendors/xmlparse"),
       J = a("./Jobs/JobNameTable"),
       I = a("./Jobs/JobPalNameTable"),
       L = a("./Jobs/WeaponAction"),
       x = a("./Jobs/WeaponJobTable"),
-      M = a("./Jobs/BabyTable"),
+      N = a("./Jobs/BabyTable"),
       E = a("./Jobs/HairIndexTable"),
       F = a("./Monsters/MonsterTable"),
       G = a("DB/Mercenary/MercenaryTable"),
       H = a("./Pets/PetIllustration"),
       K = a("./Pets/PetAction"),
-      Q = a("./Jobs/JobConst"),
-      N = a("./Skills/SkillConst"),
-      S = a("./Items/HatTable"),
-      P = a("./Items/RobeTable"),
+      P = a("./Jobs/JobConst"),
+      M = a("./Skills/SkillConst"),
+      R = a("./Items/HatTable"),
+      Q = a("./Items/RobeTable"),
       ea = a("./Items/ShieldTable"),
-      U = a("./Items/WeaponTable"),
-      V = a("./Items/WeaponType"),
-      ca = a("./Items/WeaponEffect"),
-      T = a("./Items/WeaponSoundTable"),
-      fa = a("./Items/WeaponHitSoundTable"),
-      da = a("./Jobs/JobHitSoundTable"),
-      ta = a("./Items/WeaponTrailTable"),
-      ka = a("./QuestInfo/QuestInfo"),
-      oa = a("DB/worldData"),
+      T = a("./Items/WeaponTable"),
+      W = a("./Items/WeaponType"),
+      da = a("./Items/WeaponEffect"),
+      U = a("./Items/WeaponSoundTable"),
+      ca = a("./Items/WeaponHitSoundTable"),
+      pa = a("./Jobs/JobHitSoundTable"),
+      fa = a("./Items/WeaponTrailTable"),
+      ma = a("./QuestInfo/QuestInfo"),
+      na = a("DB/worldData"),
       ga = a("DB/navigateData"),
-      la = a("DB/Mobs/mob_db"),
+      oa = a("DB/Mobs/mob_db"),
       ha = a("DB/NpcShopTable"),
-      X = a("./Pets/PetEmotionTable"),
-      Z = a("./Pets/PetHungryState"),
-      qa = a("./Pets/PetFriendlyState"),
-      pa = a("./Pets/PetMessageConst"),
+      Z = a("./Pets/PetEmotionTable"),
+      X = a("./Pets/PetHungryState"),
+      ta = a("./Pets/PetFriendlyState"),
+      qa = a("./Pets/PetMessageConst"),
       w = {},
-      ba = {},
-      R = {},
+      ia = {},
+      S = {},
       Y = [],
-      ra = {},
-      W = ["\u00bf\u00a9", "\u00b3\u00b2"],
+      ba = {},
+      V = ["\u00bf\u00a9", "\u00b3\u00b2"],
       aa = [
         "\u00c0\u00ce\u00b0\u00a3\u00c1\u00b7",
         "\u00b5\u00b5\u00b6\u00f7\u00c1\u00b7",
       ];
-    R.mapalias = {};
-    R.JobInheritList = {};
-    R.SkillTreeView = {};
-    R.TownInfo = {};
-    R.ItemInfo = {};
-    R.AchList = {};
-    var sa = {},
-      ma = O.get("ClientVer");
-    R.INTERFACE_PATH =
+    S.mapalias = {};
+    S.JobInheritList = {};
+    S.SkillTreeView = {};
+    S.TownInfo = {};
+    S.ItemInfo = {};
+    S.AchList = {};
+    var va = {},
+      sa = O.get("ClientVer");
+    S.INTERFACE_PATH =
       "data/texture/\u00c0\u00af\u00c0\u00fa\u00c0\u00ce\u00c5\u00cd\u00c6\u00e4\u00c0\u00cc\u00bd\u00ba/";
-    var ja = {},
-      ia = [],
-      na = [],
-      xa = {};
-    R.ItemReformInfo = [];
-    R.ItemReformList = {};
-    R.LaphineSynthesisList = {};
-    R.LaphineUpgradeList = {};
-    R.init = function () {
+    var la = {},
+      ja = [],
+      ka = [],
+      ra = {};
+    S.ItemReformInfo = [];
+    S.ItemReformList = {};
+    S.LaphineSynthesisList = {};
+    S.LaphineUpgradeList = {};
+    S.init = function () {
       function a() {
         x++;
         return function () {
           b++;
-          if (R.onProgress) R.onProgress(b, x);
-          if (b === x && R.onReady) R.onReady();
+          if (S.onProgress) S.onProgress(b, x);
+          if (b === x && S.onReady) S.onReady();
         };
       }
-      ma = O.get("ClientVer");
-      R.nid = ma;
-      switch (ma) {
+      sa = O.get("ClientVer");
+      S.nid = sa;
+      switch (sa) {
         case 5:
-          R.webpath = "webserver2";
+          S.webpath = "webserver2";
           break;
         default:
-          R.webpath = "webserver";
+          S.webpath = "webserver";
       }
       var b = 0,
         x = 0;
-      switch (ma) {
+      switch (sa) {
         case 3:
         case 4:
           t("System/itemInfo_re_59.lua", a());
@@ -825,7 +825,7 @@ define(
         "#",
         2,
         function (a, b, c) {
-          (ra[b] || (ra[b] = {})).mp3 = c;
+          (ba[b] || (ba[b] = {})).mp3 = c;
         },
         a(),
       );
@@ -834,7 +834,7 @@ define(
         "#",
         2,
         function (a, b, c) {
-          (ra[b] || (ra[b] = {})).name = c;
+          (ba[b] || (ba[b] = {})).name = c;
         },
         a(),
       );
@@ -852,7 +852,7 @@ define(
         "#",
         2,
         function (a, b, c) {
-          R.mapalias[b] = c;
+          S.mapalias[b] = c;
         },
         a(),
       );
@@ -862,7 +862,7 @@ define(
         2,
         function (a, b, c) {
           (
-            R.ItemInfo[b.toString()] || (R.ItemInfo[b.toString()] = {})
+            S.ItemInfo[b.toString()] || (S.ItemInfo[b.toString()] = {})
           ).illustResourcesName = c;
         },
         a(),
@@ -873,7 +873,7 @@ define(
         2,
         function (a, b, c) {
           (
-            R.ItemInfo[b.toString()] || (R.ItemInfo[b.toString()] = {})
+            S.ItemInfo[b.toString()] || (S.ItemInfo[b.toString()] = {})
           ).prefixNameTable = c;
         },
         a(),
@@ -885,7 +885,7 @@ define(
         "\t",
         1,
         function (a, b) {
-          ia[a] = b;
+          ja[a] = b;
         },
         a(),
       );
@@ -894,14 +894,14 @@ define(
         "\t",
         1,
         function (a, b) {
-          na[a] = b;
+          ka[a] = b;
         },
         a(),
       );
       q(
         "data/pettalktable.xml",
         function (a) {
-          ja = a.monster_talk_table;
+          la = a.monster_talk_table;
         },
         a(),
       );
@@ -910,8 +910,8 @@ define(
         f("data/luafiles514/lua files/skillinfoz/skillid_re_01.lua", a());
         b();
       }).then(function () {
-        v("data/luafiles514/lua files/skillinfoz/skilldescript_re_05.lua", a());
-        u("data/luafiles514/lua files/skillinfoz/skillinfolist_re_06.lua", a());
+        u("data/luafiles514/lua files/skillinfoz/skilldescript_re_05.lua", a());
+        v("data/luafiles514/lua files/skillinfoz/skillinfolist_re_06.lua", a());
         n("data/luafiles514/lua files/skillinfoz/skilltreeview_re_03.lua", a());
         p(
           "data/luafiles514/lua files/skillinfoz/jobinheritlist_re_02.lua",
@@ -931,36 +931,36 @@ define(
       d("data/luafiles514/lua files/datainfo/lapineddukddakbox_01.lua", a());
       c("data/luafiles514/lua files/datainfo/LapineUpgradeBox.lua", a());
     };
-    R.getLaphineItem = function (a) {
+    S.getLaphineItem = function (a) {
       for (
-        var b = Object.keys(R.LaphineSynthesisList), c = 0;
+        var b = Object.keys(S.LaphineSynthesisList), c = 0;
         c < b.length;
         c++
       ) {
-        var d = R.LaphineSynthesisList[b[c]];
+        var d = S.LaphineSynthesisList[b[c]];
         if (d.ItemID == a) return d;
       }
     };
-    R.getLaphineUpgradeItem = function (a) {
+    S.getLaphineUpgradeItem = function (a) {
       for (
-        var b = Object.keys(R.LaphineUpgradeList), c = 0;
+        var b = Object.keys(S.LaphineUpgradeList), c = 0;
         c < b.length;
         c++
       ) {
-        var d = R.LaphineUpgradeList[b[c]];
+        var d = S.LaphineUpgradeList[b[c]];
         if (d.ItemID == a) return d;
       }
     };
-    R.getBodyPath = function (a, c) {
+    S.getBodyPath = function (a, c) {
       return 45 > a
         ? "data/sprite/" +
             aa[b(a)] +
             "/\u00b8\u00f6\u00c5\u00eb/" +
-            W[c] +
+            V[c] +
             "/" +
             (J[a] || J[0]) +
             "_" +
-            W[c]
+            V[c]
         : 45 === a || 111 === a || 139 === a
           ? null
           : 1e3 > a
@@ -977,11 +977,11 @@ define(
                   ? "data/sprite/" +
                     aa[b(a)] +
                     "/\u00b8\u00f6\u00c5\u00eb/" +
-                    W[c] +
+                    V[c] +
                     "/" +
                     (J[a] || J[0]) +
                     "_" +
-                    W[c]
+                    V[c]
                   : (4060 <= a && 4079 >= a) ||
                       4201 == a ||
                       4202 == a ||
@@ -995,25 +995,25 @@ define(
                     ? "data/sprite/" +
                       aa[b(a)] +
                       "/\u00b8\u00f6\u00c5\u00eb/" +
-                      W[c] +
+                      V[c] +
                       "/costume_1/" +
                       (J[a] || J[0]) +
                       "_" +
-                      W[c] +
+                      V[c] +
                       "_1"
                     : "data/sprite/" +
                       aa[b(a)] +
                       "/\u00b8\u00f6\u00c5\u00eb/" +
-                      W[c] +
+                      V[c] +
                       "/" +
                       (J[a] || J[0]) +
                       "_" +
-                      W[c]
+                      V[c]
                 : 6017 > a
                   ? "data/sprite/homun/" + (F[a] || F[1002]).toLowerCase()
                   : 6048 > a
                     ? "data/sprite/\u00c0\u00ce\u00b0\u00a3\u00c1\u00b7/\u00b8\u00f6\u00c5\u00eb/" +
-                      W[G[a][0].sex] +
+                      V[G[a][0].sex] +
                       "/" +
                       G[a][0].file
                     : 7e3 > a
@@ -1023,17 +1023,17 @@ define(
                         : "data/sprite/\u00b8\u00f3\u00bd\u00ba\u00c5\u00cd/" +
                           (F[a] || F[46]).toLowerCase();
     };
-    R.getAdminPath = function (a, c) {
+    S.getAdminPath = function (a, c) {
       return (
         "data/sprite/" +
         aa[b(a)] +
         "/\u00b8\u00f6\u00c5\u00eb/" +
-        W[c] +
+        V[c] +
         "/\u00bf\u00ee\u00bf\u00b5\u00c0\u00da_" +
-        W[c]
+        V[c]
       );
     };
-    R.getBodyPalPath = function (a, b, c) {
+    S.getBodyPalPath = function (a, b, c) {
       return 0 !== a && a in I
         ? (4060 <= a && 4079 >= a) ||
           4201 == a ||
@@ -1049,26 +1049,26 @@ define(
           ? "data/palette/\u00b8\u00f6/costume_1/" +
             I[a] +
             "_" +
-            W[c] +
+            V[c] +
             "_" +
             b +
             "_1.pal"
-          : "data/palette/\u00b8\u00f6/" + I[a] + "_" + W[c] + "_" + b + ".pal"
+          : "data/palette/\u00b8\u00f6/" + I[a] + "_" + V[c] + "_" + b + ".pal"
         : null;
     };
-    R.getHeadPath = function (a, c, d) {
+    S.getHeadPath = function (a, c, d) {
       return (
         "data/sprite/" +
         aa[b(d)] +
         "/\u00b8\u00d3\u00b8\u00ae\u00c5\u00eb/" +
-        W[c] +
+        V[c] +
         "/" +
         (E[c + 2 * b(d)][a] || a) +
         "_" +
-        W[c]
+        V[c]
       );
     };
-    R.getHeadPalPath = function (a, c, d, e) {
+    S.getHeadPalPath = function (a, c, d, e) {
       e = b(e);
       return (
         "data/palette/" +
@@ -1076,90 +1076,90 @@ define(
         "\u00b8\u00d3\u00b8\u00ae/\u00b8\u00d3\u00b8\u00ae" +
         (E[d + 2 * e][a] || a) +
         "_" +
-        W[d] +
+        V[d] +
         "_" +
         c +
         ".pal"
       );
     };
-    R.getHatPath = function (a, b) {
-      return 0 !== a && a in S
+    S.getHatPath = function (a, b) {
+      return 0 !== a && a in R
         ? "data/sprite/\u00be\u00c7\u00bc\u00bc\u00bb\u00e7\u00b8\u00ae/" +
-            W[b] +
+            V[b] +
             "/" +
-            W[b] +
-            S[a]
+            V[b] +
+            R[a]
         : null;
     };
-    R.getRobePath = function (a, b, c) {
-      return 0 !== a && a in P
+    S.getRobePath = function (a, b, c) {
+      return 0 !== a && a in Q
         ? "data/sprite/\u00b7\u00ce\u00ba\u00ea/" +
-            P[a] +
+            Q[a] +
             "/" +
-            W[c] +
+            V[c] +
             "/" +
             J[b] +
             "_" +
-            W[c]
+            V[c]
         : null;
     };
-    R.getRobePath2 = function (a, b, c) {
-      return 0 !== a && a in P
-        ? "data/sprite/\u00b7\u00ce\u00ba\u00ea/" + P[a] + "/" + P[a]
+    S.getRobePath2 = function (a, b, c) {
+      return 0 !== a && a in Q
+        ? "data/sprite/\u00b7\u00ce\u00ba\u00ea/" + Q[a] + "/" + Q[a]
         : null;
     };
-    R.getPetEquipPath = function (a) {
+    S.getPetEquipPath = function (a) {
       return 0 !== a && a in K ? "data/sprite/" + K[a] : null;
     };
-    R.getPetIllustPath = function (a) {
+    S.getPetIllustPath = function (a) {
       return "data/texture/" + (H[a] || H[1002]);
     };
-    R.getShieldPath = function (a, b, c) {
+    S.getShieldPath = function (a, b, c) {
       if (0 === a) return null;
-      if (500 < a && (2100 > a || 2200 < a)) return R.getWeaponPath(a, b, c);
+      if (500 < a && (2100 > a || 2200 < a)) return S.getWeaponPath(a, b, c);
       b = x[b] || x[0];
-      a in R.ItemInfo &&
-        "ClassNum" in R.ItemInfo[a] &&
-        (a = R.ItemInfo[a].ClassNum);
+      a in S.ItemInfo &&
+        "ClassNum" in S.ItemInfo[a] &&
+        (a = S.ItemInfo[a].ClassNum);
       return (
         "data/sprite/\u00b9\u00e6\u00c6\u00d0/" +
         b +
         "/" +
         b +
         "_" +
-        W[c] +
+        V[c] +
         "_" +
         (ea[a] || ea[1])
       );
     };
-    R.getWeaponPath = function (a, c, d) {
+    S.getWeaponPath = function (a, c, d) {
       if (0 === a) return null;
       if (6016 < c && 6047 > c)
         return (
           "data/sprite/\u00c0\u00ce\u00b0\u00a3\u00c1\u00b7/\u00bf\u00eb\u00ba\u00b4/" +
           G[c][0].file +
-          (U[a] || "_" + a)
+          (T[a] || "_" + a)
         );
       var e = x[c] || x[0],
         f = 0;
-      a in R.ItemInfo &&
-        "ClassNum" in R.ItemInfo[a] &&
-        (f = R.ItemInfo[a].ClassNum);
+      a in S.ItemInfo &&
+        "ClassNum" in S.ItemInfo[a] &&
+        (f = S.ItemInfo[a].ClassNum);
       a =
         10 != f || (4218 != c && 4219 != c)
           ? 0 < f
-            ? U[f]
-              ? U[f]
+            ? T[f]
+              ? T[f]
               : "_" + a
-            : U[a] || "_" + a
+            : T[a] || "_" + a
           : "_\u00b0\u00ad\u00be\u00c6\u00c1\u00f6\u00c7\u00ae_\u00b3\u00ec\u00bb\u00f6";
-      return "data/sprite/" + aa[b(c)] + "/" + e + "/" + e + "_" + W[d] + a;
+      return "data/sprite/" + aa[b(c)] + "/" + e + "/" + e + "_" + V[d] + a;
     };
-    R.getWeaponSound = function (a) {
-      a = R.getWeaponViewID(a);
-      return T[a];
+    S.getWeaponSound = function (a) {
+      a = S.getWeaponViewID(a);
+      return U[a];
     };
-    R.getWeaponEffectPath = function (a, b, c) {
+    S.getWeaponEffectPath = function (a, b, c) {
       if (0 === a) return null;
       b = x[b] || x[0];
       return (
@@ -1168,128 +1168,128 @@ define(
         "/" +
         b +
         "_" +
-        W[c] +
-        ca[a]
+        V[c] +
+        da[a]
       );
     };
-    R.getWeaponViewID = (function () {
+    S.getWeaponViewID = (function () {
       var a = [13157, 13158, 13159, 13172, 13177],
         b = [13154, 13155, 13156, 13167, 13168, 13169, 13173, 13178],
         c = [13160, 13161, 13162, 13174, 13179];
       return function (d) {
-        return d < V.MAX
+        return d < W.MAX
           ? d
-          : d in R.ItemInfo &&
-              R.ItemInfo[d].ClassNum &&
-              U[R.ItemInfo[d].ClassNum]
-            ? R.ItemInfo[d].ClassNum
+          : d in S.ItemInfo &&
+              S.ItemInfo[d].ClassNum &&
+              T[S.ItemInfo[d].ClassNum]
+            ? S.ItemInfo[d].ClassNum
             : 1100 > d
-              ? V.NONE
+              ? W.NONE
               : 1116 <= d && 1118 >= d
-                ? V.TWOHANDSWORD
+                ? W.TWOHANDSWORD
                 : 1314 <= d && 1315 >= d
-                  ? V.TWOHANDAXE
+                  ? W.TWOHANDAXE
                   : 1410 <= d && 1412 >= d
-                    ? V.TWOHANDSPEAR
+                    ? W.TWOHANDSPEAR
                     : 1472 <= d && 1473 >= d
-                      ? V.ROD
+                      ? W.ROD
                       : 1599 === d
-                        ? V.MACE
+                        ? W.MACE
                         : -1 < a.indexOf(d)
-                          ? V.GUN_GATLING
+                          ? W.GUN_GATLING
                           : -1 < b.indexOf(d)
-                            ? V.GUN_SHOTGUN
+                            ? W.GUN_SHOTGUN
                             : -1 < c.indexOf(d)
-                              ? V.GUN_GRANADE
+                              ? W.GUN_GRANADE
                               : 1150 > d
-                                ? V.SWORD
+                                ? W.SWORD
                                 : 1200 > d
-                                  ? V.TWOHANDSWORD
+                                  ? W.TWOHANDSWORD
                                   : 1250 > d
-                                    ? V.SHORTSWORD
+                                    ? W.SHORTSWORD
                                     : 1300 > d
-                                      ? V.KATAR
+                                      ? W.KATAR
                                       : 1350 > d
-                                        ? V.AXE
+                                        ? W.AXE
                                         : 1400 > d
-                                          ? V.TWOHANDAXE
+                                          ? W.TWOHANDAXE
                                           : 1450 > d
-                                            ? V.SPEAR
+                                            ? W.SPEAR
                                             : 1500 > d
-                                              ? V.TWOHANDSPEAR
+                                              ? W.TWOHANDSPEAR
                                               : 1550 > d
-                                                ? V.MACE
+                                                ? W.MACE
                                                 : 1600 > d
-                                                  ? V.BOOK
+                                                  ? W.BOOK
                                                   : 1681 > d
-                                                    ? V.ROD
+                                                    ? W.ROD
                                                     : 1700 > d
-                                                      ? V.CATARRH
+                                                      ? W.CATARRH
                                                       : 1750 > d
-                                                        ? V.BOW
+                                                        ? W.BOW
                                                         : 1800 > d
-                                                          ? V.NONE
+                                                          ? W.NONE
                                                           : 1850 > d
-                                                            ? V.KNUKLE
+                                                            ? W.KNUKLE
                                                             : 1900 > d
-                                                              ? V.NONE
+                                                              ? W.NONE
                                                               : 1950 > d
-                                                                ? V.INSTRUMENT
+                                                                ? W.INSTRUMENT
                                                                 : 2e3 > d
-                                                                  ? V.WHIP
+                                                                  ? W.WHIP
                                                                   : 2050 > d
-                                                                    ? V.TWOHANDROD
+                                                                    ? W.TWOHANDROD
                                                                     : 13e3 > d
-                                                                      ? V.NONE
+                                                                      ? W.NONE
                                                                       : 13050 >
                                                                           d
-                                                                        ? V.SHORTSWORD
+                                                                        ? W.SHORTSWORD
                                                                         : 13100 >
                                                                             d
-                                                                          ? V.NONE
+                                                                          ? W.NONE
                                                                           : 13150 >
                                                                               d
-                                                                            ? V.GUN_HANDGUN
+                                                                            ? W.GUN_HANDGUN
                                                                             : 13200 >
                                                                                 d
-                                                                              ? V.GUN_RIFLE
+                                                                              ? W.GUN_RIFLE
                                                                               : 13300 >
                                                                                   d
-                                                                                ? V.NONE
+                                                                                ? W.NONE
                                                                                 : 13350 >
                                                                                     d
-                                                                                  ? V.SYURIKEN
+                                                                                  ? W.SYURIKEN
                                                                                   : 13400 >
                                                                                       d
-                                                                                    ? V.NONE
+                                                                                    ? W.NONE
                                                                                     : 13450 >
                                                                                         d
-                                                                                      ? V.SWORD
+                                                                                      ? W.SWORD
                                                                                       : 18100 >
                                                                                           d
-                                                                                        ? V.NONE
+                                                                                        ? W.NONE
                                                                                         : 18150 >
                                                                                             d
-                                                                                          ? V.BOW
-                                                                                          : V.NONE;
+                                                                                          ? W.BOW
+                                                                                          : W.NONE;
       };
     })();
-    R.getWeaponAction = function (a, b, c) {
-      a = R.getWeaponViewID(a);
+    S.getWeaponAction = function (a, b, c) {
+      a = S.getWeaponViewID(a);
       if (b in L)
         if (L[b] instanceof Array) {
           if (a in L[b][c]) return L[b][c][a];
         } else if (a in L[b]) return L[b][a];
       return 0;
     };
-    R.SearchNpcShopByItemName = function (a) {
+    S.SearchNpcShopByItemName = function (a) {
       if ("" == a.cname) return null;
       var b = [],
         c = ha[a.mapname];
       if (c)
         for (var d = 0; d < c.length; d++)
           for (var e = Object.keys(c[d].items), f = 0; f < e.length; f++) {
-            var g = R.getItemInfo(e[f]);
+            var g = S.getItemInfo(e[f]);
             if (g && ((g = g.identifiedDiSPlayName), g.includes(a.cname)))
               return (
                 (a = {
@@ -1305,7 +1305,7 @@ define(
       for (d = 0; d < c.length; d++)
         for (var e = ha[c[d]], h = 0; h < e.length; h++)
           for (var k = Object.keys(e[h].items), f = 0; f < k.length; f++)
-            if ((g = R.getItemInfo(k[f])))
+            if ((g = S.getItemInfo(k[f])))
               if (((g = g.identifiedDiSPlayName), g.includes(a.cname)))
                 return (
                   (a = { map: c[d], location: e[h].location, name: e[h].name }),
@@ -1314,7 +1314,7 @@ define(
                 );
       return b;
     };
-    R.SearchNpcShopByItemId = function (a) {
+    S.SearchNpcShopByItemId = function (a) {
       if (0 === a.itid) return null;
       var b = [],
         c = ha[a.mapname];
@@ -1343,7 +1343,7 @@ define(
               );
       return b;
     };
-    R.getWeaponTrail = function (a, b, c) {
+    S.getWeaponTrail = function (a, b, c) {
       if (0 === a) return null;
       b = x[b] || x[0];
       a in ItemTable &&
@@ -1355,56 +1355,56 @@ define(
         "/" +
         b +
         "_" +
-        W[c] +
-        ta[a]
+        V[c] +
+        fa[a]
       );
     };
-    R.getWeaponSound = function (a) {
-      a = R.getWeaponViewID(a);
-      return T[a];
+    S.getWeaponSound = function (a) {
+      a = S.getWeaponViewID(a);
+      return U[a];
     };
-    R.getWeaponHitSound = function (a) {
-      a = R.getWeaponViewID(a);
-      return a === V.NONE ? [fa[a][Math.floor(4 * Math.random())]] : fa[a];
+    S.getWeaponHitSound = function (a) {
+      a = S.getWeaponViewID(a);
+      return a === W.NONE ? [ca[a][Math.floor(4 * Math.random())]] : ca[a];
     };
-    R.getJobHitSound = function (a) {
-      return a ? da[a] || da[0] : da[0];
+    S.getJobHitSound = function (a) {
+      return a ? pa[a] || pa[0] : pa[0];
     };
-    R.getSkillTreePos = (function () {
+    S.getSkillTreePos = (function () {
       return function (a, b) {
         b = void 0 === b ? -1 : b;
-        return -1 == b && void 0 !== R.SkillTreeView[a]
-          ? R.SkillTreeView[a]
+        return -1 == b && void 0 !== S.SkillTreeView[a]
+          ? S.SkillTreeView[a]
           : -1 < b &&
-              void 0 !== R.SkillTreeView[a] &&
-              void 0 !== R.SkillTreeView[a][b]
-            ? R.SkillTreeView[a][b]
+              void 0 !== S.SkillTreeView[a] &&
+              void 0 !== S.SkillTreeView[a][b]
+            ? S.SkillTreeView[a][b]
             : -1 == b
               ? []
               : -1;
       };
     })();
-    R.getSkillInTree = (function () {
+    S.getSkillInTree = (function () {
       return function (a, b) {
         do
-          for (var c in R.SkillTreeView[a])
-            if (R.SkillTreeView[a][c] == b) return c;
-        while (a in R.JobInheritList && void 0 !== (a = R.JobInheritList[a]));
+          for (var c in S.SkillTreeView[a])
+            if (S.SkillTreeView[a][c] == b) return c;
+        while (a in S.JobInheritList && void 0 !== (a = S.JobInheritList[a]));
         return -1;
       };
     })();
-    R.getSkillDesc = (function () {
+    S.getSkillDesc = (function () {
       return function (a) {
-        a = ba[a];
-        return (a = z.decodeString(a));
+        a = ia[a];
+        return (a = y.decodeString(a));
       };
     })();
-    R.getSkillInfo = (function () {
+    S.getSkillInfo = (function () {
       return function (a) {
         if ((a = w[a]))
           return (
             a._decoded ||
-              ((a.SkillName = z.decodeString(a.SkillName)),
+              ((a.SkillName = y.decodeString(a.SkillName)),
               (a._level = 0),
               a._NeedSkillList || (a._NeedSkillList = []),
               (a._decoded = !0)),
@@ -1412,12 +1412,12 @@ define(
           );
       };
     })();
-    R.getAllSkillInfo = (function () {
+    S.getAllSkillInfo = (function () {
       return function () {
         return w;
       };
     })();
-    R.getItemInfo = (function () {
+    S.getItemInfo = (function () {
       var a = {
         unidentifiedDiSPlayName: "Unknown Item",
         unidentifiedResourceName: "\u00bb\u00e7\u00b0\u00fa",
@@ -1429,75 +1429,75 @@ define(
         ClassNum: 0,
       };
       return function (b) {
-        b = R.ItemInfo[b] || a;
+        b = S.ItemInfo[b] || a;
         b._decoded ||
           ((b.identifiedDescriptionName =
             b.identifiedDescriptionName &&
             b.identifiedDescriptionName instanceof Array
-              ? z.decodeString(b.identifiedDescriptionName.join("\n"))
+              ? y.decodeString(b.identifiedDescriptionName.join("\n"))
               : ""),
           (b.unidentifiedDescriptionName =
             b.unidentifiedDescriptionName &&
             b.unidentifiedDescriptionName instanceof Array
-              ? z.decodeString(b.unidentifiedDescriptionName.join("\n"))
+              ? y.decodeString(b.unidentifiedDescriptionName.join("\n"))
               : ""),
-          (b.identifiedDiSPlayName = z.decodeString(b.identifiedDiSPlayName)),
-          (b.unidentifiedDiSPlayName = z.decodeString(
+          (b.identifiedDiSPlayName = y.decodeString(b.identifiedDiSPlayName)),
+          (b.unidentifiedDiSPlayName = y.decodeString(
             b.unidentifiedDiSPlayName,
           )),
-          (b.prefixNameTable = z.decodeString(b.prefixNameTable || "")),
+          (b.prefixNameTable = y.decodeString(b.prefixNameTable || "")),
           (b._decoded = !0));
         return b;
       };
     })();
-    R.getAllAchInfo = (function () {
+    S.getAllAchInfo = (function () {
       return function () {
-        if (!R.AchList._decoded) {
-          for (var a = Object.keys(R.AchList), b = 0; b < a.length; b++) {
+        if (!S.AchList._decoded) {
+          for (var a = Object.keys(S.AchList), b = 0; b < a.length; b++) {
             var c = a[b],
-              d = R.AchList[c];
-            d.title = z.decodeString(d.title);
-            d.content[0].summary = z.decodeString(d.content[0].summary);
-            d.content[0].details = z.decodeString(d.content[0].details);
+              d = S.AchList[c];
+            d.title = y.decodeString(d.title);
+            d.content[0].summary = y.decodeString(d.content[0].summary);
+            d.content[0].details = y.decodeString(d.content[0].details);
             for (var e = Object.keys(d.resource[0]), f = 0; f < e.length; f++)
               ((c = e[f]),
                 void 0 != d.resource[0][c].text &&
-                  (d.resource[0][c].text = z.decodeString(
+                  (d.resource[0][c].text = y.decodeString(
                     d.resource[0][c].text,
                   )));
           }
-          R.AchList._decoded = !0;
+          S.AchList._decoded = !0;
         }
-        return R.AchList;
+        return S.AchList;
       };
     })();
-    R.getAchInfo = (function () {
+    S.getAchInfo = (function () {
       return function (a) {
-        return R.AchList[a];
+        return S.AchList[a];
       };
     })();
-    R.getTownInfo = (function () {
+    S.getTownInfo = (function () {
       return function (a) {
-        a = R.TownInfo[a];
+        a = S.TownInfo[a];
         if (!a) return !1;
         if (!a._decoded) {
           for (var b = 0; b < a.length; b++)
-            a[b].name = z.decodeString(a[b].name);
+            a[b].name = y.decodeString(a[b].name);
           a._decoded = !0;
         }
         return a;
       };
     })();
-    R.getItemPath = function (a, b) {
-      a = R.getItemInfo(a);
+    S.getItemPath = function (a, b) {
+      a = S.getItemInfo(a);
       return (
         "data/sprite/\u00be\u00c6\u00c0\u00cc\u00c5\u00db/" +
         (b ? a.identifiedResourceName : a.unidentifiedResourceName)
       );
     };
-    R.getItemName = function (a, b) {
+    S.getItemName = function (a, b) {
       b = void 0 === b ? !1 : b;
-      var c = R.getItemInfo(a.ITID),
+      var c = S.getItemInfo(a.ITID),
         d = "",
         e = 0,
         f;
@@ -1526,7 +1526,7 @@ define(
               m = 0,
               n;
             for (l = 1; 4 >= l && a.slot["card" + l]; ++l)
-              if ((h = R.getItemInfo(a.slot["card" + l]).prefixNameTable))
+              if ((h = S.getItemInfo(a.slot["card" + l]).prefixNameTable))
                 ((n = k.indexOf(h)),
                   -1 < n ? g[n]++ : ((k[m] = h), g[m]++, m++));
             for (l = 0; l < m; ++l) d += f[g[l] - 1] + k[l] + " ";
@@ -1536,9 +1536,9 @@ define(
       a.slot && 255 == a.slot.card1
         ? (d +=
             (0 < Math.round(a.slot.card2 / 1280)
-              ? R.getMessage(g[Math.round(a.slot.card2 / 1280)])
+              ? S.getMessage(g[Math.round(a.slot.card2 / 1280)])
               : "") +
-            R.getMessage(f[a.slot.card2 % 1280]) +
+            S.getMessage(f[a.slot.card2 % 1280]) +
             c.identifiedDiSPlayName)
         : ((d += c.identifiedDiSPlayName),
           c.slotCount && !b && (d += " [" + c.slotCount + "]"));
@@ -1548,41 +1548,41 @@ define(
       }
       return d;
     };
-    R.getMessage = function (a, b) {
-      return a in Y ? z.decodeString(Y[a]) : void 0 !== b ? b : "NO MSG " + a;
+    S.getMessage = function (a, b) {
+      return a in Y ? y.decodeString(Y[a]) : void 0 !== b ? b : "NO MSG " + a;
     };
-    R.getSignBoard = function (a) {
+    S.getSignBoard = function (a) {
       if (void 0 === a) return [];
       a = a.substring(0, a.length - 4);
-      return void 0 == sa[a] ? [] : sa[a].slice(0);
+      return void 0 == va[a] ? [] : va[a].slice(0);
     };
-    R.getQuestInfo = function (a) {
-      return ka[a];
+    S.getQuestInfo = function (a) {
+      return ma[a];
     };
-    R.isIndoor = function (a) {
+    S.isIndoor = function (a) {
       if (void 0 === a) return -1;
       a =
         ".gat" == a.substring(a.length - 4, a.length)
           ? a.replace(".gat", ".rsw")
           : a;
-      return void 0 === ra[a] ? !1 : ra[a].indoor || !1;
+      return void 0 === ba[a] ? !1 : ba[a].indoor || !1;
     };
-    R.getMap = function (a) {
+    S.getMap = function (a) {
       a = a.replace(".gat", ".rsw");
-      return ra[a] || null;
+      return ba[a] || null;
     };
-    R.getMapName = function (a, b) {
+    S.getMapName = function (a, b) {
       a = a.replace(".gat", ".rsw");
-      return a in ra && ra[a].name
-        ? z.decodeString(ra[a].name)
+      return a in ba && ba[a].name
+        ? y.decodeString(ba[a].name)
         : "undefined" === typeof b
-          ? R.getMessage(187)
+          ? S.getMessage(187)
           : b;
     };
-    R.isBaby = function (a) {
-      return -1 < M.indexOf(a);
+    S.isBaby = function (a) {
+      return -1 < N.indexOf(a);
     };
-    R.base64encode = function (a) {
+    S.base64encode = function (a) {
       function b(a) {
         return String.fromCharCode(26 > a ? a + 65 : 52 > a ? a + 71 : a - 4);
       }
@@ -1599,7 +1599,7 @@ define(
           (d = ((d >> 6) & 262143) | ((d ^ (d >> 5)) << 17)));
       return e.join("");
     };
-    R.base64decode = function (a) {
+    S.base64decode = function (a) {
       var b,
         c = 0,
         d = 0,
@@ -1615,7 +1615,7 @@ define(
       }
       return f.join("");
     };
-    R.getCookie = function (a) {
+    S.getCookie = function (a) {
       return (a = document.cookie.match(
         new RegExp(
           "(?:^|; )" +
@@ -1626,52 +1626,52 @@ define(
         ? decodeURIComponent(a[1])
         : void 0;
     };
-    R.setCookie = function (a, b) {
+    S.setCookie = function (a, b) {
       var c = new Date(new Date().getTime() + 220752e6);
       document.cookie = a + "\x3d" + b + "; expires\x3d" + c.toUTCString();
     };
-    R.clearCookie = function (a) {
+    S.clearCookie = function (a) {
       var b = new Date(new Date().getTime());
       document.cookie = a + "\x3d0; expires\x3d" + b.toUTCString();
     };
-    R.getworldData = function (a) {
-      return oa[a];
+    S.getworldData = function (a) {
+      return na[a];
     };
-    R.getnavigateData = function (a) {
+    S.getnavigateData = function (a) {
       return ga[a];
     };
-    R.getmobData = function (a) {
-      return la[a];
+    S.getmobData = function (a) {
+      return oa[a];
     };
-    R.searchMob = function (a) {
-      for (var b = Object.keys(la), c = b.length, d = [], e, f = 0; f < c; f++)
-        if (((e = 0), la[b[f]].kName.match(a))) {
+    S.searchMob = function (a) {
+      for (var b = Object.keys(oa), c = b.length, d = [], e, f = 0; f < c; f++)
+        if (((e = 0), oa[b[f]].kName.match(a))) {
           for (var g = 0; g < d.length; g++)
-            if (d[g].kName == la[b[f]].kName) {
+            if (d[g].kName == oa[b[f]].kName) {
               e = 1;
               break;
             }
-          0 == e && ((la[b[f]].ID = b[f]), d.push(la[b[f]]));
+          0 == e && ((oa[b[f]].ID = b[f]), d.push(oa[b[f]]));
         }
       return d;
     };
-    R.searchMob2 = function (a) {
+    S.searchMob2 = function (a) {
       for (var b = [], c = 0; c < a.length; c++)
-        if (void 0 != la[a[c].id]) {
-          var d = la[a[c].id];
+        if (void 0 != oa[a[c].id]) {
+          var d = oa[a[c].id];
           d.ID = a[c].id;
           b.push(d);
         }
       return b;
     };
-    R.searchMobMap = function (a) {
+    S.searchMobMap = function (a) {
       for (
-        var b = Object.keys(oa), c = b.length, d = [], e, f = 0;
+        var b = Object.keys(na), c = b.length, d = [], e, f = 0;
         f < c;
         f++
       ) {
         e = 0;
-        var g = oa[b[f]].mobs;
+        var g = na[b[f]].mobs;
         if (g)
           for (var h = 0; h < g.length; h++)
             if ((g[h] + "").match(a)) {
@@ -1681,25 +1681,25 @@ define(
                   break;
                 }
               if (0 == e) {
-                oa[b[f]].kName = b[f];
-                d.push(oa[b[f]]);
+                na[b[f]].kName = b[f];
+                d.push(na[b[f]]);
                 break;
               }
             }
       }
       return d;
     };
-    R.getmobName = function (a) {
-      return la[a].kName;
+    S.getmobName = function (a) {
+      return oa[a].kName;
     };
-    R.searchItem = function (a) {
+    S.searchItem = function (a) {
       for (
-        var b = R.ItemInfo, c = Object.keys(b), d = c.length, e = [], f, g = 0;
+        var b = S.ItemInfo, c = Object.keys(b), d = c.length, e = [], f, g = 0;
         g < d;
         g++
       ) {
         f = 0;
-        var h = R.getItemInfo(c[g]),
+        var h = S.getItemInfo(c[g]),
           k = h.identifiedDiSPlayName;
         if (k.match(a)) {
           for (var l = 0; l < e.length; l++)
@@ -1712,124 +1712,124 @@ define(
       }
       return e;
     };
-    R.searchItem2 = function (a) {
+    S.searchItem2 = function (a) {
       for (var b = [], c = 0; c < a.length; c++) {
-        var d = R.getItemInfo(a[c].id);
+        var d = S.getItemInfo(a[c].id);
         d && ((d.ID = a[c].id), b.push(d));
       }
       return b;
     };
-    R.searchMobDrop = function (a) {
-      for (var b = Object.keys(la), c = b.length, d = [], e, f = 0; f < c; f++)
+    S.searchMobDrop = function (a) {
+      for (var b = Object.keys(oa), c = b.length, d = [], e, f = 0; f < c; f++)
         for (var g = (e = 0); 10 >= g; g++)
-          if (la[b[f]][10 == g ? "DropCardid" : "Drop" + g + "id"] == a) {
+          if (oa[b[f]][10 == g ? "DropCardid" : "Drop" + g + "id"] == a) {
             for (var h = 0; h < d.length; h++)
               if (d[h].ID == b[f]) {
                 e = 1;
                 break;
               }
-            0 == e && ((la[b[f]].ID = b[f]), d.push(la[b[f]]));
+            0 == e && ((oa[b[f]].ID = b[f]), d.push(oa[b[f]]));
           }
       return d;
     };
-    R.getRandomJoke = function () {
-      return z.decodeString(ia[Math.round(Math.random() * (ia.length - 1))]);
+    S.getRandomJoke = function () {
+      return y.decodeString(ja[Math.round(Math.random() * (ja.length - 1))]);
     };
-    R.getRandomScream = function () {
-      return z.decodeString(na[Math.round(Math.random() * (na.length - 1))]);
+    S.getRandomScream = function () {
+      return y.decodeString(ka[Math.round(Math.random() * (ka.length - 1))]);
     };
-    R.getPetTalk = function (a) {
+    S.getPetTalk = function (a) {
       var b = parseInt(a.toString().substring(0, 4)) || 1001,
         c = parseInt(a.toString().substring(4, 6)) || 0;
       a = parseInt(a.toString().substring(6, 7)) || 0;
-      if (c >= Object.keys(Z).length || a >= Object.keys(pa).length) return !1;
+      if (c >= Object.keys(X).length || a >= Object.keys(qa).length) return !1;
       var d, e, f;
       b && 1e3 <= b && 4e3 > b && (d = (F[b] || F[1001]).toLowerCase());
-      null !== c && void 0 !== c && (e = R.getPetHungryText(parseInt(c)));
-      null !== a && void 0 !== a && (f = R.getPetActText(parseInt(a)));
+      null !== c && void 0 !== c && (e = S.getPetHungryText(parseInt(c)));
+      null !== a && void 0 !== a && (f = S.getPetActText(parseInt(a)));
       return d && e && f
-        ? ja && ja[d] && ja[d][e] && ja[d][e][f]
-          ? ja[d][e][f] instanceof Array
-            ? ((b = parseInt((100 * Math.random()) % ja[d][e][f].length)),
-              z.decodeString(ja[d][e][f][b]))
-            : z.decodeString(ja[d][e][f])
+        ? la && la[d] && la[d][e] && la[d][e][f]
+          ? la[d][e][f] instanceof Array
+            ? ((b = parseInt((100 * Math.random()) % la[d][e][f].length)),
+              y.decodeString(la[d][e][f][b]))
+            : y.decodeString(la[d][e][f])
           : !1
         : !1;
     };
-    R.getPetHungryState = function (a) {
+    S.getPetHungryState = function (a) {
       return a
         ? 90 < a && 100 >= a
-          ? Z.PET_FULL
+          ? X.PET_FULL
           : 75 < a && 90 >= a
-            ? Z.PET_ENOUGH
+            ? X.PET_ENOUGH
             : 25 < a && 75 >= a
-              ? Z.PET_SATISFIED
+              ? X.PET_SATISFIED
               : 10 < a && 25 >= a
-                ? Z.PET_HUNGRY
+                ? X.PET_HUNGRY
                 : 0 <= a && 10 >= a
-                  ? Z.PET_HUNGER
+                  ? X.PET_HUNGER
                   : 0
         : 0;
     };
-    R.getPetFriendlyState = function (a) {
+    S.getPetFriendlyState = function (a) {
       return a
         ? 900 < a && 1e3 >= a
-          ? qa.PET_FAMILIAR
+          ? ta.PET_FAMILIAR
           : 750 < a && 900 >= a
-            ? qa.PET_FRIENDLY
+            ? ta.PET_FRIENDLY
             : 250 < a && 750 >= a
-              ? qa.PET_NORMAL
+              ? ta.PET_NORMAL
               : 100 < a && 250 >= a
-                ? qa.PET_AWKWARD
+                ? ta.PET_AWKWARD
                 : 0 <= a && 100 >= a
-                  ? qa.PET_ASHAMED
+                  ? ta.PET_ASHAMED
                   : 0
         : 0;
     };
-    R.getPetActText = function (a) {
+    S.getPetActText = function (a) {
       switch (a) {
-        case pa.PM_FEEDING:
+        case qa.PM_FEEDING:
           return "feeding";
-        case pa.PM_HUNTING:
+        case qa.PM_HUNTING:
           return "hunting";
-        case pa.PM_DANGER:
+        case qa.PM_DANGER:
           return "danger";
-        case pa.PM_DEAD:
+        case qa.PM_DEAD:
           return "dead";
-        case pa.PM_CONNENCT:
+        case qa.PM_CONNENCT:
           return "connect";
-        case pa.PM_LEVELUP:
+        case qa.PM_LEVELUP:
           return "levelup";
-        case pa.PM_PERFORMANCE1:
+        case qa.PM_PERFORMANCE1:
           return "perfor_1";
-        case pa.PM_PERFORMANCE2:
+        case qa.PM_PERFORMANCE2:
           return "perfor_2";
-        case pa.PM_PERFORMANCE3:
+        case qa.PM_PERFORMANCE3:
           return "perfor_3";
-        case pa.PM_PERFORMANCE_S:
+        case qa.PM_PERFORMANCE_S:
           return "perfor_s";
       }
       return "stand";
     };
-    R.getPetHungryText = function (a) {
+    S.getPetHungryText = function (a) {
       switch (a) {
-        case Z.PET_HUNGRY:
+        case X.PET_HUNGRY:
           return "bit_hungry";
-        case Z.PET_SATISFIED:
+        case X.PET_SATISFIED:
           return "noting";
-        case Z.PET_ENOUGH:
+        case X.PET_ENOUGH:
           return "full";
-        case Z.PET_FULL:
+        case X.PET_FULL:
           return "so_full";
       }
       return "hungry";
     };
-    R.getPetEmotion = function (a, b, c) {
-      return X[a][b][c] ? X[a][b][c] : !1;
+    S.getPetEmotion = function (a, b, c) {
+      return Z[a][b][c] ? Z[a][b][c] : !1;
     };
-    R.getPetTalkNumber = function (a, b, c) {
+    S.getPetTalkNumber = function (a, b, c) {
       return parseInt(a.toString() + ("0" + c).slice(-2) + b.toString());
     };
-    return R;
+    return S;
   },
 );

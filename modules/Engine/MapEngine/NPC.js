@@ -27,9 +27,9 @@ define(
     }
     function m(a) {
       0 == a.infoType
-        ? E.addText(v.getMessage(1223), E.TYPE.ERROR)
+        ? E.addText(u.getMessage(1223), E.TYPE.ERROR)
         : 1 == a.infoType
-          ? M.addBossMark(a.xPos, a.yPos)
+          ? N.addBossMark(a.xPos, a.yPos)
           : 3 == a.infoType &&
             E.addText(
               "Boss\u7ea7\u9b54\u7269 '" +
@@ -82,10 +82,10 @@ define(
         c = a.NAID;
       b.init = function () {
         this.draggable();
-        this.ui.find(".text").text(v.getMessage(92));
+        this.ui.find(".text").text(u.getMessage(92));
         this.ui.css({
-          top: z.height / 1.5,
-          left: (z.width - 280) / 2,
+          top: y.height / 1.5,
+          left: (y.width - 280) / 2,
           zIndex: 100,
         });
         this.ui.find(".btns").append(
@@ -127,10 +127,10 @@ define(
         );
       };
       b.onAppend = function () {
-        y.talk = !0;
+        z.talk = !0;
       };
       b.onRemove = function () {
-        y.talk = !1;
+        z.talk = !1;
       };
       b.append();
     }
@@ -145,7 +145,7 @@ define(
         (b.id = "cutin"),
         (b.draggable = !1),
         document.body.appendChild(b),
-        D.loadFile(v.INTERFACE_PATH + "illust/" + a.imageName, function (b) {
+        D.loadFile(u.INTERFACE_PATH + "illust/" + a.imageName, function (b) {
           if (J.ui || J.ui.is(":visible")) {
             var c = document.getElementById("cutin");
             c.src = b;
@@ -177,13 +177,13 @@ define(
     function g(a) {
       switch (a.type) {
         case 0:
-          M.addNpcMark(a.id, a.xPos, a.yPos, a.color, 15e3);
+          N.addNpcMark(a.id, a.xPos, a.yPos, a.color, 15e3);
           break;
         case 1:
-          M.addNpcMark(a.id, a.xPos, a.yPos, a.color, Infinity);
+          N.addNpcMark(a.id, a.xPos, a.yPos, a.color, Infinity);
           break;
         case 2:
-          M.removeNpcMark(a.id);
+          N.removeNpcMark(a.id);
       }
     }
     function t(a) {
@@ -210,10 +210,10 @@ define(
       switch (a.act) {
         case 0:
         case 1:
-          u.play(a.fileName);
+          v.play(a.fileName);
           break;
         case 2:
-          u.stop(a.fileName);
+          v.stop(a.fileName);
       }
     }
     function n(a) {
@@ -221,20 +221,20 @@ define(
       A.play(a.Bgm);
     }
     var p = a("Utils/jquery"),
-      v = a("DB/DBManager"),
-      u = a("Audio/SoundManager"),
+      u = a("DB/DBManager"),
+      v = a("Audio/SoundManager"),
       A = a("Audio/BGM"),
       D = a("Core/Client"),
       B = a("Engine/SessionStorage"),
       O = a("Network/NetworkManager"),
       C = a("Network/PacketStructure"),
-      z = a("Renderer/Renderer"),
-      y = a("Preferences/Controls"),
+      y = a("Renderer/Renderer"),
+      z = a("Preferences/Controls"),
       J = a("UI/Components/NpcBox/NpcBox"),
       I = a("UI/Components/InputBox/InputBox"),
       L = a("UI/Components/NpcMenu/NpcMenu"),
       x = a("UI/Components/WinPopup/WinPopup"),
-      M = a("UI/Components/MiniMap/MiniMap"),
+      N = a("UI/Components/MiniMap/MiniMap"),
       E = a("UI/Components/ChatBox/ChatBox");
     J.onNextPressed = function (a) {
       var b = new C.CZ.REQ_NEXT_SCRIPT();

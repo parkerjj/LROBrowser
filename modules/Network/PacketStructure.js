@@ -7627,6 +7627,11 @@ define("Network/PacketStructure", [
     this.feedback = a.readUChar();
   };
   c.ZC.NOTIFY_OFFLINEMSG.size = 30;
+  c.ZC.GUILD_POSITION = function (a, b) {
+    this.AID = a.readULong();
+    this.RName = 24 === b - a.tell() ? a.readString(24) : "";
+  };
+  c.ZC.GUILD_POSITION.size = -1;
   c.ZC.NOTIFY_RELOADINFOS = function (a, b) {
     this.id = a.readUChar();
     this.value = a.readLong();

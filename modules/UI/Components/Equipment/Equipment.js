@@ -13,7 +13,7 @@ define(
         b = x.ui.find(".view_status"),
         c = a.is(":visible") ? "on" : "off";
       a.toggle();
-      u.loadFile(
+      v.loadFile(
         f.INTERFACE_PATH + "basic_interface/view" + c + ".bmp",
         function (a) {
           b.css("backgroundImage", "url(" + a + ")");
@@ -21,7 +21,7 @@ define(
       );
     }
     function d() {
-      x.onConfigUpdate(0, Q ? 0 : 1);
+      x.onConfigUpdate(0, P ? 0 : 1);
     }
     function e(a) {
       var b = [];
@@ -59,7 +59,7 @@ define(
             b.IsDamaged ||
             ((b = e("location" in b ? b.location : b.WearLocation)),
             (c = x.ui.find(b)),
-            u.loadFile(
+            v.loadFile(
               f.INTERFACE_PATH + "basic_interface/item_invert.bmp",
               function (a) {
                 c.css("backgroundImage", "url(" + a + ")");
@@ -78,7 +78,7 @@ define(
       var b;
       try {
         b = JSON.parse(a.originalEvent.dataTransfer.getData("Text"));
-      } catch (V) {}
+      } catch (W) {}
       b &&
         "item" === b.type &&
         ((b = b.data),
@@ -129,7 +129,7 @@ define(
       var a = parseInt(this.parentNode.getAttribute("data-index"), 10);
       if ((a = F[a])) {
         var b = x.ui.find(".overlay"),
-          c = v(this).position();
+          c = u(this).position();
         if (c.top || c.left)
           (b.show(),
             b.css({ top: c.top - 22, left: c.left - 22 }),
@@ -143,22 +143,22 @@ define(
     a("DB/Status/StatusState");
     var n = a("DB/Items/EquipmentLocation"),
       p = a("DB/Items/ItemType"),
-      v = a("Utils/jquery"),
-      u = a("Core/Client"),
+      u = a("Utils/jquery"),
+      v = a("Core/Client"),
       A = a("Core/Preferences"),
       D = a("Engine/SessionStorage"),
       B = a("Renderer/Renderer"),
       O = a("Renderer/Camera"),
       C = a("Renderer/SpriteRenderer"),
-      z = a("UI/UIManager"),
-      y = a("UI/UIComponent"),
+      y = a("UI/UIManager"),
+      z = a("UI/UIComponent"),
       J = a("UI/Components/ItemInfo/ItemInfo"),
       I = a("UI/Components/OnPushCart/OnPushCart"),
       L = a("text!./Equipment.html");
     a = a("text!./Equipment.css");
-    var x = new y("Equipment", L, a),
-      M = x.clone("Equipment_");
-    z.addComponent(M);
+    var x = new z("Equipment", L, a),
+      N = x.clone("Equipment_");
+    y.addComponent(N);
     var E = A.get(
         "Equipment",
         { x: 480, y: 200, show: !1, reduce: !1, stats: !0 },
@@ -168,19 +168,19 @@ define(
       G = {},
       H,
       K,
-      Q = !1,
-      N,
-      S;
+      P = !1,
+      M,
+      R;
     x.init = function () {
       H = this.ui.find("canvas")[0].getContext("2d");
-      N = v("#lvlup_base")
+      M = u("#lvlup_base")
         .detach()
         .mousedown(b)
         .click(function () {
-          N.detach();
+          M.detach();
           x.ui.show();
           x.ui.parent().append(x.ui);
-          x.ui.is(":visible") && B.render(P);
+          x.ui.is(":visible") && B.render(Q);
         });
       this.ui.find(".titlebar .base").mousedown(b);
       this.ui.find(".titlebar .mini").click(function () {
@@ -204,7 +204,7 @@ define(
       this.ui.find(".view_status").click(c);
       this.ui.find(".show_equip").click(d);
       this.ui.find(".tabs").on("click", "button", function () {
-        0 == v(this).data("index")
+        0 == u(this).data("index")
           ? x.ui.find(".panel").removeClass("fashion").addClass("unfashion")
           : x.ui.find(".panel").removeClass("unfashion").addClass("fashion");
       });
@@ -220,7 +220,7 @@ define(
       this.ui.mousedown(b);
       this.draggable(this.ui.find(".titlebar"));
     };
-    M.init = function () {
+    N.init = function () {
       this.ui.css({
         top: Math.min(Math.max(0, E.y), (B.height - this.ui.height()) / 2),
         left: Math.min(Math.max(0, E.x), (B.width - this.ui.width()) / 2),
@@ -228,7 +228,7 @@ define(
       K = this.ui.find("canvas")[0].getContext("2d");
       this.ui.find(".footer .left,.footer .right,#lvlup_base").hide();
       this.ui.find(".titlebar .close").on("click", function () {
-        M.remove();
+        N.remove();
         J.remove();
         event.stopImmediatePropagation();
       });
@@ -244,7 +244,7 @@ define(
       E.reduce && this.ui.find(".panel").hide();
       E.stats ||
         (this.ui.find(".status_component").hide(),
-        u.loadFile(
+        v.loadFile(
           f.INTERFACE_PATH + "basic_interface/viewon.bmp",
           function (a) {
             this.ui
@@ -252,10 +252,10 @@ define(
               .css("backgroundImage", "url(" + a + ")");
           }.bind(this),
         ));
-      this.ui.find("canvas").is(":visible") && B.render(P);
+      this.ui.find("canvas").is(":visible") && B.render(Q);
     };
     x.onRemove = function () {
-      N.detach();
+      M.detach();
       x.ui.find(".OpenCart").hide();
       x.ui.find(".removeOption").hide();
       x.ui.find(".removeOption_").hide();
@@ -272,8 +272,8 @@ define(
     x.toggle = function () {
       this.ui.toggle();
       this.ui.is(":visible")
-        ? (B.render(P), N.detach(), this.focus())
-        : B.stop(P);
+        ? (B.render(Q), M.detach(), this.focus())
+        : B.stop(Q);
     };
     x.onShortCut = function (a) {
       switch (a.cmd) {
@@ -282,8 +282,8 @@ define(
       }
     };
     x.setEquipConfig = function (a) {
-      Q = a;
-      u.loadFile(
+      P = a;
+      v.loadFile(
         f.INTERFACE_PATH + "checkbox_" + (a ? "1" : "0") + ".bmp",
         function (a) {
           x.ui.find(".show_equip").css("backgroundImage", "url(" + a + ")");
@@ -310,7 +310,7 @@ define(
                 '" data-gid\x3d"' +
                 d +
                 '"\x3e\x3cbutton\x3e\x3c/button\x3e\x3cspan\x3e' +
-                v.escape(f.getItemName(a)) +
+                u.escape(f.getItemName(a)) +
                 "\x3c/span\x3e\x3c/div\x3e",
             );
           break;
@@ -321,11 +321,11 @@ define(
               '\x3cdiv class\x3d"item" data-index\x3d"' +
                 a.index +
                 '"\x3e\x3cbutton\x3e\x3c/button\x3e\x3cspan\x3e' +
-                v.escape(f.getItemName(a)) +
+                u.escape(f.getItemName(a)) +
                 "\x3c/span\x3e\x3c/div\x3e",
             );
       }
-      u.loadFile(
+      v.loadFile(
         f.INTERFACE_PATH + "item/" + c.identifiedResourceName + ".bmp",
         function (b) {
           this.ui
@@ -334,7 +334,7 @@ define(
         }.bind(this),
       );
     };
-    M.equip = function (a, b) {
+    N.equip = function (a, b) {
       var c = f.getItemInfo(a.ITID);
       b = a.WearState;
       this.ui
@@ -343,10 +343,10 @@ define(
           '\x3cdiv class\x3d"item" data-index\x3d"' +
             a.index +
             '"\x3e\x3cbutton\x3e\x3c/button\x3e\x3cspan\x3e' +
-            v.escape(f.getItemName(a)) +
+            u.escape(f.getItemName(a)) +
             "\x3c/span\x3e\x3c/div\x3e",
         );
-      u.loadFile(
+      v.loadFile(
         f.INTERFACE_PATH + "item/" + c.identifiedResourceName + ".bmp",
         function (b) {
           this.ui
@@ -370,17 +370,17 @@ define(
       for (var b in F) if (F[b].index === a) return F[b];
       return null;
     };
-    M.setEquip = function (a) {
+    N.setEquip = function (a) {
       G = a.ItemInfo;
       this.ui
         .find(".titlebar .text")
         .html(a.characterName + " \u88c5\u5907\u680f");
-      for (a = 0; a < G.length; a++) G[a].WearState && M.equip(G[a]);
+      for (a = 0; a < G.length; a++) G[a].WearState && N.equip(G[a]);
     };
     x.ShowOEquip = function (a) {
-      M.append();
-      M.setEquip(a);
-      x.renderOCharacter(S);
+      N.append();
+      N.setEquip(a);
+      x.renderOCharacter(R);
     };
     x.updateInfos = function (a) {
       var b = this.ui
@@ -392,9 +392,9 @@ define(
       return Object.keys(F).length;
     };
     x.onLevelUp = function () {
-      N.appendTo("body");
+      M.appendTo("body");
     };
-    var P = (function () {
+    var Q = (function () {
       var a = 0,
         b = new Float32Array([1, 1, 1, 1]),
         c = new Float32Array(4),
@@ -448,7 +448,7 @@ define(
       };
     })();
     x.setCharacter = function (a) {
-      S = a;
+      R = a;
     };
     x.renderOCharacter = function (a) {
       var b = new Float32Array([1, 1, 1, 1]),
@@ -485,6 +485,6 @@ define(
     x.onConfigUpdate = function () {};
     x.onEquipItem = function () {};
     x.onRemoveCart = function () {};
-    return z.addComponent(x);
+    return y.addComponent(x);
   },
 );

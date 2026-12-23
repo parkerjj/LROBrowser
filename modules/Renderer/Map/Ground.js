@@ -73,7 +73,7 @@ define("Renderer/Map/Ground", [
       b.texParameteri(b.TEXTURE_2D, b.TEXTURE_MAG_FILTER, b.LINEAR);
       b.texParameteri(b.TEXTURE_2D, b.TEXTURE_MIN_FILTER, b.LINEAR);
       b.generateMipmap(b.TEXTURE_2D);
-      var u = c.tileColor,
+      var v = c.tileColor,
         A = c.width,
         p = c.height,
         D,
@@ -87,17 +87,17 @@ define("Renderer/Map/Ground", [
       q = l.createImageData(A, p);
       C = q.data;
       B = C.length;
-      for (D = 0; D < B; ++D) C[D] = u[D];
+      for (D = 0; D < B; ++D) C[D] = v[D];
       l.putImageData(q, 0, 0);
-      u = a.toPowerOfTwo(A);
+      v = a.toPowerOfTwo(A);
       p = a.toPowerOfTwo(p);
       A = document.createElement("canvas");
-      A.width = u;
+      A.width = v;
       A.height = p;
       l = A.getContext("2d");
       l.fillStyle = "black";
-      l.fillRect(0, 0, u, p);
-      l.drawImage(f, 0, 0, u, p);
+      l.fillRect(0, 0, v, p);
+      l.drawImage(f, 0, 0, v, p);
       r || (r = b.createTexture());
       b.bindTexture(b.TEXTURE_2D, r);
       b.texImage2D(b.TEXTURE_2D, 0, b.RGBA, b.RGBA, b.UNSIGNED_BYTE, A);

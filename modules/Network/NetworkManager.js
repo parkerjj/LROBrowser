@@ -14,7 +14,7 @@ define(
       var e,
         g = l.get("socketProxy", null);
       e = new (
-        f.Is.APP ? D : C.isSupported() ? C : z.isSupported() ? z : g ? O : B
+        f.Is.APP ? D : C.isSupported() ? C : y.isSupported() ? y : g ? O : B
       )(a, b, g);
       e.isZone = !!d;
       e.onClose = q;
@@ -103,7 +103,7 @@ define(
           "[Network] \u4e0e\u670d\u52a1\u5668\u65ad\u5f00\u8fde\u63a5",
         ),
         I.ping && clearInterval(I.ping),
-        y("UI/UIManager").showErrorBox(
+        z("UI/UIManager").showErrorBox(
           "\u4e0e\u670d\u52a1\u5668\u65ad\u5f00\u8fde\u63a5",
         ));
       -1 !== a && J.splice(a, 1);
@@ -136,15 +136,15 @@ define(
       f = a("Core/Context"),
       n = a("Utils/BinaryReader"),
       p = a("./PacketVerManager"),
-      v = a("./PacketVersions"),
-      u = a("./PacketRegister"),
+      u = a("./PacketVersions"),
+      v = a("./PacketRegister"),
       A = a("./PacketCrypt"),
       D = a("./SocketHelpers/ChromeSocket"),
       B = a("./SocketHelpers/JavaSocket"),
       O = a("./SocketHelpers/WebSocket"),
       C = a("./SocketHelpers/TCPSocket"),
-      z = a("./SocketHelpers/NodeSocket"),
-      y = a,
+      y = a("./SocketHelpers/NodeSocket"),
+      z = a,
       J = [],
       I = null,
       L = null;
@@ -152,14 +152,14 @@ define(
     h.callback = null;
     return (function () {
       var a, f, l;
-      a = Object.keys(v);
-      l = a.length;
-      for (f = 0; f < l; ++f) p.addSupport(a[f], v[a[f]]);
       a = Object.keys(u);
+      l = a.length;
+      for (f = 0; f < l; ++f) p.addSupport(a[f], u[a[f]]);
+      a = Object.keys(v);
       l = a.length;
       for (f = 0; f < l; ++f) {
         var n = a[f],
-          q = u[a[f]];
+          q = v[a[f]];
         q.id = n;
         b.list[n] = new b(q.name, q, q.size);
       }

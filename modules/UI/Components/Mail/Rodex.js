@@ -28,8 +28,8 @@ define(
     a = a("text!./Rodex.css");
     var n = new k("Rodex", f, a),
       p = 1,
-      v = 0,
-      u = [];
+      u = 0,
+      v = [];
     n.init = function () {
       d("#rodexButton").on("mousedown", function () {
         if (!n.ui || !n.ui.is(":visible")) {
@@ -125,14 +125,14 @@ define(
       });
       this.ui.find(".prev").on("click", function () {
         1 < p &&
-          ((v = 0),
+          ((u = 0),
           n.ui.find(".container").empty(),
           --p,
           n.ui.find(".pageNum").text(p),
           n.setMails());
       });
       this.ui.find(".next").on("click", function () {
-        if (v) return !1;
+        if (u) return !1;
         var a = n.ui.find(".mail:last").data("id");
         n.ui.find(".container").empty();
         p += 1;
@@ -159,8 +159,8 @@ define(
       });
       this.ui.find(".titlebar .close").on("click", function () {
         p = 1;
-        v = 0;
-        u = [];
+        u = 0;
+        v = [];
         n.ui.find(".container").empty();
         n.ui.find(".pageNum").text(p);
         var a = new m.CZ.CLOSE_MAILBOX();
@@ -173,8 +173,8 @@ define(
     n.onAppend = function () {};
     n.onRemove = function () {
       p = 1;
-      v = 0;
-      u = [];
+      u = 0;
+      v = [];
       n.ui.find(".container ul").empty();
       n.ui.find(".pageNum").text(p);
       n.ui.hide();
@@ -191,27 +191,27 @@ define(
       e.sendPacket(a);
     };
     n.setList = function (a) {
-      if (u.length) {
+      if (v.length) {
         for (e = 0; e < a.mailList.length; e++) {
-          for (var b = 0, c = 0; c < u.length; c++)
-            a.mailList[e].MailID == u[c].MailID &&
-              ((u[c] = a.mailList[e]), (b = 1));
-          0 == b && u.push(a.mailList[e]);
+          for (var b = 0, c = 0; c < v.length; c++)
+            a.mailList[e].MailID == v[c].MailID &&
+              ((v[c] = a.mailList[e]), (b = 1));
+          0 == b && v.push(a.mailList[e]);
         }
-        b = u;
+        b = v;
         for (e = 0; e < b.length; e++)
           for (var d = e; d < b.length; d++)
             b[e].MailID < b[d].MailID &&
               ((c = b[d]), (b[d] = b[e]), (b[e] = c));
-      } else for (var e = 0; e < a.mailList.length; e++) u.push(a.mailList[e]);
+      } else for (var e = 0; e < a.mailList.length; e++) v.push(a.mailList[e]);
       n.setMails();
-      v = a.last_page ? 1 : 0;
-      this.ui.find(".ownmail").text(u.length);
+      u = a.last_page ? 1 : 0;
+      this.ui.find(".ownmail").text(v.length);
     };
     n.setMails = function () {
       this.ui.find(".container").empty();
       for (var a = 7 * (p - 1); a < 7 * (p - 1) + 7; a++)
-        u[a] && n.setMail(u[a]);
+        v[a] && n.setMail(v[a]);
     };
     n.setMail = function (a) {
       var d = this.ui.find(".container");
@@ -299,8 +299,8 @@ define(
       );
     };
     n.deleteMail = function (a) {
-      for (var b = 0; b < u.length; b++)
-        u[b].MailID == a.MailID && u.splice(b, 1);
+      for (var b = 0; b < v.length; b++)
+        v[b].MailID == a.MailID && v.splice(b, 1);
       n.setMails();
     };
     return q.addComponent(n);

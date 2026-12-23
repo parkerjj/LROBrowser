@@ -29,8 +29,8 @@ define(
       f = [],
       n = [],
       p = [],
-      v = 1,
       u = 1,
+      v = 1,
       A = 0,
       D = 0;
     l.init = function () {
@@ -107,7 +107,7 @@ define(
           ? l.ui.find(".rightCont").addClass("open")
           : "search" == d(this).attr("class")
             ? ((D = 9),
-              (v = 1),
+              (u = 1),
               l.ui.find(".l_header .sd").removeClass("sd"),
               d(this).addClass("sd"),
               l.setSearchItems())
@@ -115,13 +115,13 @@ define(
               d(this).addClass("sd"),
               d(this).data("tab") != D &&
                 0 <= d(this).data("tab") &&
-                ((v = 1), (D = d(this).data("tab")), l.setCashItems()));
+                ((u = 1), (D = d(this).data("tab")), l.setCashItems()));
       });
       this.ui.find(".l_main").on("click", ".prev", function () {
-        1 < v && (--v, 9 == D ? l.setSearchItems() : l.setCashItems());
+        1 < u && (--u, 9 == D ? l.setSearchItems() : l.setCashItems());
       });
       this.ui.find(".l_main").on("click", ".next", function () {
-        v < u && ((v += 1), 9 == D ? l.setSearchItems() : l.setCashItems());
+        u < v && ((u += 1), 9 == D ? l.setSearchItems() : l.setCashItems());
       });
       this.ui.find(".confirmBuy").on("click", function () {
         0 < n.length &&
@@ -147,7 +147,7 @@ define(
       });
       this.ui.find(".search_btn").on("click", function () {
         D = 9;
-        v = 1;
+        u = 1;
         l.ui.find(".l_header .sd").removeClass("sd");
         l.ui.find(".l_header .search").addClass("sd");
         l.ui.find(".search .msg").val()
@@ -171,21 +171,21 @@ define(
       l.setCashItems();
     };
     l.setPage = function () {
-      u = 9 == D ? Math.ceil(p.length / 6) : Math.ceil(f[D].count / 6);
+      v = 9 == D ? Math.ceil(p.length / 6) : Math.ceil(f[D].count / 6);
       l.ui
         .find(".l_main")
         .append(
           '\x3cdiv class\x3d"page"\x3e\x3cbutton class\x3d"prev"\x3e\u4e0a\u4e00\u9875\x3c/button\x3e\x3cspan class\x3d"currentPage"\x3e' +
-            v +
-            '\x3c/span\x3e / \x3cspan class\x3d"totalPages"\x3e' +
             u +
+            '\x3c/span\x3e / \x3cspan class\x3d"totalPages"\x3e' +
+            v +
             '\x3c/span\x3e\x3cbutton class\x3d"next"\x3e\u4e0b\u4e00\u9875\x3c/button\x3e\x3c/div\x3e',
         );
     };
     l.setCashItems = function () {
       l.ui.find(".l_main").empty();
       if (f[D] && 0 < f[D].count) {
-        for (var a = 6 * (v - 1); a < 6 * (v - 1) + 6; a++)
+        for (var a = 6 * (u - 1); a < 6 * (u - 1) + 6; a++)
           f[D].itemList[a] && l.addCashItem(f[D].itemList[a], D);
         6 < f[D].count && l.setPage();
       } else
@@ -303,7 +303,7 @@ define(
     l.setSearchItems = function () {
       l.ui.find(".l_main").empty();
       if (0 < p.length) {
-        for (var a = 6 * (v - 1); a < 6 * (v - 1) + 6; a++)
+        for (var a = 6 * (u - 1); a < 6 * (u - 1) + 6; a++)
           p[a] && l.addCashItem(p[a], p[a].tab);
         6 < p.length && l.setPage();
       } else

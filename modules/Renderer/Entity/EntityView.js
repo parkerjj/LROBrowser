@@ -135,60 +135,106 @@ define(
     }
     function q(a, b, c) {
       return function (d) {
-        function e(f, u) {
-          if ("robe" === a && !k.loadFile(f + ".spr")) {
-            var v = g.getRobePath2(d, h, p);
-            k.loadFile(f + ".act");
+        function e(f, v) {
+          if ("robe" === a) {
+            var q = function () {
+                if (n._robeRequest === m)
+                  if (A.length) {
+                    var a = A.shift();
+                    k.loadFile(
+                      a,
+                      function (b) {
+                        n._robeRequest === m &&
+                          ((n._robe = t),
+                          (n.files.robe.spr = a),
+                          (n.files.robe.act = D));
+                      },
+                      function () {
+                        q();
+                      },
+                      { to_rgba: !0 },
+                    );
+                  } else
+                    console.warn(
+                      "\u62ab\u98ceSPR\u52a0\u8f7d\u5931\u8d25\uff0c\u5916\u89c2ID\uff1a",
+                      d,
+                    );
+              },
+              r = function (a) {
+                a && -1 === A.indexOf(a) && A.push(a);
+              },
+              B = g.getRobePath2(d, h, p),
+              D = f + ".act",
+              A = [];
+            if (B) {
+              var I = B.lastIndexOf("/"),
+                x = B.substring(0, I + 1),
+                B = B.substring(I + 1),
+                I = B.replace(/[A-Z]/g, function (a) {
+                  return a.toLowerCase();
+                });
+              if (4218 === h || 4219 === h)
+                (r(x + I + "_doram.spr"), r(x + B + "_doram.spr"));
+              r(x + I + ".spr");
+              r(x + B + ".spr");
+            }
+            r(f + ".spr");
             k.loadFile(
-              v + ".spr",
-              function (b) {
-                n["_" + a] = t;
-                n.files[a].spr = v + ".spr";
-                n.files[a].act = f + ".act";
+              D,
+              function () {
+                q();
               },
               function () {
-                c &&
-                  !u &&
-                  ((t = g[c](d)), (f = g[b](t, n.job, n._sex)) && e(f, !0));
+                n._robeRequest === m &&
+                  console.warn(
+                    "\u62ab\u98ceACT\u52a0\u8f7d\u5931\u8d25\uff1a",
+                    d,
+                    D,
+                  );
               },
-              { to_rgba: !0 },
             );
-            return !1;
-          }
-          k.loadFile(f + ".act");
-          k.loadFile(
-            f + ".spr",
-            function (b) {
-              n["_" + a] = t;
-              n.files[a].spr = f + ".spr";
-              n.files[a].act = f + ".act";
-              "weapon" === a &&
-                ((n["_" + a + "effect"] = m),
-                (n.files[a + "effect"].spr = l + "_effect.spr"),
-                (n.files[a + "effect"].act = l + "_effect.act"),
-                (n.sound.attackFile = g.getWeaponSound(t)));
-            },
-            function () {
-              c &&
-                !u &&
-                ((t = g[c](d)), (f = g[b](t, n.job, n._sex)) && e(f, !0));
-            },
-            { to_rgba: !0 },
-          );
+          } else
+            (k.loadFile(f + ".act"),
+              k.loadFile(
+                f + ".spr",
+                function (b) {
+                  n["_" + a] = t;
+                  n.files[a].spr = f + ".spr";
+                  n.files[a].act = f + ".act";
+                  "weapon" === a &&
+                    ((n["_" + a + "effect"] = u),
+                    (n.files[a + "effect"].spr = l + "_effect.spr"),
+                    (n.files[a + "effect"].act = l + "_effect.act"),
+                    (n.sound.attackFile = g.getWeaponSound(t)));
+                },
+                function () {
+                  c &&
+                    !v &&
+                    ((t = g[c](d)), (f = g[b](t, n.job, n._sex)) && e(f, !0));
+                },
+                { to_rgba: !0 },
+              ));
         }
         var f,
           l,
           n = this,
           h = this.job,
           p = this._sex,
-          t = d;
-        if ("weapon" === a) var m = g[c](d);
+          t = d,
+          m;
+        "robe" === a &&
+          ((this._robeRequest = m = {}),
+          (this._robe = 0),
+          (this.files.robe.spr = null),
+          (this.files.robe.act = null),
+          (this.files.robe.pal = null));
+        if ("weapon" === a) var u = g[c](d);
         if (0 >= d) this["_" + a] = 0;
         else {
           switch (a) {
             case "weapon":
               f = g[b](d, this.job, this._sex);
-              l = g[b](m, this.job, this._sex);
+              l = g[b](u, this.job, this._sex);
               break;
             case "shield":
               f = g[b](d, this.job, this._sex);

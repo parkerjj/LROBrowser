@@ -61,8 +61,8 @@ define(
       f = 0,
       n = !0,
       p = -1,
-      v = 0,
       u = 0,
+      v = 0,
       A = [],
       D,
       B,
@@ -109,7 +109,7 @@ define(
       startY: 28,
       delayMult: 0.5,
     };
-    var C, z, y, J;
+    var C, y, z, J;
     k.init = function (c) {
       D
         ? c()
@@ -118,19 +118,19 @@ define(
             function (a, d) {
               try {
                 ((D = new h(a)), (B = new r(d)));
-              } catch (fa) {
-                console.error("Cursor::init() - " + fa.message);
+              } catch (ca) {
+                console.error("Cursor::init() - " + ca.message);
                 return;
               }
               e.remove(null, "data/sprite/cursors.spr");
               e.remove(null, "data/sprite/cursors.act");
               b();
-              var f, g, l, n, p, t, m, u, v, P, q, I, V, x, L;
-              u = document.createElement("canvas");
-              u.width = 50;
-              u.height = 50;
-              v = u.getContext("2d");
-              P = new z();
+              var f, g, l, n, p, t, m, v, u, Q, q, I, W, x, L;
+              v = document.createElement("canvas");
+              v.width = 50;
+              v.height = 50;
+              u = v.getContext("2d");
+              Q = new y();
               x = [];
               A = [];
               L = [0, 0];
@@ -145,21 +145,21 @@ define(
                   ++d
                 ) {
                   t = p.animations[d];
-                  y.bind2DContext(v, m.drawX, m.drawY);
-                  v.clearRect(0, 0, 50, 50);
+                  z.bind2DContext(u, m.drawX, m.drawY);
+                  u.clearRect(0, 0, 50, 50);
                   f = 0;
                   for (n = t.layers.length; f < n; ++f)
-                    P.renderLayer(t.layers[f], D, D, 1, L, !1);
-                  V = u.toDataURL("image/png");
-                  f = x.indexOf(V);
+                    Q.renderLayer(t.layers[f], D, D, 1, L, !1);
+                  W = v.toDataURL("image/png");
+                  f = x.indexOf(W);
                   if (-1 < f) t.compiledStyleIndex = f;
                   else {
-                    q = atob(V.replace(/^data[^,]+,/, ""));
+                    q = atob(W.replace(/^data[^,]+,/, ""));
                     n = q.length;
                     I = new Uint8Array(n);
                     for (f = 0; f < n; ++f) I[f] = q.charCodeAt(f);
                     t.compiledStyleIndex = A.length;
-                    x.push(V);
+                    x.push(W);
                     A.push(
                       URL.createObjectURL(
                         new Blob([I.buffer], { type: "image/png" }),
@@ -171,8 +171,8 @@ define(
             },
           ),
           (C = a("Renderer/EntityManager")),
-          (z = a("Renderer/Entity/Entity")),
-          (y = a("Renderer/SpriteRenderer")),
+          (y = a("Renderer/Entity/Entity")),
+          (z = a("Renderer/SpriteRenderer")),
           (J = a("Controls/MouseEventHandler")));
     };
     k.setType = function (a, b, c) {
@@ -202,8 +202,8 @@ define(
             (k.magnetism &&
               !k.blockMagnetism &&
               (a = C.getOverEntity()) &&
-              ((a.objecttype === z.TYPE_MOB && !0 === q.snap) ||
-                (a.objecttype === z.TYPE_ITEM && !0 === q.itemsnap)) &&
+              ((a.objecttype === y.TYPE_MOB && !0 === q.snap) ||
+                (a.objecttype === y.TYPE_ITEM && !0 === q.itemsnap)) &&
               ((h += Math.floor(
                 J.screen.x -
                   (a.boundingRect.x1 +
@@ -214,11 +214,11 @@ define(
                   (a.boundingRect.y1 +
                     (a.boundingRect.y2 - a.boundingRect.y1) / 2),
               ))),
-            c.compiledStyleIndex !== p || h !== v || b !== u)
+            c.compiledStyleIndex !== p || h !== u || b !== v)
           )
             ((p = c.compiledStyleIndex),
-              (v = h),
-              (u = b),
+              (u = h),
+              (v = b),
               (document.body.style.cursor =
                 "url(" + A[p] + ") " + h + " " + b + ", auto"));
       }

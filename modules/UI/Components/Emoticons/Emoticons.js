@@ -22,23 +22,23 @@ define(
           .select();
     }
     function e() {
-      if (y)
+      if (z)
         t.showMessageBox("You are temporarily restricted from clicking.", "ok");
       else if (
-        (z++,
-        1 === z &&
+        (y++,
+        1 === y &&
           setTimeout(function () {
-            z = 0;
+            y = 0;
           }, 5e3),
-        30 < z)
+        30 < y)
       )
-        ((y = !0),
+        ((z = !0),
           t.showMessageBox(
             "Click limit exceeded. You are restricted for 10s.",
             "ok",
           ),
           setTimeout(function () {
-            y = !1;
+            z = !1;
             t.showMessageBox("Restriction lifted. You can click again.", "ok");
           }, 1e4));
       else {
@@ -60,15 +60,15 @@ define(
       n = a("text!./Emoticons.html");
     a = a("text!./Emoticons.css");
     var p = new l("Emoticons", n, a),
-      v = 0,
       u = 0,
+      v = 0,
       A = Object.keys(m.order).length,
       D,
       B,
       O = new g(),
       C = r.get("Emoticons", { x: 600, y: 200, show: !1 }, 1),
-      z = 0,
-      y = !1;
+      y = 0,
+      z = !1;
     p.init = function () {
       h.loadFiles(
         [
@@ -78,8 +78,8 @@ define(
         function (a, b) {
           D = a;
           B = b;
-          u = Math.floor(A / 30);
-          this.ui.find(".total").text(u + 1);
+          v = Math.floor(A / 30);
+          this.ui.find(".total").text(v + 1);
           this.movePage(0);
         }.bind(this),
       );
@@ -112,16 +112,16 @@ define(
     };
     p.movePage = function (a) {
       this.ui.find(".prev, .next").removeClass("disabled");
-      v += a;
-      0 >= v && (this.ui.find(".prev").addClass("disabled"), (v = 0));
-      v >= u && (this.ui.find(".next").addClass("disabled"), (v = u));
-      this.ui.find(".current").text(v + 1);
+      u += a;
+      0 >= u && (this.ui.find(".prev").addClass("disabled"), (u = 0));
+      u >= v && (this.ui.find(".next").addClass("disabled"), (u = v));
+      this.ui.find(".current").text(u + 1);
       a = this.ui.find(".content");
       var b,
         c,
         d,
         e,
-        f = 30 * v,
+        f = 30 * u,
         g = Math.min(A, f + 30),
         h = [0, 0];
       for (a.empty(); f < g;) {

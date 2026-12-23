@@ -51,10 +51,10 @@ define(
             }
             break;
           case 3:
-            ((z[0] = f.screen.x),
-              (z[1] = f.screen.y),
+            ((y[0] = f.screen.x),
+              (y[1] = f.screen.y),
               k.setType(k.ACTION.ROTATE),
-              u.rotate(!0));
+              v.rotate(!0));
         }
     }
     function c(a) {
@@ -67,8 +67,8 @@ define(
               if ("touchend" == a.type)
                 if (
                   J + 600 < Date.now() &&
-                  z[0] === f.screen.x &&
-                  z[1] === f.screen.y
+                  y[0] === f.screen.x &&
+                  y[1] === f.screen.y
                 ) {
                   if ((b = A.getOverEntity()) && b !== D.Entity)
                     b.onContextMenu();
@@ -82,9 +82,9 @@ define(
           case 3:
             if (
               (k.setType(k.ACTION.DEFAULT),
-              u.rotate(!1),
-              z[0] === f.screen.x &&
-                z[1] === f.screen.y &&
+              v.rotate(!1),
+              y[0] === f.screen.x &&
+                y[1] === f.screen.y &&
                 (b = A.getOverEntity()) &&
                 b !== D.Entity)
             )
@@ -96,7 +96,7 @@ define(
       a.originalEvent.wheelDelta
         ? ((b = a.originalEvent.wheelDelta / 120), window.opera && (b = -b))
         : a.originalEvent.detail && (b = -a.originalEvent.detail);
-      u.setZoom(b);
+      v.setZoom(b);
     }
     function e(a) {
       a.stopImmediatePropagation();
@@ -106,7 +106,7 @@ define(
       var b, c;
       try {
         c = JSON.parse(a.originalEvent.dataTransfer.getData("Text"));
-      } catch (M) {}
+      } catch (N) {}
       a.stopImmediatePropagation();
       if (!c) return !1;
       c.from && q.getComponent(c.from).ui.trigger("mouseleave");
@@ -119,9 +119,9 @@ define(
           g.setType("number", !1, b.count),
           (g.onSubmitRequest = function (a) {
             g.remove();
-            y.onRequestDropItem(b.index, parseInt(a, 10));
+            z.onRequestDropItem(b.index, parseInt(a, 10));
           }));
-      else y.onRequestDropItem(b.index, 1);
+      else z.onRequestDropItem(b.index, 1);
       return !1;
     }
     var h = a("Utils/jquery"),
@@ -134,25 +134,25 @@ define(
       f = a("Controls/MouseEventHandler"),
       n = a("Controls/KeyEventHandler"),
       p = a("Core/Mobile"),
-      v = a("Renderer/Renderer"),
-      u = a("Renderer/Camera"),
+      u = a("Renderer/Renderer"),
+      v = a("Renderer/Camera"),
       A = a("Renderer/EntityManager"),
       D = a("Engine/SessionStorage"),
       B = a("Preferences/Controls"),
       O = a("Network/PacketStructure"),
       C = a("Network/NetworkManager");
     a("Controls/ScreenShot");
-    var z = new Int16Array(2),
-      y = {},
+    var y = new Int16Array(2),
+      z = {},
       J = 0;
-    y.onRequestWalk = function () {};
-    y.onRequestStopWalk = function () {};
-    y.onRequestDropItem = function () {};
-    y.init = function () {
+    z.onRequestWalk = function () {};
+    z.onRequestStopWalk = function () {};
+    z.onRequestDropItem = function () {};
+    z.init = function () {
       p.init();
       p.onTouchStart = b.bind(this);
       p.onTouchEnd = c.bind(this);
-      h(v.canvas)
+      h(u.canvas)
         .on("mousewheel DOMMouseScroll", d)
         .on("dragover", e)
         .on("drop", m.bind(this));
@@ -160,6 +160,6 @@ define(
         .on("mousedown.map", b.bind(this))
         .on("mouseup.map", c.bind(this));
     };
-    return y;
+    return z;
   },
 );

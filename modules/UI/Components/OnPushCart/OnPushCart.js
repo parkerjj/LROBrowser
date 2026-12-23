@@ -85,11 +85,11 @@ define(
       a = parseInt(this.getAttribute("data-index"), 10);
       a = I.getItemByIndex(a);
       if (!a) return !1;
-      if (y.index === a.index) return (y.remove(), !1);
-      y.append();
-      y.uid = a.ITID;
-      y.index = a.index;
-      y.setItem(a);
+      if (z.index === a.index) return (z.remove(), !1);
+      z.append();
+      z.uid = a.ITID;
+      z.index = a.index;
+      z.setItem(a);
       return !1;
     }
     function g(a) {
@@ -103,10 +103,10 @@ define(
         b = c.data;
         if (1 < b.count)
           return (
-            z.append(),
-            z.setType("number", !1, b.count),
-            (z.onSubmitRequest = function (a) {
-              z.remove();
+            y.append(),
+            y.setType("number", !1, b.count),
+            (y.onSubmitRequest = function (a) {
+              y.remove();
               I.reqAddItem(b.index, parseInt(a, 10));
             }),
             !1
@@ -118,10 +118,10 @@ define(
         b = c.data;
         if (1 < b.count)
           return (
-            z.append(),
-            z.setType("number", !1, b.count),
-            (z.onSubmitRequest = function (a) {
-              z.remove();
+            y.append(),
+            y.setType("number", !1, b.count),
+            (y.onSubmitRequest = function (a) {
+              y.remove();
               I.reqAddItem1(b.index, parseInt(a, 10));
             }),
             !1
@@ -135,23 +135,23 @@ define(
       f = a("Network/PacketStructure"),
       n = a("DB/Items/ItemType"),
       p = a("Utils/jquery"),
-      v = a("Core/Client"),
-      u = a("Core/Preferences"),
+      u = a("Core/Client"),
+      v = a("Core/Preferences"),
       A = a("Engine/SessionStorage"),
       D = a("Renderer/Renderer");
     a("Controls/KeyEventHandler");
     var B = a("Controls/MouseEventHandler"),
       O = a("UI/UIManager"),
       C = a("UI/UIComponent"),
-      z = a("UI/Components/InputBox/InputBox"),
-      y = a("UI/Components/ItemInfo/ItemInfo"),
+      y = a("UI/Components/InputBox/InputBox"),
+      z = a("UI/Components/ItemInfo/ItemInfo"),
       J = a("text!./OnPushCart.html");
     a = a("text!./OnPushCart.css");
     var I = new C("OnPushCart", J, a);
     I.TAB = { ALL: 0 };
     I.list = [];
     var L = 0,
-      x = u.get(
+      x = v.get(
         "OnPushCart",
         { x: 200, y: 125, width: 7, height: 4, tab: I.TAB.ALL },
         1,
@@ -290,7 +290,7 @@ define(
             (a.count || 1) +
             "\x3c/span\x3e\x3c/div\x3e\x3c/div\x3e",
         );
-        v.loadFile(
+        u.loadFile(
           t.INTERFACE_PATH +
             "item/" +
             (a.IsIdentified

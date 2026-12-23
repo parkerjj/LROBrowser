@@ -5,10 +5,10 @@ define(
   ),
   function (a) {
     function b() {
-      v.ui && v.ui[0].parentNode ? v.remove() : v.append();
+      u.ui && u.ui[0].parentNode ? u.remove() : u.append();
     }
     function c() {
-      for (var a = v.ui.find("td[data-button]"), b = 0; b < a.length; b++)
+      for (var a = u.ui.find("td[data-button]"), b = 0; b < a.length; b++)
         d(a.eq(b).data("button"))
           ? a
               .eq(b)
@@ -44,17 +44,17 @@ define(
       n = a("Controls/BattleMode"),
       p = a("text!./ShortCutOption.html");
     a = a("text!./ShortCutOption.css");
-    var v = new l("ShortCutOption", p, a),
-      u = k.get("ShortCutOption", { x: 300, y: 300 }, 1.1),
-      A = (v.needFocus = !1);
-    v.init = function () {
+    var u = new l("ShortCutOption", p, a),
+      v = k.get("ShortCutOption", { x: 300, y: 300 }, 1.1),
+      A = (u.needFocus = !1);
+    u.init = function () {
       this.ui.find(".close").on("click", b);
       this.ui.find(".tabs").on("click", "button", function () {
         0 == r(this).data("index")
-          ? v.ui.find(".border").hasClass("ui") &&
-            v.ui.find(".border").removeClass("ui").addClass("ShortCut")
-          : v.ui.find(".border").hasClass("ShortCut") &&
-            v.ui.find(".border").removeClass("ShortCut").addClass("ui");
+          ? u.ui.find(".border").hasClass("ui") &&
+            u.ui.find(".border").removeClass("ui").addClass("ShortCut")
+          : u.ui.find(".border").hasClass("ShortCut") &&
+            u.ui.find(".border").removeClass("ShortCut").addClass("ui");
       });
       this.ui.find("td").on("click", function () {
         r(this).hasClass("customize")
@@ -66,21 +66,21 @@ define(
       c();
       this.draggable(this.ui.find(".titlebar"));
     };
-    v.onAppend = function () {
+    u.onAppend = function () {
       this.ui.css({
         top: 0.5 * (g.height - this.ui.height()),
         left: 0.5 * (g.width - this.ui.width()),
         zIndex: 100,
       });
     };
-    v.onRemove = function () {
-      u.x = parseInt(this.ui.css("left"), 10);
-      u.y = parseInt(this.ui.css("top"), 10);
-      u.save();
+    u.onRemove = function () {
+      v.x = parseInt(this.ui.css("left"), 10);
+      v.y = parseInt(this.ui.css("top"), 10);
+      v.save();
     };
-    v.onKeyDown = function (a) {
+    u.onKeyDown = function (a) {
       if (A) {
-        var b = v.ui.find("td.sd");
+        var b = u.ui.find("td.sd");
         if (n.match(a.which, q.ALT, q.CTRL, q.SHIFT))
           return (
             alert("\u4e0e\u5176\u5b83\u5feb\u6377\u952e\u51b2\u7a81"),
@@ -104,6 +104,6 @@ define(
       }
       return !1;
     };
-    return t.addComponent(v);
+    return t.addComponent(u);
   },
 );

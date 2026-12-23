@@ -11,8 +11,8 @@ define(
     }
     function c(a) {
       var b,
-        c = v.length;
-      for (b = 0; b < c; ++b) if (v[b].SKID === a) return v[b];
+        c = u.length;
+      for (b = 0; b < c; ++b) if (u[b].SKID === a) return u[b];
       return null;
     }
     function d() {
@@ -56,7 +56,7 @@ define(
     a = a("text!./MercenaryskillList.css");
     var p = new t("MercenaryskillList", n, a);
     k.get("MercenaryskillList", { x: 100, y: 200, show: !1 }, 1);
-    var v = [];
+    var u = [];
     p.init = function () {
       this.draggable(this.ui.find(".titlebar"));
       this.ui.find(".close").click(e);
@@ -80,7 +80,7 @@ define(
     };
     p.setskill = function (a) {
       var b, c;
-      v.length = 0;
+      u.length = 0;
       this.ui.find(".content table").empty();
       b = 0;
       for (c = a.length; b < c; ++b) this.addSkill(a[b]);
@@ -149,7 +149,7 @@ define(
               c.find(".icon img").attr("src", a);
             },
           );
-          v.push(a);
+          u.push(a);
         }
     };
     p.useSkillID = function (a, b) {

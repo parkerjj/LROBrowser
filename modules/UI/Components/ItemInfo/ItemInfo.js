@@ -136,22 +136,22 @@ define(
               "\x3c/span\x3e\x3cbr\x3e",
           );
       if (a.HireExpireDate) {
-        var l, p, t, q;
+        var l, p, q, t;
         l = new Date(1e3 * a.HireExpireDate);
         l.getFullYear();
         p =
           (10 > l.getMonth() + 1
             ? "0" + (l.getMonth() + 1)
             : l.getMonth() + 1) + "\u6708 ";
-        t = l.getDate() + "\u65e5 ";
-        q = l.getHours() + "\u65f6";
+        q = l.getDate() + "\u65e5 ";
+        t = l.getHours() + "\u65f6";
         l.getMinutes();
         l.getSeconds();
         f.find(".description").prepend(
           '\x3cp style\x3d"color:red;margin:0;"\x3e\u6d88\u5931\u65f6\u95f4\uff1a' +
             p +
-            t +
             q +
+            t +
             "\x3c/p\x3e",
         );
       }

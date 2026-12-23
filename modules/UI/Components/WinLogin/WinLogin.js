@@ -45,8 +45,8 @@ define(
       f = h.get("WinLogin", { saveID: !0, ID: "", PD: "" }, 1),
       n,
       p,
-      v = r.get("ClientVer"),
-      u = !1,
+      u = r.get("ClientVer"),
+      v = !1,
       A = {
         0: "\u521d\u5b66\u8005",
         1: "\u5251\u58eb",
@@ -207,7 +207,7 @@ define(
           : e(this).parent().parent().removeClass("field--non-empty");
       });
       a.find(".register").on("click", function () {
-        3 == v
+        3 == u
           ? window.open(
               "http://game.lastro.cn/?r\x3dpc/reg\x26nid\x3d3",
               "_blank",
@@ -225,7 +225,7 @@ define(
         });
       });
       a.find(".ck .close").on("click", function () {
-        u = !1;
+        v = !1;
         var b = a.find(".overlay.ck");
         b.animate({ opacity: 0 }, 200, function () {
           b.hide();
@@ -243,11 +243,11 @@ define(
       });
       a.find(".reg .submit").on("click", function () {
         var b = $("#_csrf").val();
-        if (!u) {
-          u = !0;
+        if (!v) {
+          v = !0;
           a.find(".reg .submit").addClass("processing").attr("disabled", !0);
           var c;
-          switch (v) {
+          switch (u) {
             case 3:
               c = {
                 _csrf: b,
@@ -271,7 +271,7 @@ define(
               };
           }
           $.ajax({
-            url: "/?r\x3dmn/register\x26nid\x3d" + v,
+            url: "/?r\x3dmn/register\x26nid\x3d" + u,
             type: "post",
             data: c,
             success: function (b) {
@@ -291,7 +291,7 @@ define(
                     });
                     a.find(".user").val(f.ID);
                     a.find(".pass").val(f.PD);
-                    u = !1;
+                    v = !1;
                   }, 500),
                   setTimeout(function () {
                     a.find(".reg .name input").empty();
@@ -311,7 +311,7 @@ define(
                   (b = a.find("#captchaimg").attr("src")),
                   a.find("#captchaimg").attr("src", ""),
                   a.find("#captchaimg").attr("src", b + "?" + Math.random()));
-              u = !1;
+              v = !1;
             },
           });
         }
@@ -320,10 +320,10 @@ define(
         var b = $("#_csrf").val();
         if ("" == a.find(".user").val()) a.find(".user").focus();
         else if ("" == a.find(".pass").val()) a.find(".pass").focus();
-        else if (!u) {
-          u = !0;
+        else if (!v) {
+          v = !0;
           var c;
-          switch (v) {
+          switch (u) {
             case 3:
               c = {
                 _csrf: b,
@@ -347,7 +347,7 @@ define(
           }
           a.find(".cheak button").addClass("processing");
           $.ajax({
-            url: "/?r\x3dmn/search\x26nid\x3d" + v,
+            url: "/?r\x3dmn/search\x26nid\x3d" + u,
             type: "post",
             dataType: "json",
             data: c,
@@ -527,14 +527,14 @@ define(
                 a.find(".overlay.ck").show().animate({ opacity: 1 }, 200);
               } else
                 1 == b
-                  ? ((u = !1),
+                  ? ((v = !1),
                     k.showMessageBox(
                       "\u7528\u6237\u540d\u6216\u5bc6\u7801\u9519\u8bef",
                       "ok",
                       null,
                     ))
                   : 2 == b &&
-                    ((u = !1),
+                    ((v = !1),
                     k.showMessageBox(
                       "\u8be5\u8d26\u53f7\u6ca1\u6709\u89d2\u8272\u5728\u7ebf",
                       "ok",

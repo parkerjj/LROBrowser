@@ -188,8 +188,8 @@ define("Loaders/Sprite", ["Utils/BinaryReader"], function (a) {
       f,
       n,
       p = Math.pow,
-      v = Math.ceil,
-      u = Math.log,
+      u = Math.ceil,
+      v = Math.log,
       A = Math.floor,
       D,
       B = Array(m);
@@ -198,8 +198,8 @@ define("Loaders/Sprite", ["Utils/BinaryReader"], function (a) {
       h = d.data;
       r = d.width;
       q = d.height;
-      k = p(2, v(u(r) / u(2)));
-      g = p(2, v(u(q) / u(2)));
+      k = p(2, u(v(r) / v(2)));
+      g = p(2, u(v(q) / v(2)));
       t = A(0.5 * (k - r));
       l = A(0.5 * (g - q));
       if (d.type === b.TYPE_PAL)

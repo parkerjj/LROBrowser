@@ -199,8 +199,8 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
       f = this.vertices,
       n = Math.max,
       p = Math.min,
-      v,
-      u;
+      u,
+      v;
     m.copy(this.matrix, a);
     m.translate(this.matrix, this.matrix, this.pos);
     this.rotKeyframes.length
@@ -214,11 +214,11 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
     for (c = f.length; a < c; ++a)
       for (
         b = f[a][0],
-          v = f[a][1],
-          u = f[a][2],
-          h[0] = l[0] * b + l[4] * v + l[8] * u + l[12],
-          h[1] = l[1] * b + l[5] * v + l[9] * u + l[13],
-          h[2] = l[2] * b + l[6] * v + l[10] * u + l[14],
+          u = f[a][1],
+          v = f[a][2],
+          h[0] = l[0] * b + l[4] * u + l[8] * v + l[12],
+          h[1] = l[1] * b + l[5] * u + l[9] * v + l[13],
+          h[2] = l[2] * b + l[6] * u + l[10] * v + l[14],
           b = 0;
         3 > b;
         b++
@@ -244,8 +244,8 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
       f = {},
       n = [],
       p = Array(32),
-      v = Array(32),
-      u,
+      u = Array(32),
+      v,
       A,
       D,
       B;
@@ -264,12 +264,12 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
     B = l.length;
     a = new Float32Array(3 * B);
     for (d = 0; d < B; ++d)
-      ((u = l[d][0]),
+      ((v = l[d][0]),
         (A = l[d][1]),
         (D = l[d][2]),
-        (a[3 * d + 0] = b[0] * u + b[4] * A + b[8] * D + b[12]),
-        (a[3 * d + 1] = b[1] * u + b[5] * A + b[9] * D + b[13]),
-        (a[3 * d + 2] = b[2] * u + b[6] * A + b[10] * D + b[14]));
+        (a[3 * d + 0] = b[0] * v + b[4] * A + b[8] * D + b[12]),
+        (a[3 * d + 1] = b[1] * v + b[5] * A + b[9] * D + b[13]),
+        (a[3 * d + 2] = b[2] * v + b[6] * A + b[10] * D + b[14]));
     b = new Float32Array(3 * t.length);
     d = 0;
     for (B = g.length; d < B; ++d) n[g[d]] = 0;
@@ -284,12 +284,12 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
         this.generate_mesh_FLAT(a, b, f);
         break;
       case c.SHADING.FLAT:
-        this.calcNormal_FLAT(b, h, v);
+        this.calcNormal_FLAT(b, h, u);
         this.generate_mesh_FLAT(a, b, f);
         break;
       case c.SHADING.SMOOTH:
-        (this.calcNormal_FLAT(b, h, v),
-          this.calcNormal_SMOOTH(b, v, p),
+        (this.calcNormal_FLAT(b, h, u),
+          this.calcNormal_SMOOTH(b, u, p),
           this.generate_mesh_SMOOTH(a, p, f));
     }
     return f;
@@ -325,7 +325,7 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
       n,
       p,
       m,
-      u = this.vertices.length,
+      v = this.vertices.length,
       r = this.faces,
       D,
       B,
@@ -333,8 +333,8 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
     for (e = 0; 32 > e; ++e)
       if (d[e])
         for (
-          b[e] = new Float32Array(3 * u), B = b[e], l = f = 0;
-          f < u;
+          b[e] = new Float32Array(3 * v), B = b[e], l = f = 0;
+          f < v;
           ++f, l += 3
         ) {
           for (h = c = m = p = n = 0; c < q; ++c, h += 3)
@@ -359,36 +359,36 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
       n,
       p,
       m,
-      u = this.faces,
+      v = this.faces,
       r = this.textures,
       D = this.tvertices,
       B = this.main.alpha,
       q = [],
       C,
-      z,
-      y;
+      y,
+      z;
     l = 0;
     for (m = r.length; l < m; ++l) q[r[l]] = 0;
     n = l = 0;
-    for (m = u.length; l < m; ++l, n += 3) {
-      c = u[l];
+    for (m = v.length; l < m; ++l, n += 3) {
+      c = v[l];
       C = c.vertidx;
-      z = c.tvertidx;
+      y = c.tvertidx;
       p = r[c.texid];
-      y = b[p];
+      z = b[p];
       h = q[p];
       for (f = 0; 3 > f; f++, h += 9)
         ((c = 3 * C[f]),
-          (e = 6 * z[f]),
-          (y[h + 0] = a[c + 0]),
-          (y[h + 1] = a[c + 1]),
-          (y[h + 2] = a[c + 2]),
-          (y[h + 3] = d[n + 0]),
-          (y[h + 4] = d[n + 1]),
-          (y[h + 5] = d[n + 2]),
-          (y[h + 6] = D[e + 4]),
-          (y[h + 7] = D[e + 5]),
-          (y[h + 8] = B));
+          (e = 6 * y[f]),
+          (z[h + 0] = a[c + 0]),
+          (z[h + 1] = a[c + 1]),
+          (z[h + 2] = a[c + 2]),
+          (z[h + 3] = d[n + 0]),
+          (z[h + 4] = d[n + 1]),
+          (z[h + 5] = d[n + 2]),
+          (z[h + 6] = D[e + 4]),
+          (z[h + 7] = D[e + 5]),
+          (z[h + 8] = B));
       q[p] = h;
     }
   };
@@ -401,37 +401,37 @@ define("Loaders/Model", ["Utils/BinaryReader", "Utils/gl-matrix"], function (
       n,
       p,
       m = this.faces,
-      u = this.textures,
+      v = this.textures,
       r = this.tvertices,
       D = this.main.alpha,
       B = [],
       q,
       C,
-      z,
-      y;
+      y,
+      z;
     l = 0;
-    for (p = u.length; l < p; ++l) B[u[l]] = 0;
+    for (p = v.length; l < p; ++l) B[v[l]] = 0;
     l = 0;
     for (p = m.length; l < p; ++l) {
       c = m[l];
       q = d[c.smoothGroup];
       C = c.vertidx;
-      z = c.tvertidx;
-      n = u[c.texid];
-      y = b[n];
+      y = c.tvertidx;
+      n = v[c.texid];
+      z = b[n];
       h = B[n];
       for (f = 0; 3 > f; f++, h += 9)
         ((c = 3 * C[f]),
-          (e = 6 * z[f]),
-          (y[h + 0] = a[c + 0]),
-          (y[h + 1] = a[c + 1]),
-          (y[h + 2] = a[c + 2]),
-          (y[h + 3] = q[c + 0]),
-          (y[h + 4] = q[c + 1]),
-          (y[h + 5] = q[c + 2]),
-          (y[h + 6] = r[e + 4]),
-          (y[h + 7] = r[e + 5]),
-          (y[h + 8] = D));
+          (e = 6 * y[f]),
+          (z[h + 0] = a[c + 0]),
+          (z[h + 1] = a[c + 1]),
+          (z[h + 2] = a[c + 2]),
+          (z[h + 3] = q[c + 0]),
+          (z[h + 4] = q[c + 1]),
+          (z[h + 5] = q[c + 2]),
+          (z[h + 6] = r[e + 4]),
+          (z[h + 7] = r[e + 5]),
+          (z[h + 8] = D));
       B[n] = h;
     }
   };

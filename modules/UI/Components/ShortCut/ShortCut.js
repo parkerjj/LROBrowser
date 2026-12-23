@@ -11,13 +11,13 @@ define(
       d(1);
     }
     function d(a) {
-      S.size = (S.size + a) % (N + 1);
-      S.save();
-      K.ui.css("height", 34 * S.size);
-      1 >= S.size
+      R.size = (R.size + a) % (M + 1);
+      R.save();
+      K.ui.css("height", 34 * R.size);
+      1 >= R.size
         ? K.ui.find(".resize-up").hide()
         : K.ui.find(".resize-up").show();
-      4 == S.size
+      4 == R.size
         ? (K.ui.find(".resize-down").hide(),
           K.ui.find(".resize-down-disabled").show())
         : (K.ui.find(".resize-down").show(),
@@ -34,11 +34,11 @@ define(
         f;
       f = setInterval(function () {
         var a = Math.floor((O.screen.y - c) / 34 + 1),
-          a = Math.min(Math.max(a, 1), N);
-        a !== d && (b.css("height", 34 * a), (S.size = a), S.save(), (d = a));
+          a = Math.min(Math.max(a, 1), M);
+        a !== d && (b.css("height", 34 * a), (R.size = a), R.save(), (d = a));
       }, 30);
-      u(window).on("mouseup.resize", function (a) {
-        1 === a.which && (clearInterval(f), u(window).off("mouseup.resize"));
+      v(window).on("mouseup.resize", function (a) {
+        1 === a.which && (clearInterval(f), v(window).off("mouseup.resize"));
       });
       return e(a);
     }
@@ -62,7 +62,7 @@ define(
           ? c.identifiedResourceName
           : c.unidentifiedResourceName;
         e = p.getItemName(a);
-        d = a.type === v.WEAPON || a.type === v.EQUIP ? 1 : a.count;
+        d = a.type === u.WEAPON || a.type === u.EQUIP ? 1 : a.count;
         if (!d) return;
       }
       A.loadFile(p.INTERFACE_PATH + "item/" + c + ".bmp", function (a) {
@@ -112,7 +112,7 @@ define(
         ((b = JSON.parse(a.originalEvent.dataTransfer.getData("Text"))),
           (c = b.data),
           (d = b.level));
-      } catch (ka) {
+      } catch (ma) {
         return !1;
       }
       if ("item" !== b.type && "skill" !== b.type) return !1;
@@ -175,38 +175,38 @@ define(
           ? F.remove()
           : (F.append(), F.setSkill(__list[b].ID));
       else {
-        if (y.uid === __list[b].ID) return (y.remove(), !1);
-        y.append();
-        y.uid = __list[b].ID;
-        y.setItem(J.getItemById(__list[b].ID));
+        if (z.uid === __list[b].ID) return (z.remove(), !1);
+        z.append();
+        z.uid = __list[b].ID;
+        z.setItem(J.getItemById(__list[b].ID));
       }
       return !1;
     }
     function l() {
       var a = parseInt(this.parentNode.getAttribute("data-index"), 10),
-        b = u(this).parent().find(".amount").text();
+        b = v(this).parent().find(".amount").text();
       f(a, b);
     }
     function f(a, b) {
       var c = __list[a];
       G.remove();
-      if (U) return !1;
+      if (T) return !1;
       ea
         ? C.showMessageBox(
             "You are temporarily restricted from clicking.",
             "ok",
           )
         : !c ||
-          u("#NpcStore").is(":visible") ||
-          u("#NpcBox").is(":visible") ||
-          u("#NpcMenu").is(":visible") ||
-          u("#WarpList").is(":visible") ||
+          v("#NpcStore").is(":visible") ||
+          v("#NpcBox").is(":visible") ||
+          v("#NpcMenu").is(":visible") ||
+          v("#WarpList").is(":visible") ||
           K.ui.find(".container[data-index\x3d" + a + "]").hasClass("cd") ||
-          (1 === P &&
+          (1 === Q &&
             setTimeout(function () {
-              P = 0;
+              Q = 0;
             }, 5e3),
-          30 < P
+          30 < Q
             ? ((ea = !0),
               C.showMessageBox(
                 "Click limit exceeded. You are restricted for 10s.",
@@ -219,20 +219,20 @@ define(
                   "ok",
                 );
               }, 1e4))
-            : ((U = !0),
+            : ((T = !0),
               setTimeout(
                 function () {
-                  U = !1;
+                  T = !1;
                 }.bind(this),
                 100,
               ),
               c.isSkill
-                ? "" == u("#SkillTargetSelection").html()
+                ? "" == v("#SkillTargetSelection").html()
                   ? G.remove()
                   : (a = x.getSkillById(c.ID)) && a.level
                     ? x.useSkillID(c.ID, b)
-                    : (a = M.getSkillById(c.ID)) && a.level
-                      ? M.useSkillID(c.ID, b)
+                    : (a = N.getSkillById(c.ID)) && a.level
+                      ? N.useSkillID(c.ID, b)
                       : (a = E.getSkillById(c.ID)) &&
                         a.level &&
                         E.useSkillID(c.ID, b)
@@ -240,34 +240,34 @@ define(
     }
     function n() {
       K.ui.css("height", 0);
-      S.size = 0;
-      S.save();
+      R.size = 0;
+      R.save();
     }
     var p = a("DB/DBManager"),
-      v = a("DB/Items/ItemType"),
-      u = a("Utils/jquery"),
+      u = a("DB/Items/ItemType"),
+      v = a("Utils/jquery"),
       A = a("Core/Client"),
       D = a("Core/Preferences"),
       B = a("Renderer/Renderer"),
       O = a("Controls/MouseEventHandler"),
       C = a("UI/UIManager"),
-      z = a("UI/UIComponent"),
-      y = a("UI/Components/ItemInfo/ItemInfo"),
+      y = a("UI/UIComponent"),
+      z = a("UI/Components/ItemInfo/ItemInfo"),
       J = a("UI/Components/Inventory/Inventory"),
       I = a("UI/Components/OnPushCart/OnPushCart"),
       L = a("UI/Components/Guild/Guild"),
       x = a("UI/Components/SkillList/SkillList"),
-      M = a("UI/Components/Mercenary/MercenaryskillList"),
+      N = a("UI/Components/Mercenary/MercenaryskillList"),
       E = a("UI/Components/Homunc/HomuncskillList"),
       F = a("UI/Components/SkillDescription/SkillDescription"),
       G = a("UI/Components/SkillTargetSelection/SkillTargetSelection"),
       H = a("text!./ShortCut.html");
     a = a("text!./ShortCut.css");
-    var K = new z("ShortCut", H, a),
-      Q = [],
-      N = 0,
-      S = D.get("ShortCut", { x: 223, y: 0, size: 1 }, 1.1),
-      P = 0,
+    var K = new y("ShortCut", H, a),
+      P = [],
+      M = 0,
+      R = D.get("ShortCut", { x: 223, y: 0, size: 1 }, 1.1),
+      Q = 0,
       ea = !1;
     K.init = function () {
       this.ui.find(".resize").mousedown(m);
@@ -284,10 +284,10 @@ define(
         .on("mousedown", ".icon", function (a) {
           a.stopImmediatePropagation();
         });
-      1 >= S.size
+      1 >= R.size
         ? K.ui.find(".resize-up").hide()
         : K.ui.find(".resize-up").show();
-      4 == S.size
+      4 == R.size
         ? (K.ui.find(".resize-down").hide(),
           K.ui.find(".resize-down-disabled").show())
         : (K.ui.find(".resize-down").show(),
@@ -296,19 +296,19 @@ define(
     };
     K.onAppend = function () {
       this.ui.css({
-        top: Math.min(Math.max(0, S.y), B.height - this.ui.height()),
-        left: Math.min(Math.max(0, S.x), B.width - this.ui.width()),
-        height: 34 * S.size,
+        top: Math.min(Math.max(0, R.y), B.height - this.ui.height()),
+        left: Math.min(Math.max(0, R.x), B.width - this.ui.width()),
+        height: 34 * R.size,
       });
     };
     K.onRemove = function () {
-      S.y = parseInt(this.ui.css("top"), 10);
-      S.x = parseInt(this.ui.css("left"), 10);
-      S.size = Math.floor(parseInt(this.ui.css("height"), 10) / 34);
-      S.save();
+      R.y = parseInt(this.ui.css("top"), 10);
+      R.x = parseInt(this.ui.css("left"), 10);
+      R.size = Math.floor(parseInt(this.ui.css("height"), 10) / 34);
+      R.save();
     };
     K.clean = function () {
-      Q.length = 0;
+      P.length = 0;
       this.ui.find(".container").empty();
     };
     K.onShortCut = (function () {
@@ -319,24 +319,24 @@ define(
           switch (((a = c), b.cmd.replace(/\d+/, ""))) {
             case "EXECUTE":
               b = parseInt(b.cmd.match(/\d+/).toString(), 10);
-              c = u("#ShortCut .container[data-index\x3d" + b + "]")
+              c = v("#ShortCut .container[data-index\x3d" + b + "]")
                 .find(".amount")
                 .text();
               f(b, c);
               break;
             case "EXTEND":
-              ((S.size = (S.size + 1) % (N + 1)),
-                S.save(),
-                this.ui.css("height", 34 * S.size));
+              ((R.size = (R.size + 1) % (M + 1)),
+                R.save(),
+                this.ui.css("height", 34 * R.size));
           }
       };
     })();
     K.setList = function (a) {
       var b, c, d, e;
-      Q = a;
+      P = a;
       this.ui.find(".container .border").empty();
-      Q.length = a.length;
-      N = Math.min(4, Math.floor(a.length / 9));
+      P.length = a.length;
+      M = Math.min(4, Math.floor(a.length / 9));
       b = 0;
       for (c = a.length; b < c; ++b)
         ((e = 0),
@@ -350,11 +350,11 @@ define(
                     .text(a[b].count),
                 h(b, !0, a[b].ID, a[b].count)),
               0 == e &&
-                (d = M.getSkillById(a[b].ID)) &&
+                (d = N.getSkillById(a[b].ID)) &&
                 d.level &&
                 ((e = 1),
                 d.bSeperateLv &&
-                  M.ui
+                  N.ui
                     .find(".skill[data-index\x3d" + a[b].ID + "] .current")
                     .text(a[b].count),
                 h(b, !0, a[b].ID, a[b].count)),
@@ -379,7 +379,7 @@ define(
     };
     K.setPostdelay = function (a) {
       for (var b, c = 0; 18 > c; ++c)
-        if (Q[c] && 1 == Q[c].isSkill && Q[c].ID == a.SKID) {
+        if (P[c] && 1 == P[c].isSkill && P[c].ID == a.SKID) {
           K.ui.find(".container[data-index\x3d" + c + "] ._cover").show();
           b = c;
           break;
@@ -392,7 +392,7 @@ define(
       d(1);
     };
     K.getList = function () {
-      return Q;
+      return P;
     };
     K.addCooldown = function (a) {
       this.ui.find(".container").addClass("cd");
@@ -409,8 +409,8 @@ define(
       }, a);
     };
     K.addSkillCooldown = function (a, b) {
-      for (var c = -1, d = 0, e = Q.length; d < e; ++d)
-        if (Q[d].ID === a) {
+      for (var c = -1, d = 0, e = P.length; d < e; ++d)
+        if (P[d].ID === a) {
           c = d;
           break;
         }
@@ -433,9 +433,9 @@ define(
         }, b));
     };
     K.AddClickCount = function () {
-      P++;
+      Q++;
     };
-    var U = !1;
+    var T = !1;
     J.onUpdateItem = function (a, b) {
       K.setElement(!1, a, b);
     };

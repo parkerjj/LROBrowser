@@ -32,7 +32,7 @@ define(
     }
     function c(a, b) {
       if (0 !== a) {
-        var c = v[a];
+        var c = u[a];
         void 0 === c
           ? console.log("toggleState: unknown state", a)
           : (this.virtue = b ? this.virtue | c : this.virtue ^ c);
@@ -40,7 +40,7 @@ define(
     }
     function d(a) {
       if (0 === a) return !1;
-      var b = v[a];
+      var b = u[a];
       return void 0 === b
         ? (console.log("toggleState: unknown state", a), !1)
         : 0 !== (this.virtue & b);
@@ -343,35 +343,35 @@ define(
       f = a("Engine/SessionStorage"),
       n = a("DB/Emotions"),
       p = a,
-      v = {};
-    v[g.Status.TWOHANDQUICKEN] = g.OPT3.QUICKEN;
-    v[g.Status.SPEARQUICKEN] = g.OPT3.QUICKEN;
-    v[g.Status.LKCONCENTRATION] = g.OPT3.QUICKEN;
-    v[g.Status.ONEHANDQUICKEN] = g.OPT3.QUICKEN;
-    v[g.Status.EXPLOSIONSPIRITS] = g.OPT3.EXPLOSIONSPIRITS;
-    v[g.Status.STEELBODY] = g.OPT3.STEELBODY;
-    v[g.Status.AURABLADE] = g.OPT3.AURABLADE;
-    v[g.Status.BLADESTOP] = g.OPT3.BLADESTOP;
-    v[g.Status.OVERTHRUST] = g.OPT3.OVERTHRUST;
-    v[g.Status.OVERTHRUSTMAX] = g.OPT3.OVERTHRUST;
-    v[g.Status.SWOO] = g.OPT3.OVERTHRUST;
-    v[g.Status.ENERGYCOAT] = g.OPT3.ENERGYCOAT;
-    v[g.Status.SKE] = g.OPT3.ENERGYCOAT;
-    v[g.Status.BERSERK] = g.OPT3.BERSERK;
-    v[g.Status.MARIONETTE] = g.OPT3.MARIONETTE;
-    v[g.Status.MARIONETTE_MASTER] = g.OPT3.MARIONETTE;
-    v[g.Status.ASSUMPTIO] = g.OPT3.ASSUMPTIO;
-    v[g.Status.ASSUMPTIO2] = g.OPT3.ASSUMPTIO;
-    v[g.Status.SG_WARM] = g.OPT3.WARM;
-    v[g.Status.SG_SUN_WARM] = g.OPT3.WARM;
-    v[g.Status.SG_MOON_WARM] = g.OPT3.WARM;
-    v[g.Status.SG_STAR_WARM] = g.OPT3.WARM;
-    v[g.Status.KAITE] = g.OPT3.KAITE;
-    v[g.Status.NJ_BUNSINJYUTSU] = g.OPT3.BUNSIN;
-    v[g.Status.SOULLINK] = g.OPT3.SOULLINK;
-    v[g.Status.PROPERTYUNDEAD] = g.OPT3.UNDEAD;
-    v[g.Status.DA_CONTRACT] = g.OPT3.CONTRACT;
-    v[g.Status.HALLUCINATIONWALK] = g.OPT3.HALLUCINATIONWALK;
+      u = {};
+    u[g.Status.TWOHANDQUICKEN] = g.OPT3.QUICKEN;
+    u[g.Status.SPEARQUICKEN] = g.OPT3.QUICKEN;
+    u[g.Status.LKCONCENTRATION] = g.OPT3.QUICKEN;
+    u[g.Status.ONEHANDQUICKEN] = g.OPT3.QUICKEN;
+    u[g.Status.EXPLOSIONSPIRITS] = g.OPT3.EXPLOSIONSPIRITS;
+    u[g.Status.STEELBODY] = g.OPT3.STEELBODY;
+    u[g.Status.AURABLADE] = g.OPT3.AURABLADE;
+    u[g.Status.BLADESTOP] = g.OPT3.BLADESTOP;
+    u[g.Status.OVERTHRUST] = g.OPT3.OVERTHRUST;
+    u[g.Status.OVERTHRUSTMAX] = g.OPT3.OVERTHRUST;
+    u[g.Status.SWOO] = g.OPT3.OVERTHRUST;
+    u[g.Status.ENERGYCOAT] = g.OPT3.ENERGYCOAT;
+    u[g.Status.SKE] = g.OPT3.ENERGYCOAT;
+    u[g.Status.BERSERK] = g.OPT3.BERSERK;
+    u[g.Status.MARIONETTE] = g.OPT3.MARIONETTE;
+    u[g.Status.MARIONETTE_MASTER] = g.OPT3.MARIONETTE;
+    u[g.Status.ASSUMPTIO] = g.OPT3.ASSUMPTIO;
+    u[g.Status.ASSUMPTIO2] = g.OPT3.ASSUMPTIO;
+    u[g.Status.SG_WARM] = g.OPT3.WARM;
+    u[g.Status.SG_SUN_WARM] = g.OPT3.WARM;
+    u[g.Status.SG_MOON_WARM] = g.OPT3.WARM;
+    u[g.Status.SG_STAR_WARM] = g.OPT3.WARM;
+    u[g.Status.KAITE] = g.OPT3.KAITE;
+    u[g.Status.NJ_BUNSINJYUTSU] = g.OPT3.BUNSIN;
+    u[g.Status.SOULLINK] = g.OPT3.SOULLINK;
+    u[g.Status.PROPERTYUNDEAD] = g.OPT3.UNDEAD;
+    u[g.Status.DA_CONTRACT] = g.OPT3.CONTRACT;
+    u[g.Status.HALLUCINATIONWALK] = g.OPT3.HALLUCINATIONWALK;
     return function () {
       this._bodyStateColor = new Float32Array([1, 1, 1, 1]);
       this._healthStateColor = new Float32Array([1, 1, 1, 1]);

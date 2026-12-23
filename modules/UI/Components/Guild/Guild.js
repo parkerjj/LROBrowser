@@ -8,7 +8,7 @@ define(
       var a = l(this);
       a.hasClass("skill") || (a = a.parent());
       a = d(parseInt(a.data("index"), 10));
-      y.uid === a.SKID ? y.remove() : (y.append(), y.setSkill(a.SKID));
+      z.uid === a.SKID ? z.remove() : (z.append(), z.setSkill(a.SKID));
     }
     function c() {
       var a = this.parentNode.parentNode.getAttribute("data-index");
@@ -33,7 +33,7 @@ define(
       var b = parseInt(this.getAttribute("data-flag"), 10);
       if (
         !a.isTrigger &&
-        (this.classList.contains("active") || (b && !(Q & I[b])))
+        (this.classList.contains("active") || (b && !(P & I[b])))
       )
         return !1;
       x.onGuildInfoRequest(b);
@@ -41,7 +41,7 @@ define(
       x.ui.find(".content").hide();
       x.ui.find(".content." + this.className).show();
       x.ui.find(".footer .btn_ok").hide();
-      "members" === this.className ? v.render(U) : v.stop(U);
+      "members" === this.className ? u.render(T) : u.stop(T);
       this.classList.add("active");
       return !1;
     }
@@ -76,9 +76,11 @@ define(
             ((c = d.eq(a)),
               (f = c.find(".title input").val()),
               (g = parseInt(c.find(".tax input").val(), 10)),
-              (e = 0),
+              (e = G[a].right & -18),
               c.find(".invite button").hasClass("on") && (e |= 1),
               c.find(".punish button").hasClass("on") && (e |= 16),
+              (c = c.find(".gstorage button")),
+              c.length && (e = c.hasClass("on") ? e | 256 : e & -257),
               (G[a].right === e && G[a].posName === f && G[a].payRate === g) ||
                 h.push({
                   positionID: G[a].positionID,
@@ -103,38 +105,48 @@ define(
       f = a("Renderer/Entity/Entity"),
       n = a("Renderer/SpriteRenderer"),
       p = a("Renderer/Camera"),
-      v = a("Renderer/Renderer"),
-      u = a("Core/Preferences"),
+      u = a("Renderer/Renderer"),
+      v = a("Core/Preferences"),
       A = a("Core/Client"),
       D = a("UI/UIManager"),
       B = a("UI/UIComponent"),
       O = a("UI/Components/ContextMenu/ContextMenu"),
       C = a("UI/Components/ChatBox/ChatBox"),
-      z = a("UI/Components/InputBox/InputBox"),
-      y = a("UI/Components/SkillDescription/SkillDescription"),
+      y = a("UI/Components/InputBox/InputBox"),
+      z = a("UI/Components/SkillDescription/SkillDescription"),
       J = a("text!./Guild.html");
     a = a("text!./Guild.css");
-    u.get("Guild", { x: 100, y: 100 }, 1);
+    v.get("Guild", { x: 100, y: 100 }, 1);
     var I = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 16, 5: 64, 6: 128 },
       L = [],
       x = new B("Guild", J, a),
-      M,
+      N,
       E,
       F,
       G = [],
       H = [],
       K = 0,
-      Q = 0,
-      N,
-      S,
-      P,
+      P = 0,
+      M,
+      R,
+      Q,
       ea = 0;
     x.init = function () {
       var a = this.ui;
-      M = this.ui.find(".MemberView").remove();
+      N = this.ui.find(".MemberView").remove();
       E = this.ui.find(".PositionView").remove();
+      a.find(".content.positions th.punish").after(
+        '\x3cth class\x3d"gstorage"\x3e\u4ed3\u5e93\x3c/th\x3e',
+      );
+      a.find(
+        ".content.positions th.invite, .content.positions th.punish, .content.positions th.gstorage",
+      ).css("width", "48px");
+      E.find("td.punish").after(
+        '\x3ctd class\x3d"gstorage"\x3e\x3cbutton type\x3d"button" class\x3d"off"\x3e\x3c/button\x3e\x3c/td\x3e',
+      );
+      E.find(".invite, .punish, .gstorage").css("width", "48px");
       F = this.ui.find(".ExpelView").remove();
-      P = this.ui.find(".btn.levelup").detach().click(c);
+      Q = this.ui.find(".btn.levelup").detach().click(c);
       this.ui.on("dblclick", ".skill .icon", e).on("contextmenu", ".skill", b);
       a.find(".titlebar .close").mousedown(m).click(x.toggle.bind(this));
       a.find(".tabs").on("click", "button", h);
@@ -144,8 +156,8 @@ define(
           k.INTERFACE_PATH + "checkbox_1.bmp",
         ],
         function (a, b) {
-          N = a;
-          S = b;
+          M = a;
+          R = b;
         },
       );
       a.find(".content.positions tbody")
@@ -160,7 +172,7 @@ define(
           t.isGuildMaster &&
             ((this.className = "on" === this.className ? "off" : "on"),
             (this.style.backgroundImage =
-              "url(" + ("on" === this.className ? S : N) + ")"),
+              "url(" + ("on" === this.className ? R : M) + ")"),
             a.find(".footer .btn_ok").show());
         })
         .on("mousedown", "tr", function () {
@@ -209,22 +221,22 @@ define(
           a &&
             !t.isGuildMaster &&
             O.addElement(k.getMessage(508), function () {
-              z.append();
-              z.setType("text");
-              z.ui.find(".text").text(k.getMessage(523));
-              z.onSubmitRequest = function (a) {
-                z.remove();
+              y.append();
+              y.setType("text");
+              y.ui.find(".text").text(k.getMessage(523));
+              y.onSubmitRequest = function (a) {
+                y.remove();
                 x.onRequestLeave(b.AID, b.GID, a);
               };
             });
           t.guildRight & 16 &&
             !a &&
             O.addElement(k.getMessage(509), function () {
-              z.append();
-              z.setType("text");
-              z.ui.find(".text").text(k.getMessage(524));
-              z.onSubmitRequest = function (a) {
-                z.remove();
+              y.append();
+              y.setType("text");
+              y.ui.find(".text").text(k.getMessage(524));
+              y.onSubmitRequest = function (a) {
+                y.remove();
                 x.onRequestMemberExpel(b.AID, b.GID, a);
               };
             });
@@ -301,7 +313,7 @@ define(
       r(0, 0);
     };
     x.onRemove = function () {
-      v.stop(U);
+      u.stop(T);
     };
     x.onShortCut = function (a) {
       switch (a.cmd) {
@@ -325,11 +337,11 @@ define(
         (this.ui.show(),
         this.ui.find(".tabs .active").length ||
           (this.ui.find(".tabs .info").click(), x.onRequestAccess()),
-        this.ui.find(".content.members").is(":visible") && v.render(U));
+        this.ui.find(".content.members").is(":visible") && u.render(T));
     };
     x.hide = function () {
       this.ui.hide();
-      v.stop(U);
+      u.stop(T);
     };
     x.setGuildInformations = function (a) {
       var b = this.ui.find(".content.info");
@@ -392,7 +404,7 @@ define(
       this.ui.find(".content.info .members .online").text(d);
       b = 0;
       for (c = a.length; b < c; ++b) this.setMember(a[b]);
-      U(v.tick + 1e3);
+      T(u.tick + 1e3);
     };
     x.setMember = function (a) {
       var b, c;
@@ -404,7 +416,7 @@ define(
       );
       b < c
         ? (c = this.ui.find('.MemberView[data-index\x3d"' + b + '"]'))
-        : ((c = M.clone()),
+        : ((c = N.clone()),
           this.ui.find(".content.members tbody").append(c),
           H.push(a));
       a.CurrentState && c.addClass("online");
@@ -516,14 +528,19 @@ define(
           c.find(".tax input").val(d.payRate),
           c
             .find(".invite button")
-            .css("backgroundImage", "url(" + (d.right & 1 ? S : N) + ")")
+            .css("backgroundImage", "url(" + (d.right & 1 ? R : M) + ")")
             .removeClass("on off")
             .addClass(d.right & 1 ? "on" : "off"),
           c
             .find(".punish button")
-            .css("backgroundImage", "url(" + (d.right & 16 ? S : N) + ")")
+            .css("backgroundImage", "url(" + (d.right & 16 ? R : M) + ")")
             .removeClass("on off")
             .addClass(d.right & 16 ? "on" : "off"),
+          c
+            .find(".gstorage button")
+            .css("backgroundImage", "url(" + (d.right & 256 ? R : M) + ")")
+            .removeClass("on off")
+            .addClass(d.right & 256 ? "on" : "off"),
           e.append(c));
     };
     x.setNotice = function (a, b) {
@@ -543,7 +560,7 @@ define(
           d.append(e));
     };
     x.setAccess = function (a) {
-      Q = a;
+      P = a;
     };
     x.setSkillsPoints = function (a) {
       var b, c;
@@ -570,7 +587,7 @@ define(
           this.updateSkill(a);
         else {
           var b = k.getSkillInfo(a.SKID),
-            c = P.clone(!0),
+            c = Q.clone(!0),
             d = l(
               '\x3ctr class\x3d"skill id' +
                 a.SKID +
@@ -661,7 +678,7 @@ define(
         200 > c - a || ((a = c), this.onUseSkill(b.SKID, b.level));
       };
     })();
-    var U = (function () {
+    var T = (function () {
       var a = 0;
       return function (b) {
         if (!(b < a + 1e3 / 60)) {

@@ -18,7 +18,7 @@ define(
                 (isFinite(b.count) ? b.count : "1") +
                 "\x3c/div\x3e\x3c/div\x3e",
             ),
-            v.loadFile(
+            u.loadFile(
               p.INTERFACE_PATH +
                 "item/" +
                 (b.IsIdentified
@@ -44,7 +44,7 @@ define(
             d.attr("data-index", b.index),
             d.find(".amount").html(isFinite(b.count) ? b.count : "1"),
             d.find(".name").html(n.escape(p.getItemName(b))),
-            v.loadFile(
+            u.loadFile(
               p.INTERFACE_PATH +
                 "item/" +
                 (b.IsIdentified
@@ -80,12 +80,12 @@ define(
     }
     function m(a, b, c, d) {
       var e;
-      e = d ? (isFinite(M[a].count) ? M[a].count : 1) : E[a].count;
+      e = d ? (isFinite(N[a].count) ? N[a].count : 1) : E[a].count;
       1 < e
-        ? (z.append(),
-          z.setType("number", !1, e),
-          (z.onSubmitRequest = function (e) {
-            z.remove();
+        ? (y.append(),
+          y.setType("number", !1, e),
+          (y.onSubmitRequest = function (e) {
+            y.remove();
             0 < e && H(b, c, d, a, e);
           }))
         : H(b, c, d, a, e);
@@ -95,7 +95,7 @@ define(
       a.stopImmediatePropagation();
       try {
         b = JSON.parse(a.originalEvent.dataTransfer.getData("Text"));
-      } catch (N) {
+      } catch (M) {
         return !1;
       }
       if (
@@ -114,7 +114,7 @@ define(
     }
     function r(a) {
       var b = parseInt(this.parentNode.getAttribute("data-index"), 10),
-        b = M[b];
+        b = N[b];
       a.stopImmediatePropagation();
       if (!b) return !1;
       if (C.uid === b.ITID) return (C.remove(), !1);
@@ -185,7 +185,7 @@ define(
     }
     function f() {
       x.select_all = !x.select_all;
-      v.loadFile(
+      u.loadFile(
         p.INTERFACE_PATH + "checkbox_" + (x.select_all ? 1 : 0) + ".bmp",
         function (a) {
           this.style.backgroundImage = "url(" + a + ")";
@@ -195,8 +195,8 @@ define(
     var n = a("Utils/jquery"),
       p = a("DB/DBManager");
     a("DB/Items/ItemType");
-    var v = a("Core/Client"),
-      u = a("Core/Preferences");
+    var u = a("Core/Client"),
+      v = a("Core/Preferences");
     a("Engine/SessionStorage");
     var A = a("Controls/MouseEventHandler");
     a("Controls/KeyEventHandler");
@@ -204,15 +204,15 @@ define(
       B = a("UI/UIManager"),
       O = a("UI/UIComponent"),
       C = a("UI/Components/ItemInfo/ItemInfo"),
-      z = a("UI/Components/InputBox/InputBox"),
-      y = a("UI/Components/ChatBox/ChatBox");
+      y = a("UI/Components/InputBox/InputBox"),
+      z = a("UI/Components/ChatBox/ChatBox");
     a("UI/Components/Inventory/Inventory");
     var J = a("UI/Components/OnPushCart/OnPushCart"),
       I = a("text!./PlayerStore.html");
     a = a("text!./PlayerStore.css");
     var L = new O("PlayerStore", I, a);
     L.mouseMode = O.MouseMode.FREEZE;
-    var x = u.get(
+    var x = v.get(
         "PlayerStore",
         {
           inputWindow: { x: 50, y: 210, height: 2 },
@@ -222,7 +222,7 @@ define(
         },
         1,
       ),
-      M = [],
+      N = [],
       E = [],
       F,
       G = 0;
@@ -273,7 +273,7 @@ define(
       var a = this.ui.find(".InputWindow"),
         b = this.ui.find(".OutputWindow"),
         c = this.ui.find(".SaleWindow");
-      v.loadFile(
+      u.loadFile(
         p.INTERFACE_PATH + "checkbox_" + (x.select_all ? 1 : 0) + ".bmp",
         function (a) {
           this.ui
@@ -294,7 +294,7 @@ define(
         b = this.ui.find(".OutputWindow"),
         c = this.ui.find(".SaleWindow");
       G = 0;
-      M.length = 0;
+      N.length = 0;
       E.length = 0;
       a.css({ top: "", left: "" });
       b.css({ top: "", left: "" });
@@ -327,7 +327,7 @@ define(
           (e = n.extend({}, a[c])),
           (e.count = 0),
           b(f, a[c]),
-          (M[a[c].index] = a[c]),
+          (N[a[c].index] = a[c]),
           (E[a[c].index] = e));
     };
     L.initSuss = function (a) {
@@ -357,10 +357,10 @@ define(
       this.ui.find(".InputWindow").hide();
       this.ui.find(".OutputWindow").hide();
       this.ui.find(".SaleWindow").show();
-      y.addText(
+      z.addText(
         "\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d \u51fa\u552e\u5217\u8868 \x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d\x3d" +
           f,
-        y.TYPE.PRIVATE,
+        z.TYPE.PRIVATE,
       );
     };
     L.submit = function () {
@@ -396,19 +396,19 @@ define(
       return function (d, e, f, g, h) {
         if (f)
           G > n("#PlayerStore .OutputWindow .item").length - 1 ||
-            ((E[g].count = Math.min(E[g].count + h, M[g].count)),
-            (a.ITID = M[g].ITID),
-            (a.count = M[g].count - E[g].count),
-            (a.IsIdentified = M[g].IsIdentified),
-            (a.index = M[g].index),
+            ((E[g].count = Math.min(E[g].count + h, N[g].count)),
+            (a.ITID = N[g].ITID),
+            (a.count = N[g].count - E[g].count),
+            (a.IsIdentified = N[g].IsIdentified),
+            (a.index = N[g].index),
             c(d, a),
             c(e, E[g]));
         else if ((h = Math.min(h, E[g].count)))
           ((E[g].count -= h),
-            (a.ITID = M[g].ITID),
-            (a.count = M[g].count - E[g].count),
-            (a.index = M[g].index),
-            (a.IsIdentified = M[g].IsIdentified),
+            (a.ITID = N[g].ITID),
+            (a.count = N[g].count - E[g].count),
+            (a.index = N[g].index),
+            (a.IsIdentified = N[g].IsIdentified),
             (f = E[g]),
             (g = d.find(".item[data-index\x3d" + f.index + "]:first")),
             G--,

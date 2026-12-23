@@ -49,8 +49,8 @@ define(
                   " \n\t\t#version 100\n\t\t#pragma vscode_glsllint_stage : frag\n\t\tprecision highp float;\n\t\t\n\t\tvarying vec2 vTextureCoord;\n\t\tvarying float vLightWeighting;\n\t\tvarying float vAlpha;\n\n\t\tuniform sampler2D uDiffuse;\n\n\t\tuniform bool  uFogUse;\n\t\tuniform float uFogNear;\n\t\tuniform float uFogFar;\n\t\tuniform vec3  uFogColor;\n\n\t\tuniform vec3  uLightAmbient;\n\t\tuniform vec3  uLightDiffuse;\n\t\tuniform float uLightOpacity;\n\n\t\tvoid main(void) {\n\t\t\tvec4 texture  \x3d texture2D( uDiffuse,  vTextureCoord.st );\n\n\t\t\tif (texture.a \x3d\x3d 0.0) {\n\t\t\t\tdiscard;\n\t\t\t}\n\n\t\t\tvec3 Ambient    \x3d uLightAmbient * uLightOpacity;\n\t\t\tvec3 Diffuse    \x3d uLightDiffuse * vLightWeighting;\n\t\t\tvec4 LightColor \x3d vec4( Ambient + Diffuse, 1.0);\n\n\t\t\tgl_FragColor    \x3d texture * clamp(LightColor, 0.0, 1.0);\n\t\t\tgl_FragColor.a *\x3d vAlpha;\n\n\t\t\tif (uFogUse) {\n\t\t\t\tfloat depth     \x3d gl_FragCoord.z / gl_FragCoord.w;\n\t\t\t\tfloat fogFactor \x3d smoothstep( uFogNear, uFogFar, depth );\n\t\t\t\tgl_FragColor    \x3d mix( gl_FragColor, vec4( uFogColor, gl_FragColor.w ), fogFactor );\n\t\t\t}\n\t\t}\n\t",
                 )),
               a.bindBuffer(a.ARRAY_BUFFER, d._buffer),
-              a.bufferData(a.ARRAY_BUFFER, M, a.STATIC_DRAW),
-              b.add(m.getContext(), { buffer: M, infos: I }, d._objects),
+              a.bufferData(a.ARRAY_BUFFER, N, a.STATIC_DRAW),
+              b.add(m.getContext(), { buffer: N, infos: I }, d._objects),
               (d.ready = !0))
             : e.loadFile(
                 I[p].texture,
@@ -66,21 +66,21 @@ define(
           p,
           q,
           r,
-          u,
-          v;
+          v,
+          u;
         g = [];
         var I = [],
           L,
           x,
-          M;
+          N;
         k.createInstance(t, 0, 0);
         n = k.compile();
         q = n.meshes.length;
-        p = v = 0;
+        p = u = 0;
         for (q = n.meshes.length; p < q; ++p)
           for (
-            L = n.meshes[p], x = Object.keys(L), r = 0, u = x.length;
-            r < u;
+            L = n.meshes[p], x = Object.keys(L), r = 0, v = x.length;
+            r < v;
             ++r
           )
             (g.push({
@@ -88,8 +88,8 @@ define(
               alpha: k.alpha,
               mesh: L[x[r]],
             }),
-              (v += L[x[r]].length));
-        M = new Float32Array(v);
+              (u += L[x[r]].length));
+        N = new Float32Array(u);
         q = g.length;
         for (p = k = 0; p < q; ++p)
           ((r = g[p]),
@@ -99,7 +99,7 @@ define(
               vertOffset: k / 9,
               vertCount: n / 9,
             }),
-            M.set(r.mesh, k),
+            N.set(r.mesh, k),
             (k += n));
         p = -1;
         l();

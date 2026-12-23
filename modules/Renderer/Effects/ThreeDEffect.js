@@ -528,37 +528,37 @@ define(
             p = f.length;
             do {
               var r = 0 == k ? c : Object.assign({}, c),
-                u = f[k],
+                v = f[k],
                 A = new Int16Array(2);
               A[0] = 0;
               A[1] = 0;
               l.pos.length &&
                 ((A[0] = this.position[0] - l.pos[0].x),
                 (A[1] = this.position[1] - l.pos[0].y));
-              r.image.texture = this.spriteRessource.frames[u.index].texture;
+              r.image.texture = this.spriteRessource.frames[v.index].texture;
               r.image.palette = null;
-              r.sprite = this.spriteRessource.frames[u.index];
+              r.sprite = this.spriteRessource.frames[v.index];
               r.palette = this.spriteRessource.palette;
-              var D = u.index + 0;
-              1 !== u.spr_type && 0 !== this.spriteRessource.rgba_index
+              var D = v.index + 0;
+              1 !== v.spr_type && 0 !== this.spriteRessource.rgba_index
                 ? ((r.image.palette = this.spriteRessource.texture),
                   (r.image.size[0] = this.spriteRessource.frames[D].width),
                   (r.image.size[1] = this.spriteRessource.frames[D].height))
-                : 1 === u.spr_type &&
+                : 1 === v.spr_type &&
                   (D += this.spriteRessource.old_rgba_index);
               var B = this.spriteRessource.frames[D],
                 D = B.width,
                 B = B.height,
-                D = (u.scale[0] / 100) * D * a,
-                B = (u.scale[1] / 100) * B * h;
-              u.is_mirror && (D = -D);
-              r.color[0] *= u.color[0];
-              r.color[1] *= u.color[1];
-              r.color[2] *= u.color[2];
-              r.color[3] *= u.color[3];
-              this.rotateToTarget || (r.angle += u.angle);
-              r.offset[0] = u.pos[0] + A[0];
-              r.offset[1] = u.pos[1] + A[1];
+                D = (v.scale[0] / 100) * D * a,
+                B = (v.scale[1] / 100) * B * h;
+              v.is_mirror && (D = -D);
+              r.color[0] *= v.color[0];
+              r.color[1] *= v.color[1];
+              r.color[2] *= v.color[2];
+              r.color[3] *= v.color[3];
+              this.rotateToTarget || (r.angle += v.angle);
+              r.offset[0] = v.pos[0] + A[0];
+              r.offset[1] = v.pos[1] + A[1];
               r.size[0] = D;
               r.size[1] = B;
               r.render();

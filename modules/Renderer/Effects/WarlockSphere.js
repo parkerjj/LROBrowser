@@ -99,12 +99,12 @@ define(
       a.useProgram(q);
       for (var l, n, m = 0, p = t.length; m < p; m++) {
         l = ((h.angle[0] - 90) * Math.PI) / 180;
-        var u = (h.angle[1] * Math.PI) / 180;
+        var v = (h.angle[1] * Math.PI) / 180;
         n = (2 * m * Math.PI) / t.length;
         n -= (e / 64 / 180) * Math.PI;
-        var v = g.create();
-        g.rotateX(t[m].texMat, v, l);
-        g.rotateY(t[m].texMat, t[m].texMat, u - n);
+        var u = g.create();
+        g.rotateX(t[m].texMat, u, l);
+        g.rotateY(t[m].texMat, t[m].texMat, v - n);
         l = t[m].posMat;
         g.identity(l);
         g.rotateY(l, l, n);
