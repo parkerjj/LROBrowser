@@ -497,7 +497,7 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
     if (state.actions.length > 50) state.actions.splice(0, state.actions.length - 50);
   };
   const supportedActionTypes = new Set(['MoveTo', 'Attack', 'Sit', 'Stand', 'Equip', 'Unequip', 'UseSkillOnTarget', 'UseSkillSelf', 'UseSkillAt', 'UseItem', 'Pickup', 'DropItem',
-    'StorageTransfer', 'StorageClose', 'NpcTalk', 'NpcMenu', 'NpcContinue', 'NpcClose', 'NpcNumber', 'NpcText', 'NpcShopSelect', 'ShopBuy', 'ShopSell', 'PrivateAirship', 'SelectWarpPoint', 'Restart', 'ToggleServerAutoFight', 'ToggleServerFollow', 'RequestServerSettings', 'PetFeed', 'PetReturnToEgg']);
+    'StorageTransfer', 'StorageClose', 'NpcTalk', 'NpcMenu', 'NpcContinue', 'NpcClose', 'NpcNumber', 'NpcText', 'NpcShopSelect', 'ShopBuy', 'ShopSell', 'PrivateAirship', 'SelectWarpPoint', 'SelectPoison', 'Restart', 'ToggleServerAutoFight', 'ToggleServerFollow', 'RequestServerSettings', 'PetFeed', 'PetReturnToEgg']);
   const validActionPayload = action => {
     if (!supportedActionTypes.has(action.type)) return 'unsupported-action';
     const gid = value => validU32(value) && value > 0;
@@ -542,6 +542,9 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       // 0x011B 的 mapName 是 Z16：最多 15 个可见字符（含 .gat），不能为空。
       case 'SelectWarpPoint': return skill(action.skillId) && typeof action.mapName === 'string'
         && action.mapName.length > 0 && action.mapName.length <= 15 && [...action.mapName].every(char => char.charCodeAt(0) > 0x1f) ? null : 'malformed-action';
+      case 'SelectPoison': return gid(action.itemId)
+        && Number.isSafeInteger(action.menuSequence) && action.menuSequence > 0
+        && Number.isSafeInteger(action.clientPacketSequence) && action.clientPacketSequence > 0 ? null : 'malformed-action';
       case 'Restart':
       case 'ToggleServerAutoFight':
       case 'ToggleServerFollow':
