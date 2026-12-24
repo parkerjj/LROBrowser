@@ -903,6 +903,31 @@ test('SelectWarpPoint actions are validated at the native transport boundary', a
   ]);
 });
 
+test('SelectPoison reaches the native sender with both connection-local sequences', async () => {
+  const { host, worker, page } = await readyHost();
+  const native = vi.fn(() => true);
+  Object.assign(page, { KoreEngineNativeAction: native });
+  const gameSessionId = host.beginGameSession(77, 'prontera.gat');
+  const connectionGeneration = host.beginMapConnection({ clientPacketObservation: true });
+  const runtimeSessionId = worker.messages[0]!.runtimeSessionId;
+  const action = { type: 'SelectPoison', requestId: 1, runtimeSessionId, gameSessionId, connectionGeneration,
+    controlGeneration: 0, taskIntentGeneration: 1, itemId: 12721, menuSequence: 2, clientPacketSequence: 4 };
+  worker.reply({ runtimeSessionId, type: 'outputs', outputs: [
+    { kind: 'action', action },
+    { kind: 'action', action: { ...action, requestId: 2, itemId: 0x1_0000_0000 } },
+    { kind: 'action', action: { ...action, requestId: 3, menuSequence: 0 } },
+    { kind: 'action', action: { ...action, requestId: 4, clientPacketSequence: null } },
+  ] });
+  expect(native).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(action));
+  const results = worker.messages.filter(message => message.type === 'queue' && bridgeRecord(message).kind === 'actionResult');
+  expect(results.map(message => bridgeRecord(message))).toMatchObject([
+    { requestId: 1, accepted: true },
+    { requestId: 2, accepted: false, reason: 'malformed-action' },
+    { requestId: 3, accepted: false, reason: 'malformed-action' },
+    { requestId: 4, accepted: false, reason: 'malformed-action' },
+  ]);
+});
+
 test('native refusal is returned to Rust and Host exposes no route or recovery controller', async () => {
   const { host, worker, page } = await readyHost();
   Object.assign(page, { KoreEngineNativeAction: () => false });
