@@ -22,7 +22,7 @@ describe('LRO assistant integration', () => {
     const runtime = await readFile('generated/runtime/Online.js', 'utf8');
     expect(() => execFileSync(process.execPath, ['--check', 'generated/runtime/Online.js'])).not.toThrow();
     const manifest = JSON.parse(await readFile('generated/core/executable-assets.json', 'utf8'));
-    for (const name of ['lro-market-api', 'lro-assistant', 'lro-assistant-standard', 'lro-assistant-storage', 'lro-assistant-dom', 'lro-assistant-input', 'lro-assistant-packets', 'lro-assistant-target', 'lro-monster-reference', 'lro-assistant-shop', 'lro-assistant-ui', 'lro-assistant-windows', 'lro-assistant-icon', 'lro-assistant-theme', 'lro-assistant-features', 'lro-assistant-whisper', 'lro-bounty-board', 'lro-client-knowledge', 'lastro-trusted-dom']) {
+    for (const name of ['lro-market-api', 'lro-assistant', 'lro-assistant-standard', 'lro-assistant-storage', 'lro-assistant-dom', 'lro-assistant-input', 'lro-assistant-packets', 'lro-assistant-target', 'lro-monster-reference', 'lro-assistant-shop', 'lro-assistant-ui', 'lro-assistant-windows', 'lro-assistant-icon', 'lro-assistant-theme', 'lro-assistant-features', 'lro-assistant-whisper', 'lro-bounty-board', 'lro-item-lock', 'lro-shop-visit', 'lro-client-knowledge', 'lastro-trusted-dom']) {
       expect(manifest.files.some((file: { path: string }) => file.path === `runtime/${name}.mjs`)).toBe(true);
     }
     expect(runtime).toContain('addAssistantAwareListener(document,');

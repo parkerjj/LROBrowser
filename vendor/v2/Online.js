@@ -206244,6 +206244,28 @@ var init_WriteRodex = __esmMin(() => {
   WriteRodex_default = UIManager.addComponent(WriteRodex);
 });
 //#endregion
+//#region src/UI/ManualItemGuard.js
+/**
+ * 玩家在界面上手动处置物品前的检查点，由外部模块（装备锁）提供 check，返回拦截原因或空字符串。
+ * 只允许界面的手动入口调用：KE 自己构造封包直接发送，不经过这里，也不能受它影响。
+ */
+const ManualItemGuard = { check: null };
+function allowManualItemAction(action, items) {
+  let reason = "";
+  try {
+    reason = ManualItemGuard.check?.(action, items.filter(Boolean)) || "";
+  } catch (error) {
+    console.error("[装备锁] 检查失败，本次放行", error);
+  }
+  if (reason)
+    ChatBox_default.addText(
+      reason,
+      ChatBox_default.TYPE.ERROR,
+      ChatBox_default.FILTER.PUBLIC_LOG,
+    );
+  return !reason;
+}
+//#endregion
 //#region src/UI/Components/Inventory/InventoryItemTransfer.js
 /**
  * Transfer an inventory item stack to the active receivers, highest priority first.
@@ -207312,7 +207334,8 @@ _preferences.magnet_right = this.magnet.RIGHT;
     if (!item) return false;
     const count = item.count || 1;
     if (isStorageOpen) StorageController.reqAddItem(item.index, count);
-    else if (isCartOpen) Component.reqMoveItemToCart(item.index, count);
+    else if (isCartOpen && allowManualItemAction("cart", [item]))
+      Component.reqMoveItemToCart(item.index, count);
     return true;
   }
   /**
@@ -208478,7 +208501,8 @@ return;
     if (!item) return false;
     const count = item.count || 1;
     if (isInventoryOpen) Component.reqRemoveItem(item.index, count);
-    else if (isCartOpen) Component.reqMoveItemToCart(item.index, count);
+    else if (isCartOpen && allowManualItemAction("cart", [item]))
+      Component.reqMoveItemToCart(item.index, count);
     return true;
   };
   Component.onClosePressed = function onClosedPressed() {};
@@ -208994,6 +209018,7 @@ function onDrop$9(event) {
     (data.from !== "Storage" && data.from !== "Inventory")
   )
     return false;
+  if (!allowManualItemAction("cart", [item])) return false;
   if (item.count > 1) {
     InputBox_default.append();
     InputBox_default.setType("number", false, item.count);
@@ -275165,6 +275190,13 @@ function onRequestAddItem(index, count) {
     );
     return;
   }
+  if (
+    index !== 0 &&
+    !allowManualItemAction("trade", [
+      InventoryController.getUI().getItemByIndex(index),
+    ])
+  )
+    return;
   if (Trade.reqAddItem(index, count) === false) return false;
   _tmpCount[index] = count;
 }
@@ -290429,6 +290461,7 @@ function onDrop$6(event) {
   )
     return;
   const item = data.data;
+  if (!allowManualItemAction("drop", [item])) return;
   if (item.count > 1) {
     InputBox_default.append();
     InputBox_default.setType("item", false, item.count, item.ITID);
@@ -291295,6 +291328,11 @@ lastroBindNestedWindowState(this, _preferences$16, () => _preferences$16);
       VendingModelMessage_default.setInit(2494);
       return;
     }
+    if (
+      _type$3 === Vending.Type.VENDING_STORE &&
+      !allowManualItemAction("vending", output)
+    )
+      return;
     let pkt;
     if (_type$3 === Vending.Type.VENDING_STORE)
       pkt = new PACKET.CZ.REQ_OPENSTORE2();
@@ -313298,6 +313336,14 @@ lastroBindNestedWindowState(this, _preferences$2, () => getCurrentPref());
     const count = _output.length;
     for (let i = 0; i < count; ++i)
       if (_output[i] && _output[i].count) output.push(_output[i]);
+    if (
+      (_type === NpcStore.Type.SELL || _type === NpcStore.Type.BUYING_STORE) &&
+      !allowManualItemAction(
+        _type === NpcStore.Type.SELL ? "sell" : "buyingStore",
+        output,
+      )
+    )
+      return;
     NpcStore.onSubmit(output);
     const root = NpcStore.getRoot();
     const outputContent = root.querySelector(".OutputWindow .content");

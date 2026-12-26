@@ -26,6 +26,8 @@
     "src/assistant/lro-assistant-features.mjs",
     "src/assistant/lro-assistant-whisper.mjs",
     "src/assistant/lro-bounty-board.mjs",
+    "src/assistant/lro-item-lock.mjs",
+    "src/assistant/lro-shop-visit.mjs",
     "src/assistant/lro-client-knowledge.mjs",
     "src/assistant/lro-reference-links.mjs",
     "src/assistant/lro-market-api.mjs",
