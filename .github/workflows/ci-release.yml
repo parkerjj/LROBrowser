@@ -66,14 +66,6 @@ jobs:
         run: pnpm audit:iwa
       - name: Bundle IWA CI Web Bundle
         run: pnpm bundle:iwa -- --out release/lastro-v2-ci.wbn
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: iwa-ci-bundle
-          path: |
-            release/*.wbn
-            release/audit-report.json
-          if-no-files-found: error
-          retention-days: 14
 
   fetch-ke:
     name: Download & verify latest KoreEngine Release
@@ -98,7 +90,7 @@ jobs:
           name: verified-ke-release
           path: ${{ runner.temp }}/ke-release/
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
 
   build-production-iwa:
     name: Build production IWA with verified KE
@@ -143,7 +135,7 @@ jobs:
             release/*.wbn
             release/audit-report.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
   release-iwa:
     name: Sign & publish IWA release
@@ -261,7 +253,7 @@ jobs:
           name: web-dist
           path: dist-web/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
   deploy-web:
     name: Deploy web to Surge
