@@ -44,6 +44,7 @@ Linux 的二进制在 `native/src-tauri/target/debug/lro_client`，Windows 文�
 - 做 KE 实机验收时，构建前设置 `KE_REQUIRE_PACKAGE=1`。可以用 `node scripts/kore-local.mjs --verify-dist dist-native --release-metadata <release.json>` 核验产物包含对应的正式包。若包缺失或与原生队列不兼容，KE 面板会显示具体原因。
 - 「打开 LTSD 批准页」会启动系统默认浏览器。批准后返回客户端，等待 KE 完成授权。
 - 若窗口提示核心清单加载失败，先在仓库根目录重跑 `pnpm build:native`，再重新生成二进制。`dist-native/` 中应有 `index.html`、`play.html` 和 `core/executable-assets.json`。
+- Android 启动失败并提示「系统 WebView 版本过旧」，报错为 `Wasm code generation disallowed by embedder`，说明手机的系统 WebView 低于 97，不认 CSP 的 `wasm-unsafe-eval`，每次启动都会失败。页面上的两个按钮分别打开应用商店里当前 WebView 提供者的详情页和 APKMirror 下载页。APKMirror 在国内网络可能打不开，这时先升级手机系统。Android 12 模拟器镜像自带 WebView 91，可以复现。
 - 若登录画面正常但传统模式失败，可在 `native/src-tauri` 运行本机的 Rust 传输测试。在 PowerShell 设 `$env:LASTRO_RELAY_LIVE = '1'` 后运行 `cargo test --locked live_relay`，可单独检查官方中转握手。该测试只连接并关闭，不发送账号数据。
 - 若地图或素材加载失败，记录服务器、地图名、资源错误和发生时间。反馈时省略账号、密码、Cookie 和令牌。
 ## 发行配置

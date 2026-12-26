@@ -23,6 +23,15 @@
   var stalled = false;
   var baseTitle = '';
   var awaitingReadyFrame = false;
+  // Chromium before 97 ignores CSP 'wasm-unsafe-eval' and blocks every WASM module the client needs.
+  // Android WebView is updated apart from the client, so reinstalling or changing networks cannot help.
+  var engineOutdated = (function () {
+    try {
+      new window.WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+      return false;
+    } catch { return true; }
+  })();
+  var androidWebView = /Android/.test(navigator.userAgent) && /; wv\)/.test(navigator.userAgent);
 
   function element(id) { return document.getElementById(id); }
   function remember(kind, value) {
@@ -36,6 +45,14 @@
     return String(raw).replace(/\b(password|token|authorization|cookie|secret)\s*[:=]\s*[^\s,;]+/gi, '$1=[已隐藏]').slice(0, 3000);
   }
   function guidance() {
+    if (engineOutdated && androidWebView) {
+      var version = /Chrome\/(\d+)/.exec(navigator.userAgent);
+      return '手机的「Android System WebView」（系统浏览器内核）版本过旧' + (version ? '，当前是 ' + version[1] : '')
+        + '，客户端需要 98 或更高版本。\n请更新后重新打开客户端，账号和设置不会丢失。\n应用商店里找不到时，可以从下载页面安装；页面打不开（国内网络可能无法访问）时，请先升级手机系统。';
+    }
+    if (engineOutdated) {
+      return '当前浏览器内核版本过旧，无法运行客户端。请更新系统和浏览器，然后重新打开客户端，账号和设置不会丢失。';
+    }
     var context = phaseName + ' ' + message + ' ' + detail;
     if (/WebGL|shader|GLSL|图形初始化|显卡/i.test(context)) {
       return '请在 Chrome「设置 → 系统」中开启图形加速（硬件加速），然后完全退出并重启 Chrome。\n若仍失败，请更新 Chrome 和显卡驱动，并关闭其他游戏窗口以释放显存；随后重新打开客户端。仍无法启动时，请复制诊断信息发送给开发者。';
@@ -49,6 +66,15 @@
     }
     return '请关闭客户端窗口后重新打开，并确认 Chrome 与客户端均为最新版本。若仍无法启动，请复制诊断信息发送给开发者。不要清除已保存账号或站点数据。';
   }
+  function nativeCore() { return window.__TAURI__ && window.__TAURI__.core; }
+  function installWebViewUpdate(id, source) {
+    var button = element(id);
+    if (button) button.addEventListener('click', function () {
+      nativeCore().invoke('open_webview_update', { source: source }).catch(function () {
+        button.textContent = '无法打开，请在应用商店搜索 Android System WebView';
+      });
+    });
+  }
   function show() {
     var screen = element('lastro-startup-screen');
     if (!screen) return;
@@ -56,7 +82,9 @@
       screen.hidden = true;
       return;
     }
-    element('lastro-startup-heading').textContent = failed ? '客户端启动异常' : '客户端启动耗时较长';
+    element('lastro-startup-heading').textContent = engineOutdated ? (androidWebView ? '系统 WebView 版本过旧' : '浏览器内核版本过旧')
+      : failed ? '客户端启动异常' : '客户端启动耗时较长';
+    element('lastro-startup-webview').hidden = !(engineOutdated && androidWebView && nativeCore());
     element('lastro-startup-phase').textContent = '当前阶段：' + phaseName;
     element('lastro-startup-message').textContent = message;
     var technical = element('lastro-startup-detail');
@@ -199,6 +227,8 @@
         copy.textContent = '已复制诊断信息';
       }, function () { copy.textContent = '复制失败，请截图发送'; });
     });
+    installWebViewUpdate('lastro-startup-webview-store', 'store');
+    installWebViewUpdate('lastro-startup-webview-download', 'download');
     if (!failed && !finished) watch();
     if (!finished) startFrameWatch();
   }

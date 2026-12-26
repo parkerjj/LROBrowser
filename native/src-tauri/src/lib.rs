@@ -94,6 +94,8 @@ pub fn run() {
                 target_os = "macos"
             ))]
             updater::native_check_update,
+            #[cfg(target_os = "android")]
+            updater::open_webview_update,
         ])
         .build(tauri::generate_context!())
         .expect("failed to build LRO Client")
