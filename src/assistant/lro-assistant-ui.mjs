@@ -22,6 +22,15 @@ export function containerItems(component) {
   return Array.isArray(items) ? items : null;
 }
 
+/** 原生物品的五组随机词条 [编号, 数值, 参数]，空位为 0；没有词条资料时返回 null。 */
+export function nativeItemOptions(item) {
+  if (!Array.isArray(item?.Options)) return null;
+  return [1, 2, 3, 4, 5].map(n => {
+    const option = item.Options[n], id = Number(option?.index) || 0;
+    return id ? [id, Number(option.value) || 0, Number(option.param) || 0] : [0, 0, 0];
+  });
+}
+
 export function vendingRoot(assistant, page) {
   const store = assistant.getAmdModule('UI/Components/NpcStore/NpcStore');
   if (!store || store.Type?.VENDING_STORE === undefined

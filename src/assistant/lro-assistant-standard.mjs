@@ -5,8 +5,11 @@
 import { setAssistantInnerHTML, setAssistantOuterHTML, setAssistantAdjacentHTML } from './lro-assistant-dom.mjs';
 import { monsterReference, targetTraitText, tinyMonsterLife, monsterPortrait } from './lro-assistant-target.mjs';
 import { roomElement, roomTitle, installShopCapture, styleShopMarker } from './lro-assistant-shop.mjs';
-import { componentRoot, componentVisible, containerItems, vendingRoot } from './lro-assistant-ui.mjs';
+import { componentRoot, componentVisible, containerItems, nativeItemOptions, vendingRoot } from './lro-assistant-ui.mjs';
 import { createItemLock } from './lro-item-lock.mjs';
+import { createMerchant } from './lro-merchant.mjs';
+import { claimAssistantKeys } from './lro-assistant-input.mjs';
+import { createKeyboardWalk } from './lro-keyboard-walk.mjs';
 import { createShopVisit } from './lro-shop-visit.mjs';
 import { createAssistantWindows } from './lro-assistant-windows.mjs';
 import { nativeCardData, nativeDeck, nativeCardSlot, trackNativeCardState, nativeDropRoot, openNativeAuthorMail, TREASURE_HUNT_ROUTES } from './lro-assistant-features.mjs';
@@ -34,7 +37,7 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
     const APP_ID = 'ro-market-assistant';
     const LEGACY_STANDARD_APP_ID = 'ro-market-assistant-manual';
     // Build-time availability mask. A variant builder replaces this one literal; runtime toggles cannot re-enable omitted modules.
-    const AVAILABLE_MODULES = Object.freeze({  shopEnabled: true, dpsVisible: true, targetWindowEnabled: true, encyclopediaEnabled: true, bountyEnabled: true, viewedMarkersEnabled: true, equipmentComparisonEnabled: true, itemOverviewEnabled: true, partyBarsEnabled: true, bossAlertEnabled: true, quickTransferEnabled: true, hideCostumeEnabled: true, cardDeckEnabled: true, equipmentOutfitEnabled: true, whisperSoundEnabled: true, itemLockEnabled: true });
+    const AVAILABLE_MODULES = Object.freeze({  shopEnabled: true, dpsVisible: true, targetWindowEnabled: true, encyclopediaEnabled: true, bountyEnabled: true, viewedMarkersEnabled: true, equipmentComparisonEnabled: true, itemOverviewEnabled: true, partyBarsEnabled: true, bossAlertEnabled: true, quickTransferEnabled: true, hideCostumeEnabled: true, cardDeckEnabled: true, equipmentOutfitEnabled: true, whisperSoundEnabled: true, itemLockEnabled: true, keyboardWalkEnabled: true, merchantEnabled: true });
     const STORAGE_KEY = `${APP_ID}:records:v1`;
     const SETTINGS_KEY = `${APP_ID}:settings:v1`;
     const CHARACTER_SETTINGS_KEY = `${APP_ID}:character-settings:v1`;
@@ -3987,18 +3990,8 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
 
 
 function readNativeShopOptions(item, templates = {}) {
-        const raw = item?.options;
-        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-        // LastRO FROMMC2/3 每件商品携带五组 Index/Value/Param，不需要逐件请求详情。
-        const slots = [];
-        for (let n = 0; n < 5; n++) {
-            if (!Object.prototype.hasOwnProperty.call(raw, 'Index' + n) || raw['Index' + n] == null) return null;
-            const id = Number(raw['Index' + n]);
-            const value = Number(raw['Value' + n]);
-            const param = Number(raw['Param' + n]);
-            if (!Number.isInteger(id) || id < 0 || (id > 0 && (raw['Value' + n] == null || raw['Param' + n] == null || !Number.isFinite(value) || !Number.isFinite(param)))) return null;
-            slots.push([id, id ? value : 0, id ? param : 0]);
-        }
+        const slots = nativeItemOptions(item);
+        if (!slots) return null;
         let complete = true;
         const lines = [];
         for (const [id, value, param] of slots) {
@@ -4694,7 +4687,7 @@ function showQuickTransferHelp(assistant) {
                 detailsKnown: !equipmentLike || Boolean(
                     nativeOptions?.randomOptionsKnown || randomOptions.length || item?.detailCapturedAt || item?.detailsKnown === true
                     || item?.nRandomOptionCnt === 0 || item?.randomOptionCount === 0
-                    || Array.isArray(item?.randomOptions) || Array.isArray(item?.options)
+                    || Array.isArray(item?.randomOptions)
                 ),
                 capturedAt: nowIso()
             };
@@ -5160,17 +5153,17 @@ function showQuickTransferHelp(assistant) {
         }
 
         overviewTransferIdentity(item) {
-            const slots=item.slot||item.slots||{},options=item.options||{};
+            const slots=item.slot||item.slots||{};
             const cards=Array.isArray(item.cards)?item.cards:[slots.card1,slots.card2,slots.card3,slots.card4];
-            const mods=Array.from({length:5},(_,n)=>[Number(options['Index'+n]||0),Number(options['Value'+n]||0),Number(options['Param'+n]||0)]).filter(x=>x[0]);
-            return JSON.stringify([String(item.ITID??item.itid??item.itemId),Number(item.RefiningLevel??item.refine??0),Number(item.IsIdentified??1),Number(item.IsDamaged||0),Number(item.enchantgrade??item.grade??0),Array.from({length:4},(_,n)=>Number(cards[n]||0)),mods]);
+            const mods=(nativeItemOptions(item)||[]).filter(x=>x[0]);
+            return JSON.stringify([String(item.ITID??item.itid??item.itemId),Number(item.RefiningLevel??item.refine??0),Number(item.IsIdentified??1),Number(item.IsDamaged||0),Number(item.enchantgrade||item.grade||0),Array.from({length:4},(_,n)=>Number(cards[n]||0)),mods]);
         }
 
         overviewFingerprint(item) {
             // Native index and quantity may change during transfer; all other instance fields must match.
             const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
                 ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
-            const keys = ['ITID','itid','itemId','type','Type','IsIdentified','IsDamaged','RefiningLevel','refine','enchantgrade','grade','slot','slots','cards','options','randomOptions','bind','bound','BindOnEquipType','bindOnEquipType','HireExpireDate','expireTime','ExpireTime','uniqueId','uniqueID','UniqueID','makerInfo'];
+            const keys = ['ITID','itid','itemId','type','Type','IsIdentified','IsDamaged','RefiningLevel','refine','enchantgrade','grade','slot','slots','cards','Options','randomOptions','bind','bound','BindOnEquipType','bindOnEquipType','HireExpireDate','expireTime','ExpireTime','uniqueId','uniqueID','UniqueID','makerInfo'];
             return JSON.stringify(canonical(Object.fromEntries(keys.filter(key => item?.[key] !== undefined).map(key => [key, item[key]]))));
         }
 
@@ -6026,10 +6019,8 @@ function showQuickTransferHelp(assistant) {
     function outfitItemKey(item) {
         // 客户端库存 index 会在重登后变化，不能作为持久标识；不按名称选装备。
         const cards = [1, 2, 3, 4].map((n) => Number(item.slot?.['card' + n] || 0));
-        const options = Array.from({ length: 5 }, (_, n) => [
-            Number(item.options?.['Index' + n] || 0), Number(item.options?.['Value' + n] || 0), Number(item.options?.['Param' + n] || 0)
-        ]);
-        return JSON.stringify([Number(item.ITID), Number(item.RefiningLevel || 0), Number(item.enchantgrade || 0), cards, options, Number(item.HireExpireDate || 0)]);
+        const options = nativeItemOptions(item) || Array.from({ length: 5 }, () => [0, 0, 0]);
+        return JSON.stringify([Number(item.ITID), Number(item.RefiningLevel || 0), Number(item.enchantgrade || item.grade || 0), cards, options, Number(item.HireExpireDate || 0)]);
     }
 
     function outfitUid(item) {
@@ -6154,8 +6145,7 @@ function showQuickTransferHelp(assistant) {
                 if (matches.length !== 1) throw new Error(`${saved.name}：${matches.length ? '存在多件完全相同的装备，无法确定是哪件' : '背包或身上未找到（也可能精炼、卡片或词条已改变）'}`);
                 const entry = matches[0];
                 const optionCount = Number(entry.item.nRandomOptionCnt || 0);
-                if (optionCount > 5 || (optionCount > 0 && !entry.item.options)
-                    || Array.from({ length: Math.min(5, optionCount) }, (_, n) => n).some((n) => entry.item.options?.['Index' + n] === undefined)) {
+                if (optionCount > 5 || (optionCount > 0 && !nativeItemOptions(entry.item))) {
                     throw new Error(`${saved.name}：词条资料不完整，请等待装备资料载入`);
                 }
                 if (used.has(Number(entry.item.index))) throw new Error('搭配重复引用同一件装备，请重新记录');
@@ -7127,7 +7117,9 @@ function showQuickTransferHelp(assistant) {
         ['cardDeckEnabled', '卡册一键切换'],
         ['equipmentOutfitEnabled', '一键换装'],
         ['whisperSoundEnabled', '私信提示音'],
-        ['itemLockEnabled', '装备锁']
+        ['itemLockEnabled', '装备锁'],
+        ['keyboardWalkEnabled', 'WASD 行走（开启后这四个键不再触发技能栏）'],
+        ['merchantEnabled', '开店助手']
     ];
 
     function createShoppingModule(assistant) {
@@ -7171,7 +7163,7 @@ function showQuickTransferHelp(assistant) {
             for (const key of ['shopEnabled', 'encyclopediaEnabled', 'bountyEnabled',
                 'viewedMarkersEnabled', 'equipmentComparisonEnabled', 'bossAlertMiniEnabled'])
                 if (typeof this.settings[key] !== 'boolean') this.settings[key] = true;
-            for (const key of ['itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'quickTransferEnabled', 'hideCostumeEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled', 'itemLockEnabled'])
+            for (const key of ['itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'quickTransferEnabled', 'hideCostumeEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled', 'itemLockEnabled', 'keyboardWalkEnabled', 'merchantEnabled'])
                 if (typeof this.settings[key] !== 'boolean') this.settings[key] = false;
             if (!this.settings.hiddenCostumeSlots || typeof this.settings.hiddenCostumeSlots !== 'object') {
                 this.settings.hiddenCostumeSlots = { upper: true, middle: true, lower: true };
@@ -7221,6 +7213,16 @@ function showQuickTransferHelp(assistant) {
                 createWindow: (options) => createFeatureWindow(this, options), focusWindow: (host) => nativeWindows.focusHost(host),
                 categories: this.itemOverview.overviewCategories().slice(1),
                 classify: (item) => this.itemOverview.overviewClassify({ itemId: item.ITID, itemType: item.type ?? -1, equipLocation: item.location }).group
+            });
+            this.keyboardWalk = createKeyboardWalk({ page, assistant: this, claimKeys: (claim) => claimAssistantKeys(page, claim) });
+            this.merchant = createMerchant({
+                page, assistant: this, guard: this.getAmdModule('UI/ManualItemGuard'), storageKey: `${APP_ID}:merchant:v1`, readJson: readSharedJson, writeJson: writeSharedJson,
+                createWindow: (options) => createFeatureWindow(this, options), focusWindow: (host) => nativeWindows.focusHost(host), records: () => this.records,
+                describe: (item) => {
+                    const { name, refine, cards, randomOptions } = this.itemOverview.normalizeItem(item, 'cart'), db = this.getAmdModule('DB/DBManager');
+                    const cardNames = cards.map((id) => normalizeText(db?.getItemInfo?.(id)?.identifiedDisplayName) || `卡片 #${id}`);
+                    return { name: refine && !name.startsWith('+') ? `+${refine} ${name}` : name, detail: [...cardNames, ...randomOptions].join('、') };
+                }
             });
             this.shopVisit = createShopVisit({
                 page, context: () => (this.bountyTravel ||= new BountyTravelModule(this)).context(),
@@ -7284,7 +7286,7 @@ function showQuickTransferHelp(assistant) {
             this.equipmentCompareDismissedItem = null;
             this.windowPositions = Object.fromEntries(['assistantHost', 'shopWindow', 'clearConfirm', 'support', 'itemDetails',
                 'encyclopedia', 'monsterMap', 'shopping', 'equipmentCompare', 'itemOverview', 'partyBars', 'bossSettings',
-                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'whisperSoundSettings', 'itemLockSettings', 'bountyBoard']
+                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'whisperSoundSettings', 'itemLockSettings', 'merchant', 'bountyBoard']
                 .filter(key => this.settings[key] && typeof this.settings[key] === 'object')
                 .map(key => [key, clonePlain(this.settings[key])]));
             this.equipmentCompareMovedByUser = Boolean(this.windowPositions.equipmentCompare);
@@ -7303,7 +7305,7 @@ function showQuickTransferHelp(assistant) {
             for (const key of ['shopEnabled', 'encyclopediaEnabled', 'bountyEnabled', 'viewedMarkersEnabled', 'equipmentComparisonEnabled', 'bossAlertMiniEnabled']) {
                 if (typeof normalized[key] !== 'boolean') normalized[key] = true;
             }
-            for (const key of ['itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'quickTransferEnabled', 'hideCostumeEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled', 'itemLockEnabled']) {
+            for (const key of ['itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'quickTransferEnabled', 'hideCostumeEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled', 'itemLockEnabled', 'keyboardWalkEnabled', 'merchantEnabled']) {
                 if (typeof normalized[key] !== 'boolean') normalized[key] = false;
             }
             if (!normalized.hiddenCostumeSlots || typeof normalized.hiddenCostumeSlots !== 'object') normalized.hiddenCostumeSlots = { upper: true, middle: true, lower: true };
@@ -7419,7 +7421,7 @@ function showQuickTransferHelp(assistant) {
             }
             this.windowPositions = Object.fromEntries(['assistantHost', 'shopWindow', 'clearConfirm', 'support', 'itemDetails',
                 'encyclopedia', 'monsterMap', 'shopping', 'equipmentCompare', 'itemOverview', 'partyBars', 'bossSettings',
-                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'bountyTravel', 'quickTransferHelp', 'whisperSoundSettings', 'itemLockSettings', 'bountyBoard']
+                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'bountyTravel', 'quickTransferHelp', 'whisperSoundSettings', 'itemLockSettings', 'merchant', 'bountyBoard']
                 .filter(positionKey => this.settings[positionKey] && typeof this.settings[positionKey] === 'object')
                 .map(positionKey => [positionKey, clonePlain(this.settings[positionKey])]));
             this.equipmentCompareMovedByUser = Boolean(this.windowPositions.equipmentCompare);
@@ -7500,6 +7502,7 @@ function showQuickTransferHelp(assistant) {
                 this.bountyTravel?.finish('服务器已切换');
                 this.bountyBoard.profileChanged();
                 this.itemLock.profileChanged();
+                this.merchant.profileChanged();
                 this.shopVisit.cancel();
                 this.captureCurrentWindowPositions();
                 this.saveWindowPositions();
@@ -7586,6 +7589,8 @@ function showQuickTransferHelp(assistant) {
             this.equipmentOutfit.setEnabled(this.settings.equipmentOutfitEnabled);
             this.whisperSound.setEnabled(this.settings.whisperSoundEnabled);
             this.itemLock.setEnabled(this.settings.itemLockEnabled);
+            this.keyboardWalk.setEnabled(this.settings.keyboardWalkEnabled);
+            this.merchant.setEnabled(this.settings.merchantEnabled);
             let packetKinds = null;
             subscribePackets((structure, packet, phase) => {
                 if (phase !== 'after' || !structure) return;
@@ -7593,10 +7598,13 @@ function showQuickTransferHelp(assistant) {
                     const ZC = this.getAmdModule('Network/PacketStructure')?.ZC;
                     if (!ZC) return;
                     packetKinds = new Map([[ZC.WHISPER, 'whisper'], [ZC.WHISPER2, 'whisper'], [ZC.HUNTINGLIST, 'hunting'],
+                        [ZC.OPENSTORE, 'open'], [ZC.PC_PURCHASE_MYITEMLIST, 'listing'], [ZC.PC_PURCHASE_MYITEMLIST2, 'listing'],
+                        [ZC.DELETEITEM_FROM_MCSTORE, 'sold'], [ZC.DELETEITEM_FROM_MCSTORE2, 'sold'],
                         ...['ALL_QUEST_LIST', 'ALL_QUEST_LIST_V2', 'ALL_QUEST_LIST_V3', 'ALL_QUEST_LIST_V4'].map((name) => [ZC[name], 'quests'])]);
                 }
                 const kind = packetKinds.get(structure);
                 if (kind === 'whisper') { if (this.settings.whisperSoundEnabled) void this.whisperSound.receive(packet); }
+                else if (kind === 'open' || kind === 'listing' || kind === 'sold') this.merchant.receive(kind, packet);
                 else if (kind) this.bountyBoard.listReceived(kind);
             });
             this.gameplayVisibilityTimer = globalScope.setInterval(() => this.updateGameplayVisibility(true), 250);
@@ -7653,6 +7661,7 @@ function showQuickTransferHelp(assistant) {
                 this.costumeVisibility.sync();
                 this.cardDeck.sync();
                 this.equipmentOutfit.sync();
+                this.merchant.sync();
                 if (!this.roUiAssetsReady) {
                     this.syncRoUiAssets();
                 }
@@ -7682,6 +7691,8 @@ function showQuickTransferHelp(assistant) {
             else if (key === 'equipmentOutfitEnabled') this.equipmentOutfit.setEnabled(enabled);
             else if (key === 'whisperSoundEnabled') this.whisperSound.setEnabled(enabled);
             else if (key === 'itemLockEnabled') this.itemLock.setEnabled(enabled);
+            else if (key === 'keyboardWalkEnabled') this.keyboardWalk.setEnabled(enabled);
+            else if (key === 'merchantEnabled') this.merchant.setEnabled(enabled);
             else if (key === 'dpsVisible') this.dps.setVisible(enabled);
             else if (key === 'targetWindowEnabled') this.dps.setTargetEnabled(enabled);
             else if (key === 'encyclopediaEnabled' && !enabled) {
@@ -7752,7 +7763,7 @@ function showQuickTransferHelp(assistant) {
                 check.type = 'checkbox'; check.checked = Boolean(this.settings[key]);
                 check.addEventListener('change', () => this.setModuleEnabled(key, check.checked));
                 label.append(check, globalScope.document.createTextNode(title)); row.append(label);
-                if ((check.checked && ['encyclopediaEnabled', 'shopEnabled', 'dpsVisible', 'targetWindowEnabled', 'itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled', 'itemLockEnabled'].includes(key)) || key === 'hideCostumeEnabled') {
+                if ((check.checked && ['encyclopediaEnabled', 'shopEnabled', 'dpsVisible', 'targetWindowEnabled', 'itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled', 'itemLockEnabled', 'merchantEnabled'].includes(key)) || key === 'hideCostumeEnabled') {
                     const open = globalScope.document.createElement('button'); open.type = 'button'; open.textContent = ['bossAlertEnabled', 'hideCostumeEnabled', 'whisperSoundEnabled', 'itemLockEnabled'].includes(key) ? '设置' : '打开';
                     open.addEventListener('click', () => {
                         if (key === 'encyclopediaEnabled') this.encyclopedia.openLibrary();
@@ -7766,6 +7777,7 @@ function showQuickTransferHelp(assistant) {
                         else if (key === 'equipmentOutfitEnabled') this.equipmentOutfit.open();
                         else if (key === 'whisperSoundEnabled') this.whisperSound.openSettings();
                         else if (key === 'itemLockEnabled') this.itemLock.openSettings();
+                        else if (key === 'merchantEnabled') this.merchant.open();
                         else this.costumeVisibility.openSettings();
                     });
                     row.append(open);
@@ -8577,6 +8589,7 @@ function showQuickTransferHelp(assistant) {
             this.equipmentOutfit.syncVisibility();
             this.whisperSound.syncVisibility();
             this.itemLock.syncVisibility();
+            this.merchant.syncVisibility();
             if (visible) {
                 globalScope.setTimeout(() => {
                     this.restoreAllWindowPositions();
@@ -8652,7 +8665,7 @@ function showQuickTransferHelp(assistant) {
         saveWindowPositions() {
             const ownedKeys = ['assistantHost', 'shopWindow', 'clearConfirm', 'support', 'itemDetails',
                 'encyclopedia', 'monsterMap', 'shopping', 'equipmentCompare', 'itemOverview', 'partyBars', 'bossSettings',
-                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'quickTransferHelp', 'bountyTravel', 'whisperSoundSettings', 'itemLockSettings', 'bountyBoard'];
+                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'quickTransferHelp', 'bountyTravel', 'whisperSoundSettings', 'itemLockSettings', 'merchant', 'bountyBoard'];
             for (const name of ownedKeys) {
                 if (Object.prototype.hasOwnProperty.call(this.windowPositions, name)) {
                     this.settings[name] = clonePlain(this.windowPositions[name]);
@@ -8746,6 +8759,7 @@ function showQuickTransferHelp(assistant) {
                 [this.bountyTravel?.window?.host, 'bountyTravel'],
                 [this.whisperSound?.window?.host, 'whisperSoundSettings'],
                 [this.itemLock?.window?.host, 'itemLockSettings'],
+                [this.merchant?.window?.host, 'merchant'],
                 [this.bountyBoard?.window?.host, 'bountyBoard']
             ];
             for (const [element, key] of windows) {
@@ -11208,8 +11222,8 @@ function showQuickTransferHelp(assistant) {
         // 只读 KE 公开的状态：商店窗口打开时 KE 不能移动，传送也会打断它的路线。
         shopVisitRefusal() {
             if (!this.settings.shopEnabled) return '请先启用商店记录与搜索';
-            const ke = page.KoreEngine?.state;
-            if (ke?.runtimeStatus?.aiMode === 'auto' || (ke?.recovery?.stage ?? 'idle') !== 'idle') return 'KE 正在自动挂机，请先暂停再前往';
+            // 玩家点的操作优先于 KE；只有 KE 崩溃恢复时例外：它自己正在传送，两次传送会互相打断。
+            if ((page.KoreEngine?.state?.recovery?.stage ?? 'idle') !== 'idle') return 'KE 正在恢复并传送回原地，请稍后再试';
             if (this.bountyTravel?.pending) return '已有传送正在进行';
             return componentVisible(this.getAmdModule('UI/Components/NpcStore/NpcStore'), globalScope) ? '请先关闭当前商店窗口' : '';
         }

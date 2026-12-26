@@ -32,6 +32,7 @@ const lroAssistantModules = {
       'Network/NetworkManager': () => Network,
       'Network/PacketStructure': () => PACKET,
       'Preferences/Controls': () => Controls_default,
+      'Controls/MapControl': () => MapControl,
       'Renderer/Camera': () => Camera,
       'Renderer/Entity/Entity': () => Entity,
       'Renderer/EntityManager': () => EntityManager,
@@ -41,6 +42,7 @@ const lroAssistantModules = {
       'UI/GUIComponent': () => GUIComponent,
       'UI/CommonStyles': () => Common_default$1,
       'UI/ManualItemGuard': () => ManualItemGuard,
+      'UI/Components/SkillList/SkillList': () => Controller$4.getUI(),
     };
     try {
       if (Object.hasOwn(native, name)) return native[name]();
@@ -61,9 +63,13 @@ const lroAssistantModules = {
         'UI/Components/Auction/Auction': 'Auction',
         'UI/Components/PlayerStore/PlayerStore': 'PlayerStore',
         'UI/Components/BuyingStore/BuyingStore': 'BuyingStore',
+        'UI/Components/NpcBox/NpcBox': 'NpcBox',
         'UI/Components/NpcMenu/NpcMenu': 'NpcMenu',
+        'UI/Components/ShortCutOption/ShortCutOption': 'ShortCutOption',
         'UI/Components/Quest/Quest': 'Quest',
         'UI/Components/NpcStore/NpcStore': 'NpcStore',
+        'UI/Components/Vending/Vending': 'Vending',
+        'UI/Components/VendingShop/VendingShop': 'VendingShop',
       };
       return Object.hasOwn(components, name) ? UIManager.getComponent(components[name]) : null;
     } catch { return null; }

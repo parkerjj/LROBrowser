@@ -147,7 +147,7 @@ test('cancel stops waiting and never opens afterwards', () => {
   assert.equal(f.opened.length, 0); assert.equal(f.waiting(), false);
 });
 
-test('the market row offers the visit, uses the native teleport and refuses while KE is on auto', async () => {
+test('the market row offers the visit, uses the native teleport even while KE is on auto', async () => {
   const dom = new JSDOM('<!doctype html><html><body><canvas id="roRenderer"></canvas></body></html>', { url: 'https://assistant.test/', pretendToBeVisual: true });
   const page = dom.window, original = globalThis.MutationObserver; globalThis.MutationObserver = page.MutationObserver;
   try {
@@ -171,16 +171,13 @@ test('the market row offers the visit, uses the native teleport and refuses whil
     let highlighted = 0; app.highlightShop = () => { highlighted++; };
     page.KoreEngine = { state: { runtimeStatus: { aiMode: 'auto' } } };
     draw(app.renderRow(record, false)).click();
-    assert.equal(sent.length, 0);
-    assert.match(app.shadow.querySelector('.shop-visit-status').textContent, /KE/);
-    page.KoreEngine.state.runtimeStatus.aiMode = 'manual';
-    draw(app.renderRow(record, false)).click();
     assert.deepEqual(sent, [{ mapname: 'prontera', x: 150, y: 120, type: 1, itemid: 14527 }]);
     assert.equal(highlighted, 0, 'the button does not also start the old guide');
+    assert.equal(page.KoreEngine.state.runtimeStatus.aiMode, 'auto', 'a click by the player outranks KE and leaves its mode alone');
     app.shopVisit.cancel();
     const status = () => app.shadow.querySelector('.shop-visit-status').textContent, visit = () => { draw(app.renderRow(record, false)).click(); return status(); };
     page.KoreEngine.state.recovery = { stage: 'awaiting-world' };
-    assert.match(visit(), /KE/, 'KE is restoring itself');
+    assert.match(visit(), /KE/, 'KE is sending its own teleport while it recovers');
     page.KoreEngine.state.recovery.stage = 'idle'; app.bountyTravel.pending = { identity: 'x' };
     assert.match(visit(), /已有传送/); app.bountyTravel.pending = null;
     const store = page.document.createElement('div'); page.document.body.append(store);
