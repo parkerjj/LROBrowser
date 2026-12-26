@@ -199,6 +199,7 @@ export function patchRuntimeQuests(source) {
     canRefresh: () => Configs.get("lastroProtocol", false) && !MapRenderer.loading && !!SessionStorage_default.Entity && !!PACKET.CZ.HUNTINGLIST,
     queryHuntingList: () => Network.sendPacket(new PACKET.CZ.HUNTINGLIST()),
   });
+  Quest.lroReadBounties = () => lastroQuestData.bountySnapshot(_questList);
   (${installLastroQuestUI.toString()})({
     quest: Quest, helper: questHelper, tracker: questWindow,
     getQuests: () => _questList, getHidden: () => _questNotShowList,

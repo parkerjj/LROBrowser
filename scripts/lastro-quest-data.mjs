@@ -190,5 +190,29 @@ export function createLastroQuestData({ getInfo, getMonsterName, legacyMetadata 
     }
     return output;
   }
-  return { hydrateQuest, fromHuntingList, metadataFor };
+  // Read-only bounty rows for the assistant; live quest objects never leave here.
+  function bountySnapshot(quests) {
+    const rows = [];
+    for (const quest of Object.values(quests || {})) {
+      if (!quest || !enabled()) continue;
+      const legacy = legacyMetadata[quest.questID], fromHuntingList = Boolean(quest.lastroBountySource);
+      if (!fromHuntingList && legacy?.type !== 7) continue;
+      const current = hydrateQuest(quest), unnamed = current.title === `任务 #${quest.questID}`;
+      const title = unnamed && legacy?.name ? plain(legacy.name) : plain(current.title);
+      const sameTask = Boolean(legacy) && titleKey(title) === titleKey(legacy.name);
+      // The same target may exist in both server lists; the bounty list is the one refreshed regularly.
+      const hunts = new Map();
+      for (const [key, hunt] of Object.entries(current.hunt_list)) {
+        if (idOf(hunt.mobGID) && (!hunts.has(hunt.mobGID) || quest.lastroBountyKeys?.includes(key))) hunts.set(hunt.mobGID, hunt);
+      }
+      rows.push({ questID: quest.questID, title, description: plain(unnamed && legacy ? legacy.desc : current.description),
+        // The numeric ID alone does not prove the packaged item list belongs to this task.
+        items: sameTask && Array.isArray(legacy.items) ? clone(legacy.items) : [],
+        end_time: Number(quest.end_time) || 0, fromHuntingList, known: fromHuntingList || sameTask,
+        hunts: [...hunts.values()].map(hunt => ({ mobGID: hunt.mobGID,
+          mobName: hunt.mobName || `魔物 #${hunt.mobGID}`, huntCount: Number(hunt.huntCount) || 0, maxCount: Number(hunt.maxCount) || 0 })) });
+    }
+    return rows;
+  }
+  return { hydrateQuest, fromHuntingList, metadataFor, bountySnapshot };
 }

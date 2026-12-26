@@ -52,6 +52,24 @@ test('keyword market search scopes q to items and forwards the cursor token',asy
  }finally{page.close();}
 });
 
+test('#item ID searches one exact item without loading the item table or sending keywords',async()=>{
+ const page=new JSDOM('<body></body>',{url:'https://example.test'}).window;
+ try{
+ assert.equal(matchesMarketTerms({itemId:'501',itemName:'红色药水'},'#501'),true);
+ assert.equal(matchesMarketTerms({itemId:'1501',itemName:'短剑'},'#501'),false);
+ assert.equal(matchesMarketTerms({itemId:'7',itemName:'物品 #501'},'#501'),false);
+ assert.deepEqual(marketOptionFilters('#1'),[]);assert.deepEqual(marketQueryIds('#501',{}),[501]);
+ const host=page.document.createElement('div');page.document.body.append(host);const root=host.attachShadow({mode:'open'});
+ root.innerHTML='<input class="search"><button class="market-search-submit">查询</button><input class="map-only" type="checkbox"><select class="sort"><option value="relevance">相关</option></select><div class="filters"></div><div class="results"></div><div class="summary"></div><button class="market-more"></button>';
+ const calls=[];page.fetch=async url=>{calls.push(new URL(url).searchParams);return {ok:true,json:async()=>({items:[{id:1,itemId:501,price:5,quantity:1,mapName:'prontera'},{id:2,itemId:1501,price:5,quantity:1,mapName:'prontera'}],nextCursor:null})};};
+ const app={shadow:root,records:[],currentMap:'prontera.gat',render(){},findMarketDisplayRecord(){},openRecordItemDetails(){},showAssistantView(){},showStoredItemDetails(){},getAmdModule:()=>null};
+ const api=installMarketApi(app,page);root.querySelector('.search').value='#501';await submitSearch(page,root);
+ assert.equal(calls.length,1);assert.equal(calls[0].get('item_id'),'501');
+ for(const key of ['q','option','option_mode','item_ids'])assert.equal(calls[0].has(key),false,key);
+ assert.deepEqual(api.records.map(r=>r.itemId),['501']);
+ }finally{page.close();}
+});
+
 test('market search waits for an explicit query button click',async()=>{
  const page=new JSDOM('<body></body>',{url:'https://example.test'}).window;
  try{

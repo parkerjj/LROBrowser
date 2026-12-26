@@ -345,7 +345,7 @@ test('bounty travel lists all treasure sites and sends each native teleport requ
 
     const travel = app.bountyTravel;
     const body = travel.window.body;
-    assert.equal(body.querySelectorAll('[data-travel]').length, 43);
+    assert.equal(body.querySelectorAll('[data-travel]').length, 51);
     body.querySelector('[data-travel-tab="treasure"]').click();
     const panel = body.querySelector('[data-travel-panel="treasure"]');
     assert.equal(panel.hidden, false);
@@ -373,6 +373,315 @@ test('bounty travel lists all treasure sites and sends each native teleport requ
     assert.equal(typeof app.installUnidentifiedPickupNames, 'undefined');
     assert.equal(app.quickCast, undefined);
   } finally {
+    f.cleanup();
+  }
+});
+
+test('special map NPC travel points use the native teleport request', () => {
+  const points = [
+    ['梦魇钟楼', 'c_tower1', 235, 218], ['矿山洞穴3层', 'ein_dun02', 17, 251],
+    ['梦魇金字塔', 'moc_prydb1', 103, 54], ['深渊古城', 'glast_01', 195, 270],
+    ['诺可罗德洞窟3层', 'mag_dun02', 246, 67], ['尼芙菲姆地下', 'niflheim', 148, 124],
+    ['特殊警戒区欧斯', 'ein_fild03', 284, 268], ['实验体废弃场', 'ein_fild05', 162, 287],
+  ];
+  const f = fixture();
+  try {
+    let now = 0;
+    f.page.performance.now = () => now;
+    const sent = [];
+    f.members.set('Network/NetworkManager', { sendPacket: packet => sent.push(packet) });
+    f.members.set('Network/PacketStructure', { ZC: {}, CZ: { PRIVATE_AIRSHIP_REQUEST: class {} } });
+    const app = createStandardAssistant({ page: f.page, modules: f.members, storage: f.storage, subscribePackets: f.bus.subscribe });
+    app.gameplayVisible = true;
+    app.setModuleEnabled('bountyEnabled', true);
+    app.renderModuleManager();
+    app.shadow.querySelector('.bounty-travel-open').click();
+    const travel = app.bountyTravel, body = travel.window.body;
+    body.querySelector('[data-travel-tab="special"]').click();
+    const rows = body.querySelectorAll('[data-travel-panel="special"] .travel-row');
+    assert.equal(rows.length, points.length);
+    for (const [index, [name, mapname, x, y]] of points.entries()) {
+      assert.equal(rows[index].querySelector('strong').textContent, name);
+      rows[index].querySelector('[data-travel]').click();
+      assert.deepEqual({ ...sent[index] }, { mapname, x, y, type: 1, itemid: 14527 });
+      f.members.get('Renderer/MapRenderer').currentMap = mapname;
+      f.session.Entity.position = [x, y];
+      travel.checkArrival();
+      now += 2000;
+    }
+    const visited = [];
+    const press = key => { body.querySelector('[aria-selected="true"]').dispatchEvent(new f.page.KeyboardEvent('keydown', { key, bubbles: true })); visited.push(travel.activeTab); };
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'Home', 'End']) press(key);
+    assert.deepEqual(visited, ['bounty', 'special', 'delivery', 'special', 'bounty', 'special'], 'arrow keys reach every tab');
+  } finally {
+    f.cleanup();
+  }
+});
+
+test('mount appearances map to the same base job as the native client tables', () => {
+  const native = fs.readFileSync('generated/runtime/Online.js', 'utf8');
+  const jobs = native.match(/ {2}JobConst_default = (\{[\s\S]*?\n {2}\});/)[1];
+  const pairs = [...native.matchAll(/^ {2}(?:All)?MountTable\[JobConst_default\.(\w+)\] =\s+JobConst_default\.(\w+);/gm)].map(match => match.slice(1));
+  // The build adds aliases after the table; without them some mount rows have no ID.
+  const aliases = native.match(/^ {2}JobConst_default\.\w+ = JobConst_default\.\w+;$/gm).join('\n');
+  const ids = vm.runInNewContext(`const JobConst_default = (${jobs});\n${aliases}\nJobConst_default`);
+  assert.deepEqual(pairs.flat().filter(name => ids[name] === undefined), []);
+  const expected = Object.fromEntries(pairs.map(([job, mount]) => [ids[mount], ids[job]]));
+  const source = fs.readFileSync('src/assistant/lro-assistant-standard.mjs', 'utf8').match(/JOB_BASE_BY_MOUNT = new Map\((\[\[.*?\]\])\)/)[1];
+  assert.ok(Object.keys(expected).length > 100);
+  assert.deepEqual(Object.fromEntries(JSON.parse(source)), expected);
+});
+
+test('mini boss alerts can be turned off without hiding markers, MVP or custom IDs', () => {
+  const f = fixture();
+  try {
+    const mini = { GID: 1, job: 1090, mobtype: 1, position: [10, 10], display: { name: '迷你首领' }, remove() {} };
+    const mvp = { GID: 2, job: 1038, mobtype: 2, position: [20, 20], display: { name: '大首领' }, remove() {} };
+    const custom = { GID: 3, job: 1500, mobtype: 1, position: [30, 30], display: { name: '自定义' }, remove() {} };
+    let entities = [];
+    f.members.set('Renderer/EntityManager', { get: () => null, forEach: callback => entities.forEach(callback) });
+    const app = createStandardAssistant({ page: f.page, modules: f.members, storage: f.storage, subscribePackets: f.bus.subscribe });
+    app.gameplayVisible = true;
+    const boss = app.bossAlert, flashed = [];
+    boss.flash = name => flashed.push(name);
+    assert.equal(app.settings.bossAlertMiniEnabled, true, 'existing users keep Mini alerts');
+    app.settings.bossAlertCustomIds = [1500];
+    boss.setEnabled(true);
+    boss.openSettings();
+    const box = boss.settingsWindow.body.querySelector('.mini-enabled');
+    assert.equal(box.checked, true);
+    box.checked = false;
+    boss.settingsWindow.body.querySelector('.ids').value = '1500';
+    boss.settingsWindow.body.querySelector('.save').click();
+    assert.equal(app.settings.bossAlertMiniEnabled, false);
+
+    entities = [mini, mvp, custom];
+    boss.scan();
+    assert.deepEqual(flashed, ['大首领', '自定义']);
+    assert.deepEqual([...boss.tracked.keys()], ['1', '2', '3'], 'minimap markers stay for every boss');
+    boss.scan();
+    assert.equal(flashed.length, 2, 'a boss still in view is not announced twice');
+
+    app.settings.bossAlertMiniEnabled = true;
+    boss.scan();
+    assert.deepEqual(flashed, ['大首领', '自定义', '迷你首领']);
+    boss.scan();
+    assert.equal(flashed.length, 3);
+  } finally {
+    f.cleanup();
+  }
+});
+
+test('party bars and damage rows show native job icons for the real job', async () => {
+  const f = fixture();
+  try {
+    const loads = [];
+    f.members.set('Core/Client', { loadFile: (path, done, fail) => loads.push({ path, done, fail }) });
+    f.members.get('DB/DBManager').INTERFACE_PATH = 'ui/';
+    // Entity.job is a display getter: a wedding outfit or a mount hides the real job in _job.
+    const wedding = { GID: 700, _job: 4009, job: 22, costume: 22, display: { name: '婚纱祭司' }, life: { hp: 50, maxhp: 100 } };
+    const mounted = { GID: 701, job: 4014, display: { name: '骑乘骑士' }, life: { hp: 60, maxhp: 100 } };
+    const broken = { GID: 702, _job: 4011, job: 4011, display: { name: '没有图标' }, life: { hp: 70, maxhp: 100 } };
+    const uncoloured = { GID: 703, _job: 4218, job: 4218, display: { name: '召唤师' }, life: { hp: 80, maxhp: 100 } };
+    const entities = new Map([[700, wedding], [701, mounted], [702, broken], [703, uncoloured]]);
+    f.members.set('Renderer/EntityManager', { get: id => entities.get(Number(id)) ?? null, forEach: callback => entities.forEach(entity => callback(entity)) });
+    const app = createStandardAssistant({ page: f.page, modules: f.members, storage: f.storage, subscribePackets: f.bus.subscribe });
+    app.gameplayVisible = true;
+    app.setModuleEnabled('partyBarsEnabled', true);
+    app.partyBars.ensureWindow();
+    for (const AID of [700, 701, 702, 703]) app.partyBars.members.set(String(AID), { AID: String(AID), state: 0 });
+    app.partyBars.refreshEntities();
+    assert.deepEqual([...app.partyBars.members.values()].map(member => member.job), [4009, 4008, 4011, 4218]);
+    app.partyBars.refreshEntities();
+    assert.deepEqual(loads.map(load => load.path), [4009, 4008, 4011].map(job => `ui/renewalparty/icon_jobs_${job}.bmp`), 'each icon is requested once');
+
+    const root = app.partyBars.window.body;
+    const icon = aid => root.querySelector(`[data-aid="${aid}"] .job-icon`);
+    assert.equal(icon(700).hidden, true, 'nothing is drawn before the image arrives');
+    loads[0].done('blob:priest'); loads[1].done('blob:knight'); loads[2].fail();
+    app.partyBars.refreshEntities();
+    assert.equal(icon(700).hidden, false);
+    assert.match(icon(700).style.backgroundImage, /blob:priest/);
+    assert.match(icon(701).style.backgroundImage, /blob:knight/);
+    assert.equal(icon(702).hidden, true);
+    assert.match(root.querySelector('[data-aid="702"]').textContent, /没有图标/);
+    assert.match(root.querySelector('[data-aid="703"]').getAttribute('style'), /#7D838B/i, 'a job without a colour is not shown as a novice');
+    const row = root.querySelector('[data-aid="700"]');
+    app.partyBars.refreshEntities();
+    assert.equal(root.querySelector('[data-aid="700"]'), row, 'unchanged bars are not rebuilt');
+    assert.equal(loads.length, 3);
+
+    f.session.Entity._job = 4008;
+    await new Promise(resolve => f.page.setTimeout(resolve, 120));
+    const structure = f.members.get('Network/PacketStructure').ZC.NOTIFY_ACT;
+    const packet = { GID: 100, targetGID: 300, damage: 123, leftDamage: 7, action: 0, count: 1 };
+    f.bus.emit(structure, packet, 'before'); f.bus.emit(structure, packet, 'after');
+    app.dps.setVisible(true);
+    app.dps.applySettings();
+    const damageIcon = f.page.document.getElementById('ro-dps-meter').shadowRoot.querySelector('.rows .row .job-icon');
+    assert.match(damageIcon.style.backgroundImage, /blob:knight/);
+    assert.equal(loads.length, 3, 'the damage meter reuses the loaded icon');
+  } finally {
+    f.cleanup();
+  }
+});
+
+test('overview favourites follow one piece of equipment, filter rows and stay in their server profile', async () => {
+  const f = fixture();
+  const storage = await openAssistantStorage('lastro-2x', { indexedDB: new IDBFactory() });
+  try {
+    const app = createStandardAssistant({ page: f.page, modules: f.members, storage, subscribePackets: f.bus.subscribe });
+    app.gameplayVisible = true;
+    const overview = app.itemOverview;
+    const gear = (index, refine, extra = {}) => overview.normalizeItem({ ITID: 1201, index, type: 5, IsIdentified: 1, RefiningLevel: refine, options: [], ...extra }, 'inventory');
+    const potion = overview.normalizeItem({ ITID: 501, index: 9, type: 0, count: 5 }, 'inventory');
+    overview.data.characters.hero = { accountKey: 'account', name: '甲', inventory: [gear(3, 7), gear(4, 0), potion], cart: [] };
+    overview.data.accounts.account = { label: '甲', storage: [{ ...potion, location: 'storage' }] };
+    overview.setEnabled(true); overview.open();
+    const body = overview.window.body;
+    const rows = () => [...body.querySelectorAll('.row[data-overview-row]')].map(row => ({
+      name: row.querySelector('.name').title, star: row.querySelector('.favorite-star'), marked: row.querySelector('.favorite-star').getAttribute('aria-pressed') === 'true',
+    }));
+    assert.equal(rows().length, 4);
+    rows().find(row => row.name.startsWith('+7')).star.click();
+    assert.deepEqual(rows().filter(row => row.marked).map(row => row.name), ['+7 测试装备1201 #1201'], 'the +0 piece with the same name stays unmarked');
+
+    // Relogging renumbers slots and depositing moves the piece; the mark must follow it.
+    overview.data.characters.hero.inventory = [gear(2, 0), potion];
+    overview.data.accounts.account.storage = [{ ...gear(40, 7), location: 'storage' }, { ...potion, location: 'storage' }];
+    overview.render();
+    assert.deepEqual(rows().filter(row => row.marked).map(row => row.name), ['+7 测试装备1201 #1201']);
+
+    rows().find(row => row.name.includes('501')).star.click();
+    assert.equal(rows().filter(row => row.marked).length, 3, 'a consumable is marked by item ID everywhere');
+    const only = body.querySelector('.only-favorites');
+    only.checked = true; only.dispatchEvent(new f.page.Event('change'));
+    assert.equal(rows().length, 3);
+    rows().find(row => row.name.startsWith('+7')).star.click();
+    assert.equal(rows().length, 2, 'unmarking removes the row from the filtered list');
+
+    let blob = null;
+    f.page.URL.createObjectURL = value => { blob = value; return '#export'; }; f.page.URL.revokeObjectURL = () => {};
+    overview.exportData();
+    const exported = JSON.parse(await new Promise(resolve => { const reader = new f.page.FileReader(); reader.onload = () => resolve(reader.result); reader.readAsText(blob); }));
+    assert.deepEqual(exported.favorites, [JSON.stringify(['item', '501'])]);
+
+    await app.switchProfile('lastro-3x');
+    assert.equal(overview.favorites.size, 0);
+    await app.switchProfile('lastro-2x');
+    assert.deepEqual([...overview.favorites], [JSON.stringify(['item', '501'])]);
+
+    // Options may be read only after the mark was made; importing or merging also renames accounts.
+    only.checked = false; only.dispatchEvent(new f.page.Event('change'));
+    const piece = options => ({ ...gear(3, 9), detailsKnown: Boolean(options), randomOptions: options || [] });
+    overview.data.characters = { hero: { accountKey: 'account', name: '甲', inventory: [piece(null)], cart: [] } }; overview.data.accounts = {};
+    overview.render(); rows()[0].star.click();
+    overview.data.characters = { hero: { accountKey: 'renamed', name: '甲', inventory: [piece(['攻击 +5'])], cart: [] } };
+    overview.render();
+    assert.equal(rows()[0].marked, true);
+    rows()[0].star.click(); assert.equal(rows()[0].marked, false, 'the older mark can still be removed');
+    rows()[0].star.click();
+    overview.data.characters.hero.inventory = [piece(['攻击 +5']), { ...piece(['攻击 +6']), instanceKey: 'other' }];
+    overview.render();
+    assert.deepEqual(rows().map(row => row.marked).sort(), [false, true], 'known options tell two pieces apart');
+
+    const confirm = app.showClearConfirmation;
+    app.showClearConfirmation = (_text, action) => action();
+    await overview.importData({ text: async () => JSON.stringify({ ...exported, favorites: [JSON.stringify(['item', '502']), 7] }) });
+    assert.deepEqual([...overview.favorites], [JSON.stringify(['item', '502'])]);
+    await overview.importData({ text: async () => JSON.stringify({ ...exported, favorites: undefined }) });
+    assert.equal(overview.favorites.size, 1, 'an old export without marks keeps the current ones');
+    body.querySelector('.clear').click();
+    assert.equal(overview.favorites.size, 0);
+    app.showClearConfirmation = confirm;
+  } finally {
+    await storage.close();
+    f.cleanup();
+  }
+});
+
+test('whisper sound is opt-in, rate limited per sender and never replays or breaks when audio is blocked', async () => {
+  const f = fixture();
+  const RealDate = Date.now;
+  let now = 1_800_000_000_000;
+  Date.now = () => now;
+  try {
+    const WHISPER = function () {}, WHISPER2 = function () {}, OTHER = function () {};
+    Object.assign(f.members.get('Network/PacketStructure').ZC, { WHISPER, WHISPER2, OTHER });
+    let state = 'suspended', started = 0, closed = 0, contexts = 0, volume = null, duration = 1;
+    f.page.AudioContext = class {
+      constructor() { contexts++; this.sampleRate = 8000; this.destination = {}; }
+      get state() { return state; }
+      async resume() { state = 'running'; }
+      async close() { closed++; }
+      createBuffer(_channels, length) { return { duration: .4, getChannelData: () => new Float32Array(length) }; }
+      async decodeAudioData() { return { duration }; }
+      createGain() { const gain = { gain: { set value(value) { volume = value; } }, connect() {}, disconnect() {} }; return gain; }
+      createBufferSource() { return { connect() {}, disconnect() {}, stop() {}, start() { started++; } }; }
+    };
+    const app = createStandardAssistant({ page: f.page, modules: f.members, storage: f.storage, subscribePackets: f.bus.subscribe });
+    app.gameplayVisible = true;
+    const settle = () => new Promise(resolve => f.page.setTimeout(resolve, 5));
+    const whisper = async (sender, structure = WHISPER) => { f.bus.emit(structure, { sender }, 'before'); f.bus.emit(structure, { sender }, 'after'); await settle(); };
+    await whisper('路人');
+    assert.equal(app.settings.whisperSoundEnabled, false);
+    assert.equal(contexts, 0, 'no audio is created while the module is off');
+
+    app.setModuleEnabled('whisperSoundEnabled', true);
+    await whisper('路人');
+    assert.equal(started, 0, 'blocked audio stays silent');
+    f.page.dispatchEvent(new f.page.Event('pointerdown'));
+    await settle();
+    assert.equal(started, 0, 'the missed whisper is not replayed after unlocking');
+    await whisper('路人');
+    assert.equal(started, 1);
+    assert.equal(volume, .7);
+    await whisper('路人'); await whisper('路人\0\0', WHISPER2);
+    assert.equal(started, 1, 'the same sender rings once in ten minutes');
+    await whisper('朋友', WHISPER2);
+    assert.equal(started, 2);
+    await whisper('测试角色'); await whisper('别人', OTHER); await whisper('');
+    assert.equal(started, 2, 'own whispers and other packets are ignored');
+    now += 600_000;
+    await whisper('路人');
+    assert.equal(started, 3);
+
+    app.renderModuleManager();
+    const row = [...app.shadow.querySelectorAll('.manager-module')].find(node => node.textContent.includes('私信提示音'));
+    row.querySelector('button').click();
+    const view = app.whisperSound.window, body = view.body, status = () => body.querySelector('.status').textContent;
+    assert.equal(view.host.hidden, false);
+    assert.equal(body.querySelector('.sound-name').textContent, '默认铃鼓声');
+    const file = (size, name) => new f.page.File([new Uint8Array(size)], name, { type: 'audio/mpeg' });
+    await app.whisperSound.importFile(file(2 * 1024 * 1024 + 1, '太大.mp3'));
+    assert.match(status(), /2 MB/);
+    duration = 16;
+    await app.whisperSound.importFile(file(8, '太长.mp3'));
+    assert.match(status(), /15 秒/);
+    assert.equal(body.querySelector('.sound-name').textContent, '默认铃鼓声');
+    duration = 3;
+    await app.whisperSound.importFile(file(8, '叮咚.mp3'));
+    assert.equal(body.querySelector('.sound-name').textContent, '叮咚.mp3');
+    const slider = body.querySelector('.volume');
+    slider.value = '0'; slider.dispatchEvent(new f.page.Event('change'));
+    await whisper('新朋友');
+    assert.equal(started, 3, 'volume zero is silent');
+    const saved = JSON.parse(f.storage.getItem('ro-market-assistant:whisper-sound:v1'));
+    assert.equal(saved.name, '叮咚.mp3'); assert.equal(saved.volume, 0);
+    body.querySelector('.reset').click();
+    assert.equal(body.querySelector('.sound-name').textContent, '默认铃鼓声');
+
+    const created = contexts, pendingFile = app.whisperSound.importFile(file(8, '迟到.mp3'));
+    app.setModuleEnabled('whisperSoundEnabled', false);
+    await pendingFile;
+    assert.equal(contexts, created, 'a file still loading does not reopen audio after disabling');
+    assert.equal(body.querySelector('.sound-name').textContent, '默认铃鼓声');
+    assert.equal(view.host.hidden, true);
+    assert.equal(closed, 1);
+    await whisper('最后');
+    assert.equal(started, 3);
+  } finally {
+    Date.now = RealDate;
     f.cleanup();
   }
 });
@@ -448,7 +757,7 @@ test('standard UI mounts, preserves author, shows adaptation limits, and manual 
     assert.equal(app.shadow.querySelector('.headgear-native-trigger'),null);
     app.encyclopedia.openHeadgearPreview({itemId:1});
     assert.equal(app.encyclopedia.previewWindow,null);
-    assert.equal(app.shadow.querySelectorAll('.manager-module input').length,14);
+    assert.equal(app.shadow.querySelectorAll('.manager-module input').length,15);
     app.showAssistantView('manager');assert.equal(app.assistantView,'manager');
     app.setModuleEnabled('cardDeckEnabled',true);assert.equal(app.settings.cardDeckEnabled,true);
     app.setModuleEnabled('encyclopediaEnabled',true);assert.equal(app.settings.encyclopediaEnabled,true);

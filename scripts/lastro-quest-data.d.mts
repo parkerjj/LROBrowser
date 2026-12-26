@@ -23,6 +23,11 @@ export interface LastroQuest {
 export interface LastroHuntingRow { questID: number; mobGID: number; count: number; maxCount: number; }
 export interface LastroHydratedQuest extends LastroQuest { hunt_list: Record<string, LastroQuestHunt>; }
 export interface LastroQuestRoute { npc: string; outset: unknown[]; path: unknown[]; questPos: unknown[]; position: unknown[]; }
+export interface LastroBountyRow {
+  questID: number; title: string; description: string; items: unknown[]; end_time: number;
+  fromHuntingList: boolean; known: boolean;
+  hunts: { mobGID: number; mobName: string; huntCount: number; maxCount: number }[];
+}
 export function buildLastroQuestMetadata(source: string): Record<string, LastroQuestMetadata>;
 export function createLastroQuestData(deps: {
   getInfo: (questID: number) => LastroQuestInfo | null | undefined;
@@ -33,4 +38,5 @@ export function createLastroQuestData(deps: {
   hydrateQuest(quest: LastroQuest): LastroHydratedQuest;
   fromHuntingList(pkt: { HuntingList?: LastroHuntingRow[] }, currentQuests?: Record<string, LastroQuest> | LastroQuest[]): Record<string, LastroHydratedQuest>;
   metadataFor(questID: number): { type: number | null; route: LastroQuestRoute | null };
+  bountySnapshot(quests: Record<string, LastroQuest> | LastroQuest[]): LastroBountyRow[];
 };

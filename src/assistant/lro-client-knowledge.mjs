@@ -40,6 +40,13 @@ export function mapMonsterCount(rows,mapId,mobId) {
   return null;
 }
 
+// Maps listing this monster, most populated first; unknown counts go last.
+export function clientMonsterMaps(data,navigation,mobId) {
+  return Object.entries(data.worldData || {}).filter(([,map])=>Array.isArray(map.mobs)&&map.mobs.some(value=>Number(value)===Number(mobId)))
+    .map(([key,map])=>[key,map,mapMonsterCount(navigation,key,mobId)])
+    .sort((a,b)=>(b[2]??-1)-(a[2]??-1)||a[0].localeCompare(b[0]));
+}
+
 function mapCard(assistant,page,key,map,current,count) {
   const card=page.document.createElement('div');card.className='client-map-card';
   const title=page.document.createElement('strong');title.textContent=`${map.name || key} (${key})`;
@@ -98,9 +105,7 @@ export async function showClientMonster(encyclopedia,id,name,page) {
     for(const [mobId,mob] of matches){
       add('strong',`${mob.kName || name} · #${mobId} · Lv.${mob.LV || '?'}`);
       const navigation=assistant.getAmdModule('DB/WorldMapData')?.navigationMobs;
-      const maps=Object.entries(data.worldData || {}).filter(([,map])=>Array.isArray(map.mobs)&&map.mobs.some(value=>Number(value)===Number(mobId)))
-        .map(([key,map])=>[key,map,mapMonsterCount(navigation,key,mobId)])
-        .sort((a,b)=>(b[2]??-1)-(a[2]??-1)||a[0].localeCompare(b[0]));
+      const maps=clientMonsterMaps(data,navigation,mobId);
       add('p',maps.length ? '出现地图' : '客户端未收录出现地图。');
       for(const [key,map,count] of maps)root.append(mapCard(assistant,page,key,map,()=>encyclopedia.localMonsterRequest===token&&!modal.hidden,count));
       const list=add('ul','');let count=0;

@@ -61,6 +61,7 @@ const lroAssistantModules = {
         'UI/Components/PlayerStore/PlayerStore': 'PlayerStore',
         'UI/Components/BuyingStore/BuyingStore': 'BuyingStore',
         'UI/Components/NpcMenu/NpcMenu': 'NpcMenu',
+        'UI/Components/Quest/Quest': 'Quest',
         'UI/Components/NpcStore/NpcStore': 'NpcStore',
       };
       return Object.hasOwn(components, name) ? UIManager.getComponent(components[name]) : null;

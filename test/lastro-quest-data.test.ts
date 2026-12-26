@@ -254,4 +254,19 @@ describe('server-authoritative bounty text and official NPC fields', () => {
     const quest = data.hydrateQuest({ questID: 30090, lastroBountySource: true, lastroBountyKeys: ['1191'], hunt_list: { 1191: { mobGID: 1191, maxCount: 50 } } });
     expect(quest).toMatchObject({ title: collisionInfo.Title, description: collisionInfo.Description, npc_navi: 'wrong_map' });
   });
+
+  it('exposes only bounty rows to the assistant and never trusts a packaged list for a reused ID', () => {
+    const { data } = fixture({ 30502: { Title: '另一个任务', Description: ['当前正文'] } }, metadata);
+    const live = normal(), accepted = data.fromHuntingList(rows({ questID: 30001, mobGID: 1002, count: 3, maxCount: 80 }), {
+      1: live, 30501: { questID: 30501, hunt_list: {} }, 30502: { questID: 30502, hunt_list: {} } });
+    const snapshot = data.bountySnapshot(accepted);
+    expect(snapshot.map(row => row.questID)).toEqual([30001, 30501, 30502]);
+    expect(snapshot[0]).toMatchObject({ title: '狩猎任务-猎杀波利', fromHuntingList: true, known: true, hunts: [{ mobGID: 1002, mobName: '波利', huntCount: 3, maxCount: 80 }] });
+    expect(snapshot[1]).toMatchObject({ title: '收集任务-疯兔娃娃', items: [[740, 2]], known: true, fromHuntingList: false, hunts: [] });
+    expect(snapshot[2]).toMatchObject({ title: '另一个任务', description: '当前正文', items: [], known: false });
+    snapshot[0]!.hunts[0]!.huntCount = 99; (snapshot[1]!.items[0] as number[])[1] = 99;
+    expect(data.bountySnapshot(accepted)[0]!.hunts[0]!.huntCount).toBe(3);
+    expect(data.bountySnapshot(accepted)[1]!.items).toEqual([[740, 2]]);
+    expect(fixture({}, metadata, false).data.bountySnapshot({ 30501: { questID: 30501 } })).toEqual([]);
+  });
 });
