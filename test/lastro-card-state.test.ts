@@ -257,7 +257,7 @@ describe('native card charging inventory', () => {
     inventory.setItems([inventoryCard(4103, 2)]); await inventoryFlush();
     expect(result.ids()).toEqual([4103]); expect(render).toHaveBeenCalledTimes(1);
     const removed = inventory.removeItem(2, 1);
-    expect(removed?.ITID).toBe(4103); expect(removed?.count).toBe(0);
+    expect(removed?.ITID).toBe(4103); expect(removed?.count).toBe(1);
     await inventoryFlush(); expect(result.ids()).toEqual([]);
     expect(result.sent).not.toHaveBeenCalled();
   });

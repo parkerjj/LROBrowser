@@ -206940,6 +206940,8 @@ _preferences.magnet_right = this.magnet.RIGHT;
         this.onUpdateItem(item.ITID, item.count);
         return item;
       }
+      // Identify, refine, card and unequip put this item back: it still holds what was removed.
+      item.count += count;
     }
     this.list.splice(this.list.indexOf(item), 1);
     const el = root.querySelector(`.item[data-index="${item.index}"]`);
@@ -306561,6 +306563,7 @@ var init_MakeItemSelection = __esmMin(() => {
     materials.style.display = "none";
     root.querySelectorAll(".materials .item").forEach((el) => el.remove());
     this.mkType = mkType;
+    this.material = [];
     for (let i = 0, count = list.length; i < count; ++i) {
       const item = list[i];
       const it = DB.getItemInfo(item);
@@ -306624,7 +306627,10 @@ var init_MakeItemSelection = __esmMin(() => {
     this.index = 0;
   };
   MakeItemSelection.onKeyDown = function onKeyDown(event) {
-    if (event.which === KEYS.ESCAPE || event.key === "Escape") this.remove();
+    if (event.which === KEYS.ESCAPE || event.key === "Escape") {
+      this.index = -1;
+      this.selectIndex();
+    }
   };
   /**
    * Set new window name
@@ -307466,9 +307472,10 @@ var init_ItemListWindowSelection = __esmMin(() => {
   ItemListWindowSelection.setList = function setList(listItems) {
     const root = ItemListWindowSelection.getRoot();
     root.querySelector(".container .content").innerHTML = "";
-    this.list = listItems;
-    for (let i = 0, count = listItems.length; i < count; ++i)
-      this.addItem(listItems[i]);
+    // Choosing materials edits this list, so it must not be the inventory's own.
+    this.list = listItems.map((item) => Object.assign({}, item));
+    for (let i = 0, count = this.list.length; i < count; ++i)
+      this.addItem(this.list[i]);
   };
   ItemListWindowSelection.addItem = function addItem(item) {
     const root = ItemListWindowSelection.getRoot();
@@ -307664,6 +307671,8 @@ function onItemPickAnswer(pkt) {
     ChatBox_default.TYPE.BLUE,
     ChatBox_default.FILTER.ITEM,
   );
+  // Item lists carry the personal-tab flag under this name; the NPC sale lock reads it.
+  pkt.PlaceETCTab = pkt.favorite ? 1 : 0;
   InventoryController.getUI().addItem(pkt);
   refreshLastROAutomationSelects();
 }
@@ -307686,6 +307695,15 @@ function onIventoryRemoveItem(pkt) {
     pkt.Index,
     pkt.count || pkt.Count || 0,
   );
+  refreshLastROAutomationSelects();
+}
+/**
+ * Remove an item sold to a buying store: the server sends no other removal for it
+ *
+ * @param {object} pkt - PACKET.ZC.ITEM_DELETE_BUYING_STORE
+ */
+function onBuyingStoreItemSold(pkt) {
+  InventoryController.getUI().removeItem(pkt.index, pkt.count);
   refreshLastROAutomationSelects();
 }
 /**
@@ -308262,6 +308280,7 @@ function ItemEngine() {
   Network.hookPacket(PACKET.ZC.REQ_WEAR_EQUIP_ACK2, onItemEquip);
   Network.hookPacket(PACKET.ZC.ACK_WEAR_EQUIP_V5, onItemEquip);
   Network.hookPacket(PACKET.ZC.DELETE_ITEM_FROM_BODY, onIventoryRemoveItem);
+  Network.hookPacket(PACKET.ZC.ITEM_DELETE_BUYING_STORE, onBuyingStoreItemSold);
   Network.hookPacket(PACKET.ZC.DELETE_ITEM_FROM_CART, onCartRemoveItem);
   Network.hookPacket(PACKET.ZC.USE_ITEM_ACK, onItemUseAnswer);
   Network.hookPacket(PACKET.ZC.USE_ITEM_ACK2, onItemUseAnswer);
