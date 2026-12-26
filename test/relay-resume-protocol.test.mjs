@@ -15,7 +15,7 @@ function protocolCases() {
     const s = new ResumableRelaySession(token);
     s.beginAttempt(0);
     s.receiveText('{"type":"ready","ack":0}', 1);
-    s.replayQueued(1);
+    s.replayQueued();
     return s;
   };
   const offer = (session, payload) => {
@@ -34,7 +34,7 @@ function protocolCases() {
       throws(() => s.enqueue(bytes(1)));
       s.receiveText('{"type":"ready","ack":0}', 1);
       throws(() => s.enqueue(bytes(1)));
-      s.replayQueued(1);
+      s.replayQueued();
       eq(Array.from(s.enqueue(bytes(0x12,0x34))), [0,0,0,1,0x12,0x34]);
     }],
     ['copies outbound frame and maintains cumulative ACK', () => {
@@ -62,10 +62,8 @@ function protocolCases() {
       const result = s.receiveText('{"type":"ready","ack":1}', 1011);
       eq(result.resumed, true);
       eq(result.frames.map(x => Array.from(x)), [[0,0,0,2,8]]);
-      s.replayQueued(1011);
       throws(() => s.enqueue(bytes(9)));
-      eq(s.snapshot.deadline,65010);
-      s.finishRecovery(1300);
+      s.replayQueued();
       eq(Array.from(s.enqueue(bytes(9))), [0,0,0,3,9]);
       eq(s.snapshot.deadline, null);
     }],
@@ -115,11 +113,15 @@ function protocolCases() {
     ['rejects invalid controls without changing ACK state', () => {
       const s = newReady(); s.enqueue(bytes(1));
       for (const msg of ['null','[]','{','{"type":"ack","ack":0.5}','{"type":"ack","ack":"1"}',
-        '{"type":"ack","ack":0,"token":"unexpected"}','{"type":"ready","ack":0,"token":"unexpected"}',
-        '{"type":"ping","token":"unexpected"}','{"type":"ready","ack":1}','{"type":"unknown"}',' '.repeat(4097)]) {
+        '{"type":"ack"}','{"type":"ready","ack":1}','{"type":"unknown"}',' '.repeat(4097)]) {
         throws(() => s.receiveText(msg,2));
       }
       eq(s.snapshot.pendingFrames,1);
+    }],
+    ['tolerates fields the relay may add to its controls', () => {
+      const s = newReady();
+      eq(s.receiveText('{"type":"ping","time":1}',2).type,'pong');
+      eq(s.receiveText('{"type":"ack","ack":0,"time":1}',2).type,'ack');
     }],
     ['bounds pending bytes and count, permits exact limits', () => {
       const s = newReady(); offer(s, new Uint8Array(RESUME_LIMITS.pendingBytes - 4));

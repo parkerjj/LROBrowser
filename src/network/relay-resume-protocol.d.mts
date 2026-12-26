@@ -1,9 +1,9 @@
 export type RelayProtocol = 'auto' | 'resume' | 'legacy';
-export type RelayPhase = 'new' | 'handshake' | 'replaying' | 'recovering' | 'ready' | 'waiting' | 'closed';
+export type RelayPhase = 'new' | 'handshake' | 'replaying' | 'ready' | 'waiting' | 'closed';
 export const RELAY_RESUME_PROTOCOL: 'wsproxy.resume.v1';
 export const RESUME_LIMITS: Readonly<{
   initialHandshakeMs: number; resumeHandshakeMs: number; inboundIdleMs: number;
-  retryIntervalMs: number; resumeWindowMs: number; recoveryQuietMs: number; pendingBytes: number;
+  retryIntervalMs: number; resumeWindowMs: number; pendingBytes: number;
   pendingFrames: number; maxSequence: number; controlChars: number;
 }>;
 export class RelayProtocolError extends Error {}
@@ -24,8 +24,7 @@ export class ResumableRelaySession {
   interrupt(now: number): void;
   timeout(now: number): 'resume-expired' | 'handshake-timeout' | 'idle-timeout' | null;
   receiveText(text: string, now: number): RelayControl;
-  replayQueued(now: number): void;
-  finishRecovery(now: number): void;
+  replayQueued(): void;
   noteInboundActivity(now: number): void;
   enqueue(payload: Uint8Array, duringRecovery?: boolean): Uint8Array<ArrayBuffer>;
   markOffered(frame: Uint8Array): void;

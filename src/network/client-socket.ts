@@ -1,5 +1,5 @@
 export interface NetworkSocketState {
-  phase: 'connecting' | 'connected' | 'reconnecting' | 'recovering' | 'closed';
+  phase: 'connecting' | 'connected' | 'reconnecting' | 'closed';
   protocol?: 'resume' | 'legacy';
   recoveryCount?: number;
   recoveryMs?: number;
@@ -17,6 +17,5 @@ export interface LegacyClientSocket {
   onState?: (state: NetworkSocketState) => void;
   canSend?(bytes?: number, duringRecovery?: boolean): boolean;
   send(buffer: ArrayBuffer, duringRecovery?: boolean): boolean | void;
-  // A resumable relay reports whether its bounded close handshake was confirmed.
-  close(mapRestart?: boolean): void | Promise<boolean>;
+  close(): void;
 }

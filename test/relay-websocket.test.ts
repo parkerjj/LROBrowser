@@ -204,87 +204,47 @@ describe('official relay WebSocket over Direct TCP + TLS', () => {
     h.socket.close();
   });
 
-  it('keeps the resumable transport open until the normal close response arrives', async () => {
+  it('closes at once for the game and finishes the WebSocket and TCP shutdown in the background', async () => {
     const h = harness({ relayProtocol: 'resume' });
     h.send(upgradeResponse(await h.request(), selectedResume));
-    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
-    await vi.waitFor(() => expect(h.socket.connected).toBe(true));
+    h.send(concatBytes(serverFrame(1, ascii('{"type":"ready","ack":0}')), serverFrame(2, [0, 0, 0, 1, 7])));
+    // The game closes from inside the handler of its final map packet.
+    h.socket.onMessage = vi.fn(() => { h.socket.close(); });
+    await vi.waitFor(() => expect(h.socket.onMessage).toHaveBeenCalledOnce());
+    expect(h.socket.onClose).toHaveBeenCalledExactlyOnceWith(undefined);
+    expect(h.socket.connected).toBe(false);
 
-    const finished = vi.fn();
-    const closing = Promise.resolve(h.socket.close()).then(finished);
-    await vi.waitFor(() => expect(clientFrame(h.writes.at(-1)!)).toMatchObject({ opcode: 8, payload: [3, 232] }));
-    expect(finished).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(h.writes.slice(2).map(clientFrame)).toEqual([
+      { fin: true, opcode: 1, payload: [...ascii('{"type":"ack","ack":1}')] },
+      { fin: true, opcode: 8, payload: [3, 232] },
+    ]));
+    // Late game bytes are drained so that closing TCP cannot reset the relay before it reads Close.
+    h.send(serverFrame(2, [0, 0, 0, 2, 8]));
+    await Promise.resolve();
     expect(h.released.readable).toBe(false);
-
     h.send(serverFrame(8, [3, 232]));
-    await closing;
-    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+    await vi.waitFor(() => expect(h.lockedCloses).toEqual([false]));
     expect(h.released.readable).toBe(true);
-    expect(h.lockedCloses).toEqual([false]);
+    expect(h.socket.onMessage).toHaveBeenCalledOnce();
+    expect(h.writes).toHaveLength(4);
   });
 
-  it('waits for the unlocked native TCP socket to close before confirming shutdown', async () => {
-    const nativeClosed = deferred<void>();
-    const h = harness({ relayProtocol: 'resume', close: () => nativeClosed.promise });
-    h.send(upgradeResponse(await h.request(), selectedResume));
-    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
-    await vi.waitFor(() => expect(h.socket.connected).toBe(true));
-
-    const finished = vi.fn();
-    const closing = Promise.resolve(h.socket.close()).then(finished);
-    await vi.waitFor(() => expect(clientFrame(h.writes.at(-1)!)).toMatchObject({ opcode: 8, payload: [3, 232] }));
-    h.send(serverFrame(8, [3, 232]));
-    try {
-      await vi.waitFor(() => expect(h.lockedCloses).toEqual([false]));
-      expect(finished).not.toHaveBeenCalled();
-    } finally {
-      nativeClosed.resolve();
-    }
-    await closing;
-    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
-  });
-
-  it('reports an unconfirmed shutdown when the final relay ACK blocks the close frame', async () => {
+  it.each(['the final ACK blocks', 'the peer never answers'])('releases TCP within the close limit when %s', async reason => {
     const blocked = deferred<void>();
     const h = harness({ relayProtocol: 'resume', write: bytes => {
-      if (bytes[0] === 0x81 && text(Uint8Array.from(clientFrame(bytes).payload)) === '{"type":"ack","ack":1}') {
-        return blocked.promise;
-      }
+      if (reason === 'the final ACK blocks' && bytes[0] === 0x81
+        && text(Uint8Array.from(clientFrame(bytes).payload)) === '{"type":"ack","ack":1}') return blocked.promise;
     } });
     h.send(upgradeResponse(await h.request(), selectedResume));
     h.send(concatBytes(serverFrame(1, ascii('{"type":"ready","ack":0}')), serverFrame(2, [0, 0, 0, 1, 7])));
     await vi.waitFor(() => expect(h.messages()).toEqual([[7]]));
-
     try {
-      expect(await h.socket.close()).toBe(false);
-      expect(h.released.readable).toBe(true);
-      expect(h.writes.slice(1).map(bytes => clientFrame(bytes).opcode)).toEqual([1, 1]);
+      h.socket.close();
+      await vi.waitFor(() => expect(h.released.readable).toBe(true), { timeout: 2_000 });
     } finally {
       blocked.resolve();
     }
-  });
-
-  it.each(['before', 'during'])('waits for the local Close write when the peer closes %s local shutdown', async timing => {
-    const blocked = deferred<void>();
-    const h = harness({ relayProtocol: 'resume', write: bytes => bytes[0] === 0x88 ? blocked.promise : undefined });
-    h.send(upgradeResponse(await h.request(), selectedResume));
-    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
-    await vi.waitFor(() => expect(h.socket.connected).toBe(true));
-
-    const finished = vi.fn();
-    const close = () => Promise.resolve(h.socket.close()).then(finished);
-    let closing = timing === 'during' ? close() : undefined;
-    try {
-      h.send(serverFrame(8, [3, 232]));
-      await vi.waitFor(() => expect(clientFrame(h.writes.at(-1)!)).toMatchObject({ opcode: 8, payload: [3, 232] }));
-      closing ??= close();
-      await Promise.resolve();
-      expect(finished).not.toHaveBeenCalled();
-    } finally {
-      blocked.resolve();
-    }
-    await closing;
-    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+    expect(h.writes.slice(1).map(bytes => clientFrame(bytes).opcode)).toEqual(reason === 'the final ACK blocks' ? [1, 1] : [1, 1, 8]);
   });
 
   it.each([1000, 4001])('ends the relay session on peer Close %i even if the reply write fails', async code => {
@@ -295,15 +255,29 @@ describe('official relay WebSocket over Direct TCP + TLS', () => {
     h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
     await vi.waitFor(() => expect(h.socket.connected).toBe(true));
 
-    try {
-      h.send(serverFrame(8, [code >> 8, code & 0xff]));
-      await vi.waitFor(() => expect(h.socket.onClose).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ code })));
-      expect(await h.socket.close()).toBe(false);
-      expect(h.attempts).toHaveLength(1);
-    } finally {
-      h.socket.close();
-    }
+    h.send(serverFrame(8, [code >> 8, code & 0xff]));
+    await vi.waitFor(() => expect(h.socket.onClose).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ code })));
+    await vi.waitFor(() => expect(h.released.readable).toBe(true));
+    expect(h.attempts).toHaveLength(1);
   });
+
+  it('keeps retrying a dropped session when the relay answers one redial with an HTTP error', async () => {
+    const h = harness({ relayProtocol: 'resume' });
+    const phases: string[] = [];
+    h.socket.onState = state => { phases.push(state.phase); };
+    h.send(upgradeResponse(await h.request(), selectedResume));
+    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')));
+    await vi.waitFor(() => expect(h.socket.connected).toBe(true));
+    h.attempts[0]!.server.close();
+    await vi.waitFor(() => expect(h.attempts[1]?.writes.length).toBeGreaterThan(0), { timeout: 3_000 });
+    h.send(ascii('HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n'), 1);
+    await vi.waitFor(() => expect(h.attempts[2]?.writes.length).toBeGreaterThan(0), { timeout: 3_000 });
+    h.send(upgradeResponse(await h.request(2), selectedResume), 2);
+    h.send(serverFrame(1, ascii('{"type":"ready","ack":0}')), 2);
+    await vi.waitFor(() => expect(phases).toEqual(['connected', 'reconnecting', 'connected']));
+    expect(h.socket.onClose).not.toHaveBeenCalled();
+    h.socket.close();
+  }, 10_000);
 
   it('redials legacy after a verified upgrade omits the resume selection', async () => {
     const h = harness({ relayProtocol: 'auto' });
@@ -404,8 +378,9 @@ describe('official relay WebSocket over Direct TCP + TLS', () => {
     h.send(upgradeResponse(await h.request()));
     await vi.waitFor(() => expect(h.socket.connected).toBe(true));
     h.socket.close();
-    await vi.waitFor(() => expect(h.released).toEqual({ readable: true, writable: true }));
     expect(h.socket.connected).toBe(false);
+    h.send(serverFrame(8, [3, 232]));
+    await vi.waitFor(() => expect(h.released).toEqual({ readable: true, writable: true }));
   });
 
   it('releases a late TCP open after game cancellation without starting the upgrade', async () => {

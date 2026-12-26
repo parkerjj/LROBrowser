@@ -2,12 +2,13 @@ import type { makeTLSClient } from '@reclaimprotocol/tls';
 import { officialWebHeaders, openEncryptedHttpStreams } from '../resources/direct-http-resource';
 import { RELAY_RESUME_PROTOCOL, RESUME_LIMITS, type RelayProtocol } from './relay-resume-protocol.mjs';
 import {
-  RELAY_CLOSE_WAIT_MS, RELAY_MAX_MESSAGE_BYTES, RELAY_WRITE_BUFFER_BYTES, RelaySessionSocket,
+  RELAY_MAX_MESSAGE_BYTES, RELAY_WRITE_BUFFER_BYTES, RelaySessionSocket,
   type RelayPhysical, type RelayPhysicalEvents, type RelayWireProtocol,
 } from './relay-session-socket';
 
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const DEFAULT_OPEN_TIMEOUT_MS = 8_000;
+const CLOSE_WAIT_MS = 1_000;
 const MAX_HANDSHAKE_BYTES = 16 * 1024;
 const MAX_QUEUE_FRAMES = 2 * RESUME_LIMITS.pendingFrames;
 
@@ -103,6 +104,7 @@ class FrameReader {
   }
 }
 
+/** A failed upgrade says nothing about the session: like in a browser, a redial may still resume it. */
 async function upgrade(reader: Reader, writer: Writer, url: URL, protocol: RelayWireProtocol, userAgent?: string) {
   const key = base64(crypto.getRandomValues(new Uint8Array(16)));
   const headers = [
@@ -122,28 +124,28 @@ async function upgrade(reader: Reader, writer: Writer, url: URL, protocol: Relay
   while (end < 0) {
     const next = await reader.read();
     if (next.done) throw new Error('Relay ended during upgrade');
-    if (next.value.byteLength > RELAY_MAX_MESSAGE_BYTES + MAX_HANDSHAKE_BYTES - bytes.byteLength) throw new RelayWireError(4001);
+    if (next.value.byteLength > RELAY_MAX_MESSAGE_BYTES + MAX_HANDSHAKE_BYTES - bytes.byteLength) throw new Error('Invalid relay upgrade');
     bytes = join([bytes, next.value], bytes.byteLength + next.value.byteLength);
     end = decoder.decode(bytes.subarray(0, MAX_HANDSHAKE_BYTES)).indexOf('\r\n\r\n');
-    if (end < 0 && bytes.byteLength >= MAX_HANDSHAKE_BYTES) throw new RelayWireError(4001);
+    if (end < 0 && bytes.byteLength >= MAX_HANDSHAKE_BYTES) throw new Error('Invalid relay upgrade');
   }
   const [status = '', ...lines] = decoder.decode(bytes.subarray(0, end)).split('\r\n');
-  if (!/^HTTP\/1\.1 101(?: |$)/.test(status)) throw new RelayWireError(4001);
+  if (!/^HTTP\/1\.1 101(?: |$)/.test(status)) throw new Error('Relay refused the upgrade');
   const fields = new Headers();
   for (const line of lines) {
     const header = /^([!#$%&'*+.^_\x60a-z|~0-9-]+):([\t\x20-\x7e]*)$/i.exec(line);
-    if (!header) throw new RelayWireError(4001);
+    if (!header) throw new Error('Invalid relay upgrade');
     fields.append(header[1]!, header[2]!);
   }
   const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(key + WS_GUID));
   const connection = fields.get('connection')?.toLowerCase().split(',').map(value => value.trim());
   if (fields.get('sec-websocket-accept') !== base64(new Uint8Array(digest))
     || fields.get('upgrade')?.toLowerCase() !== 'websocket' || !connection?.includes('upgrade')
-    || fields.has('sec-websocket-extensions')) throw new RelayWireError(4001);
+    || fields.has('sec-websocket-extensions')) throw new Error('Invalid relay upgrade');
   const selection = fields.get('sec-websocket-protocol');
   let selected: RelayWireProtocol = 'legacy';
   if (selection !== null) {
-    if (protocol !== 'resume' || selection !== RELAY_RESUME_PROTOCOL) throw new RelayWireError(4001);
+    if (protocol !== 'resume' || selection !== RELAY_RESUME_PROTOCOL) throw new Error('Invalid relay upgrade');
     selected = 'resume';
   }
   return { selected, reader: new FrameReader(reader, bytes.subarray(end + 4)) };
@@ -168,17 +170,11 @@ class IwaRelayPhysical implements RelayPhysical {
   private releaseTls?: () => Promise<boolean>;
   private opened = false;
   private closed = false;
-  private finishClose?: (confirmed: boolean) => void;
-  private closing?: Promise<boolean>;
-  private releasePromise?: Promise<boolean>;
-  private closeWaitTimer?: ReturnType<typeof setTimeout>;
-  private closeFrameWritten = false;
-  private peerCloseCode?: number;
-  private closeResult = false;
   private timer?: ReturnType<typeof setTimeout>;
   private queuedBytes = 0;
   private queuedFrames = 0;
   private writeTail = Promise.resolve();
+  private readonly reading: Promise<void>;
 
   constructor(url: URL, options: RelaySocketOptions, protocol: RelayWireProtocol, private readonly events: RelayPhysicalEvents) {
     const Socket = options.TCPSocket ?? globalThis.TCPSocket;
@@ -191,11 +187,11 @@ class IwaRelayPhysical implements RelayPhysical {
     void this.native.closed.then(onSocketEnd, onSocketEnd);
     const timeout = Math.max(1, options.openTimeoutMs ?? DEFAULT_OPEN_TIMEOUT_MS);
     this.timer = setTimeout(() => this.stop(1006), timeout);
-    void this.start(url, options, protocol, timeout);
+    this.reading = this.start(url, options, protocol, timeout);
   }
 
   canSend(bytes: number): boolean {
-    return this.opened && !this.closed && !this.finishClose && this.queuedFrames < MAX_QUEUE_FRAMES
+    return this.opened && !this.closed && this.queuedFrames < MAX_QUEUE_FRAMES
       && bytes + 14 <= RELAY_WRITE_BUFFER_BYTES - this.queuedBytes;
   }
 
@@ -204,31 +200,8 @@ class IwaRelayPhysical implements RelayPhysical {
     return this.writeFrame(text ? 1 : 2, text ? new TextEncoder().encode(data) : data);
   }
 
-  close(code: number, waitForPeer = false): void | Promise<boolean> {
-    if (this.closed) return this.closing ?? Promise.resolve(this.closeResult);
-    const writer = this.writer;
-    if (waitForPeer && this.opened && !this.closed && writer) {
-      if (this.closing) return this.closing;
-      this.closing = new Promise<boolean>(resolve => {
-        this.finishClose = confirmed => {
-          clearTimeout(this.closeWaitTimer);
-          this.closeWaitTimer = undefined;
-          resolve(confirmed);
-        };
-        this.closeWaitTimer = setTimeout(() => this.finishLocalClose(false), RELAY_CLOSE_WAIT_MS);
-        const frame = encodeFrame(8, Uint8Array.of(code >> 8, code & 0xff));
-        // Flush the ACK for the final game packet before the Close frame.
-        void this.writeTail.then(() => {
-          if (!this.closed) return writer.write(frame);
-        }).then(() => {
-          this.closeFrameWritten = true;
-          if (this.peerCloseCode !== undefined) this.finishLocalClose(this.peerCloseCode === 1000);
-        }).catch(() => this.finishLocalClose(false));
-      });
-      return this.closing;
-    }
+  close(code: number): void {
     this.stop(code, false, undefined, true);
-    return this.closing;
   }
 
   private writeFrame(opcode: number, payload: Uint8Array): boolean {
@@ -236,9 +209,8 @@ class IwaRelayPhysical implements RelayPhysical {
     const frame = encodeFrame(opcode, payload);
     this.queuedBytes += frame.byteLength;
     this.queuedFrames++;
-    this.writeTail = this.writeTail.then(async () => {
-      if (!this.closed) await this.writer?.write(frame);
-    }).catch(() => this.stop(1006)).finally(() => {
+    // Frames accepted before a close, such as the final ACK, still go out ahead of Close.
+    this.writeTail = this.writeTail.then(() => this.writer?.write(frame)).catch(() => this.stop(1006)).finally(() => {
       this.queuedBytes -= frame.byteLength;
       this.queuedFrames--;
     });
@@ -251,8 +223,8 @@ class IwaRelayPhysical implements RelayPhysical {
       if (this.closed) {
         void tcp.readable.cancel().catch(() => undefined);
         void tcp.writable.abort().catch(() => undefined);
-        // TCPSocket.close() can reject while the socket is still opening.
-        if (!(await this.release())) await this.native.close();
+        // The close() in shutdown() can reject while the socket is still opening.
+        await this.native.close();
         return;
       }
       const tls = await openEncryptedHttpStreams(this.native, tcp, url.hostname, {
@@ -281,18 +253,14 @@ class IwaRelayPhysical implements RelayPhysical {
     const fragments: Uint8Array[] = [];
     let fragmentedOpcode = 0;
     let length = 0;
-    while (!this.closed) {
+    for (;;) {
       const { opcode, fin, payload } = await reader.frame();
-      if (this.closed) return;
       if (opcode === 8) {
-        const code = closeStatus(payload);
-        if (this.finishClose) {
-          this.peerCloseCode = code;
-          if (this.closeFrameWritten) this.finishLocalClose(code === 1000);
-        } else this.stop(code, false, payload);
+        this.stop(closeStatus(payload), false, payload);
         return;
       }
-      if (this.finishClose) continue;
+      // Drain until the peer answers our Close; unread bytes would reset the TCP connection.
+      if (this.closed) continue;
       if (opcode === 9) {
         this.events.activity?.();
         if (!this.writeFrame(10, payload)) this.stop(1006);
@@ -322,84 +290,29 @@ class IwaRelayPhysical implements RelayPhysical {
     if (this.closed) return;
     this.closed = true;
     clearTimeout(this.timer);
-    if (this.finishClose) {
-      this.finishLocalClose(false);
-      return;
-    }
-    const writer = this.writer;
-    if (this.opened && writer && (response !== undefined || code !== 1006)) {
-      const payload = response ?? Uint8Array.of(code >> 8, code & 0xff);
-      this.closing = this.finishPeerClose(writer, code, terminal, payload, local);
-      return;
-    }
-    this.abort.abort();
-    void this.release();
+    const payload = response ?? (code === 1006 ? undefined : Uint8Array.of(code >> 8, code & 0xff));
+    void this.shutdown(this.opened ? payload : undefined, local);
     if (!local) this.events.close(code, terminal);
   }
 
-  private finishLocalClose(confirmed: boolean): void {
-    const finish = this.finishClose;
-    if (!finish) return;
-    this.finishClose = undefined;
-    this.closed = true;
-    clearTimeout(this.closeWaitTimer);
-    this.closeWaitTimer = undefined;
-    clearTimeout(this.timer);
+  /** Runs detached from the game: flush queued frames, exchange Close, then free the TCP socket. */
+  private async shutdown(payload: Uint8Array | undefined, waitForPeer: boolean): Promise<void> {
+    if (payload) {
+      const frame = encodeFrame(8, payload);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<void>(resolve => { timer = setTimeout(resolve, CLOSE_WAIT_MS); });
+      const exchange = this.writeTail.then(() => this.writer?.write(frame))
+        .then(() => (waitForPeer ? this.reading : undefined), () => undefined);
+      await Promise.race([exchange, limit]);
+      clearTimeout(timer);
+    }
     this.abort.abort();
-    void this.release().then(released => {
-      this.closeResult = confirmed && released;
-      finish(this.closeResult);
-    });
-  }
-
-  private finishPeerClose(
-    writer: Writer,
-    code: number,
-    terminal: boolean,
-    response: Uint8Array,
-    local: boolean,
-  ): Promise<boolean> {
-    let resolve!: (confirmed: boolean) => void;
-    const finished = new Promise<boolean>(done => { resolve = done; });
-    let settled = false;
-    const finish = (written: boolean) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(this.closeWaitTimer);
-      this.closeWaitTimer = undefined;
-      this.abort.abort();
-      void this.release().then(released => {
-        this.closeResult = written && released && code === 1000;
-        if (!local) this.events.close(code, terminal, this.closeResult);
-        resolve(this.closeResult);
-      });
-    };
-    this.closeWaitTimer = setTimeout(() => finish(false), RELAY_CLOSE_WAIT_MS);
-    void this.writeTail.then(() => writer.write(encodeFrame(8, response)))
-      .then(() => finish(true), () => finish(false));
-    return finished;
-  }
-
-  private release(): Promise<boolean> {
-    if (this.releasePromise) return this.releasePromise;
-    const reader = this.reader;
-    const writer = this.writer;
+    const { reader, writer } = this;
     this.reader = this.writer = undefined;
-    const cancelReader = reader ? reader.cancel().then(() => true, () => false) : Promise.resolve(true);
-    const abortWriter = writer ? writer.abort().then(() => true, () => false) : Promise.resolve(true);
-    const closeNative = this.releaseTls
-      ? this.releaseTls()
-      : this.native.close().then(() => true, () => false);
-    const releasing = Promise.all([cancelReader, abortWriter, closeNative])
-      .then(results => results.every(Boolean), () => false);
-    this.releasePromise = new Promise<boolean>(resolve => {
-      const timer = setTimeout(() => resolve(false), RELAY_CLOSE_WAIT_MS);
-      void releasing.then(confirmed => {
-        clearTimeout(timer);
-        resolve(confirmed);
-      });
-    });
-    return this.releasePromise;
+    void reader?.cancel().catch(() => undefined);
+    void writer?.abort().catch(() => undefined);
+    if (this.releaseTls) void this.releaseTls();
+    else void this.native.close().catch(() => undefined);
   }
 }
 

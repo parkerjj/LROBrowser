@@ -1,4 +1,4 @@
-use std::{error::Error as _, io::ErrorKind, time::Duration};
+use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
 use reqwest::{Client, Response, StatusCode, Upgraded, Version};
@@ -27,15 +27,14 @@ const MAX_UPGRADE_HEADER_BYTES: usize = 64 * 1024;
 
 pub(super) enum ConnectError {
     MissingSubprotocol,
-    Transient(String),
-    Terminal(String),
+    Failed(String),
 }
 
 impl ConnectError {
     pub(super) fn message(self) -> String {
         match self {
             Self::MissingSubprotocol => "relay did not negotiate wsproxy.resume.v1".into(),
-            Self::Terminal(message) | Self::Transient(message) => message,
+            Self::Failed(message) => message,
         }
     }
 }
@@ -59,7 +58,7 @@ pub(super) async fn connect(
     headers: &RelayHeaders,
     resume: bool,
 ) -> Result<RelaySocket, ConnectError> {
-    let invalid_url = || ConnectError::Terminal("invalid relay URL".into());
+    let invalid_url = || ConnectError::Failed("invalid relay URL".into());
     let mut url = Url::parse(url).map_err(|_| invalid_url())?;
     let scheme = match url.scheme() {
         "wss" => "https",
@@ -119,7 +118,7 @@ fn single_header(headers: &HeaderMap, name: HeaderName) -> Result<Option<&str>, 
     match (value, values.next()) {
         (None, _) => Ok(None),
         (Some(Ok(value)), None) => Ok(Some(value)),
-        _ => Err(ConnectError::Terminal(
+        _ => Err(ConnectError::Failed(
             "invalid relay handshake header".into(),
         )),
     }
@@ -127,7 +126,7 @@ fn single_header(headers: &HeaderMap, name: HeaderName) -> Result<Option<&str>, 
 
 fn verify_upgrade(response: &Response, key: &str, resume: bool) -> Result<bool, ConnectError> {
     if response.status() != StatusCode::SWITCHING_PROTOCOLS {
-        return Err(ConnectError::Terminal(format!(
+        return Err(ConnectError::Failed(format!(
             "relay handshake failed: HTTP {}",
             response.status().as_u16()
         )));
@@ -149,48 +148,19 @@ fn verify_upgrade(response: &Response, key: &str, resume: bool) -> Result<bool, 
         || headers.contains_key(CONTENT_LENGTH)
         || headers.contains_key(TRANSFER_ENCODING)
     {
-        return Err(ConnectError::Terminal(
+        return Err(ConnectError::Failed(
             "invalid relay handshake headers".into(),
         ));
     }
     match single_header(headers, SEC_WEBSOCKET_PROTOCOL)? {
         Some(SUBPROTOCOL) if resume => Ok(true),
         None => Ok(false),
-        Some(_) => Err(ConnectError::Terminal(
-            "unexpected relay subprotocol".into(),
-        )),
+        Some(_) => Err(ConnectError::Failed("unexpected relay subprotocol".into())),
     }
 }
 
-fn handshake_error(error: reqwest::Error) -> ConnectError {
-    let mut source = error.source();
-    let mut transient = error.is_timeout() || error.is_dns();
-    while let Some(cause) = source {
-        if cause.is::<rustls::Error>() {
-            transient = false;
-            break;
-        }
-        if let Some(http) = cause.downcast_ref::<hyper::Error>() {
-            if http.is_parse() {
-                transient = false;
-                break;
-            }
-            transient |= http.is_incomplete_message() || http.is_canceled() || http.is_closed();
-        }
-        if let Some(io) = cause.downcast_ref::<std::io::Error>() {
-            if io.kind() == ErrorKind::InvalidData {
-                transient = false;
-                break;
-            }
-            transient = true;
-        }
-        source = cause.source();
-    }
-    if transient {
-        ConnectError::Transient("relay handshake interrupted".into())
-    } else {
-        ConnectError::Terminal("relay handshake failed".into())
-    }
+fn handshake_error(_: reqwest::Error) -> ConnectError {
+    ConnectError::Failed("relay handshake failed".into())
 }
 
 pub(super) async fn run(

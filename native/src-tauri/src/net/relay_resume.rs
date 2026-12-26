@@ -30,14 +30,12 @@ const CLOSE_TIMEOUT: Duration = Duration::from_secs(1);
 
 pub(super) struct Timing {
     pub retry_delay: Duration,
-    pub recovery_quiet: Duration,
 }
 
 impl Default for Timing {
     fn default() -> Self {
         Self {
             retry_delay: Duration::from_secs(1),
-            recovery_quiet: Duration::from_millis(250),
         }
     }
 }
@@ -66,36 +64,10 @@ struct Session {
     recovery_count: u32,
 }
 
-pub(super) enum LinkEnd {
+enum LinkEnd {
     Clean,
-    PeerRejected,
     Retry(String),
-    Expired,
     Terminal(String),
-}
-
-impl LinkEnd {
-    pub(super) fn message(self) -> String {
-        match self {
-            Self::Clean => "relay closed before ready".into(),
-            Self::PeerRejected => "relay rejected the session".into(),
-            Self::Retry(message) | Self::Terminal(message) => message,
-            Self::Expired => "relay recovery expired".into(),
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum CloseOutcome {
-    Confirmed,
-    PeerRejected,
-    Unconfirmed,
-}
-
-impl CloseOutcome {
-    pub(super) fn allows_close(self, map_restart: bool) -> bool {
-        self == Self::Confirmed || (map_restart && self == Self::PeerRejected)
-    }
 }
 
 impl From<String> for LinkEnd {
@@ -107,7 +79,7 @@ impl From<String> for LinkEnd {
 type LinkResult<T> = Result<T, LinkEnd>;
 
 #[derive(Deserialize)]
-#[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
+#[serde(tag = "type", rename_all = "lowercase")]
 enum Control {
     Ready { ack: u32 },
     Ack { ack: u32 },
@@ -252,7 +224,7 @@ pub(super) async fn run(
     io: &mut RelayIo<'_>,
     opened: &mut bool,
     socket: &mut Option<RelaySocket>,
-) -> LinkResult<SelectedRelay> {
+) -> Result<(), String> {
     let initial_deadline = Instant::now() + INITIAL;
     let offer = mode != RelayProtocol::Legacy;
     let initial = timeout_at(
@@ -260,7 +232,7 @@ pub(super) async fn run(
         relay::connect(url, &RelayHeaders::OFFICIAL, offer),
     )
     .await
-    .map_err(|_| invalid("relay handshake timed out"))?;
+    .map_err(|_| "relay handshake timed out")?;
     let legacy = match initial {
         Ok(link) => {
             *socket = Some(link);
@@ -272,12 +244,12 @@ pub(super) async fn run(
                 relay::connect(url, &RelayHeaders::OFFICIAL, false),
             )
             .await
-            .map_err(|_| invalid("relay handshake timed out"))?
+            .map_err(|_| "relay handshake timed out")?
             .map_err(ConnectError::message)?;
             *socket = Some(link);
             true
         }
-        Err(error) => return Err(error.message().into()),
+        Err(error) => return Err(error.message()),
     };
     if legacy {
         io.registry.state(
@@ -297,9 +269,7 @@ pub(super) async fn run(
         return relay::run(socket.as_mut().unwrap(), &mut io.writes, |bytes| {
             io.registry.data(id, bytes, io.emit)
         })
-        .await
-        .map(|()| SelectedRelay::Legacy)
-        .map_err(Into::into);
+        .await;
     }
     let mut session = Session::new()?;
     match resumed(
@@ -313,16 +283,8 @@ pub(super) async fn run(
     )
     .await
     {
-        Ok(()) | Err(LinkEnd::Clean) => Ok(SelectedRelay::Resume),
-        Err(LinkEnd::Expired) => {
-            *socket = None;
-            Err(LinkEnd::Expired)
-        }
-        Err(LinkEnd::Terminal(message)) => {
-            close(socket, 4001, false, None).await;
-            Err(LinkEnd::Terminal(message))
-        }
-        Err(error) => Err(error),
+        Ok(()) | Err(LinkEnd::Clean) => Ok(()),
+        Err(LinkEnd::Retry(message) | LinkEnd::Terminal(message)) => Err(message),
     }
 }
 
@@ -340,34 +302,26 @@ async fn resumed(
     handshake(session, io, link, initial_deadline, false).await?;
     session.state(io, RelayPhase::Connected, None)?;
     *opened = true;
-    let mut outage = None;
     loop {
-        let active = link_loop(session, timing, io, socket.as_mut().unwrap(), &mut outage).await;
-        match active {
+        match link_loop(session, io, socket.as_mut().unwrap()).await {
             Err(LinkEnd::Retry(_)) => {}
             other => return other,
         }
-        let start = *outage.get_or_insert_with(|| {
-            session.recovery_count = session.recovery_count.saturating_add(1);
-            Instant::now()
-        });
+        session.recovery_count = session.recovery_count.saturating_add(1);
+        let start = Instant::now();
         let deadline = start + RECOVERY;
         loop {
-            if Instant::now() >= deadline {
-                return Err(LinkEnd::Expired);
-            }
             session.state(io, RelayPhase::Reconnecting, Some(start))?;
             let retry_at = (Instant::now() + timing.retry_delay).min(deadline);
-            // Retire the old link within the same recovery window.
-            let _ = timeout_at(deadline, close(socket, 4000, false, None)).await;
             session
                 .stage_while(io, async {
+                    let _ = timeout_at(retry_at, close(socket, 4000, None)).await;
                     sleep_until(retry_at).await;
                     Ok(())
                 })
                 .await?;
             if Instant::now() >= deadline {
-                return Err(LinkEnd::Expired);
+                return Err(invalid("relay recovery expired"));
             }
             session.attempt = session
                 .attempt
@@ -382,8 +336,9 @@ async fn resumed(
                     )
                     .await
                     {
+                        // A failed upgrade says nothing about the session itself.
                         Ok(result) => result.map_err(|error| match error {
-                            ConnectError::Transient(message) => LinkEnd::Retry(message),
+                            ConnectError::Failed(message) => LinkEnd::Retry(message),
                             other => LinkEnd::Terminal(other.message()),
                         }),
                         Err(_) => Err(LinkEnd::Retry("relay handshake timed out".into())),
@@ -402,6 +357,8 @@ async fn resumed(
                 Err(error) => return Err(error),
             }
         }
+        // The relay sends missed game data after Ready with no end marker.
+        session.state(io, RelayPhase::Connected, Some(start))?;
     }
 }
 
@@ -452,46 +409,29 @@ async fn handshake(
 
 async fn link_loop(
     session: &mut Session,
-    timing: &Timing,
     io: &mut RelayIo<'_>,
     socket: &mut RelaySocket,
-    outage: &mut Option<Instant>,
 ) -> LinkResult<()> {
-    let mut last_input = Instant::now();
-    let mut idle = last_input + IDLE;
-    let mut recovery_ping: Option<Instant> = None;
+    let mut idle = Instant::now() + IDLE;
     let mut written = session.acknowledged;
-    if let Some(start) = *outage {
-        if last_input >= start + RECOVERY {
-            return Err(LinkEnd::Expired);
-        }
-        session.state(io, RelayPhase::Recovering, Some(start))?;
-    }
     loop {
-        let recovery_deadline = outage.map(|start| start + RECOVERY);
-        let deadline = recovery_deadline.map_or(idle, |recovery| recovery.min(idle));
-        if Instant::now() >= deadline {
-            return deadline_error(recovery_deadline);
-        }
         if written < session.sent {
             let frame = session.outbound[(written - session.acknowledged) as usize].clone();
-            wire_until(deadline, socket.feed(frame)).await?;
+            wire_until(idle, socket.feed(frame)).await?;
             written += 1;
             session.offered = session.offered.max(written);
-            wire_until(deadline, socket.flush()).await?;
+            wire_until(idle, socket.flush()).await?;
             continue;
         }
-        let quiet_at = recovery_ping.map(|ping| ping.max(last_input) + timing.recovery_quiet);
         tokio::select! {
             biased;
-            _ = sleep_until(deadline) => return deadline_error(recovery_deadline),
             changed = io.credit.changed() => {
                 changed.map_err(|_| LinkEnd::Clean)?;
                 if session.collect_credit(io) {
-                    wire_until(deadline, socket.feed(ack_frame(session.credited))).await?;
+                    wire_until(idle, socket.feed(ack_frame(session.credited))).await?;
                     // A close will flush queued frames even if it interrupts this flush.
                     io.queued_ack = session.credited;
-                    wire_until(deadline, socket.flush()).await?;
+                    wire_until(idle, socket.flush()).await?;
                 }
             }
             write = io.writes.recv() => session.stage(write.ok_or(LinkEnd::Clean)?)?,
@@ -501,31 +441,22 @@ async fn link_loop(
                 match frame {
                     Message::Text(text) => match control(&text)? {
                         Control::Ack { ack } => session.acknowledge(ack, io)?,
-                        Control::Ping => {
-                            wire_until(deadline, pong(socket)).await?;
-                            if outage.is_some() {
-                                recovery_ping.get_or_insert_with(Instant::now);
-                            }
-                        }
+                        Control::Ping => wire_until(idle, pong(socket)).await?,
                         Control::Ready { .. } => return Err(invalid("unexpected relay ready")),
                     },
                     Message::Binary(bytes) => {
-                        if session.receive(&bytes, io)? {
-                            last_input = Instant::now();
-                        } else {
-                            wire_until(deadline, socket.send(ack_frame(session.credited))).await?;
+                        if !session.receive(&bytes, io)? {
+                            wire_until(idle, socket.send(ack_frame(session.credited))).await?;
                         }
                     }
-                    Message::Ping(_) => wire_until(deadline, socket.flush()).await?,
+                    Message::Ping(_) => wire_until(idle, socket.flush()).await?,
                     Message::Pong(_) => {}
                     Message::Close(close) => return Err(close_end(close)),
                     _ => return Err(invalid("unexpected relay frame")),
                 }
             }
-            _ = sleep_until(quiet_at.unwrap_or(deadline)), if quiet_at.is_some() && session.received == session.credited => {
-                session.state(io, RelayPhase::Connected, outage.take())?;
-                recovery_ping = None;
-            }
+            // Last, so data that is already waiting still proves the link is alive.
+            _ = sleep_until(idle) => return Err(LinkEnd::Retry("relay connection idle".into())),
         }
     }
 }
@@ -553,13 +484,6 @@ fn wire_error(error: Error) -> LinkEnd {
     }
 }
 
-fn deadline_error(recovery: Option<Instant>) -> LinkResult<()> {
-    if recovery.is_some_and(|deadline| Instant::now() >= deadline) {
-        return Err(LinkEnd::Expired);
-    }
-    Err(LinkEnd::Retry("relay connection idle".into()))
-}
-
 async fn wire_until<T, E: Into<LinkEnd>>(
     deadline: Instant,
     future: impl Future<Output = Result<T, E>>,
@@ -584,12 +508,12 @@ async fn next_frame(socket: &mut RelaySocket) -> LinkResult<Message> {
         .map_err(wire_error)
 }
 
+// 4001 is also how the relay reports that the game server closed its TCP
+// connection. Every other code is a lost link that the session survives.
 fn close_end(close: Option<CloseFrame>) -> LinkEnd {
-    // Return the classification before flushing the automatically queued reply.
     match close.map(|frame| u16::from(frame.code)) {
         Some(1000) => LinkEnd::Clean,
-        Some(4001) => LinkEnd::PeerRejected,
-        Some(1002 | 1003 | 1007 | 1008 | 1009 | 1010) => invalid("relay rejected the session"),
+        Some(4001) => invalid("relay session ended (4001)"),
         _ => LinkEnd::Retry("relay connection lost".into()),
     }
 }
@@ -602,54 +526,34 @@ async fn pong(socket: &mut RelaySocket) -> Result<(), Error> {
     socket.send(Message::text(r#"{"type":"pong"}"#)).await
 }
 
-pub(super) async fn close(
-    socket: &mut Option<RelaySocket>,
-    code: u16,
-    wait_for_peer: bool,
-    final_ack: Option<u32>,
-) -> CloseOutcome {
-    use CloseOutcome::{Confirmed, PeerRejected, Unconfirmed};
+/// Flush the final ACK and Close, then read until the peer answers: dropping a
+/// TCP connection with unread data would reset it before the relay sees Close.
+pub(super) async fn close(socket: &mut Option<RelaySocket>, code: u16, final_ack: Option<u32>) {
     let Some(mut socket) = socket.take() else {
-        return if wait_for_peer {
-            Unconfirmed
-        } else {
-            Confirmed
-        };
+        return;
     };
     let frame = CloseFrame {
         code: CloseCode::from(code),
         reason: "".into(),
     };
-    timeout(CLOSE_TIMEOUT, async {
-        if let Some(ack) = final_ack
-            && socket.send(ack_frame(ack)).await.is_err()
-        {
-            return Unconfirmed;
+    let _ = timeout(CLOSE_TIMEOUT, async {
+        if let Some(ack) = final_ack {
+            socket.send(ack_frame(ack)).await?;
         }
         match socket.close(Some(frame)).await {
-            Ok(()) if wait_for_peer => {
-                while let Some(Ok(message)) = socket.next().await {
-                    if let Message::Close(frame) = message {
-                        return match frame.map(|frame| u16::from(frame.code)) {
-                            Some(1000) => Confirmed,
-                            Some(4001) => PeerRejected,
-                            _ => Unconfirmed,
-                        };
-                    }
-                }
-                Unconfirmed
+            // The peer closed first, so only the queued reply is left to flush.
+            Err(Error::Protocol(ProtocolError::SendAfterClosing)) => socket.flush().await?,
+            result => {
+                result?;
+                while !socket
+                    .next()
+                    .await
+                    .transpose()?
+                    .is_none_or(|reply| reply.is_close())
+                {}
             }
-            Ok(()) => Confirmed,
-            Err(Error::Protocol(ProtocolError::SendAfterClosing)) if !wait_for_peer => {
-                if socket.flush().await.is_ok() {
-                    Confirmed
-                } else {
-                    Unconfirmed
-                }
-            }
-            Err(_) => Unconfirmed,
         }
+        Ok::<_, Error>(())
     })
-    .await
-    .unwrap_or(Unconfirmed)
+    .await;
 }

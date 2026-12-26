@@ -4,27 +4,30 @@ import { RESUME_LIMITS, ResumableRelaySession, normalizeRelayProtocol, type Rela
 export type RelayWireProtocol = 'resume' | 'legacy';
 export const RELAY_MAX_MESSAGE_BYTES = 16 * 1024 * 1024;
 export const RELAY_WRITE_BUFFER_BYTES = 2 * RESUME_LIMITS.pendingBytes;
-export const RELAY_CLOSE_WAIT_MS = 1_000;
+const WATCHDOG_INTERVAL_MS = 250;
 
 export interface RelayPhysicalEvents {
   open(protocol: RelayWireProtocol): void;
   message(data: Uint8Array | string): void;
   activity?(): void;
-  close(code: number, terminal?: boolean, confirmed?: boolean): void;
+  close(code: number, terminal?: boolean): void;
 }
 
 export interface RelayPhysical {
   canSend(bytes: number): boolean;
   // Accept into a bounded FIFO. The adapter reports asynchronous write failure via close().
   send(data: Uint8Array | string): boolean;
-  close(code: number, waitForPeer?: boolean): void | Promise<boolean>;
+  // Detach at once. The adapter finishes its bounded close handshake on its own.
+  close(code: number): void;
 }
 
 function relayError(code: number, message: string): Error & { code: number } {
   return Object.assign(new Error(message), { code });
 }
 
-const terminalCodes = new Set([1000, 1002, 1003, 1007, 1008, 1009, 1010, 4001]);
+// The relay ends a session with 1000, or 4001 (also when the game server closes
+// its TCP connection). Everything else is a lost link that the session survives.
+const terminalCodes = new Set([1000, 4001]);
 
 export class RelaySessionSocket implements LegacyClientSocket {
   connected = false;
@@ -41,14 +44,11 @@ export class RelaySessionSocket implements LegacyClientSocket {
   private wire?: RelayPhysical;
   private generation = 0;
   private closed = false;
-  private closing: void | Promise<boolean> = undefined;
   private attemptAt = 0;
   private watchdog?: ReturnType<typeof setInterval>;
   private retry?: ReturnType<typeof setTimeout>;
   private recoveryCount = 0;
   private recoveryAt: number | null = null;
-  private firstRecoveryPingAt: number | null = null;
-  private lastInputAt = 0;
   private readonly input: Uint8Array<ArrayBuffer>[] = [];
   private inputBytes = 0;
   private drainScheduled = false;
@@ -68,7 +68,7 @@ export class RelaySessionSocket implements LegacyClientSocket {
           const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
           this.session = new ResumableRelaySession(Array.from(bytes, value => value.toString(16).padStart(2, '0')).join(''));
         }
-        this.watchdog = setInterval(() => this.tick(), RESUME_LIMITS.recoveryQuietMs);
+        this.watchdog = setInterval(() => this.tick(), WATCHDOG_INTERVAL_MS);
         this.startAttempt();
       } catch {
         this.finish(relayError(4001, '中转连接启动失败'));
@@ -101,9 +101,8 @@ export class RelaySessionSocket implements LegacyClientSocket {
     }
   }
 
-  close(): void | Promise<boolean> {
+  close(): void {
     this.finish(undefined, 1000, true);
-    return this.closing;
   }
 
   private readonly pageHide = () => this.close();
@@ -123,15 +122,16 @@ export class RelaySessionSocket implements LegacyClientSocket {
           greeting = undefined;
           this.openPhysical(protocol, text);
         },
+        // Input proves the link is alive even if this thread was too busy to read it in time.
         message: data => {
-          if (current() && this.checkTimeout()) this.receive(data);
+          if (current()) this.receive(data);
         },
         activity: () => {
-          if (current() && this.session && this.checkTimeout()) this.session.noteInboundActivity(performance.now());
+          if (current()) this.session?.noteInboundActivity(performance.now());
         },
-        close: (code, terminal, confirmed) => {
+        close: (code, terminal) => {
           greeting = undefined;
-          if (current()) this.interrupt(code, terminal, confirmed);
+          if (current()) this.interrupt(code, terminal);
         },
       });
     } catch {
@@ -172,14 +172,12 @@ export class RelaySessionSocket implements LegacyClientSocket {
       }
       const now = performance.now();
       if (typeof data !== 'string') {
-        const ack = session.receiveBinary(data, now, payload => this.retain(payload));
-        this.lastInputAt = now;
-        this.transmit(ack.text);
+        this.transmit(session.receiveBinary(data, now, payload => this.retain(payload)).text);
         return;
       }
       const control = session.receiveText(data, now);
       if (control.type === 'pong') {
-        if (this.transmit(control.text) && this.phase === 'recovering') this.firstRecoveryPingAt ??= now;
+        this.transmit(control.text);
         return;
       }
       if (control.type !== 'ready') return;
@@ -187,9 +185,8 @@ export class RelaySessionSocket implements LegacyClientSocket {
         if (!this.transmit(frame)) return;
         session.markOffered(frame);
       }
-      session.replayQueued(performance.now());
-      if (control.resumed) this.setState('recovering');
-      else this.ready();
+      session.replayQueued();
+      this.ready();
     } catch {
       this.finish(relayError(4001, '中转协议数据无效或接收队列已满'), 4001);
     }
@@ -232,15 +229,14 @@ export class RelaySessionSocket implements LegacyClientSocket {
     return false;
   }
 
-  private interrupt(code: number, terminal = false, confirmed?: boolean): void {
+  private interrupt(code: number, terminal = false): void {
     if (!this.session || !this.connected || terminal || terminalCodes.has(code)) {
       const message = this.recoveryAt === null ? '中转连接已关闭' : '连接恢复失败，请重新连接游戏服务器。';
-      this.finish(relayError(code, message), code === 4001 ? 4001 : 1000, false, confirmed);
+      this.finish(relayError(code, message), code === 4001 ? 4001 : 1000);
       return;
     }
     const now = performance.now();
     this.retireWire(4000);
-    this.firstRecoveryPingAt = null;
     this.session.interrupt(now);
     if (this.recoveryAt === null) {
       this.recoveryAt = now;
@@ -267,14 +263,6 @@ export class RelaySessionSocket implements LegacyClientSocket {
   private tick(): void {
     if (this.closed || !this.checkTimeout()) return;
     this.drain();
-    if (!this.closed && this.session && this.phase === 'recovering' && this.firstRecoveryPingAt !== null
-      && this.input.length === 0) {
-      const now = performance.now();
-      if (now - Math.max(this.firstRecoveryPingAt, this.lastInputAt) >= RESUME_LIMITS.recoveryQuietMs && this.checkTimeout()) {
-        this.session.finishRecovery(now);
-        this.ready();
-      }
-    }
   }
 
   private ready(): void {
@@ -298,14 +286,14 @@ export class RelaySessionSocket implements LegacyClientSocket {
     }));
   }
 
-  private retireWire(code: number, waitForPeer = false): void | Promise<boolean> {
+  private retireWire(code: number): void {
     ++this.generation;
     const wire = this.wire;
     this.wire = undefined;
-    try { return wire?.close(code, waitForPeer); } catch { /* This generation is already detached. */ }
+    try { wire?.close(code); } catch { /* This generation is already detached. */ }
   }
 
-  private finish(error?: Error & { code: number }, wireCode = 1000, cancelled = false, confirmed?: boolean): void {
+  private finish(error?: Error & { code: number }, wireCode = 1000, cancelled = false): void {
     if (this.closed) return;
     this.closed = true;
     const opened = this.connected;
@@ -313,10 +301,7 @@ export class RelaySessionSocket implements LegacyClientSocket {
     clearInterval(this.watchdog);
     clearTimeout(this.retry);
     globalThis.removeEventListener?.('pagehide', this.pageHide);
-    const resumable = opened && this.protocol === 'resume';
-    const waitForPeer = cancelled && resumable && (this.phase === 'connected' || this.phase === 'recovering');
-    const closing = this.retireWire(wireCode, waitForPeer);
-    if (resumable) this.closing = closing ?? Promise.resolve(confirmed === true);
+    this.retireWire(wireCode);
     this.session?.close();
     if (!cancelled) this.drain(true);
     this.input.length = 0;

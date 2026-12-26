@@ -166724,7 +166724,6 @@ function clearReceiveState(socket) {
  * @param {boolean} is zone server ?
  */
 function connect(host, port, callback, isZone) {
-  connect.afterClose = null;
   const pending = connect.pendingSocket;
   connect.pendingSocket = null;
   pending?.close();
@@ -166790,10 +166789,6 @@ function connect(host, port, callback, isZone) {
       _sockets.push((_socket = socket));
       if (isZone) PacketCrypt_default.init();
       globalThis.LastROReportRelayState?.();
-      if (previous?._lastroRelayProtocol && previous !== socket) {
-        clearReceiveState(previous);
-        previous.close();
-      }
     } else if (_socket) _socket.handoffPending = false;
     if (packetDump)
       console.log(
@@ -166816,6 +166811,10 @@ function sendPacket(Packet, duringRecovery = false, koreRequestId) {
     return false;
   }
   const socket = _socket;
+  // 角色服和登录服收到不认识的地图封包会直接断线。返回选角后仍在跑的 KE 动作或定时器
+  // 可能还拿着地图封包，这里只放行角色服自己用的心跳。
+  if (socket && !socket.isZone && Packet.constructor !== PACKET.CZ.PING
+      && Object.values(PACKET.CZ).includes(Packet.constructor)) return false;
   if (/REQUEST_MOVE2?$/.test(Packet.constructor?.name || "") && !lastroCheckMovementConnection()) return false;
   if (!socket || socket.connected === false) return false;
   if ((!duringRecovery && socket._lastroRelayPaused) || socket.canSend?.(undefined, duringRecovery) === false) {
@@ -167328,7 +167327,6 @@ function onClose$9(event) {
     this.isZone &&
     !this.handoffPending &&
     Date.now() < _zoneCloseExpectedUntil &&
-    (this._lastroRelayProtocol !== "resume" || event == null || event.code === 1000) &&
     typeof onRestartAnswer === "function"
   ) {
     // Requested "return to character select": finish the switch the ACK would
@@ -167393,21 +167391,19 @@ function cancelExpectedZoneClose() {
  * Close connection with server
  * Is this needed ?
  */
-function close(afterClose, mapRestart = false) {
+function close() {
   if (typeof connect !== "undefined") {
     const pending = connect.pendingSocket;
     connect.pendingSocket = null;
-    connect.afterClose = null;
     pending?.close();
   }
   let idx;
-  let closed;
   if (_socket) {
     const s = _socket;
     _socket = null;
     globalThis.LastROReportRelayState?.();
     clearReceiveState(s);
-    closed = mapRestart && s.isZone ? s.close(true) : s.close();
+    s.close();
     if (s.isZone) {
       PacketCrypt_default.reset();
       _zoneCloseExpectedUntil = 0;
@@ -167416,14 +167412,6 @@ function close(afterClose, mapRestart = false) {
     idx = _sockets.indexOf(s);
     if (idx !== -1) _sockets.splice(idx, 1);
   }
-  if (typeof afterClose !== "function") return;
-  const finish = (confirmed) => {
-    if (connect.afterClose !== finish) return;
-    connect.afterClose = null;
-    afterClose(confirmed);
-  };
-  connect.afterClose = finish;
-  void Promise.resolve(closed).then(finish, () => finish(false));
 }
 /**
  * Define a ping
@@ -316997,11 +316985,10 @@ function onConfigUpdate(type, val) {
 /**
  * Go back from map-server to char-server
  */
-function onRestart(relayClosed) {
-  if (relayClosed === false) {
-    UIManager.showMessageBox("地图中转未确认关闭，请稍后重新登录。", "ok", onExitSuccess, true);
-    return;
-  }
+function onRestart() {
+  // 地图会话到此结束；不通知 KE 的话，它会继续把动作发给接下来连接的角色服。
+  try { globalThis.KoreEngine?.endGameSession?.(); }
+  catch { /* Optional KE cleanup must not change the native switch path. */ }
   __vitePreload(
     () =>
       Promise.resolve()

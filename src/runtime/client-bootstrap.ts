@@ -77,8 +77,8 @@ async function loadExecutableManifest(): Promise<ExecutableAssetManifest> {
 function reportRelayState(state?: NetworkSocketState): void {
   const previous = globalThis.LastRORelayNetworkState;
   globalThis.LastRORelayNetworkState = state;
-  const recovering = state?.phase === 'reconnecting' || state?.phase === 'recovering';
-  const wasRecovering = previous?.phase === 'reconnecting' || previous?.phase === 'recovering';
+  const recovering = state?.phase === 'reconnecting';
+  const wasRecovering = previous?.phase === 'reconnecting';
   if (recovering && wasRecovering) return;
   let status = document.getElementById('lastro-relay-status');
   const message = recovering ? '网络连接中断，正在尝试恢复……'

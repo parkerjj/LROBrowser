@@ -24,7 +24,7 @@ const RESIDENT_PRIORITY_EVENTS = new Set([
   'gameSessionStarted', 'mapConnectionStarted', 'connectionNetworkState', 'connectionDegraded',
   'gameSessionEnded', 'mapResource', 'actionResult', 'clientPacketObservationStarted', 'clientPacketObserved',
 ]);
-const RELAY_NETWORK_PHASES = new Set(['connecting', 'connected', 'reconnecting', 'recovering', 'closed']);
+const RELAY_NETWORK_PHASES = new Set(['connecting', 'connected', 'reconnecting', 'closed']);
 const NETWORK_STATE_VERSION = 1;
 const HEARTBEAT_INTERVAL_MS = 1000;
 const WORKER_BUSY_MS = 300;
@@ -419,8 +419,8 @@ export function createKoreIntegration({ page = globalThis, manifest, createWorke
       const bufferedBytes = residentIngressGameBytes + pendingGame.reduce((total, entry) => total + entry.byteLength, 0);
       if (bufferedBytes + byteLength > MAX_PENDING_GAME_BYTES) return null;
       const tail = ingressPending.at(-1);
-      const phase = connection?.relayNetworkState?.phase;
-      if (workerGameDataBatch && lossless && (phase === 'reconnecting' || phase === 'recovering')
+      // The relay replays missed data after it reports the session as connected.
+      if (workerGameDataBatch && lossless
         && tail?.queue === 'game' && tail.lossless
         && tail.context.gameSessionId === context.gameSessionId && tail.context.connectionGeneration === context.connectionGeneration) {
         const { kind: previousKind, ...previous } = tail.event;
