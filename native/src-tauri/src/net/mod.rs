@@ -16,7 +16,10 @@ use tauri::{
     State, WebviewWindow,
     ipc::{InvokeResponseBody, JavaScriptChannelId},
 };
-use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::{
+    io::{AsyncRead, AsyncWrite},
+    sync::oneshot::error::TryRecvError,
+};
 
 use crate::policy::{validate_relay_url, validate_tcp_target, validate_tls_target};
 
@@ -191,19 +194,29 @@ fn start_relay(
         };
         let mut opened = false;
         let mut socket = None;
-        let (event, code, final_ack) = tokio::select! {
+        let result = tokio::select! {
             biased;
-            _ = &mut cancelled => {
+            _ = &mut cancelled => None,
+            result = relay_resume::run(&url, mode, &timing, &mut io, &mut opened, &mut socket) => Some(result),
+        };
+        // A local close also makes the run fail if it is busy delivering a frame.
+        let result = result.filter(|_| matches!(cancelled.try_recv(), Err(TryRecvError::Empty)));
+        let (event, code, final_ack) = match result {
+            None => {
                 let received = *io.credit.borrow();
-                // The cancel branch can overtake the relay's normal credit handler.
+                // The close can overtake the relay's normal credit handler.
                 (None, 1000, (received > io.queued_ack).then_some(received))
             }
-            result = relay_resume::run(&url, mode, &timing, &mut io, &mut opened, &mut socket) => {
+            Some(result) => {
                 let code = if result.is_ok() { 1000 } else { 4001 };
                 let event = match (opened, result) {
-                    (true, result) => NetEvent::Closed { error: result.err() },
+                    (true, result) => NetEvent::Closed {
+                        error: result.err(),
+                    },
                     (false, Err(message)) => NetEvent::Failed { message },
-                    (false, Ok(())) => NetEvent::Failed { message: "relay closed before ready".into() },
+                    (false, Ok(())) => NetEvent::Failed {
+                        message: "relay closed before ready".into(),
+                    },
                 };
                 (Some(event), code, None)
             }

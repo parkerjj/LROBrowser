@@ -167378,9 +167378,12 @@ function onClose$9(event) {
  * RESTART_ACK that announces it is read, so a close inside this window is part
  * of the switch and must not be reported as a lost connection.
  *
+ * A resumable relay may lose the reply with its link and only learn that the map
+ * server is gone after 15s of silence plus up to 65s of recovery.
+ *
  * @param {number} [windowMs] how long a map-socket close stays expected
  */
-function expectZoneClose(windowMs = 10000) {
+function expectZoneClose(windowMs = _socket?._lastroRelayProtocol === "resume" ? 90000 : 10000) {
   _zoneCloseExpectedUntil = Date.now() + windowMs;
 }
 /** The server refused the switch: a later close is a real disconnect again. */
