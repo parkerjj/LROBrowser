@@ -757,7 +757,7 @@ test('standard UI mounts, preserves author, shows adaptation limits, and manual 
     assert.equal(app.shadow.querySelector('.headgear-native-trigger'),null);
     app.encyclopedia.openHeadgearPreview({itemId:1});
     assert.equal(app.encyclopedia.previewWindow,null);
-    assert.equal(app.shadow.querySelectorAll('.manager-module input').length,15);
+    assert.equal(app.shadow.querySelectorAll('.manager-module input').length,16);
     app.showAssistantView('manager');assert.equal(app.assistantView,'manager');
     app.setModuleEnabled('cardDeckEnabled',true);assert.equal(app.settings.cardDeckEnabled,true);
     app.setModuleEnabled('encyclopediaEnabled',true);assert.equal(app.settings.encyclopediaEnabled,true);

@@ -40,6 +40,7 @@ const lroAssistantModules = {
       'UI/UIManager': () => UIManager,
       'UI/GUIComponent': () => GUIComponent,
       'UI/CommonStyles': () => Common_default$1,
+      'UI/ManualItemGuard': () => ManualItemGuard,
     };
     try {
       if (Object.hasOwn(native, name)) return native[name]();

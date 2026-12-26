@@ -25,34 +25,34 @@
 
 **文件：** 改 `vendor/v2/Online.js`、`scripts/patch-lro-assistant.mjs`；测 `test/manual-item-guard.test.ts`
 
-**接口：** `ManualItemGuard.check: null | (action, items) => boolean`；`allowManualItemAction(action, items): boolean`，未设置检查或检查抛错时返回 `true`。`action` 取 `drop | cart | trade | sell | buyingStore | vending`。桥接名 `Core/ManualItemGuard`。
+**接口：** `ManualItemGuard.check: null | (action, items) => string`，返回拦截原因或空字符串；`allowManualItemAction(action, items): boolean`，有原因时写入聊天窗并返回 `false`，未设置检查或检查抛错时返回 `true`。`action` 取 `drop | cart | trade | sell | buyingStore | vending`。桥接名 `UI/ManualItemGuard`。
 
 入口：地面拖放、手推车拖放（背包和仓库来源）、背包与仓库的 Alt+右键转手推车、交易加物品、`NpcStore.submit`（卖店、收购店）、`Vending.onSubmit`（摆摊）。
 
-- [ ] 写失败测试（逐个入口、KE 路径不经过、检查抛错时放行）→ 实现 → 通过
+- [x] 写失败测试（逐个入口、KE 路径不经过、检查抛错时放行）→ 实现 → 通过
 
 ## 任务 2：装备锁模块
 
 **文件：** 新建 `src/assistant/lro-item-lock.mjs`；改 `lro-assistant-standard.mjs` 接线、`config/core-asset-roots.json`；测 `test/lro-item-lock.node.mjs`
 
 - 开关 `itemLockEnabled`，默认关。按账号和服务器保存。
-- 可按类别上锁（武器、防具/饰品、头饰、时装、影子装备、卡片、消耗品、箭矢、宠物用品、其他材料），也可在物品详情窗口单独上锁或解锁。
-- 物品有永久编号时按编号识别，否则按物品 ID、精炼、卡片、词条识别，同属性的一起保护。
+- 可按类别上锁（沿用物品总览的分类），也可在物品详情窗口单独上锁或解锁。
+- 客户端没有永久编号，按物品 ID、精炼、阶级、卡片、词条识别，同属性的一起保护（到期时间不参与，存仓和手推车的更新封包里没有它）。
 - 设置窗写明范围：拦丢弃、玩家交易、卖 NPC、卖收购店、放手推车、摆摊；不拦存仓、使用、穿戴、邮寄、精炼；**不影响 KE**。
 
-- [ ] 写失败测试 → 实现 → 通过
+- [x] 写失败测试 → 实现 → 通过
 
 ## 任务 3：前往摊位并开店
 
 **文件：** 新建 `src/assistant/lro-shop-visit.mjs`；改 `lro-assistant-standard.mjs` 接线；测 `test/lro-shop-visit.node.mjs`
 
 - 市场记录和本地记录有地图与坐标时，提供“前往并开店”按钮；没有坐标的不提供。
-- 已在同一地图且 5 格以内：直接开店；否则用快捷传送同一个原生请求传到摊位坐标，等到达后开店。
-- 开店条件必须全部满足：店名完全一致、坐标完全一致、有店主编号时编号一致、视野内只有一家符合；否则提示原因，不开店。
+- 同一地图且目标摊位已在视野内：直接开店（与玩家点招牌相同）；否则用快捷传送同一个原生请求传到摊位坐标，等到达后开店。
+- 开店条件必须全部满足：店名完全一致、坐标完全一致、记录里有店主或店主编号时也一致、只有一家符合；否则提示原因，不开店。
 - 开店走实体自带的 `onRoomEnter`，与玩家点招牌相同。只请求一次，不重试。
 
-- [ ] 写失败测试 → 实现 → 通过
+- [x] 写失败测试 → 实现 → 通过
 
 ## 任务 4：收尾
 
-- [ ] 更新 `docs/lro-assistant.md`；跑全套检查；独立 review，修完问题后重跑
+- [x] 更新 `docs/lro-assistant.md`；跑全套检查；独立 review，修完问题后重跑
