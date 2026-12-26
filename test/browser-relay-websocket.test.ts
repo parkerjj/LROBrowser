@@ -139,8 +139,7 @@ describe('browser relay production transport', () => {
       for (let index = 0; index < 513; index++) {
         server.sendServerFrame(replacement, 0x7f, 0, index & 0xff, index >> 8, 0, 0);
       }
-      replacement.receive('{"type":"ping"}');
-      await vi.advanceTimersByTimeAsync(500);
+      await Promise.resolve();
       expect(socket.canSend()).toBe(true);
       expect(close).not.toHaveBeenCalled();
       // Let the stub Worker consume all already queued records after the burst.
@@ -163,56 +162,74 @@ describe('browser relay production transport', () => {
       expect(chunks.map(chunk => Array.from(chunk.bytes as Uint8Array))).toEqual(
         Array.from({ length: 513 }, (_, index) => [0x7f, 0, index & 0xff, index >> 8, 0, 0]),
       );
-      expect(records.at(-1)).toMatchObject({
-        kind: 'connectionNetworkState', phase: 'connected', nextGameSequence: 513, nextGameByteOffset: 513 * 6,
+      expect(records.filter(record => record.kind === 'connectionNetworkState').at(-1)).toMatchObject({
+        phase: 'connected', nextGameSequence: 0, nextGameByteOffset: 0,
       });
       expect.soft(host.mirrorMapData(generation, Uint8Array.of(0x7f, 0, 0, 0, 0, 0))).toBe(true);
     } finally { host.dispose(); }
   });
 
-  it('waits for the peer to close a resumable connection after sending a normal close', async () => {
-    const { socket, first } = await harness('resume');
+  it.each(['connected', 'reconnecting'] as const)('closes at once while %s and leaves the close handshake to the browser', async phase => {
+    const { socket, first, close } = await harness('resume');
     new MockRelay().attach(first);
     first.close.mockImplementationOnce(() => { first.readyState = 2; });
+    if (phase === 'reconnecting') first.drop();
 
-    const finished = vi.fn();
-    const closing = Promise.resolve(socket.close()).then(finished);
-    await Promise.resolve();
-    expect(first.close).toHaveBeenCalledExactlyOnceWith(1000);
-    expect(finished).not.toHaveBeenCalled();
-
-    first.drop(1000);
-    await closing;
-    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
-  });
-
-  it('reports an unconfirmed shutdown if the browser relay never answers the close', async () => {
-    const { socket, first } = await harness('resume');
-    new MockRelay().attach(first);
-    first.close.mockImplementationOnce(() => { first.readyState = 2; });
-
-    const finished = vi.fn();
-    const closing = Promise.resolve(socket.close()).then(finished);
-    await vi.runAllTimersAsync();
-    await closing;
-    expect(finished).toHaveBeenCalledExactlyOnceWith(false);
+    expect(socket.close()).toBeUndefined();
+    expect(close).toHaveBeenCalledExactlyOnceWith(undefined);
+    if (phase === 'connected') expect(first.close).toHaveBeenCalledExactlyOnceWith(1000);
     expect(first.onclose).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('reports an unconfirmed shutdown if the physical connection was lost before local close', async () => {
-    const { socket, first } = await harness('resume');
-    new MockRelay().attach(first);
-    first.drop(1006);
-
-    expect(await socket.close()).toBe(false);
+  it('resumes on Ready alone while a busy map keeps sending', async () => {
+    const { socket, first, data, close } = await harness('resume');
+    const server = new MockRelay();
+    server.attach(first);
+    first.drop();
+    await vi.advanceTimersByTimeAsync(1000);
+    const replacement = WebSocketPeer.peers[1]!;
+    server.attach(replacement);
+    expect(socket.canSend()).toBe(true);
+    expect(socket.send(raw(5))).toBe(true);
+    expect(replacement.sent.at(-1)).toEqual(new Uint8Array(frame(1, 5)));
+    // The recovery deadline must not outlive the resumed connection.
+    for (let index = 0; index < 700; index++) {
+      server.sendServerFrame(replacement, 1);
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    expect(data).toHaveBeenCalledTimes(700);
+    expect(socket.canSend()).toBe(true);
+    expect(close).not.toHaveBeenCalled();
+    expect(WebSocketPeer.peers).toHaveLength(2);
   });
 
-  it('requires a clean browser close event before confirming an already-finished session', async () => {
-    const { socket, first } = await harness('resume');
-    new MockRelay().attach(first);
-    first.drop(1000, false);
+  it.each([1001, 1005, 1008, 1009, 1011, 1012, 3000])('retries after close %i like the official client', async code => {
+    const { socket, first, close } = await harness('resume');
+    const server = new MockRelay();
+    server.attach(first);
+    first.drop(code);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(close).not.toHaveBeenCalled();
+    server.attach(WebSocketPeer.peers[1]!);
+    expect(socket.canSend()).toBe(true);
+  });
 
-    expect(await socket.close()).toBe(false);
+  it('keeps a connection whose queued messages arrive after a long main-thread stall', async () => {
+    const { socket, first, data } = await harness('resume');
+    const server = new MockRelay();
+    server.attach(first);
+    const now = vi.spyOn(performance, 'now').mockReturnValue(20_000);
+    try {
+      server.sendServerFrame(first, 6);
+      await Promise.resolve();
+      expect(data).toHaveBeenCalledExactlyOnceWith(raw(6));
+      expect(first.sent.at(-1)).toBe('{"type":"ack","ack":1}');
+      expect(first.close).not.toHaveBeenCalled();
+      expect(socket.canSend()).toBe(true);
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it('offers resume by default and waits for an application Ready', async () => {
@@ -261,9 +278,7 @@ describe('browser relay production transport', () => {
     const next = WebSocketPeer.peers[1]!;
     server.attach(next);
     expect(next.sent[1]).toEqual(new Uint8Array(frame(1, 9)));
-    next.receive('{"type":"ping"}');
-    await vi.advanceTimersByTimeAsync(500);
-    expect(state).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'connected', recoveryMs: 1250 }));
+    expect(state).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'connected', recoveryMs: 1000 }));
   });
 
   it('does not retry a terminal close observed after the idle threshold', async () => {
@@ -356,15 +371,12 @@ describe('browser relay production transport', () => {
     await Promise.resolve();
     expect(data.mock.calls).toEqual([[raw(1, 2)], [raw(3, 4)]]);
     expect(final.sent.slice(-2)).toEqual(['{"type":"ack","ack":1}', '{"type":"ack","ack":2}']);
-    expect(socket.canSend()).toBe(false);
-
     final.receive('{"type":"ping"}');
     expect(final.sent.at(-1)).toBe('{"type":"pong"}');
-    await vi.advanceTimersByTimeAsync(500);
     expect(socket.canSend()).toBe(true);
     expect(complete).toHaveBeenCalledExactlyOnceWith(true);
     expect(close).not.toHaveBeenCalled();
-    expect(state.mock.calls.map(([details]) => details.phase)).toEqual(['connected', 'reconnecting', 'recovering', 'connected']);
+    expect(state.mock.calls.map(([details]) => details.phase)).toEqual(['connected', 'reconnecting', 'connected']);
     expect(server.clientData).toEqual([[11], [12]]);
   });
 
@@ -381,8 +393,6 @@ describe('browser relay production transport', () => {
     if (seconds < 65) {
       const latest = WebSocketPeer.peers.at(-1)!;
       expect(server.attach(latest)).toMatchObject({ attempt: seconds + 1 });
-      latest.receive('{"type":"ping"}');
-      await vi.advanceTimersByTimeAsync(500);
       expect(socket.canSend()).toBe(true);
       expect(close).not.toHaveBeenCalled();
     } else {

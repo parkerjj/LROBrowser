@@ -35,7 +35,6 @@ fn start(
     let url = format!("ws://{}", listener.local_addr().unwrap());
     let timing = Timing {
         retry_delay: Duration::from_millis(20),
-        recovery_quiet: Duration::from_millis(40),
     };
     let id = super::start_relay(registry, "main", url, mode, timing, move |event| {
         tx.send(event).map_err(|error| error.to_string())
@@ -114,56 +113,23 @@ async fn state(
     );
 }
 
-#[tokio::test]
-async fn relay_finishes_local_shutdown_after_the_peer_replies_to_close() {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let registry = ConnectionRegistry::default();
-    let (id, mut events) = start(&registry, &listener, RelayProtocol::Resume);
-    let mut peer = upgrade(&listener, true, true).await;
+async fn open_resumable(
+    registry: &ConnectionRegistry,
+    listener: &TcpListener,
+) -> (u64, mpsc::UnboundedReceiver<NetEvent>, Peer) {
+    let (id, mut events) = start(registry, listener, RelayProtocol::Resume);
+    let mut peer = upgrade(listener, true, true).await;
     assert_eq!(read_json(&mut peer).await["type"], "open");
     ready(&mut peer, 0).await;
     state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
-
-    peer.send(wire(1, &[10])).await.unwrap();
-    assert_eq!(
-        timeout(TIMEOUT, events.recv()).await.unwrap(),
-        Some(NetEvent::Data(vec![10]))
-    );
-    registry.credit("main", id, 1).unwrap();
-    assert_eq!(read_json(&mut peer).await, json!({"type":"ack", "ack":1}));
-
-    let mut closed = match registry.close("main", id, None).unwrap() {
-        super::registry::CloseHandle::Wait(closed) => closed,
-        super::registry::CloseHandle::Immediate(_) => panic!("active relay close handle"),
-    };
-    assert!(
-        matches!(receive(&mut peer).await, Message::Close(Some(frame)) if frame.code == CloseCode::Normal)
-    );
-    assert!(
-        timeout(Duration::from_millis(20), events.recv())
-            .await
-            .is_err()
-    );
-    assert!(!closed.has_changed().unwrap());
-
-    peer.flush().await.unwrap();
-    assert!(timeout(TIMEOUT, closed.changed()).await.unwrap().is_ok());
-    assert_eq!(*closed.borrow(), Some(super::CloseOutcome::Confirmed));
-    assert!(matches!(
-        timeout(TIMEOUT, events.recv()).await.unwrap(),
-        Some(NetEvent::Closed { error: None })
-    ));
+    (id, events, peer)
 }
 
 #[tokio::test]
-async fn relay_acknowledges_the_delivered_restart_packet_before_closing() {
+async fn local_close_acknowledges_the_final_packet_and_leaves_the_handshake_to_the_background() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let registry = ConnectionRegistry::default();
-    let (id, mut events) = start(&registry, &listener, RelayProtocol::Resume);
-    let mut peer = upgrade(&listener, true, true).await;
-    assert_eq!(read_json(&mut peer).await["type"], "open");
-    ready(&mut peer, 0).await;
-    state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
+    let (id, mut events, mut peer) = open_resumable(&registry, &listener).await;
 
     let restart_ack = [0xb3, 0, 1];
     peer.send(wire(1, &restart_ack)).await.unwrap();
@@ -173,11 +139,18 @@ async fn relay_acknowledges_the_delivered_restart_packet_before_closing() {
     );
     assert!(registry.close("other-window", id, Some(1)).is_err());
     assert!(registry.close("main", id, Some(2)).is_err());
-    let mut closed = match registry.close("main", id, Some(1)).unwrap() {
-        super::registry::CloseHandle::Wait(closed) => closed,
-        super::registry::CloseHandle::Immediate(_) => panic!("active relay close handle"),
-    };
+    registry.close("main", id, Some(1)).unwrap();
+    // The game is done with the socket although the peer has not answered yet.
+    assert_eq!(
+        timeout(Duration::from_millis(500), events.recv())
+            .await
+            .unwrap(),
+        Some(NetEvent::Closed { error: None })
+    );
+    assert_eq!(registry.owner(id), None);
 
+    // Late game data must not turn the TCP shutdown into a reset that hides Close.
+    peer.send(wire(2, &[9])).await.unwrap();
     assert_eq!(
         receive(&mut peer).await,
         Message::text(json!({"type":"ack", "ack":1}).to_string())
@@ -185,132 +158,67 @@ async fn relay_acknowledges_the_delivered_restart_packet_before_closing() {
     assert!(
         matches!(receive(&mut peer).await, Message::Close(Some(frame)) if frame.code == CloseCode::Normal)
     );
-    assert!(!closed.has_changed().unwrap());
-    peer.flush().await.unwrap();
-    assert!(timeout(TIMEOUT, closed.changed()).await.unwrap().is_ok());
-    assert_eq!(*closed.borrow(), Some(super::CloseOutcome::Confirmed));
+    assert!(peer.next().await.is_none_or(|frame| frame.is_err()));
 }
 
 #[tokio::test]
-async fn relay_records_4001_when_the_local_map_shutdown_wins_the_race() {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let registry = ConnectionRegistry::default();
-    let (id, mut events) = start(&registry, &listener, RelayProtocol::Resume);
-    let mut peer = upgrade(&listener, true, true).await;
-    assert_eq!(read_json(&mut peer).await["type"], "open");
-    ready(&mut peer, 0).await;
-    state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
-
-    let restart_ack = [0xb3, 0, 1];
-    peer.send(wire(1, &restart_ack)).await.unwrap();
-    assert_eq!(
-        timeout(TIMEOUT, events.recv()).await.unwrap(),
-        Some(NetEvent::Data(restart_ack.to_vec()))
-    );
-    let super::registry::CloseHandle::Wait(mut closed) =
-        registry.close("main", id, Some(1)).unwrap()
-    else {
-        panic!("active relay close handle");
-    };
-    assert_eq!(read_json(&mut peer).await, json!({"type":"ack", "ack":1}));
-    close(&mut peer, 4001).await;
-    let outcome = timeout(TIMEOUT, closed.wait_for(Option::is_some))
-        .await
-        .unwrap()
-        .unwrap()
-        .unwrap();
-    assert_eq!(outcome, super::CloseOutcome::PeerRejected);
-    assert!(!outcome.allows_close(false));
-    assert!(outcome.allows_close(true));
-}
-
-#[tokio::test]
-async fn relay_preserves_the_peer_shutdown_outcome_for_a_late_local_close() {
-    use super::CloseOutcome;
-    for (code, expected) in [
-        (1000, CloseOutcome::Confirmed),
-        (4001, CloseOutcome::PeerRejected),
-        (1008, CloseOutcome::Unconfirmed),
-    ] {
+async fn relay_reports_how_the_peer_ended_the_session() {
+    for code in [1000, 4001] {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let registry = ConnectionRegistry::default();
-        let (id, mut events) = start(&registry, &listener, RelayProtocol::Resume);
-        let mut peer = upgrade(&listener, true, true).await;
-        assert_eq!(read_json(&mut peer).await["type"], "open");
-        ready(&mut peer, 0).await;
-        state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
-
-        let restart_ack = [0xb3, 0, 1];
-        peer.send(wire(1, &restart_ack)).await.unwrap();
+        let (id, mut events, mut peer) = open_resumable(&registry, &listener).await;
+        peer.send(wire(1, &[7])).await.unwrap();
         close(&mut peer, code).await;
         assert_eq!(
             timeout(TIMEOUT, events.recv()).await.unwrap(),
-            Some(NetEvent::Data(restart_ack.to_vec()))
+            Some(NetEvent::Data(vec![7]))
         );
         let Some(NetEvent::Closed { error }) = timeout(TIMEOUT, events.recv()).await.unwrap()
         else {
             panic!("relay close event");
         };
         assert_eq!(error.is_none(), code == 1000);
-        assert!(registry.close("other-window", id, None).is_err());
-
-        let mut closed = match registry.close("main", id, Some(1)).unwrap() {
-            super::registry::CloseHandle::Wait(closed) => closed,
-            super::registry::CloseHandle::Immediate(_) => panic!("terminal relay outcome"),
-        };
-        let outcome = timeout(TIMEOUT, closed.wait_for(Option::is_some))
-            .await
-            .unwrap()
-            .unwrap();
-        assert_eq!(*outcome, Some(expected));
-        assert_eq!(expected.allows_close(false), code == 1000);
-        assert_eq!(expected.allows_close(true), matches!(code, 1000 | 4001));
-        assert!(matches!(
-            registry.close("main", id, None).unwrap(),
-            super::registry::CloseHandle::Immediate(false)
-        ));
+        assert!(error.is_none_or(|message| message.contains("4001")));
+        registry.close("main", id, Some(1)).unwrap();
+        assert!(
+            timeout(Duration::from_millis(80), listener.accept())
+                .await
+                .is_err()
+        );
     }
 }
 
 #[tokio::test]
-async fn relay_reports_unconfirmed_shutdown_after_the_close_deadline() {
+async fn relay_resumes_after_any_other_close_and_a_gateway_error() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let registry = ConnectionRegistry::default();
-    let (id, mut events) = start(&registry, &listener, RelayProtocol::Resume);
-    let mut peer = upgrade(&listener, true, true).await;
-    assert_eq!(read_json(&mut peer).await["type"], "open");
-    ready(&mut peer, 0).await;
+    let (id, mut events, mut peer) = open_resumable(&registry, &listener).await;
+    close(&mut peer, 1008).await;
+    state(&mut events, RelayPhase::Reconnecting, SelectedRelay::Resume).await;
+
+    let (stream, _) = timeout(TIMEOUT, listener.accept()).await.unwrap().unwrap();
+    let mut gateway = BufReader::new(stream);
+    let mut line = String::new();
+    while line != "\r\n" {
+        line.clear();
+        assert_ne!(gateway.read_line(&mut line).await.unwrap(), 0);
+    }
+    gateway
+        .get_mut()
+        .write_all(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n")
+        .await
+        .unwrap();
+    state(&mut events, RelayPhase::Reconnecting, SelectedRelay::Resume).await;
+
+    let mut resumed = upgrade(&listener, true, true).await;
+    assert_eq!(read_json(&mut resumed).await["type"], "resume");
+    ready(&mut resumed, 0).await;
     state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
-
-    let mut closed = match registry.close("main", id, None).unwrap() {
-        super::registry::CloseHandle::Wait(closed) => closed,
-        super::registry::CloseHandle::Immediate(_) => panic!("active relay close handle"),
-    };
-    assert!(matches!(receive(&mut peer).await, Message::Close(_)));
-    assert!(timeout(TIMEOUT, closed.changed()).await.unwrap().is_ok());
-    assert_eq!(*closed.borrow(), Some(super::CloseOutcome::Unconfirmed));
-}
-
-#[tokio::test]
-async fn relay_legacy_shutdown_does_not_wait_for_a_close_reply() {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let registry = ConnectionRegistry::default();
-    let (id, mut events) = start(&registry, &listener, RelayProtocol::Legacy);
-    let mut peer = upgrade(&listener, false, false).await;
-    state(&mut events, RelayPhase::Connected, SelectedRelay::Legacy).await;
-
     registry.close("main", id, None).unwrap();
-    assert!(matches!(receive(&mut peer).await, Message::Close(_)));
-    assert!(matches!(
-        timeout(Duration::from_millis(300), events.recv())
-            .await
-            .unwrap(),
-        Some(NetEvent::Closed { error: None })
-    ));
 }
 
 #[tokio::test]
-async fn relay_replays_original_writes_and_waits_for_inbound_credit_and_server_ping() {
+async fn relay_replays_original_writes_and_resumes_on_ready() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let registry = ConnectionRegistry::default();
     let (id, mut events) = start(&registry, &listener, RelayProtocol::Auto);
@@ -371,7 +279,8 @@ async fn relay_replays_original_writes_and_waits_for_inbound_credit_and_server_p
         resumed.send(wire(2, &[20])).await.unwrap();
         resumed.send(Message::Ping(vec![5].into())).await.unwrap();
         assert_eq!(receive(&mut resumed).await, Message::Pong(vec![5].into()));
-        send_json(&mut resumed, json!({"type":"ping"})).await;
+        // Fields the relay may add later must not end the session.
+        send_json(&mut resumed, json!({"type":"ping", "time":1})).await;
         assert_eq!(read_json(&mut resumed).await, json!({"type":"pong"}));
         assert_eq!(
             read_json(&mut resumed).await,
@@ -396,7 +305,8 @@ async fn relay_replays_original_writes_and_waits_for_inbound_credit_and_server_p
     state(&mut events, RelayPhase::Reconnecting, SelectedRelay::Resume).await;
     registry.send("main", id, vec![50]).await.unwrap();
     state(&mut events, RelayPhase::Reconnecting, SelectedRelay::Resume).await;
-    state(&mut events, RelayPhase::Recovering, SelectedRelay::Resume).await;
+    // Ready alone completes recovery: busy maps never leave a quiet gap to wait for.
+    state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
     assert_eq!(events.recv().await, Some(NetEvent::Data(vec![20])));
     assert!(
         timeout(Duration::from_millis(80), events.recv())
@@ -404,75 +314,16 @@ async fn relay_replays_original_writes_and_waits_for_inbound_credit_and_server_p
             .is_err()
     );
     registry.credit("main", id, 2).unwrap();
-    let mut connected = false;
-    let mut released = false;
-    for _ in 0..2 {
-        match timeout(TIMEOUT, events.recv()).await.unwrap() {
-            Some(NetEvent::Capacity {
-                frames: 2,
-                bytes: 11,
-            }) => released = true,
-            Some(NetEvent::State { state })
-                if state.phase == RelayPhase::Connected
-                    && state.protocol == SelectedRelay::Resume =>
-            {
-                connected = true;
-            }
-            other => panic!("unexpected relay event: {other:?}"),
-        }
-    }
-    assert!(connected && released);
+    assert_eq!(
+        timeout(TIMEOUT, events.recv()).await.unwrap(),
+        Some(NetEvent::Capacity {
+            frames: 2,
+            bytes: 11
+        })
+    );
     finish.send(()).unwrap();
     assert_eq!(events.recv().await, Some(NetEvent::Closed { error: None }));
     assert_eq!(events.recv().await, None);
-    timeout(TIMEOUT, server).await.unwrap().unwrap();
-}
-
-#[tokio::test]
-async fn ready_and_websocket_ping_do_not_complete_recovery() {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let registry = ConnectionRegistry::default();
-    let (_, mut events) = start(&registry, &listener, RelayProtocol::Resume);
-    let (release_ping, ping_allowed) = oneshot::channel();
-    let (terminal, close_allowed) = oneshot::channel();
-    let server = tokio::spawn(async move {
-        let mut first = upgrade(&listener, true, true).await;
-        assert_eq!(read_json(&mut first).await["type"], "open");
-        ready(&mut first, 0).await;
-        close(&mut first, 4000).await;
-
-        let mut resumed = upgrade(&listener, true, true).await;
-        assert_eq!(read_json(&mut resumed).await["type"], "resume");
-        ready(&mut resumed, 0).await;
-        resumed.send(Message::Ping(vec![5].into())).await.unwrap();
-        assert_eq!(receive(&mut resumed).await, Message::Pong(vec![5].into()));
-        ping_allowed.await.unwrap();
-        send_json(&mut resumed, json!({"type":"ping"})).await;
-        assert_eq!(read_json(&mut resumed).await, json!({"type":"pong"}));
-        close_allowed.await.unwrap();
-        close(&mut resumed, 4001).await;
-        assert!(
-            timeout(Duration::from_millis(80), listener.accept())
-                .await
-                .is_err()
-        );
-    });
-
-    state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
-    state(&mut events, RelayPhase::Reconnecting, SelectedRelay::Resume).await;
-    state(&mut events, RelayPhase::Recovering, SelectedRelay::Resume).await;
-    assert!(
-        timeout(Duration::from_millis(80), events.recv())
-            .await
-            .is_err()
-    );
-    release_ping.send(()).unwrap();
-    state(&mut events, RelayPhase::Connected, SelectedRelay::Resume).await;
-    terminal.send(()).unwrap();
-    assert!(matches!(
-        timeout(TIMEOUT, events.recv()).await.unwrap(),
-        Some(NetEvent::Closed { error: Some(message) }) if message.contains("rejected")
-    ));
     timeout(TIMEOUT, server).await.unwrap().unwrap();
 }
 

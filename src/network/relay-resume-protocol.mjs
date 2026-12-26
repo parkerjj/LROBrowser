@@ -6,14 +6,13 @@ export const RESUME_LIMITS = Object.freeze({
   inboundIdleMs: 15_000,
   retryIntervalMs: 1_000,
   resumeWindowMs: 65_000,
-  recoveryQuietMs: 250,
   pendingBytes: 1_048_576,
   pendingFrames: 4_096,
   maxSequence: 0xffff_ffff,
   controlChars: 4_096,
 });
 
-const receivePhases = ['replaying', 'recovering', 'ready'];
+const receivePhases = ['replaying', 'ready'];
 
 export class RelayProtocolError extends Error {
   constructor(message) {
@@ -94,39 +93,32 @@ export class ResumableRelaySession {
     try { control = JSON.parse(text); } catch { throw new RelayProtocolError('Invalid relay control JSON'); }
     if (!control || typeof control !== 'object' || Array.isArray(control)) throw new RelayProtocolError('Invalid relay control');
     if (control.type === 'ping') {
-      if (Object.keys(control).length !== 1) throw new RelayProtocolError('Invalid relay control');
       this.#lastInbound = now;
       return { type: 'pong', text: '{"type":"pong"}' };
     }
     if (control.type === 'ready' && this.#phase === 'handshake') {
-      if (Object.keys(control).length !== 2 || !Object.hasOwn(control, 'ack')) throw new RelayProtocolError('Invalid relay control');
       this.#acknowledge(control.ack);
       this.#phase = 'replaying';
       this.#lastInbound = now;
       return { type: 'ready', resumed: this.#opened, frames: this.#pending.map(frame => frame.slice()) };
     }
     if (control.type === 'ack' && receivePhases.includes(this.#phase)) {
-      if (Object.keys(control).length !== 2 || !Object.hasOwn(control, 'ack')) throw new RelayProtocolError('Invalid relay control');
       this.#acknowledge(control.ack);
       this.#lastInbound = now;
       return { type: 'ack' };
     }
     throw new RelayProtocolError('Unexpected relay control');
   }
-  replayQueued(now) {
+  // The relay sends missed game data after Ready with no end marker, so the
+  // session is live again as soon as our own unacknowledged frames are queued.
+  replayQueued() {
     if (this.#phase !== 'replaying') throw new RelayProtocolError('Unexpected replay completion');
-    if (this.#deadline !== null && now >= this.#deadline) throw new RelayProtocolError('Relay recovery expired');
-    this.#phase = this.#opened ? 'recovering' : 'ready';
+    this.#phase = 'ready';
     this.#opened = true;
+    this.#deadline = null;
   }
   noteInboundActivity(now) {
     if (receivePhases.includes(this.#phase)) this.#lastInbound = now;
-  }
-  finishRecovery(now) {
-    if (this.#phase !== 'recovering') throw new RelayProtocolError('Unexpected recovery completion');
-    if (this.#deadline !== null && now >= this.#deadline) throw new RelayProtocolError('Relay recovery expired');
-    this.#phase = 'ready';
-    this.#deadline = null;
   }
   // Accept new RO bytes only while ready. Gate producers before packet encryption.
   enqueue(payload, duringRecovery = false) {

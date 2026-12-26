@@ -73,7 +73,7 @@ function fixture(fixed = true) {
     LastROTools: { _lastroPanels: { cancelRoute }, _lastroQuestRoute: { cancel: cancelQuest } }, stopMovement: stopMobile,
     PACKET: { CZ: packets, ZC: { PC_PURCHASE_ITEMLIST_FROMMC2: class {}, PC_PURCHASE_ITEMLIST_FROMMC3: class {} } },
     PacketVerManager_default: { value: 20211103 }, Network: { sendPacket: () => {} },
-    EntityManager: { get: () => null }, packetDump: false, _socket: { isZone: false }, send,
+    EntityManager: { get: () => null }, packetDump: false, _socket: { isZone: true }, PacketCrypt_default: { process: () => {} }, send,
     __esmMin: (init: () => void) => init, init_CodepageManager: () => {}, recordBuild: build,
   });
   vm.runInContext(movementHelpers + '\n' + uiHelpers, context);

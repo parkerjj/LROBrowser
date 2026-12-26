@@ -106,7 +106,6 @@ export class NativeSocket implements LegacyClientSocket {
   private creditPending = false;
   private unsubscribeRelay?: () => void;
   private readonly pageHide = () => this.close();
-  private closing?: Promise<boolean>;
 
   constructor(private readonly target: NativeSocketTarget, private deps?: NativeSocketDependencies) {
     if (target.kind === 'relay') globalThis.addEventListener?.('pagehide', this.pageHide);
@@ -153,12 +152,9 @@ export class NativeSocket implements LegacyClientSocket {
     return pending;
   }
 
-  close(mapRestart = false): void | Promise<boolean> {
-    if (this.isFinished()) {
-      this.cancelWrite?.(this.failure ?? new Error('Native socket is closed'));
-      if (mapRestart && this.failure && this.id !== undefined) this.closing = this.closeNative(true);
-    } else this.finish(undefined, false, mapRestart);
-    if (this.status.protocol === 'resume') return this.closing;
+  close(): void {
+    if (this.isFinished()) this.cancelWrite?.(this.failure ?? new Error('Native socket is closed'));
+    else this.finish();
   }
 
   private async initialize(): Promise<void> {
@@ -241,8 +237,9 @@ export class NativeSocket implements LegacyClientSocket {
     }
     try {
       if (!this.onMessage) throw new Error('Native relay has no receive handler');
-      this.onMessage(bytes);
+      // The handler may close this socket; that close must already credit this packet.
       this.received++;
+      this.onMessage(bytes);
     } catch (error) {
       this.finish(socketError(error));
       return;
@@ -292,7 +289,7 @@ export class NativeSocket implements LegacyClientSocket {
     }
   }
 
-  private finish(error?: Error, fromPeer = false, mapRestart = false): void {
+  private finish(error?: Error, fromPeer = false): void {
     if (this.isFinished()) return;
     const wasOpen = this.state === 'open';
     this.state = 'closed';
@@ -306,15 +303,8 @@ export class NativeSocket implements LegacyClientSocket {
     // A clean EOF can cross the reply to a successful write in IPC. Let
     // that write settle so the caller can read the buffered response.
     if (!fromPeer || error) this.cancelWrite?.(error ?? new Error('Native socket is closed'));
-    if (fromPeer) {
-      const resumable = this.status.protocol === 'resume';
-      // A delivered map packet can still be waiting in the game parser's queue.
-      if (!resumable || !error) this.id = undefined;
-      if (resumable) this.closing = Promise.resolve(!error);
-    } else if (!error && this.status.protocol === 'resume') {
-      // The map restart handler can close while onMessage is delivering its ACK.
-      this.closing = Promise.resolve().then(() => this.closeNative(mapRestart));
-    } else this.closing = this.closeNative();
+    if (fromPeer) this.id = undefined;
+    else void this.closeNative();
     this.notify(() => this.onState?.(this.status));
     if (wasOpen) {
       this.notify(() => this.onClose?.(error));
@@ -324,18 +314,14 @@ export class NativeSocket implements LegacyClientSocket {
     }
   }
 
-  private async closeNative(mapRestart = false): Promise<boolean> {
+  private async closeNative(): Promise<void> {
     const id = this.id;
-    if (id === undefined) return false;
+    if (id === undefined) return;
     this.id = undefined;
     try {
-      const args: Record<string, unknown> = { id };
-      if (this.received > this.credited) args.received = this.received;
-      if (mapRestart) args.mapRestart = true;
-      return await this.deps!.invoke('net_close', args) === true;
+      await this.deps!.invoke('net_close', this.received > this.credited ? { id, received: this.received } : { id });
     } catch (error) {
       this.report(error);
-      return false;
     }
   }
 

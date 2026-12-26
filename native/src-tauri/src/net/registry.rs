@@ -1,18 +1,14 @@
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::HashMap,
     sync::{Arc, Mutex},
 };
 
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tokio::sync::{mpsc, oneshot, watch};
 
-use super::{
-    NetEvent, RelayPhase, RelayState, SelectedRelay,
-    relay_resume::{self, CloseOutcome},
-};
+use super::{NetEvent, RelayPhase, RelayState, SelectedRelay, relay_resume};
 
 const MAX_CONNECTION_ID: u64 = (1 << 53) - 1;
-const MAX_FINISHED_RELAYS: usize = 64;
 const WRITE_QUEUE_SIZE: usize = 16;
 
 pub(super) type Writes = mpsc::Receiver<Write>;
@@ -28,7 +24,7 @@ struct Connection {
     opened: bool,
     writes: mpsc::Sender<Write>,
     cancel: Option<oneshot::Sender<()>>,
-    relay: Option<RelayConnection>,
+    receive: Option<ReceiveCredit>,
     outbound_frames: usize,
     outbound_bytes: usize,
     resumable: bool,
@@ -39,11 +35,11 @@ impl Connection {
         if !self.resumable {
             return Err("connection does not use receive credit".into());
         }
-        let relay = self.relay.as_ref().ok_or("relay credit unavailable")?;
-        if received > relay.delivered || received < *relay.credited.borrow() {
+        let receive = self.receive.as_ref().ok_or("relay credit unavailable")?;
+        if received > receive.delivered || received < *receive.credited.borrow() {
             return Err("invalid relay receive credit".into());
         }
-        relay.credited.send_if_modified(|previous| {
+        receive.credited.send_if_modified(|previous| {
             if *previous == received {
                 return false;
             }
@@ -54,49 +50,22 @@ impl Connection {
     }
 }
 
-struct RelayConnection {
+struct ReceiveCredit {
     delivered: u32,
     credited: watch::Sender<u32>,
-    closed: watch::Receiver<Option<CloseOutcome>>,
-    phase: Option<RelayPhase>,
 }
 
 #[derive(Default)]
 struct Connections {
     next_id: u64,
     entries: HashMap<u64, Connection>,
-    finished_relays: HashMap<u64, FinishedRelay>,
-    finished_relay_order: VecDeque<u64>,
     relay_channels: HashMap<String, (String, Channel<InvokeResponseBody>)>,
-}
-
-struct FinishedRelay {
-    owner: String,
-    closed: watch::Receiver<Option<CloseOutcome>>,
-}
-
-pub(super) enum CloseHandle {
-    Immediate(bool),
-    Wait(watch::Receiver<Option<CloseOutcome>>),
 }
 
 #[derive(Clone, Default)]
 pub(crate) struct ConnectionRegistry(Arc<Mutex<Connections>>);
 
 impl ConnectionRegistry {
-    fn remember_finished_relay(connections: &mut Connections, id: u64, finished: FinishedRelay) {
-        connections.finished_relays.insert(id, finished);
-        connections
-            .finished_relay_order
-            .retain(|previous| *previous != id);
-        connections.finished_relay_order.push_back(id);
-        while connections.finished_relay_order.len() > MAX_FINISHED_RELAYS {
-            if let Some(expired) = connections.finished_relay_order.pop_front() {
-                connections.finished_relays.remove(&expired);
-            }
-        }
-    }
-
     pub(super) fn relay_channel(
         &self,
         owner: &str,
@@ -112,7 +81,7 @@ impl ConnectionRegistry {
         // A new document has its own callbacks and cannot receive old relay events.
         connections
             .entries
-            .retain(|_, connection| connection.owner != owner || connection.relay.is_none());
+            .retain(|_, connection| connection.owner != owner || connection.receive.is_none());
         let channel = create();
         connections
             .relay_channels
@@ -131,15 +100,12 @@ impl ConnectionRegistry {
         &self,
         owner: &str,
         credited: watch::Sender<u32>,
-        closed: watch::Receiver<Option<CloseOutcome>>,
     ) -> Result<(u64, Writes, oneshot::Receiver<()>), String> {
         self.insert_connection(
             owner,
-            Some(RelayConnection {
+            Some(ReceiveCredit {
                 delivered: 0,
                 credited,
-                closed,
-                phase: None,
             }),
         )
     }
@@ -147,7 +113,7 @@ impl ConnectionRegistry {
     fn insert_connection(
         &self,
         owner: &str,
-        relay: Option<RelayConnection>,
+        receive: Option<ReceiveCredit>,
     ) -> Result<(u64, Writes, oneshot::Receiver<()>), String> {
         let (writes, receiver) = mpsc::channel(WRITE_QUEUE_SIZE);
         let (cancel, cancelled) = oneshot::channel();
@@ -164,7 +130,7 @@ impl ConnectionRegistry {
                 opened: false,
                 writes,
                 cancel: Some(cancel),
-                relay,
+                receive,
                 outbound_frames: 0,
                 outbound_bytes: 0,
                 resumable: false,
@@ -210,12 +176,7 @@ impl ConnectionRegistry {
         written.await.map_err(|_| "connection is closed")?
     }
 
-    pub(super) fn close(
-        &self,
-        owner: &str,
-        id: u64,
-        received: Option<u32>,
-    ) -> Result<CloseHandle, String> {
+    pub(super) fn close(&self, owner: &str, id: u64, received: Option<u32>) -> Result<(), String> {
         let mut connections = self.0.lock().unwrap();
         if let Some(connection) = connections.entries.get_mut(&id) {
             if connection.owner != owner {
@@ -229,53 +190,16 @@ impl ConnectionRegistry {
             if let Some(cancel) = connection.cancel.take() {
                 let _ = cancel.send(());
             }
-            if connection.resumable {
-                return Ok(match &connection.relay {
-                    Some(relay) => CloseHandle::Wait(relay.closed.clone()),
-                    None => CloseHandle::Immediate(false),
-                });
-            }
-            return Ok(CloseHandle::Immediate(true));
         }
-        if let Some(owner_matches) = connections
-            .finished_relays
-            .get(&id)
-            .map(|finished| finished.owner == owner)
-        {
-            if !owner_matches {
-                return Err("connection belongs to another window".into());
-            }
-            let finished = connections.finished_relays.remove(&id).unwrap();
-            return Ok(CloseHandle::Wait(finished.closed));
-        }
-        Ok(CloseHandle::Immediate(false))
-    }
-
-    // None means there is no established resumable session to confirm.
-    pub(super) fn resume_link_ready(&self, id: u64) -> Option<bool> {
-        let connections = self.0.lock().unwrap();
-        let connection = connections.entries.get(&id)?;
-        let relay = connection.relay.as_ref()?;
-        connection.resumable.then_some(matches!(
-            relay.phase,
-            Some(RelayPhase::Connected | RelayPhase::Recovering)
-        ))
+        Ok(())
     }
 
     pub(crate) fn close_window(&self, owner: &str) {
         // Removing entries drops the cancellation senders and prevents further IPC.
         let mut connections = self.0.lock().unwrap();
-        let connections = &mut *connections;
         connections
             .entries
             .retain(|_, connection| connection.owner != owner);
-        connections
-            .finished_relays
-            .retain(|_, finished| finished.owner != owner);
-        let finished_relays = &connections.finished_relays;
-        connections
-            .finished_relay_order
-            .retain(|id| finished_relays.contains_key(id));
         connections.relay_channels.remove(owner);
     }
 
@@ -306,7 +230,7 @@ impl ConnectionRegistry {
         let connection = active(&mut connections, id)?;
         emit(NetEvent::Data(bytes))?;
         if connection.resumable
-            && let Some(receive) = &mut connection.relay
+            && let Some(receive) = &mut connection.receive
         {
             receive.delivered += 1;
         }
@@ -335,9 +259,6 @@ impl ConnectionRegistry {
             connection.opened = true;
             connection.resumable = state.protocol == SelectedRelay::Resume;
         }
-        if let Some(relay) = &mut connection.relay {
-            relay.phase = Some(state.phase);
-        }
         emit(NetEvent::State { state })
     }
 
@@ -360,16 +281,6 @@ impl ConnectionRegistry {
         let Some(connection) = connections.entries.remove(&id) else {
             return;
         };
-        if let Some(relay) = connection.relay.filter(|_| connection.resumable) {
-            Self::remember_finished_relay(
-                &mut connections,
-                id,
-                FinishedRelay {
-                    owner: connection.owner.clone(),
-                    closed: relay.closed,
-                },
-            );
-        }
         // Keep removal and final delivery ordered against close_window.
         if connection.cancel.is_none() {
             if connection.opened {

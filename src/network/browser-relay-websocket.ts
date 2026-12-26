@@ -1,6 +1,6 @@
 import { RELAY_RESUME_PROTOCOL, type RelayProtocol } from './relay-resume-protocol.mjs';
 import {
-  RELAY_CLOSE_WAIT_MS, RELAY_MAX_MESSAGE_BYTES, RELAY_WRITE_BUFFER_BYTES, RelaySessionSocket,
+  RELAY_MAX_MESSAGE_BYTES, RELAY_WRITE_BUFFER_BYTES, RelaySessionSocket,
   type RelayPhysical, type RelayPhysicalEvents, type RelayWireProtocol,
 } from './relay-session-socket';
 
@@ -22,7 +22,7 @@ function connectBrowserRelay(
   };
   // Browser error events hide the handshake status. Only a verified open can
   // indicate a missing selection. The close event or watchdog handles errors.
-  ws.onclose = event => events.close(event.code, false, event.wasClean && event.code === 1000);
+  ws.onclose = event => events.close(event.code);
   const canSend = (bytes: number) => ws.readyState === 1 && bytes <= RELAY_WRITE_BUFFER_BYTES - ws.bufferedAmount;
   return {
     canSend,
@@ -32,20 +32,9 @@ function connectBrowserRelay(
       ws.send(typeof data === 'string' ? data : new Uint8Array(data));
       return true;
     },
-    close(code, waitForPeer) {
+    close(code) {
+      // The browser flushes queued frames and finishes the close handshake.
       ws.onopen = ws.onmessage = ws.onclose = null;
-      if (waitForPeer && ws.readyState < 3) {
-        return new Promise<boolean>(resolve => {
-          const finish = (confirmed: boolean) => {
-            clearTimeout(timer);
-            ws.onclose = null;
-            resolve(confirmed);
-          };
-          const timer = setTimeout(() => finish(false), RELAY_CLOSE_WAIT_MS);
-          ws.onclose = event => finish(event.wasClean && event.code === 1000);
-          if (ws.readyState < 2) ws.close(code);
-        });
-      }
       if (ws.readyState < 2) ws.close(code);
     },
   };

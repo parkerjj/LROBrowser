@@ -219,7 +219,7 @@ describe('resumable character transport', () => {
     socket.connected = true;
     socket.onComplete?.(true);
     socket.onState?.({ phase: 'connected', protocol: 'resume' });
-    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
+    socket.onState?.({ phase: 'reconnecting', protocol: 'resume' });
 
     const buffer = new ArrayBuffer(3);
     class CharPacket {
@@ -253,22 +253,15 @@ describe('resumable character transport', () => {
 });
 
 describe('resumable map transport at the game packet boundary', () => {
-  it('carries the accepted game reply through native shutdown when the relay sends Close 4001', async () => {
+  it('acknowledges the accepted reply natively and starts character login without waiting for the shutdown', async () => {
     const h = fixture();
-    const shutdown = deferred<boolean>();
     let emit!: (event: NativeNetEvent) => void;
-    const invoke = vi.fn(async (command: string, args?: Record<string, unknown>) => {
-      if (command === 'net_open') return 12;
-      if (command === 'net_close') return args?.received === 1 && args.mapRestart === true ? shutdown.promise : false;
-      throw new Error(`Unexpected native command ${command}`);
-    });
+    const invoke = vi.fn((command: string): Promise<unknown> => command === 'net_open' ? Promise.resolve(12) : new Promise(() => {}));
     const socket = new NativeSocket({ kind: 'relay', host: 'wss://port.lastro.cn/45.248.10.247:26569', port: 0 }, {
       invoke,
       createChannel(receive) { emit = receive; return 'test-channel'; },
       reportError: error => h.reported.push(error),
     });
-    const notice = h.context.UIManager.showMessageBox = vi.fn();
-    h.context.onExitSuccess = vi.fn();
     h.context._socketFactory = () => socket;
     h.context.connect('fixture.invalid', 1, vi.fn(), true);
     await microtasks();
@@ -277,49 +270,49 @@ describe('resumable map transport at the game packet boundary', () => {
     emit({ type: 'data', bytes: accepted.slice().buffer });
     await microtasks();
 
-    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12, received: 1, mapRestart: true });
+    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12, received: 1 });
     expect(h.context._socket).toBeNull();
-    expect(h.charInit).not.toHaveBeenCalled();
-    expect(notice).not.toHaveBeenCalled();
-
-    shutdown.resolve(true);
-    await microtasks();
     expect(h.charInit).toHaveBeenCalledOnce();
+    expect(h.messages).toEqual([]);
     expect(h.reported).toEqual([]);
   });
 
-  it.each([
-    { acknowledgements: accepted, cancelled: false, confirmed: true, scenario: 'one acknowledgement' },
-    { acknowledgements: new Uint8Array([...accepted, ...accepted]), cancelled: false, confirmed: true, scenario: 'duplicate acknowledgement' },
-    { acknowledgements: accepted, cancelled: true, confirmed: true, scenario: 'cancelled switch' },
-    { acknowledgements: accepted, cancelled: false, confirmed: false, scenario: 'unconfirmed shutdown' },
-  ])('requires confirmed map shutdown before character login ($scenario)', async ({ acknowledgements, cancelled, confirmed }) => {
+  it.each(['resume', 'legacy'] as const)('ends the KoreEngine session and keeps map packets off the %s character socket', async protocol => {
     const h = fixture();
-    const shutdown = deferred<boolean>();
-    const socket: LegacyClientSocket = { connected: false, close: vi.fn(() => shutdown.promise), send: vi.fn() };
-    const returnToLogin = vi.fn();
-    const notice = h.context.UIManager.showMessageBox = vi.fn();
-    h.context.onExitSuccess = returnToLogin;
-    h.context._socketFactory = () => socket;
-    h.context.connect('fixture.invalid', 1, vi.fn(), true);
-    socket.connected = true;
-    socket.onComplete?.(true);
-    socket.onState?.({ phase: 'connected', protocol: 'resume' });
+    const kore = { beginMapConnection: vi.fn(() => 7), endGameSession: vi.fn() };
+    h.context.KoreEngine = kore;
+    const open = (isZone: boolean) => {
+      const socket: LegacyClientSocket = { connected: false, close: vi.fn(), send: vi.fn(() => true) };
+      h.context._socketFactory = () => socket;
+      h.context.connect('fixture.invalid', 1, vi.fn(), isZone);
+      socket.connected = true;
+      socket.onComplete?.(true);
+      socket.onState?.({ phase: 'connected', protocol });
+      return socket;
+    };
+    class Packet {
+      build() { const buffer = new ArrayBuffer(6); return { buffer, view: new DataView(buffer) }; }
+    }
+    class Attack extends Packet {}
+    class Ping extends Packet {}
+    class Enter extends Packet {}
+    Object.assign(h.context.PACKET, { CZ: { REQUEST_ACT2: Attack, PING: Ping }, CH: { ENTER: Enter } });
 
-    h.context.onRestartRequest();
-    socket.onMessage?.(acknowledgements.slice().buffer);
+    const map = open(true);
+    expect(h.context.sendPacket(new Attack())).not.toBe(false);
+    expect(map.send).toHaveBeenCalledOnce();
+    map.onMessage?.(accepted.slice().buffer);
     await microtasks();
-    expect(h.context._socket).toBeNull();
-    expect(h.charInit).not.toHaveBeenCalled();
+    expect(h.charInit).toHaveBeenCalledOnce();
+    expect(kore.endGameSession).toHaveBeenCalledOnce();
 
-    if (cancelled) h.context.close();
-    shutdown.resolve(confirmed);
-    await microtasks();
-    expect(h.charInit).toHaveBeenCalledTimes(!cancelled && confirmed ? 1 : 0);
-    if (!confirmed) {
-      expect(notice).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('请稍后重新登录'), 'ok', returnToLogin, true);
-    } else expect(notice).not.toHaveBeenCalled();
-    expect(h.messages).toEqual([]);
+    // A character server drops the client when it receives a map packet.
+    const character = open(false);
+    expect(h.context.sendPacket(new Attack())).toBe(false);
+    expect(character.send).not.toHaveBeenCalled();
+    h.context.sendPacket(new Enter());
+    h.context.sendPacket(new Ping());
+    expect(character.send).toHaveBeenCalledTimes(2);
   });
 
   it('sends a replayed map challenge reply through the ordered recovery queue', () => {
@@ -331,7 +324,7 @@ describe('resumable map transport at the game packet boundary', () => {
     socket.connected = true;
     socket.onComplete?.(true);
     socket.onState?.({ phase: 'connected', protocol: 'resume' });
-    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
+    socket.onState?.({ phase: 'reconnecting', protocol: 'resume' });
 
     const buffer = new ArrayBuffer(3);
     class Challenge {}
@@ -359,8 +352,6 @@ describe('resumable map transport at the game packet boundary', () => {
     socket.onState?.({ phase: 'reconnecting', protocol: 'resume' });
     h.clock.now += 60_000;
     expect(h.context.lastroMovementUnavailable()).toBe(true);
-    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
-    expect(h.context.lastroMovementUnavailable()).toBe(true);
     socket.onState?.({ phase: 'connected', protocol: 'resume', recoveryCount: 1 });
     expect(h.context.lastroMovementUnavailable()).toBe(false);
   });
@@ -368,9 +359,11 @@ describe('resumable map transport at the game packet boundary', () => {
   it.each([
     { paused: true, closeCode: 4001, switches: false },
     { paused: true, closeCode: 1000, switches: false },
-    { paused: false, closeCode: 4001, switches: false },
+    // The relay reports the map server closing its TCP connection as 4001; native errors carry no code.
+    { paused: false, closeCode: 4001, switches: true },
     { paused: false, closeCode: 1000, switches: true },
-  ])('reports the final map close after a restart request ($paused, $closeCode)', async ({ paused, closeCode, switches }) => {
+    { paused: false, closeCode: undefined, switches: true },
+  ])('treats any map close after an accepted restart request as the switch ($paused, $closeCode)', async ({ paused, closeCode, switches }) => {
     const h = fixture();
     const send = vi.fn(() => true);
     const socket: LegacyClientSocket = { connected: false, close: vi.fn(), send };
@@ -431,13 +424,12 @@ describe('resumable map transport at the game packet boundary', () => {
     expect(h.packetCrypt.process).toHaveBeenCalledOnce();
     expect(socket.send).toHaveBeenCalledOnce();
 
-    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
     const replay = batchFrames(40).slice().buffer;
     socket.onMessage?.(replay);
     expect(h.decoded).toHaveLength(32);
     socket.onState?.({ phase: 'connected', protocol: 'resume', recoveryCount: 1 });
     expect(h.context.sendPacket(new UseItem())).toBe(false);
-    expect(kore.setRelayNetworkState).toHaveBeenCalledTimes(3);
+    expect(kore.setRelayNetworkState).toHaveBeenCalledTimes(2);
 
     await h.flushReceiveTimers();
     expect(h.decoded).toHaveLength(40);
@@ -468,6 +460,9 @@ describe('resumable map transport at the game packet boundary', () => {
     second.connected = true;
     second.onComplete?.(true);
     second.onState?.({ phase: 'connected', protocol: 'resume' });
+    // Like the official client: the old session ends once the new server has accepted us.
+    expect(first.close).not.toHaveBeenCalled();
+    h.context.setPing(() => {});
     expect(first.close).toHaveBeenCalledOnce();
     expect(h.context._socket).toBe(second);
 
@@ -489,7 +484,7 @@ describe('resumable map transport at the game packet boundary', () => {
     h.context.connect('fixture.invalid', 1, vi.fn(), true);
     socket.connected = true;
     socket.onComplete?.(true);
-    socket.onState?.({ phase: 'recovering', protocol: 'resume' });
+    socket.onState?.({ phase: 'reconnecting', protocol: 'resume' });
     socket.onMessage?.(batchFrames(33).slice().buffer);
     socket.onMessage?.(batchFrames(1).slice().buffer);
     const recovered = { phase: 'connected', protocol: 'resume' } as const;

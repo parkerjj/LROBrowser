@@ -166,8 +166,6 @@ describe('NativeSocket', () => {
     expect(socket.send(bytes)).toBe(true);
     new Uint8Array(bytes).fill(0);
     expect(socket.send(packet(3))).toBe(true);
-    emit({ type: 'state', state: { phase: 'recovering', protocol: 'resume' } });
-    expect(socket.canSend()).toBe(false);
     emit({ type: 'state', state: { phase: 'connected', protocol: 'resume', recoveryCount: 1, recoveryMs: 1200 } });
     expect(socket.canSend()).toBe(true);
     await vi.waitFor(() => expect(invoke.mock.calls.slice(1)).toEqual([
@@ -175,7 +173,7 @@ describe('NativeSocket', () => {
     ]));
     expect(socket.onComplete).toHaveBeenCalledExactlyOnceWith(true);
     expect(vi.mocked(socket.onState).mock.calls.map(([state]) => state.phase)).toEqual([
-      'connecting', 'connected', 'reconnecting', 'recovering', 'connected',
+      'connecting', 'connected', 'reconnecting', 'connected',
     ]);
     emit({ type: 'closed' });
     emit({ type: 'closed' });
@@ -196,44 +194,36 @@ describe('NativeSocket', () => {
     socket.onMessage = () => { throw new Error('receive failed'); };
     emit({ type: 'data', bytes: packet(3) });
     expect(invoke.mock.calls.slice(1)).toEqual([
-      ['net_receive', { id: 12, received: 2 }], ['net_close', { id: 12 }],
+      ['net_receive', { id: 12, received: 2 }], ['net_close', { id: 12, received: 3 }],
     ]);
     expect(socket.onClose).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: 'receive failed' }));
   });
 
-  it('waits for native shutdown of a resumable relay after detaching its callbacks', async () => {
+  it('credits the packet whose handler closes the relay, without waiting for the native shutdown', async () => {
     const { socket, invoke, emit } = harness({ kind: 'relay', host: 'wss://port.lastro.cn/', port: 0 });
     await Promise.resolve();
     emit({ type: 'state', state: { phase: 'connected', protocol: 'resume' } });
     await vi.waitFor(() => expect(socket.connected).toBe(true));
-    let finishNativeClose!: (confirmed: boolean) => void;
-    invoke.mockReturnValueOnce(new Promise<boolean>(resolve => { finishNativeClose = resolve; }));
-
-    const finished = vi.fn();
-    const closing = Promise.resolve(socket.close()).then(finished);
-    await Promise.resolve();
+    invoke.mockReturnValueOnce(new Promise(() => {}));
+    socket.onMessage = vi.fn(() => socket.close());
+    emit({ type: 'data', bytes: packet(0xb3, 0, 1) });
+    expect(socket.onMessage).toHaveReturnedWith(undefined);
     expect(socket.connected).toBe(false);
-    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12 });
-    expect(finished).not.toHaveBeenCalled();
-
-    finishNativeClose(true);
-    await closing;
-    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12, received: 1 });
+    expect(socket.onClose).toHaveBeenCalledExactlyOnceWith(undefined);
   });
 
-  it('can confirm a previously delivered map reply after the native relay has closed', async () => {
+  it('has nothing left to close after the native relay has ended', async () => {
     const { socket, invoke, emit } = harness({ kind: 'relay', host: 'wss://port.lastro.cn/', port: 0 });
     await Promise.resolve();
     emit({ type: 'state', state: { phase: 'connected', protocol: 'resume' } });
     await vi.waitFor(() => expect(socket.connected).toBe(true));
     emit({ type: 'data', bytes: packet(0xb3, 0, 1) });
-    emit({ type: 'closed', error: 'relay rejected the session' });
-
-    expect(await socket.close()).toBe(false);
+    emit({ type: 'closed', error: 'relay session ended' });
+    socket.close();
+    await Promise.resolve();
     expect(invoke).toHaveBeenCalledOnce();
-    invoke.mockResolvedValueOnce(true);
-    expect(await socket.close(true)).toBe(true);
-    expect(invoke).toHaveBeenLastCalledWith('net_close', { id: 12, received: 1, mapRestart: true });
+    expect(socket.onClose).toHaveBeenCalledOnce();
   });
 
   it('closes before accepting a write that overflows the native staging queue', async () => {

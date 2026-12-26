@@ -24,10 +24,7 @@ export function patchRuntimeCharacterSwitch(source) {
     throw new Error('anchor:character-switch:restart-close');
   }
   const position = start + accepted.getStart(file) + 1;
-  const restart = accepted.statements[expected.length - 1];
-  return source.slice(0, position)
-    + '\n    // Only the decoded server reply authorizes a map restart after a terminal relay close.\n    Network.close(onRestart, pkt instanceof PACKET.ZC.RESTART_ACK);'
-    + source.slice(position, start + restart.getFullStart()) + source.slice(start + restart.end);
+  return source.slice(0, position) + '\n    // The server accepted returning to character selection; this map socket is finished.\n    // Detach it now so EOF cannot queue a disconnect dialog while the UI reload awaits.\n    Network.close();' + source.slice(position);
 }
 
 /** Remove a superseded socket before close, which can synchronously invoke onClose. */
