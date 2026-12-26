@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.webkit.WebView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
@@ -23,6 +24,8 @@ import app.tauri.plugin.Plugin
 import app.tauri.plugin.PluginManager
 import java.io.File
 import java.util.concurrent.Executors
+
+private const val WEBVIEW_DOWNLOAD_PAGE = "https://www.apkmirror.com/apk/google-inc/android-system-webview/"
 
 class UpdateApkProvider : FileProvider()
 
@@ -98,6 +101,24 @@ class AndroidUpdaterPlugin(activity: Activity) : Plugin(activity) {
         prompt.presented = true
       } catch (_: Exception) {
         if (pendingPrompt?.invoke === invoke) finishPrompt(invoke) else resolvePrompt(invoke, false)
+      }
+    }
+  }
+
+  @Command
+  fun openWebViewUpdate(invoke: Invoke) {
+    val url = when (invoke.getArgs().opt("source")) {
+      // Some systems use Chrome or a vendor package as the WebView provider.
+      "store" -> "market://details?id=${WebView.getCurrentWebViewPackage()?.packageName ?: "com.google.android.webview"}"
+      "download" -> WEBVIEW_DOWNLOAD_PAGE
+      else -> return invoke.reject("Unknown WebView update source", "webview_update_invalid_source")
+    }
+    main.post {
+      try {
+        app.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        invoke.resolve()
+      } catch (_: ActivityNotFoundException) {
+        invoke.reject("No app can open the WebView update page", "webview_update_unavailable")
       }
     }
   }

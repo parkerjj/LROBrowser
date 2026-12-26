@@ -179,6 +179,16 @@ pub(crate) async fn native_check_update(app: AppHandle) -> Result<&'static str, 
     })
 }
 
+#[tauri::command]
+pub(crate) async fn open_webview_update(app: AppHandle, source: String) -> Result<(), String> {
+    app.try_state::<AndroidUpdater>()
+        .ok_or("Android updater is not registered")?
+        .installer
+        .run_mobile_plugin_async("openWebViewUpdate", serde_json::json!({ "source": source }))
+        .await
+        .map_err(|error| error.to_string())
+}
+
 async fn check_for_update(
     app: &AppHandle,
     updater: &AndroidUpdater,

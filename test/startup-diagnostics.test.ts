@@ -12,7 +12,10 @@ type StartupApi = {
   ready(): void;
 };
 
-function harness(options: { frames?: boolean } = {}) {
+const OLD_WEBVIEW = 'Mozilla/5.0 (Linux; Android 12; M2102J2SC Build/SKQ1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36';
+const WASM_BLOCKED = 'WebAssembly.instantiate(): Wasm code generation disallowed by embedder';
+
+function harness(options: { frames?: boolean; oldEngine?: string; invoke?: (command: string, args: unknown) => Promise<unknown> } = {}) {
   const dom = new JSDOM(html, { url: 'https://iwa.invalid/play.html', runScripts: 'outside-only', pretendToBeVisual: options.frames });
   const page = dom.window;
   const frameCallbacks: FrameRequestCallback[] = [];
@@ -25,6 +28,11 @@ function harness(options: { frames?: boolean } = {}) {
     page.resizeBy = resizeBy;
     vi.spyOn(page.Date, 'now').mockImplementation(() => clock);
   }
+  if (options.oldEngine) {
+    Object.defineProperty(page.navigator, 'userAgent', { value: options.oldEngine });
+    Object.assign(page, { WebAssembly: { Module: function Module() { throw new Error(WASM_BLOCKED); } } });
+  }
+  if (options.invoke) Object.assign(page, { __TAURI__: { core: { invoke: options.invoke } } });
   const timers = new Map<number, { delay: number; run: () => void }>();
   let next = 0;
   page.setTimeout = ((handler: () => void, delay: number) => {
@@ -56,6 +64,54 @@ describe('early standalone startup diagnostic', () => {
     expect(h.get('lastro-startup-help').textContent).toMatch(/图形加速|硬件加速/);
     expect(h.get('lastro-startup-help').textContent).toContain('显卡驱动');
     expect(h.get('lastro-startup-help').textContent).toContain('重启');
+    h.dom.window.close();
+  });
+
+  it('names an outdated Android WebView and opens its update pages', async () => {
+    const invoke = vi.fn(async () => undefined);
+    const h = harness({ oldEngine: OLD_WEBVIEW, invoke });
+    h.api.phase('加载网络模块');
+    expect(h.get('lastro-startup-screen').hidden).toBe(true);
+    h.api.fail('客户端启动失败', new Error(WASM_BLOCKED));
+    const help = h.get('lastro-startup-help').textContent!;
+    expect(h.get('lastro-startup-heading').textContent).toContain('WebView 版本过旧');
+    expect(help).toContain('Android System WebView');
+    expect(help).toContain('91');
+    expect(help).toContain('98');
+    expect(help).not.toMatch(/检查网络|重新安装/);
+    expect(h.get('lastro-startup-webview').hidden).toBe(false);
+    h.get('lastro-startup-webview-store').click();
+    expect(invoke).toHaveBeenLastCalledWith('open_webview_update', { source: 'store' });
+    h.get('lastro-startup-webview-download').click();
+    expect(invoke).toHaveBeenLastCalledWith('open_webview_update', { source: 'download' });
+    h.dom.window.close();
+  });
+
+  it('says so when the phone cannot open an update page', async () => {
+    const h = harness({ oldEngine: OLD_WEBVIEW, invoke: async () => { throw new Error('no app store'); } });
+    h.api.fail('客户端启动失败', new Error(WASM_BLOCKED));
+    h.get('lastro-startup-webview-store').click();
+    await vi.waitFor(() => expect(h.get('lastro-startup-webview-store').textContent).toContain('无法打开'));
+    h.dom.window.close();
+  });
+
+  it('asks for a browser update when an outdated engine is not the Android client', () => {
+    const h = harness({ oldEngine: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)' });
+    h.api.phase('加载网络模块');
+    h.api.fail('客户端启动失败', new Error(WASM_BLOCKED));
+    expect(h.get('lastro-startup-help').textContent).toContain('更新系统和浏览器');
+    expect(h.get('lastro-startup-help').textContent).not.toContain('检查网络');
+    expect(h.get('lastro-startup-webview').hidden).toBe(true);
+    h.dom.window.close();
+  });
+
+  it('does not blame the WebView when the engine is current', () => {
+    const h = harness({ invoke: async () => undefined });
+    h.api.phase('加载网络模块');
+    h.api.fail('客户端启动失败', new Error('Failed to fetch'));
+    expect(h.get('lastro-startup-heading').textContent).toBe('客户端启动异常');
+    expect(h.get('lastro-startup-help').textContent).toContain('检查网络');
+    expect(h.get('lastro-startup-webview').hidden).toBe(true);
     h.dom.window.close();
   });
 
