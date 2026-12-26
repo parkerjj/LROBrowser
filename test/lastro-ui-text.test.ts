@@ -155,11 +155,8 @@ describe('scoped UI text localization', () => {
     const html = htmlOf(patched, 'Storage/StorageV3/Storage.html?raw');
     const modes = [...fragment(html).querySelectorAll('.storage-order-by option')];
     expect(modes.map(option => [option.getAttribute('value'), option.textContent])).toEqual([
-      ['BASE', '默认顺序'], ['UPGRADE', '名称升序'], ['DOWNGRADE', '名称降序'],
+      ['BASE', '默认顺序'], ['UPGRADE', '名称升序'], ['DOWNGRADE', '名称降序'], ['CATEGORY', '种类排序'],
     ]);
-    const before = bodyOf(native, 'Storage/StorageCommon.js'), after = bodyOf(patched, 'Storage/StorageCommon.js');
-    const sortBlock = (text: string) => text.slice(text.indexOf('if (orderBy ==='), text.indexOf('list.sort', text.indexOf('if (orderBy ===')) + 300);
-    expect(sortBlock(after)).toBe(sortBlock(before));
   });
 
   it('retains graph labels and resource data separately from guild job labels', () => {

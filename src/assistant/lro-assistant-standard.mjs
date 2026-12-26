@@ -8,6 +8,8 @@ import { roomElement, roomTitle, installShopCapture, styleShopMarker } from './l
 import { componentRoot, componentVisible, containerItems, vendingRoot } from './lro-assistant-ui.mjs';
 import { createAssistantWindows } from './lro-assistant-windows.mjs';
 import { nativeCardData, nativeDeck, nativeCardSlot, trackNativeCardState, nativeDropRoot, openNativeAuthorMail, TREASURE_HUNT_ROUTES } from './lro-assistant-features.mjs';
+import { createWhisperSound } from './lro-assistant-whisper.mjs';
+import { createBountyBoard, createBountyClassifier } from './lro-bounty-board.mjs';
 import { referenceUrl } from './lro-reference-links.mjs';
 import { clientKnowledge, fillClientItemReference, showClientMonster } from './lro-client-knowledge.mjs';
 
@@ -30,7 +32,7 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
     const APP_ID = 'ro-market-assistant';
     const LEGACY_STANDARD_APP_ID = 'ro-market-assistant-manual';
     // Build-time availability mask. A variant builder replaces this one literal; runtime toggles cannot re-enable omitted modules.
-    const AVAILABLE_MODULES = Object.freeze({  shopEnabled: true, dpsVisible: true, targetWindowEnabled: true, encyclopediaEnabled: true, bountyEnabled: true, viewedMarkersEnabled: true, equipmentComparisonEnabled: true, itemOverviewEnabled: true, partyBarsEnabled: true, bossAlertEnabled: true, quickTransferEnabled: true, hideCostumeEnabled: true, cardDeckEnabled: true, equipmentOutfitEnabled: true });
+    const AVAILABLE_MODULES = Object.freeze({  shopEnabled: true, dpsVisible: true, targetWindowEnabled: true, encyclopediaEnabled: true, bountyEnabled: true, viewedMarkersEnabled: true, equipmentComparisonEnabled: true, itemOverviewEnabled: true, partyBarsEnabled: true, bossAlertEnabled: true, quickTransferEnabled: true, hideCostumeEnabled: true, cardDeckEnabled: true, equipmentOutfitEnabled: true, whisperSoundEnabled: true });
     const STORAGE_KEY = `${APP_ID}:records:v1`;
     const SETTINGS_KEY = `${APP_ID}:settings:v1`;
     const CHARACTER_SETTINGS_KEY = `${APP_ID}:character-settings:v1`;
@@ -1712,6 +1714,7 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
 
     function filterRecords(records, { query = '', currentMap = '', currentMapOnly = false, sort = 'price', shoppingList = [] } = {}) {
         const terms = normalizeText(query).toLocaleLowerCase().split(/\s+/).filter(Boolean);
+        const exactItemId = /^#(\d+)$/.exec(normalizeText(query))?.[1];
         const relevanceByRecord = new Map();
         const filtered = records.filter((record) => {
             if (currentMapOnly && currentMap && record.map !== currentMap) {
@@ -1728,7 +1731,8 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
                 normalizeText(record.shop).toLocaleLowerCase(),
                 normalizeText([record.seller, record.map].join(' ')).toLocaleLowerCase()
             ];
-            if (!terms.every((term) => fields.some((field) => field.includes(term)))) {
+            if (exactItemId ? normalizeText(record.itemId) !== String(Number(exactItemId))
+                : !terms.every((term) => fields.some((field) => field.includes(term)))) {
                 return false;
             }
             if (sort === 'relevance' && terms.length) {
@@ -2652,12 +2656,18 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
                 }
                 const label = page.document.createElement('span');
                 label.textContent = player ? abilityName(row) : `${index + 1}. ${row.name}${row.id === selfID ? '（你）' : ''}`;
+                if (!player) {
+                    const icon = page.document.createElement('span');
+                    icon.className = 'job-icon'; icon.dataset.job = partyJobs.get(row.id) || 0; icon.hidden = true;
+                    label.prepend(icon);
+                }
                 const value = page.document.createElement('b');
                 value.textContent = player ? `${format(row.damage)} / ${row.percent.toFixed(1)}%` : `${format(row.damage)} / ${format(row.dps)}`;
                 bar.title = player ? `${abilityName(row)}：伤害 ${format(row.damage)}；占比 ${row.percent.toFixed(1)}%`
                     : `${row.name}：伤害 ${format(row.damage)}；DPS ${format(row.dps)}；占比 ${(100 * row.damage / Math.max(1, data.damage)).toFixed(1)}%`;
                 bar.append(fill, label, value); rows.append(bar);
             });
+            showJobIcons(assistant, rows);
             commitRows(rows);
         }
         function mount() {
@@ -2680,7 +2690,7 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
                 nav{display:flex;align-items:center;gap:3px;padding:3px 4px;flex-wrap:wrap}nav button{min-width:34px;padding:0 5px}nav select{padding:0 2px}.body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0;padding:0 4px 5px}.status{min-width:0;padding:2px 1px;color:#405b76;font-size:10px;line-height:14px;overflow-wrap:anywhere}.summary{padding:2px 1px;color:#222;font-size:10px;line-height:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.labels{grid-column:1/-1;display:flex;justify-content:space-between;color:#52677a;padding:2px 1px;border-top:1px solid #d4d4d4;font-size:10px;line-height:12px}.rows,.detail-nav{grid-column:1/-1}
                 .rows{min-height:96px;max-height:312px;overflow:auto;border:1px solid #c1c6c2;border-radius:3px;background:#fff;scrollbar-color:#9aa9ba #ededed}.row{position:relative;display:flex;justify-content:space-between;gap:8px;min-height:23px;margin:2px;padding:4px 5px;isolation:isolate;background:#f5f7fa;color:#173f70;font-size:11px;font-variant-numeric:tabular-nums}.row i{position:absolute;inset:0;z-index:-1;background:linear-gradient(#e7f2ff,#b8d4f1 55%,#d3e6fa);border-top:1px solid #f4f9ff;border-bottom:1px solid #91b6db}.row.self{color:#28583a}.row.self i{background:linear-gradient(#edf8ee,#b9dbc2 55%,#d9edde);border-top-color:#f1fbf3;border-bottom-color:#8eaf98}.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row b{white-space:nowrap;font-weight:normal}
                 .detail-nav{display:flex;align-items:center;gap:6px;padding:3px 0}.detail-player{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.row[role="button"]{cursor:pointer}.row[role="button"]:hover{outline:1px solid #678bb5}.row:focus-visible{outline:2px solid #678bb5}
-                p{padding:0 5px;color:#687583;font-size:11px} [hidden]{display:none!important}
+                p{padding:0 5px;color:#687583;font-size:11px} .row ${JOB_ICON_CSS} [hidden]{display:none!important}
             </style><section><header><span>伤害统计</span><div><button id="collapse" title="折叠面板">－</button> <button id="close" title="关闭伤害面板">×</button></div></header>
             <div id="content"><nav><select id="scope" aria-label="统计区间"><option value="current">本场战斗</option><option value="total">全程累计</option></select><select id="filter" aria-label="玩家范围"><option value="party">本人＋队伍</option><option value="self">仅自己</option></select><button id="pause">暂停</button><button id="reset">清空</button><button id="export">导出</button></nav>
             <div class="body"><div class="status"></div><div class="detail-nav" hidden><button id="back">返回排行</button><strong class="detail-player"></strong></div><div class="summary"></div><div class="labels"><span>伤害排行</span><span>伤害 / DPS ↓</span></div><div class="rows"></div></div></div></section>`);
@@ -2712,7 +2722,7 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
                 meter.reset(); selectedPlayer = null; selectedAbility = null; render();
             };
             root.querySelector('#export').onclick = () => {
-                const report = { version: '0.4.19', time: new Date().toISOString(), received, errors,
+                const report = { version: '0.5.0', time: new Date().toISOString(), received, errors,
                     registered: [...registered], partySize: party.size, scope,
                     current: meter.snapshot('current', now(), false, selfID), total: meter.snapshot('total', now(), false, selfID) };
                 const url = page.URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
@@ -2755,7 +2765,7 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
         function getReport() {
             const manager = amd('Renderer/EntityManager');
             const target = targetGID ? manager?.get?.(Number(targetGID)) : null;
-            return { version: '0.4.19', received, errors, registered: [...registered], partySize: party.size,
+            return { version: '0.5.0', received, errors, registered: [...registered], partySize: party.size,
                 targetWindow: { enabled: Boolean(assistant?.settings.targetWindowEnabled),
                     visible: Boolean(targetHost && !targetHost.hidden && assistant?.gameplayVisible),
                     targetGID, monsterID: target ? positive(Number(target.job ?? target._job)) : 0,
@@ -3604,14 +3614,48 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
         [4258, 'paladin'], [4259, 'creator'], [4260, 'stalker'], [4261, 'scholar'], [4262, 'champion'], [4263, 'advancedPerformer'], [4264, 'advancedPerformer']
     ]);
 
-    function jobColor(jobId) {
-        return JOB_COLORS[JOB_COLOR_BY_ID.get(Number(jobId))] || JOB_COLORS.unknown;
+    // Native MountTable and AllMountTable inverted: visual ID -> original job. A test compares them.
+    const JOB_BASE_BY_MOUNT = new Map([[13,7],[21,14],[4014,4008],[4022,4015],[4036,4030],[4044,4037],[4080,4054],[4081,4060],[4082,4066],[4083,4073],[4084,4056],[4085,4062],[4086,4058],[4087,4064],[4109,4096],[4110,4102],[4111,4098],[4112,4100],[4114,25],[4115,24],[4116,1],[4117,4049],[4118,4011],[4119,5],[4120,4071],[4121,4019],[4122,3],[4123,4047],[4124,0],[4125,15],[4126,4],[4127,4070],[4128,23],[4129,4057],[4130,2],[4131,16],[4132,4067],[4133,4055],[4134,9],[4135,4017],[4136,4010],[4137,18],[4138,10],[4139,4016],[4140,4059],[4141,6],[4142,17],[4143,4072],[4144,4018],[4145,12],[4146,4013],[4147,20],[4148,4068],[4149,19],[4150,4012],[4151,4069],[4152,4021],[4153,4020],[4154,11],[4155,4046],[4156,8],[4157,4009],[4158,4023],[4159,4024],[4160,4025],[4161,4026],[4162,4027],[4163,4028],[4164,4034],[4165,4035],[4166,4038],[4167,4039],[4168,4040],[4169,4041],[4170,4042],[4171,4043],[4172,4045],[4173,4097],[4174,4099],[4175,4101],[4176,4103],[4177,4104],[4178,4105],[4179,4106],[4180,4107],[4181,4029],[4182,4108],[4183,4001],[4184,4002],[4185,4003],[4186,4004],[4187,4005],[4188,4006],[4189,4007],[4192,4190],[4193,4191],[4194,4031],[4195,4032],[4196,4033],[4197,4058],[4198,4056],[4199,7],[4200,4008],[4201,4066],[4202,4054],[4203,14],[4204,4015],[4205,4100],[4206,4098],[4207,4030],[4208,4102],[4209,4096],[4210,4037],[4213,4211],[4214,4212],[4216,4215],[4230,4222],[4231,4223],[4232,4224],[4233,4225],[4234,4226],[4235,4227],[4236,4228],[4237,4229],[4243,4239],[4244,4241],[4246,4240],[4248,4242],[4265,4252],[4266,4253],[4267,4254],[4268,4255],[4269,4256],[4270,4257],[4271,4258],[4272,4259],[4273,4260],[4274,4261],[4275,4262],[4276,4263],[4277,4264],[4278,4257],[4279,4253],[4280,4252],[4281,4258],[4345,4332],[4346,4337],[4347,4333],[4348,4338],[4358,4351],[4359,4353],[4360,4355]]);
+
+    function normalizePartyJob(value) {
+        const id = Number(value);
+        const base = JOB_BASE_BY_MOUNT.get(id) ?? id;
+        return JOB_COLOR_BY_ID.has(base) ? base : 0;
     }
 
+    function jobColor(jobId) {
+        const id = Number(jobId);
+        return JOB_COLORS[JOB_COLOR_BY_ID.get(JOB_BASE_BY_MOUNT.get(id) ?? id)] || JOB_COLORS.unknown;
+    }
+
+    // Entity.job is a display getter (costume or mount first); _job keeps the real job.
     function readPartyJobId(source) {
-        return [source?.class_, source?.class, source?.Class, source?.job, source?.Job,
-            source?.jobId, source?.jobID, source?.classId, source?.classID, source?._job]
-            .map(Number).find((value) => Number.isFinite(value) && value > 0) || 0;
+        const values = [source?._job, source?.class_, source?.class, source?.Class, source?.job, source?.Job,
+            source?.jobId, source?.jobID, source?.classId, source?.classID].map(Number);
+        // A job without a colour keeps its own ID, so it is not shown as a novice.
+        return values.map(normalizePartyJob).find((value) => value > 0) || values.find((value) => value > 0) || 0;
+    }
+
+    const JOB_ICON_CSS = '.job-icon{display:inline-block;width:16px;height:16px;margin-right:3px;vertical-align:-3px;background:center/contain no-repeat}';
+    const jobIconUrls = new Map();
+    // Party window emblems from the client itself. Callers refresh periodically, so an icon
+    // appears on the first refresh after it loads; a missing one is not requested again.
+    function showJobIcons(assistant, root) {
+        const client = assistant.getAmdModule('Core/Client');
+        const directory = assistant.getAmdModule('DB/DBManager')?.INTERFACE_PATH;
+        if (!directory || typeof client?.loadFile !== 'function') return;
+        for (const icon of root.querySelectorAll('.job-icon[hidden]')) {
+            const job = normalizePartyJob(icon.dataset.job);
+            if (!job) continue;
+            if (!jobIconUrls.has(job)) {
+                jobIconUrls.set(job, '');
+                client.loadFile(`${directory}renewalparty/icon_jobs_${job}.bmp`, (url) => jobIconUrls.set(job, url), () => {});
+            }
+            const url = jobIconUrls.get(job);
+            if (!url) continue;
+            icon.style.backgroundImage = `url("${url}")`;
+            icon.hidden = false;
+        }
     }
 
     function featureHash(value, salt = '') {
@@ -3679,7 +3723,7 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
     // Known bounty destinations use the same native request as AI/Delegate.goToMap's
     // confirmation callback. No chat/AI call and no changes to server restrictions.
     const BOUNTY_TRAVEL_TABS = Object.freeze([
-        ['bounty', '赏金NPC'], ['treasure', '挖宝'], ['find', '找人'], ['delivery', '送货']
+        ['bounty', '赏金NPC'], ['treasure', '挖宝'], ['find', '找人'], ['delivery', '送货'], ['special', '特殊地图']
     ].map(Object.freeze));
     // Player-supplied coordinates. The other Chinese map labels were checked
     // against world-data.json and QuestInfo.js (2026-10-11).
@@ -3710,7 +3754,16 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
         { id: 'delivery-orc', group: 'delivery', title: '喵喵 · 东边兽人村落', map: 'gef_fild10', mapLabel: '东边兽人村落', x: 229, y: 203 },
         { id: 'delivery-payon', group: 'delivery', title: '喵喵 · 废弃村落1层', map: 'pay_dun00', mapLabel: '废弃村落1层', x: 158, y: 141 },
         { id: 'delivery-lutie', group: 'delivery', title: '喵喵 · 姜饼城原野', map: 'xmas_fild01', mapLabel: '姜饼城原野', x: 213, y: 238 },
-        { id: 'delivery-field', group: 'delivery', title: '喵喵 · 吉芬区域6', map: 'gef_fild06', mapLabel: '吉芬区域6', x: 129, y: 220 }
+        { id: 'delivery-field', group: 'delivery', title: '喵喵 · 吉芬区域6', map: 'gef_fild06', mapLabel: '吉芬区域6', x: 129, y: 220 },
+        // From the author's 1.3.27 userscript; not yet confirmed on the live server.
+        { id: 'special-clock', group: 'special', title: '梦魇钟楼', map: 'c_tower1', mapLabel: 'c_tower1', x: 235, y: 218 },
+        { id: 'special-mine', group: 'special', title: '矿山洞穴3层', map: 'ein_dun02', mapLabel: 'ein_dun02', x: 17, y: 251 },
+        { id: 'special-pyramid', group: 'special', title: '梦魇金字塔', map: 'moc_prydb1', mapLabel: 'moc_prydb1', x: 103, y: 54 },
+        { id: 'special-glast', group: 'special', title: '深渊古城', map: 'glast_01', mapLabel: 'glast_01', x: 195, y: 270 },
+        { id: 'special-magma', group: 'special', title: '诺可罗德洞窟3层', map: 'mag_dun02', mapLabel: 'mag_dun02', x: 246, y: 67 },
+        { id: 'special-niflheim', group: 'special', title: '尼芙菲姆地下', map: 'niflheim', mapLabel: 'niflheim', x: 148, y: 124 },
+        { id: 'special-os', group: 'special', title: '特殊警戒区欧斯', map: 'ein_fild03', mapLabel: 'ein_fild03', x: 284, y: 268 },
+        { id: 'special-warehouse', group: 'special', title: '实验体废弃场', map: 'ein_fild05', mapLabel: 'ein_fild05', x: 162, y: 287 }
     ].map(Object.freeze));
 
     class BountyTravelModule {
@@ -3887,7 +3940,8 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
                         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
                         event.preventDefault(); event.stopPropagation();
                         const index = BOUNTY_TRAVEL_TABS.findIndex(([id]) => id === tab.dataset.travelTab);
-                        const next = event.key === 'Home' ? 0 : event.key === 'End' ? 3 : (index + (event.key === 'ArrowRight' ? 1 : 3)) % 4;
+                        const last = BOUNTY_TRAVEL_TABS.length - 1;
+                        const next = event.key === 'Home' ? 0 : event.key === 'End' ? last : (index + (event.key === 'ArrowRight' ? 1 : last)) % (last + 1);
                         this.selectTab(BOUNTY_TRAVEL_TABS[next][0], true);
                     });
                 }
@@ -4043,6 +4097,7 @@ function showQuickTransferHelp(assistant) {
             this.resetOverviewSession();
             if (this.storageRecoveryTimer) globalScope.clearTimeout(this.storageRecoveryTimer);
             this.data = this.load();
+            this.favorites = this.readFavorites();
             this.opened = false;
             this.inventoryOpen = false;
             this.storageOpen = false;
@@ -4291,7 +4346,7 @@ function showQuickTransferHelp(assistant) {
             body.querySelector('.delete-character-data').addEventListener('click', (event) => this.requestDeleteCharacter(event.currentTarget));
             body.querySelector('.clear').addEventListener('click', () => {
                 this.assistant.showClearConfirmation('确定清空物品总览中保存的全部角色背包、手推车和账号仓库快照吗？', () => {
-                    this.data = this.emptyData(this.data.salt); this.selectedDeleteCharacterKey = '';
+                    this.data = this.emptyData(this.data.salt); this.writeFavorites(new Set()); this.selectedDeleteCharacterKey = '';
                     this.storageItems.clear(); this.cartItems.clear(); this.scheduleSave();
                 }, body.querySelector('.clear'));
             });
@@ -4829,6 +4884,7 @@ function showQuickTransferHelp(assistant) {
                 if(this.categoryFilter!=='all' && row.category.group!==this.categoryFilter && row.category.sub!==this.categoryFilter)continue;
                 const haystack=[row.name,row.itemId,...row.cardNames,...(row.detailsKnown?row.randomOptions||[]:[])].join(' ').normalize('NFKC').toLocaleLowerCase();
                 if(!tokens.every(t=>haystack.includes(t)))continue;
+                if(this.onlyFavorites&&!this.isFavorite(row))continue;
                 // Actionable warehouse slots and all equipment instances remain separate.
                 const key=JSON.stringify([row.ownerKey,row.location,row.itemId,row.name,row.refine,row.cards,row.randomOptions,row._live||row.equipmentLike?row.instanceKey:'']);
                 const old=grouped.get(key);if(old)old.quantity+=row.quantity;else grouped.set(key,row);
@@ -4859,7 +4915,9 @@ function showQuickTransferHelp(assistant) {
                 const name=prefix+item.name,chars=[...name],short=chars.slice(0,8).join('')+(chars.length>8?'…':'');
                 const where=`${item.owner} · ${labels[item.location]||item.location}`;
                 const detail=!item.equipmentLike?'<span class="empty-detail">—</span>':!item.detailsKnown?'<span class="unknown">词条未记录</span>':(item.randomOptions||[]).map(x=>`<div>${esc(x)}</div>`).join('')||'<span class="empty-detail">无随机词条</span>';
-                return `<div class="row" data-overview-row="${index}" title="右键查看物品详情"><span class="namecell"><span class="item-icon" data-item-id="${esc(item.itemId)}"></span><span class="name" title="${esc(name+' #'+item.itemId)}">${esc(short)}<br><span class="category-tag">${esc(item.category.label)}</span></span></span><span class="qty">${esc(item.quantity)}</span><span class="where">${esc(where)}</span><span class="details">${detail}${item.cardNames.map(x=>`<div class="card">${esc(x)}</div>`).join('')}</span><span>${item._live?`<button class="take-item" data-row="${index}" type="button" ${canTake?'':'disabled'}>取出</button>`:item.location==='storage'?'<span class="category-tag">快照</span>':''}</span></div>`;
+                const marked=this.isFavorite(item),mark=marked?'取消标记':'标记物品';
+                const star=`<button class="favorite-star" type="button" data-row="${index}" aria-pressed="${marked}" aria-label="${esc(mark+' '+name)}" title="${mark}">${marked?'★':'☆'}</button>`;
+                return `<div class="row" data-overview-row="${index}" title="右键查看物品详情"><span class="namecell">${star}<span class="item-icon" data-item-id="${esc(item.itemId)}"></span><span class="name" title="${esc(name+' #'+item.itemId)}">${esc(short)}<br><span class="category-tag">${esc(item.category.label)}</span></span></span><span class="qty">${esc(item.quantity)}</span><span class="where">${esc(where)}</span><span class="details">${detail}${item.cardNames.map(x=>`<div class="card">${esc(x)}</div>`).join('')}</span><span>${item._live?`<button class="take-item" data-row="${index}" type="button" ${canTake?'':'disabled'}>取出</button>`:item.location==='storage'?'<span class="category-tag">快照</span>':''}</span></div>`;
             }).join('')+(rows.length?'':'<div class="empty">没有符合条件的物品。</div>'));
             table.scrollTop=scroll;this.loadItemIcons();
             body.querySelector('.status').textContent=`${rows.length} 条 · ${ready?'当前仓库可取物':'打开或重新打开仓库后可取物'}`;
@@ -4867,7 +4925,7 @@ function showQuickTransferHelp(assistant) {
         }
 
         exportData() {
-            this.flushSave(); const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json;charset=utf-8' });
+            this.flushSave(); const blob = new Blob([JSON.stringify({ ...this.data, favorites: [...this.favorites] }, null, 2)], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob); const link = globalScope.document.createElement('a'); link.href = url; link.download = `LRO助手-物品总览-${new Date().toISOString().slice(0, 10)}.json`; link.click(); globalScope.setTimeout(() => URL.revokeObjectURL(url), 0);
         }
 
@@ -4877,7 +4935,7 @@ function showQuickTransferHelp(assistant) {
                 const imported = JSON.parse(await file.text());
                 if (![1, 2].includes(Number(imported?.schemaVersion)) || !imported.characters || !imported.accounts) throw new Error('格式不正确');
                 const migrated = this.migrate(imported, this.data.salt);
-                this.assistant.showClearConfirmation('导入将覆盖当前物品总览数据，是否继续？', () => { this.data = this.consolidateDuplicateAccounts(this.consolidateDuplicateCharacters(migrated)); this.scheduleSave(); }, this.window.body.querySelector('.import'));
+                this.assistant.showClearConfirmation('导入将覆盖当前物品总览数据，是否继续？', () => { this.data = this.consolidateDuplicateAccounts(this.consolidateDuplicateCharacters(migrated)); if (Array.isArray(imported.favorites)) this.writeFavorites(new Set(imported.favorites.filter((key) => typeof key === 'string'))); this.scheduleSave(); }, this.window.body.querySelector('.import'));
             } catch (error) { this.assistant.setStatus(`物品总览导入失败：${error.message}`, true); }
             finally { if (this.window) this.window.body.querySelector('.file').value = ''; }
         }
@@ -4932,13 +4990,14 @@ function showQuickTransferHelp(assistant) {
         setupOverviewControls(body) {
             if(globalScope.__lroOverviewInputShield) globalScope.__lroOverviewInputShield.host=this.window.host;
             const style = globalScope.document.createElement('style');
-            style.textContent = `.body{display:flex;flex-direction:column;overflow:hidden!important;max-height:min(440px,calc(100vh - 65px))!important}.toolbar{position:static;flex:none;margin-top:0;grid-template-columns:minmax(100px,1fr) minmax(110px,150px) 76px auto}.overview-filters{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:0 0 4px;flex:none}.overview-filters select{max-width:155px}.table{display:block;overflow:auto;min-height:70px;max-height:280px;flex:1 1 auto;overscroll-behavior:contain}.row{grid-template-columns:minmax(100px,1.1fr) 36px minmax(95px,1fr) minmax(105px,1.3fr) 42px;gap:4px}.row.headrow{top:0}.where{overflow-wrap:anywhere}.foot{flex:none}.withdraw-editor{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px solid #9cabbc;background:#f5f7fa;padding:5px;margin-top:4px}.withdraw-editor[hidden]{display:none}.withdraw-name{max-width:100%;flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.withdraw-editor input{width:72px}.overview-message{flex:none;font-size:11px;color:#405267;min-height:16px;overflow-wrap:anywhere}.take-item{padding:0 3px!important}.category-tag{color:#647481;font-size:10px}.toolbar>*{min-width:0}`;
+            style.textContent = `.body{display:flex;flex-direction:column;overflow:hidden!important;max-height:min(440px,calc(100vh - 65px))!important}.toolbar{position:static;flex:none;margin-top:0;grid-template-columns:minmax(100px,1fr) minmax(110px,150px) 76px auto}.overview-filters{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:0 0 4px;flex:none}.overview-filters select{max-width:155px}.table{display:block;overflow:auto;min-height:70px;max-height:280px;flex:1 1 auto;overscroll-behavior:contain}.row{grid-template-columns:minmax(100px,1.1fr) 36px minmax(95px,1fr) minmax(105px,1.3fr) 42px;gap:4px}.row.headrow{top:0}.where{overflow-wrap:anywhere}.foot{flex:none}.withdraw-editor{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px solid #9cabbc;background:#f5f7fa;padding:5px;margin-top:4px}.withdraw-editor[hidden]{display:none}.withdraw-name{max-width:100%;flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.withdraw-editor input{width:72px}.overview-message{flex:none;font-size:11px;color:#405267;min-height:16px;overflow-wrap:anywhere}.take-item{padding:0 3px!important}.category-tag{color:#647481;font-size:10px}.toolbar>*{min-width:0}.overview-filters label{display:flex;align-items:center;gap:3px}.only-favorites{height:auto;box-shadow:none}.favorite-star,.favorite-star:hover{flex:0 0 16px;width:16px;min-width:16px;height:20px;padding:0;border:0;background:none;box-shadow:none;color:#8b8b8b;font-size:14px;line-height:20px;cursor:pointer}.favorite-star[aria-pressed="true"]{color:#d99400}`;
             body.prepend(style);
             body.querySelector('.search').placeholder = '名称 / ID / 卡片 / 已记录词条';
             const bar = globalScope.document.createElement('div');bar.className='overview-filters';
-            setAssistantInnerHTML(bar, '<select class="category" aria-label="物品分类"></select><select class="overview-sort" aria-label="排序方式"><option value="category">分类排序</option><option value="name">名称排序</option><option value="quantity">数量从多到少</option><option value="refine">精炼从高到低</option></select><button class="organize" type="button">一键整理</button><span class="category-tag">按所选方式整理，仅调整总览显示</span>');
+            setAssistantInnerHTML(bar, '<select class="category" aria-label="物品分类"></select><select class="overview-sort" aria-label="排序方式"><option value="category">分类排序</option><option value="name">名称排序</option><option value="quantity">数量从多到少</option><option value="refine">精炼从高到低</option></select><button class="organize" type="button">一键整理</button><label><input class="only-favorites" type="checkbox">只看标记</label><span class="category-tag">按所选方式整理，仅调整总览显示</span>');
             body.querySelector('.toolbar').after(bar);bar.querySelector('.overview-sort').value=this.overviewSort;
             bar.querySelector('.category').addEventListener('change',e=>{this.categoryFilter=e.target.value;this.render();});
+            bar.querySelector('.only-favorites').addEventListener('change',e=>{this.onlyFavorites=e.target.checked;this.render();});
             const sort=value=>{this.overviewSort=value;this.assistant.settings.itemOverviewSort=value;this.assistant.save();bar.querySelector('.overview-sort').value=value;this.render();};
             bar.querySelector('.overview-sort').addEventListener('change',e=>sort(e.target.value));
             bar.querySelector('.organize').addEventListener('click',()=>sort(bar.querySelector('.overview-sort').value));
@@ -4953,6 +5012,8 @@ function showQuickTransferHelp(assistant) {
                 this.openOverviewItemDetails(this.overviewRows[Number(element.dataset.overviewRow)]);
             });
             body.querySelector('.table').addEventListener('click',e=>{
+                const star=e.target.closest('.favorite-star');
+                if(star){const marked=this.overviewRows[Number(star.dataset.row)];if(marked)this.toggleFavorite(marked);return;}
                 const b=e.target.closest('.take-item');if(!b || b.disabled || this.withdrawPending) return;
                 const row=this.overviewRows[Number(b.dataset.row)]; if(!row?._live) return;
                 this.withdrawSelection=row;editor.hidden=false;editor.querySelector('.withdraw-name').textContent=`取出 ${row.name} · 仓库数量 ${row.quantity}`;
@@ -5106,6 +5167,35 @@ function showQuickTransferHelp(assistant) {
             this.overviewStorageHooks = new WeakSet(); this.overviewEpoch = 0;
             this.overviewSession = null; this.withdrawPending = null; this.withdrawSelection = null;
             this.overviewMessage = ''; this.overviewRows = [];
+            this.onlyFavorites = false; this.favorites = this.readFavorites();
+        }
+
+        readFavorites() {
+            const saved = readSharedJson(`${ITEM_OVERVIEW_KEY}:favorites`, []);
+            return new Set(Array.isArray(saved) ? saved.filter((key) => typeof key === 'string') : []);
+        }
+
+        writeFavorites(keys) {
+            if (!writeSharedJson(`${ITEM_OVERVIEW_KEY}:favorites`, [...keys])) { this.overviewMessage = '标记保存失败，请重试。'; return; }
+            this.favorites = keys;
+        }
+
+        // Slot numbers change after relogging or a deposit and account keys change on import, so
+        // equipment is recognised by its attributes. Identical pieces share a mark. The last key
+        // stands for "options not read yet"; it keeps matching once the options are known.
+        favoriteKeys(row) {
+            if (!row.equipmentLike) return [JSON.stringify(['item', String(row.itemId)])];
+            const key = (options) => JSON.stringify(['gear', String(row.itemId), Number(row.refine) || 0, row.cards || [], options]);
+            return row.detailsKnown ? [key(row.randomOptions || []), key(null)] : [key(null)];
+        }
+
+        isFavorite(row) { return this.favoriteKeys(row).some((key) => this.favorites.has(key)); }
+
+        toggleFavorite(row) {
+            const keys = new Set(this.favorites), own = this.favoriteKeys(row);
+            if (this.isFavorite(row)) own.forEach((key) => keys.delete(key));
+            else keys.add(own[0]);
+            this.writeFavorites(keys); this.render();
         }
 
         storageSnapshotItems() {
@@ -5156,7 +5246,7 @@ function showQuickTransferHelp(assistant) {
             if (this.window) return;
             this.window = createFeatureWindow(this.assistant, {
                 title: '队伍血条', positionKey: 'partyBars', width: 220,
-                content: `.bar-actions{display:flex;justify-content:flex-end;margin-bottom:3px}.members{display:grid;grid-template-columns:repeat(var(--columns,1),minmax(0,1fr));gap:3px}.member{position:relative;min-width:0;height:34px;overflow:hidden;border:1px solid #aeb6c0;border-left:4px solid var(--job,#7D838B);border-radius:3px;background:#f8f8f8;cursor:pointer}.member:hover{outline:1px solid #678bb5}.fill{position:absolute;inset:0 auto 4px 0;background:var(--job,#7D838B);opacity:.24;transition:width .18s ease}.healthline{position:absolute;left:0;bottom:0;height:4px;background:var(--job,#7D838B);transition:width .18s ease}.info{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px;height:30px;padding:0 4px;color:#111;font-size:10px;white-space:nowrap}.name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700}.hp{font-variant-numeric:tabular-nums}.meta{color:#4f5e6d;font-size:9px}.members[data-layout="grid"] .member{height:auto;aspect-ratio:2/1;border-left-width:3px}.members[data-layout="grid"] .fill{bottom:5px;opacity:.42}.members[data-layout="grid"] .healthline{height:5px}.members[data-layout="grid"] .info{display:flex;height:100%;align-items:center;justify-content:center;padding:4px 7px}.members[data-layout="grid"] .name{width:100%;text-align:center;font-size:13px;text-shadow:1px 1px rgba(255,255,255,.7)}.members[data-layout="grid"] .hp,.members[data-layout="grid"] .meta{display:none}`
+                content: `${JOB_ICON_CSS}.bar-actions{display:flex;justify-content:flex-end;margin-bottom:3px}.members{display:grid;grid-template-columns:repeat(var(--columns,1),minmax(0,1fr));gap:3px}.member{position:relative;min-width:0;height:34px;overflow:hidden;border:1px solid #aeb6c0;border-left:4px solid var(--job,#7D838B);border-radius:3px;background:#f8f8f8;cursor:pointer}.member:hover{outline:1px solid #678bb5}.fill{position:absolute;inset:0 auto 4px 0;background:var(--job,#7D838B);opacity:.24;transition:width .18s ease}.healthline{position:absolute;left:0;bottom:0;height:4px;background:var(--job,#7D838B);transition:width .18s ease}.info{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px;height:30px;padding:0 4px;color:#111;font-size:10px;white-space:nowrap}.name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700}.hp{font-variant-numeric:tabular-nums}.meta{color:#4f5e6d;font-size:9px}.members[data-layout="grid"] .member{height:auto;aspect-ratio:2/1;border-left-width:3px}.members[data-layout="grid"] .fill{bottom:5px;opacity:.42}.members[data-layout="grid"] .healthline{height:5px}.members[data-layout="grid"] .info{display:flex;height:100%;align-items:center;justify-content:center;padding:4px 7px}.members[data-layout="grid"] .name{width:100%;text-align:center;font-size:13px;text-shadow:1px 1px rgba(255,255,255,.7)}.members[data-layout="grid"] .hp,.members[data-layout="grid"] .meta{display:none}`
             });
             this.window.onClose = () => { this.opened = false; };
             setAssistantInnerHTML(this.window.body, `<div class="bar-actions"><button class="layout" type="button">双列</button></div><div class="members"></div>`);
@@ -5282,7 +5372,7 @@ function showQuickTransferHelp(assistant) {
             }
             for (const [aid, member] of this.members) {
                 const entity = this.findMemberEntity(aid, member.name);
-                this.upsert({ AID: aid, name: entity?.display?.name ?? entity?.name, job: entity?.job, hp: entity?.life?.hp ?? entity?.hp ?? member.hp, maxhp: entity?.life?.maxhp ?? entity?.life?.hp_max ?? entity?.maxhp ?? member.maxhp, state: entity?.life?.hp === 0 ? 1 : member.state }, false);
+                this.upsert({ AID: aid, name: entity?.display?.name ?? entity?.name, job: entity?._job ?? entity?.job, hp: entity?.life?.hp ?? entity?.hp ?? member.hp, maxhp: entity?.life?.maxhp ?? entity?.life?.hp_max ?? entity?.maxhp ?? member.maxhp, state: entity?.life?.hp === 0 ? 1 : member.state }, false);
             }
             this.render();
         }
@@ -5319,11 +5409,13 @@ function showQuickTransferHelp(assistant) {
             root.dataset.layout = this.columns === 1 ? 'list' : 'grid';
             this.window.panel.style.width = '220px';
             this.window.body.querySelector('.layout').textContent = this.columns === 1 ? '双列' : '单列';
-            setAssistantInnerHTML(root, [...this.members.values()].map((member) => {
+            const html = [...this.members.values()].map((member) => {
                 const maxHp = Math.max(0, member.maxhp); const hp = Math.max(0, Math.min(maxHp || member.hp, member.hp));
                 const percent = maxHp > 0 ? Math.round(hp / maxHp * 100) : 0;
-                return `<div class="member${member.state ? ' dead' : ''}" data-aid="${this.assistant.escapeHtml(member.AID)}" style="--job:${jobColor(member.job)}" title="${this.assistant.escapeHtml(member.name)} ${maxHp ? `${hp}/${maxHp}` : 'HP ?'} ${member.state ? '无法选取' : `生命 ${percent}%`}"><div class="fill" style="width:${percent}%"></div><div class="healthline" style="width:${percent}%"></div><div class="info"><span class="name">${this.assistant.escapeHtml(member.name)}</span><span class="hp">${maxHp ? `${hp}/${maxHp}` : 'HP ?'}</span><span class="meta">${member.state ? '离线' : `${percent}%`}</span></div></div>`;
-            }).join('') || '<div class="empty">加入队伍后，这里会显示队员血条。</div>');
+                return `<div class="member${member.state ? ' dead' : ''}" data-aid="${this.assistant.escapeHtml(member.AID)}" style="--job:${jobColor(member.job)}" title="${this.assistant.escapeHtml(member.name)} ${maxHp ? `${hp}/${maxHp}` : 'HP ?'} ${member.state ? '无法选取' : `生命 ${percent}%`}"><div class="fill" style="width:${percent}%"></div><div class="healthline" style="width:${percent}%"></div><div class="info"><span class="name"><span class="job-icon" data-job="${member.job}" hidden></span>${this.assistant.escapeHtml(member.name)}</span><span class="hp">${maxHp ? `${hp}/${maxHp}` : 'HP ?'}</span><span class="meta">${member.state ? '离线' : `${percent}%`}</span></div></div>`;
+            }).join('') || '<div class="empty">加入队伍后，这里会显示队员血条。</div>';
+            if (html !== this.membersHtml) { this.membersHtml = html; setAssistantInnerHTML(root, html); }
+            showJobIcons(this.assistant, root);
         }
     }
 
@@ -5538,6 +5630,12 @@ function showQuickTransferHelp(assistant) {
                 .map(Number).filter((id) => Number.isInteger(id) && id > 0));
         }
 
+        // Native mobtype: 1 is a Mini boss, 2 is an MVP. Custom IDs always alert.
+        miniMuted(entity, custom) {
+            return this.assistant.settings.bossAlertMiniEnabled === false && !custom.has(Number(entity.job ?? entity.class_ ?? entity.mobId ?? 0))
+                && Number(entity.mobtype || entity.isBoss) === 1;
+        }
+
         ensureAlertHost() {
             if (this.alertHost) return;
             this.alertHost = globalScope.document.createElement('div');
@@ -5550,13 +5648,15 @@ function showQuickTransferHelp(assistant) {
         openSettings() {
             if (!this.enabled) return;
             if (!this.settingsWindow) {
-                this.settingsWindow = createFeatureWindow(this.assistant, { title: '首领警报设置', positionKey: 'bossSettings', width: 360, content: `.help{color:#555;line-height:1.5;margin-bottom:5px}textarea{width:100%;height:100px;resize:vertical}.savebar{display:flex;justify-content:flex-end;margin-top:5px}` });
-                setAssistantInnerHTML(this.settingsWindow.body, '<div class="help">客户端标记为首领的怪物会自动识别。也可填写本服自定义首领 ID，每行或逗号分隔。</div><textarea class="ids" placeholder="例如：\n1038\n1159"></textarea><div class="savebar"><button class="save" type="button">保存</button></div>');
+                this.settingsWindow = createFeatureWindow(this.assistant, { title: '首领警报设置', positionKey: 'bossSettings', width: 360, content: `.mini-option{display:flex;align-items:center;gap:5px;margin-bottom:4px}.help{color:#555;line-height:1.5;margin-bottom:5px}textarea{width:100%;height:100px;resize:vertical}.savebar{display:flex;justify-content:flex-end;margin-top:5px}` });
+                setAssistantInnerHTML(this.settingsWindow.body, '<label class="mini-option"><input class="mini-enabled" type="checkbox">提示 Mini Boss</label><div class="help">关闭后 Mini Boss 不再弹出提示，小地图标记保留。</div><div class="help">客户端标记为首领的怪物会自动识别。也可填写本服自定义首领 ID，每行或逗号分隔。</div><textarea class="ids" placeholder="例如：\n1038\n1159"></textarea><div class="savebar"><button class="save" type="button">保存</button></div>');
                 this.settingsWindow.body.querySelector('.save').addEventListener('click', () => {
+                    this.assistant.settings.bossAlertMiniEnabled = this.settingsWindow.body.querySelector('.mini-enabled').checked;
                     this.assistant.settings.bossAlertCustomIds = [...new Set(this.settingsWindow.body.querySelector('.ids').value.split(/[^0-9]+/).map(Number).filter((id) => id > 0))];
                     this.assistant.save(); this.settingsWindow.host.hidden = true;
                 });
             }
+            this.settingsWindow.body.querySelector('.mini-enabled').checked = this.assistant.settings.bossAlertMiniEnabled !== false;
             this.settingsWindow.body.querySelector('.ids').value = this.customIds().size ? [...this.customIds()].join('\n') : '';
             this.settingsWindow.host.hidden = !this.assistant.gameplayVisible;
             globalScope.requestAnimationFrame?.(() => this.assistant.restoreWindowPosition(this.settingsWindow.host, this.settingsWindow.positionKey));
@@ -5597,7 +5697,8 @@ function showQuickTransferHelp(assistant) {
                 const position = entity.position || entity.pos || {};
                 const existing = this.tracked.get(gid);
                 const entry = { gid, job, name: normalizeText(entity.display?.name ?? entity.name ?? `首领 #${job}`), x: Number(position[0] ?? position.x), y: Number(position[1] ?? position.y), lost: false, seenAt: Date.now() };
-                this.tracked.set(gid, { ...existing, ...entry }); seen.add(gid);
+                const muted = this.miniMuted(entity, custom);
+                this.tracked.set(gid, { ...existing, ...entry, muted }); seen.add(gid);
                 if (!this.hookedEntities.has(entity)) {
                     installFeatureHook(entity, 'remove', ([vanishType]) => {
                         if (!this.enabled) return;
@@ -5608,7 +5709,7 @@ function showQuickTransferHelp(assistant) {
                     });
                     this.hookedEntities.add(entity);
                 }
-                if (!existing || existing.lost) this.flash(entry.name);
+                if (!muted && (!existing || existing.lost || existing.muted)) this.flash(entry.name);
             }
             for (const [gid, entry] of this.tracked) if (!seen.has(gid)) this.tracked.set(gid, { ...entry, lost: true });
             this.drawMinimap();
@@ -7009,7 +7110,8 @@ function showQuickTransferHelp(assistant) {
         ['itemOverviewEnabled', '物品总览'], ['partyBarsEnabled', '队伍血条'], ['bossAlertEnabled', '首领警报'],
         ['quickTransferEnabled', '一键搬运'], ['hideCostumeEnabled', '隐藏自己的时装'],
         ['cardDeckEnabled', '卡册一键切换'],
-        ['equipmentOutfitEnabled', '一键换装']
+        ['equipmentOutfitEnabled', '一键换装'],
+        ['whisperSoundEnabled', '私信提示音']
     ];
 
     function createShoppingModule(assistant) {
@@ -7051,9 +7153,9 @@ function showQuickTransferHelp(assistant) {
             this.settings.shoppingList = normalizeShoppingList(this.settings.shoppingList);
             delete this.settings.shoppingEnabled;
             for (const key of ['shopEnabled', 'encyclopediaEnabled', 'bountyEnabled',
-                'viewedMarkersEnabled', 'equipmentComparisonEnabled'])
+                'viewedMarkersEnabled', 'equipmentComparisonEnabled', 'bossAlertMiniEnabled'])
                 if (typeof this.settings[key] !== 'boolean') this.settings[key] = true;
-            for (const key of ['itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'quickTransferEnabled', 'hideCostumeEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled'])
+            for (const key of ['itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'quickTransferEnabled', 'hideCostumeEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled'])
                 if (typeof this.settings[key] !== 'boolean') this.settings[key] = false;
             if (!this.settings.hiddenCostumeSlots || typeof this.settings.hiddenCostumeSlots !== 'object') {
                 this.settings.hiddenCostumeSlots = { upper: true, middle: true, lower: true };
@@ -7087,6 +7189,17 @@ function showQuickTransferHelp(assistant) {
             globalScope.addEventListener('lastro-halloween-change', () => this.costumeVisibility.sync());
             this.cardDeck = new CardDeckModule(this);
             this.equipmentOutfit = new EquipmentOutfitModule(this);
+            this.bountyBoard = createBountyBoard({
+                page, assistant: this, storageKey: `${APP_ID}:bounty-board:v1`, readJson: readSharedJson, writeJson: writeSharedJson,
+                createWindow: (options) => createFeatureWindow(this, options), focusWindow: (host) => nativeWindows.focusHost(host),
+                escapeHtml: (value) => this.escapeHtml(String(value)), destinations: BOUNTY_TRAVEL_DESTINATIONS,
+                classify: createBountyClassifier({ destinations: BOUNTY_TRAVEL_DESTINATIONS, parseLabel: parseBountyTaskLabel, stripSuffix: stripBountyTaskSuffix }),
+                travel: () => (this.bountyTravel ||= new BountyTravelModule(this))
+            });
+            this.whisperSound = createWhisperSound({
+                page, assistant: this, soundKey: `${APP_ID}:whisper-sound:v1`, readJson: readSharedJson, writeJson: writeSharedJson,
+                createWindow: (options) => createFeatureWindow(this, options), focusWindow: (host) => nativeWindows.focusHost(host)
+            });
             this.assistantView = 'icon';
             this.shoppingModule = null;
             this.scanTimer = null;
@@ -7139,7 +7252,7 @@ function showQuickTransferHelp(assistant) {
             this.equipmentCompareDismissedItem = null;
             this.windowPositions = Object.fromEntries(['assistantHost', 'shopWindow', 'clearConfirm', 'support', 'itemDetails',
                 'encyclopedia', 'monsterMap', 'shopping', 'equipmentCompare', 'itemOverview', 'partyBars', 'bossSettings',
-                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition']
+                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'whisperSoundSettings', 'bountyBoard']
                 .filter(key => this.settings[key] && typeof this.settings[key] === 'object')
                 .map(key => [key, clonePlain(this.settings[key])]));
             this.equipmentCompareMovedByUser = Boolean(this.windowPositions.equipmentCompare);
@@ -7155,10 +7268,10 @@ function showQuickTransferHelp(assistant) {
             normalized.shoppingList = normalizeShoppingList(normalized.shoppingList);
             delete normalized.shoppingEnabled;
             delete normalized.includeUnavailable;
-            for (const key of ['shopEnabled', 'encyclopediaEnabled', 'bountyEnabled', 'viewedMarkersEnabled', 'equipmentComparisonEnabled']) {
+            for (const key of ['shopEnabled', 'encyclopediaEnabled', 'bountyEnabled', 'viewedMarkersEnabled', 'equipmentComparisonEnabled', 'bossAlertMiniEnabled']) {
                 if (typeof normalized[key] !== 'boolean') normalized[key] = true;
             }
-            for (const key of ['itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'quickTransferEnabled', 'hideCostumeEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled']) {
+            for (const key of ['itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'quickTransferEnabled', 'hideCostumeEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled']) {
                 if (typeof normalized[key] !== 'boolean') normalized[key] = false;
             }
             if (!normalized.hiddenCostumeSlots || typeof normalized.hiddenCostumeSlots !== 'object') normalized.hiddenCostumeSlots = { upper: true, middle: true, lower: true };
@@ -7274,7 +7387,7 @@ function showQuickTransferHelp(assistant) {
             }
             this.windowPositions = Object.fromEntries(['assistantHost', 'shopWindow', 'clearConfirm', 'support', 'itemDetails',
                 'encyclopedia', 'monsterMap', 'shopping', 'equipmentCompare', 'itemOverview', 'partyBars', 'bossSettings',
-                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'bountyTravel', 'quickTransferHelp']
+                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'bountyTravel', 'quickTransferHelp', 'whisperSoundSettings', 'bountyBoard']
                 .filter(positionKey => this.settings[positionKey] && typeof this.settings[positionKey] === 'object')
                 .map(positionKey => [positionKey, clonePlain(this.settings[positionKey])]));
             this.equipmentCompareMovedByUser = Boolean(this.windowPositions.equipmentCompare);
@@ -7353,6 +7466,7 @@ function showQuickTransferHelp(assistant) {
                 if (typeof storage.switchProfile !== 'function') throw new Error('助手存储不支持服务器切换');
                 this.bountyTravel?.close();
                 this.bountyTravel?.finish('服务器已切换');
+                this.bountyBoard.profileChanged();
                 this.captureCurrentWindowPositions();
                 this.saveWindowPositions();
                 this.itemOverview.flushSave();
@@ -7387,6 +7501,7 @@ function showQuickTransferHelp(assistant) {
                     this.itemOverview.reloadProfileData();
                     this.cardDeck.reloadProfileData();
                     this.equipmentOutfit.reloadProfileData();
+                    this.whisperSound.resetCooldowns();
                     this.encyclopedia?.reloadProfileData();
                     this.migrateLegacyProfileSettings();
                     this.settings = this.normalizeSettings(this.settingsTemplate);
@@ -7435,6 +7550,20 @@ function showQuickTransferHelp(assistant) {
             this.costumeVisibility.setEnabled(this.settings.hideCostumeEnabled);
             this.cardDeck.setEnabled(this.settings.cardDeckEnabled);
             this.equipmentOutfit.setEnabled(this.settings.equipmentOutfitEnabled);
+            this.whisperSound.setEnabled(this.settings.whisperSoundEnabled);
+            let packetKinds = null;
+            subscribePackets((structure, packet, phase) => {
+                if (phase !== 'after' || !structure) return;
+                if (!packetKinds) {
+                    const ZC = this.getAmdModule('Network/PacketStructure')?.ZC;
+                    if (!ZC) return;
+                    packetKinds = new Map([[ZC.WHISPER, 'whisper'], [ZC.WHISPER2, 'whisper'], [ZC.HUNTINGLIST, 'hunting'],
+                        ...['ALL_QUEST_LIST', 'ALL_QUEST_LIST_V2', 'ALL_QUEST_LIST_V3', 'ALL_QUEST_LIST_V4'].map((name) => [ZC[name], 'quests'])]);
+                }
+                const kind = packetKinds.get(structure);
+                if (kind === 'whisper') { if (this.settings.whisperSoundEnabled) void this.whisperSound.receive(packet); }
+                else if (kind) this.bountyBoard.listReceived(kind);
+            });
             this.gameplayVisibilityTimer = globalScope.setInterval(() => this.updateGameplayVisibility(true), 250);
             if (AVAILABLE_MODULES.encyclopediaEnabled) {
                 this.encyclopedia = new ItemEncyclopediaModule(this);
@@ -7516,6 +7645,7 @@ function showQuickTransferHelp(assistant) {
             else if (key === 'hideCostumeEnabled') this.costumeVisibility.setEnabled(enabled);
             else if (key === 'cardDeckEnabled') this.cardDeck.setEnabled(enabled);
             else if (key === 'equipmentOutfitEnabled') this.equipmentOutfit.setEnabled(enabled);
+            else if (key === 'whisperSoundEnabled') this.whisperSound.setEnabled(enabled);
             else if (key === 'dpsVisible') this.dps.setVisible(enabled);
             else if (key === 'targetWindowEnabled') this.dps.setTargetEnabled(enabled);
             else if (key === 'encyclopediaEnabled' && !enabled) {
@@ -7524,6 +7654,7 @@ function showQuickTransferHelp(assistant) {
                 this.encyclopedia?.hideNativeTrigger();
             } else if (key === 'bountyEnabled' && !enabled) {
                 this.bountyTravel?.close();
+                this.bountyBoard.close();
                 for (const [, entry] of this.bountyOverlayButtons) entry.button.remove();
                 this.bountyOverlayButtons.clear();
                 this.bountyOverlay?.remove();
@@ -7585,8 +7716,8 @@ function showQuickTransferHelp(assistant) {
                 check.type = 'checkbox'; check.checked = Boolean(this.settings[key]);
                 check.addEventListener('change', () => this.setModuleEnabled(key, check.checked));
                 label.append(check, globalScope.document.createTextNode(title)); row.append(label);
-                if ((check.checked && ['encyclopediaEnabled', 'shopEnabled', 'dpsVisible', 'targetWindowEnabled', 'itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled'].includes(key)) || key === 'hideCostumeEnabled') {
-                    const open = globalScope.document.createElement('button'); open.type = 'button'; open.textContent = ['bossAlertEnabled', 'hideCostumeEnabled'].includes(key) ? '设置' : '打开';
+                if ((check.checked && ['encyclopediaEnabled', 'shopEnabled', 'dpsVisible', 'targetWindowEnabled', 'itemOverviewEnabled', 'partyBarsEnabled', 'bossAlertEnabled', 'cardDeckEnabled', 'equipmentOutfitEnabled', 'whisperSoundEnabled'].includes(key)) || key === 'hideCostumeEnabled') {
+                    const open = globalScope.document.createElement('button'); open.type = 'button'; open.textContent = ['bossAlertEnabled', 'hideCostumeEnabled', 'whisperSoundEnabled'].includes(key) ? '设置' : '打开';
                     open.addEventListener('click', () => {
                         if (key === 'encyclopediaEnabled') this.encyclopedia.openLibrary();
                         else if (key === 'shopEnabled') this.showAssistantView('shop');
@@ -7597,6 +7728,7 @@ function showQuickTransferHelp(assistant) {
                         else if (key === 'bossAlertEnabled') this.bossAlert.openSettings();
                         else if (key === 'cardDeckEnabled') this.cardDeck.open();
                         else if (key === 'equipmentOutfitEnabled') this.equipmentOutfit.open();
+                        else if (key === 'whisperSoundEnabled') this.whisperSound.openSettings();
                         else this.costumeVisibility.openSettings();
                     });
                     row.append(open);
@@ -7605,7 +7737,9 @@ function showQuickTransferHelp(assistant) {
                     const open = globalScope.document.createElement('button'); open.type = 'button'; open.className = 'bounty-travel-open'; open.textContent = '快捷传送';
                     open.addEventListener('click', () => { this.bountyTravel ||= new BountyTravelModule(this); this.bountyTravel.open(); });
                     if (globalScope.__lroOverviewInputShield) globalScope.__lroOverviewInputShield.bountyButton = open;
-                    row.append(open);
+                    const board = globalScope.document.createElement('button'); board.type = 'button'; board.className = 'bounty-board-open'; board.textContent = '任务看板';
+                    board.addEventListener('click', () => this.bountyBoard.open());
+                    row.append(board, open);
                 }
                 if (key === 'quickTransferEnabled') {
                     const help = globalScope.document.createElement('button'); help.type = 'button'; help.className = 'quick-transfer-help'; help.textContent = '说明';
@@ -8059,7 +8193,7 @@ function showQuickTransferHelp(assistant) {
                     </div>
                     <div class="body">
                         <div class="toolbar">
-                            <input class="search" type="search" placeholder="搜物品、卡片、词条或店名（至少2个字）" autocomplete="off">
+                            <input class="search" type="search" placeholder="搜物品、卡片、词条或店名（至少2个字），或 #物品ID" autocomplete="off">
                             <button class="market-search-submit" type="button">查询</button>
                             <button class="shopping-list-open" type="button">购物清单</button>
                             <button class="scan" type="button">立即记录</button>
@@ -8386,6 +8520,7 @@ function showQuickTransferHelp(assistant) {
                 && Boolean(mapName && mapName !== '未知地图' && minimap);
             nativeWindows.sync(visible);
             this.bountyTravel?.syncVisibility(visible);
+            this.bountyBoard.syncVisibility(visible);
             if (visible === this.gameplayVisible && this.host.hidden === !visible) {
                 return;
             }
@@ -8396,6 +8531,7 @@ function showQuickTransferHelp(assistant) {
             this.bossAlert.syncVisibility();
             this.costumeVisibility.syncVisibility();
             this.equipmentOutfit.syncVisibility();
+            this.whisperSound.syncVisibility();
             if (visible) {
                 globalScope.setTimeout(() => {
                     this.restoreAllWindowPositions();
@@ -8471,7 +8607,7 @@ function showQuickTransferHelp(assistant) {
         saveWindowPositions() {
             const ownedKeys = ['assistantHost', 'shopWindow', 'clearConfirm', 'support', 'itemDetails',
                 'encyclopedia', 'monsterMap', 'shopping', 'equipmentCompare', 'itemOverview', 'partyBars', 'bossSettings',
-                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'quickTransferHelp', 'bountyTravel'];
+                'costumeSettings', 'cardDeck', 'equipmentOutfit', 'targetPosition', 'dpsPosition', 'quickTransferHelp', 'bountyTravel', 'whisperSoundSettings', 'bountyBoard'];
             for (const name of ownedKeys) {
                 if (Object.prototype.hasOwnProperty.call(this.windowPositions, name)) {
                     this.settings[name] = clonePlain(this.windowPositions[name]);
@@ -8562,7 +8698,9 @@ function showQuickTransferHelp(assistant) {
                 [this.costumeVisibility?.settingsWindow?.host, 'costumeSettings'],
                 [this.cardDeck?.window?.host, 'cardDeck'],
                 [this.equipmentOutfit?.window?.host, 'equipmentOutfit'],
-                [this.bountyTravel?.window?.host, 'bountyTravel']
+                [this.bountyTravel?.window?.host, 'bountyTravel'],
+                [this.whisperSound?.window?.host, 'whisperSoundSettings'],
+                [this.bountyBoard?.window?.host, 'bountyBoard']
             ];
             for (const [element, key] of windows) {
                 const rect = element?.getBoundingClientRect?.();
@@ -8813,6 +8951,10 @@ function showQuickTransferHelp(assistant) {
             const assistant = this;
             const wrapped = function roAssistantBountySetMenu(...args) {
                 const result = original.apply(this, args);
+                try {
+                    const content = this?.getRoot?.()?.querySelector?.('.content');
+                    if (content) assistant.bountyBoard.capture([...content.children].map((row) => row.textContent));
+                } catch (error) { globalScope.console?.warn('[LRO助手] 赏金清单读取失败', error?.message); }
                 assistant.rootsCachedAt = 0;
                 globalScope.clearTimeout(assistant.bountySyncTimer);
                 assistant.bountySyncTimer = globalScope.setTimeout(() => assistant.syncBountyTaskButtons(), 80);
@@ -11167,7 +11309,7 @@ function showQuickTransferHelp(assistant) {
                 });
             }
             const report = {
-                scriptVersion: '0.4.19',
+                scriptVersion: '0.5.0',
                 targetHealthDetails: this.getTargetHealthDiagnostics(),
                 generatedAt: nowIso(),
                 page: {

@@ -32,7 +32,10 @@ function readMarketItemTable(app) {
   }
   return result;
 }
+// "#501" addresses one exact item ID, never a keyword.
+const exactItemId=query=>/^#(\d+)$/.exec(textKey(query))?.[1]||'';
 export function marketItemIds(query,table={}) {
+  const exactId=exactItemId(query);if(exactId)return Number.isSafeInteger(Number(exactId))&&Number(exactId)>0?[Number(exactId)]:[];
   const key=textKey(query);if(!key)return [];
   if(/^\d+$/.test(key))return [Number(key)];
   const exact=[],partial=[];
@@ -47,6 +50,7 @@ export function marketQueryIds(query,table) {
   return [...new Set(terms.flatMap(term=>marketItemIds(term,table)))];
 }
 export function marketOptionFilters(query) {
+  if(exactItemId(query))return [];
   const terms=textKey(query).split(/\s+/).filter(Boolean),filters=[];
   for(const option of OPTION_CATALOG){
     if(!terms.some(term=>textKey(option.text).includes(term)))continue;
@@ -57,6 +61,7 @@ export function marketOptionFilters(query) {
 }
 function matchFields(record){return [textKey(record.itemName),textKey([...(record.cards||[]),...(record.options||[]),...(record.randomOptions||[])].join(' ')),textKey(record.shop)];}
 export function matchesMarketTerms(record,query) {
+  const exactId=exactItemId(query);if(exactId)return String(record.itemId)===String(Number(exactId));
   const terms=textKey(query).split(/\s+/).filter(Boolean);
   const fields=[...(terms.length>1?matchFields(record).slice(0,2):matchFields(record)),textKey(record.itemId)];
   return terms.every(term=>fields.some(field=>field.includes(term)));
@@ -141,7 +146,7 @@ export function installMarketApi(app,page,storage) {
     const queue=[];
     for(let i=0;i<ids.length;i+=50){const group=ids.slice(i,i+50),q=new page.URLSearchParams(p);q.delete('q');q.set(group.length===1?'item_id':'item_ids',group.join(','));queue.push(q.toString());}
     if(query){for(const group of marketOptionFilters(query)){const q=new page.URLSearchParams(p);q.delete('q');q.set('option_mode','any');for(const f of group)q.append('option',f);queue.push(q.toString());}
-      for(const term of textKey(query).split(/\s+/).filter(Boolean)){const q=new page.URLSearchParams(p);q.set('q',term);queue.push(q.toString());}}
+      if(!exactItemId(query))for(const term of textKey(query).split(/\s+/).filter(Boolean)){const q=new page.URLSearchParams(p);q.set('q',term);queue.push(q.toString());}}
     else queue.push(p.toString());return [...new Set(queue)];
   }
   async function load(append=false,force=false){
@@ -154,7 +159,7 @@ export function installMarketApi(app,page,storage) {
     if(!append&&!force&&fresh){records=new Map(cached.records.map(r=>[r.id,rename(r)]));pending=[...cached.pending];attempt={seen:new Set(cached.seen),invalid:cached.invalid,visited:new Set()};statusText='已恢复一天内查询结果，可刷新市场核对';paint();return;}
     if(!append||!attempt){
       const table=readMarketItemTable(app);
-      if((p.get('q')||app.settings.shoppingList?.length)&&!/^\d+$/.test(p.get('q')||'')&&!Object.keys(table).length){statusText='客户端物品资料尚未就绪，请进入游戏后刷新市场';paint();return;}
+      if((p.get('q')||app.settings.shoppingList?.length)&&!/^#?\d+$/.test(p.get('q')||'')&&!Object.keys(table).length){statusText='客户端物品资料尚未就绪，请进入游戏后刷新市场';paint();return;}
       pending=makePending(p,table);attempt={seen:new Set(),invalid:false,visited:new Set()};
     }
     busy=true;statusText='正在查询，保留已有结果';paint();

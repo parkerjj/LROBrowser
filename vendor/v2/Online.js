@@ -207898,9 +207898,89 @@ function createStorage(config) {
       y: 500,
       height: 8,
       tab: Component.TAB.ITEM,
+      orderBy: "BASE",
     },
     1,
   );
+  // Display order only: _list keeps the server order used by every other reader.
+  const _nameOrder = new Intl.Collator("zh-CN", { numeric: true });
+  const _rowOrder = new WeakMap();
+  const KIND_TYPES = [
+    ItemType_default.HEALING,
+    ItemType_default.USABLE,
+    ItemType_default.DELAYCONSUME,
+    ItemType_default.CASH,
+    ItemType_default.WEAPON,
+    ItemType_default.ARMOR,
+    ItemType_default.SHADOWGEAR,
+    ItemType_default.AMMO,
+    ItemType_default.CARD,
+    ItemType_default.PETEGG,
+    ItemType_default.PETARMOR,
+  ];
+  // Storage deposits carry no equip location, so slots come from the item description.
+  const KIND_SLOTS = [
+    /武器/,
+    /头|帽/,
+    /铠甲|盔甲|衣服/,
+    /盾/,
+    /披|斗篷|相关物/,
+    /鞋|靴/,
+    /饰|耳环|戒指/,
+  ];
+  function getItemKind(item) {
+    const type = KIND_TYPES.indexOf(item.type);
+    let detail = 0;
+    if (item.type === ItemType_default.WEAPON)
+      detail = DB.getWeaponType(item.ITID, true);
+    else if (
+      item.type === ItemType_default.ARMOR ||
+      item.type === ItemType_default.CARD
+    ) {
+      const text = String(
+        DB.getPreferredItemDescription(DB.getItemInfo(item.ITID)),
+      ).replace(/\^[0-9a-f]{6}/gi, "");
+      detail = KIND_SLOTS.length;
+      for (const [, slot] of text.matchAll(
+        /(?:系列|类型|装备|位置|部位)\s*[:：]\s*([^\n;；,，]+)/g,
+      )) {
+        const found = KIND_SLOTS.findIndex((pattern) => pattern.test(slot));
+        if (found < 0) continue;
+        detail = found;
+        break;
+      }
+    }
+    return (type < 0 ? KIND_TYPES.length : type) * 1e6 + detail;
+  }
+  function compareRows(a, b) {
+    const left = _rowOrder.get(a),
+      right = _rowOrder.get(b);
+    const names = _nameOrder.compare(left.name, right.name);
+    return (
+      left.kind - right.kind ||
+      (_preferences.orderBy === "DOWNGRADE" ? -names : names)
+    );
+  }
+  // Put one row in its place, so a deposit never rebuilds the rest of the list.
+  function insertRow(content, itemEl, item) {
+    let next = null;
+    if (hasOrderBy && _preferences.orderBy !== "BASE") {
+      _rowOrder.set(itemEl, {
+        kind: _preferences.orderBy === "CATEGORY" ? getItemKind(item) : 0,
+        name: itemEl.querySelector(".name").textContent.replace(/^\+\d+ /, ""),
+      });
+      const rows = content.children;
+      let low = 0,
+        high = rows.length;
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if (compareRows(rows[middle], itemEl) <= 0) low = middle + 1;
+        else high = middle;
+      }
+      next = rows[low] || null;
+    }
+    content.insertBefore(itemEl, next);
+  }
   function getItemTab(item) {
     switch (item.type) {
       case ItemType_default.HEALING:
@@ -207973,8 +208053,14 @@ function createStorage(config) {
     }
     if (hasOrderBy) {
       const orderBySelect = root.querySelector(".storage-order-by");
-      if (orderBySelect)
-        orderBySelect.addEventListener("change", () => requestFilter());
+      if (orderBySelect) {
+        orderBySelect.value = _preferences.orderBy;
+        orderBySelect.addEventListener("change", () => {
+          _preferences.orderBy = orderBySelect.value;
+          _preferences.save();
+          requestFilter();
+        });
+      }
     }
     Client.loadFile(
       `${DB.INTERFACE_PATH}basic_interface/tab_itm_ex_0${_preferences.tab + 1}.bmp`,
@@ -208102,7 +208188,7 @@ return;
       nameSpan.className = "name";
       nameSpan.innerHTML = DB.getItemName(item);
       itemEl.appendChild(nameSpan);
-      if (content) content.appendChild(itemEl);
+      if (content) insertRow(content, itemEl, item);
       Client.loadFile(
         `${DB.INTERFACE_PATH}item/${item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName}.bmp`,
         (data) => {
@@ -208267,21 +208353,7 @@ return;
     const root = Component.getRoot();
     const content = root.querySelector(".container .content");
     if (content) content.innerHTML = "";
-    let list = items === null ? _list : items;
-    if (hasOrderBy) {
-      const orderBySelect = root.querySelector(".storage-order-by");
-      const orderBy = orderBySelect ? orderBySelect.value : "BASE";
-      if (orderBy === "UPGRADE" || orderBy === "DOWNGRADE") {
-        list = list.slice(0);
-        list.sort((a, b) => {
-          const nameA = DB.getItemName(a);
-          const nameB = DB.getItemName(b);
-          return orderBy === "UPGRADE"
-            ? nameA.localeCompare(nameB)
-            : nameB.localeCompare(nameA);
-        });
-      }
-    }
+    const list = items === null ? _list : items;
     for (let i = 0, count = list.length; i < count; ++i)
       Component.addItemSub(list[i]);
   }
@@ -208783,7 +208855,7 @@ var init_StorageFilter = __esmMin(() => {
 var Storage_default$2;
 var init_Storage$4 = __esmMin(() => {
   Storage_default$2 =
-    '<div id="Storage">\r\n	<div class="titlebar">\r\n		<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>\r\n		<div class="left">\r\n			<span class="text"><ui-text msg="169">Storage</ui-text></span>\r\n		</div>\r\n		<div class="clear"></div>\r\n	</div>\r\n	<div class="overlay"></div>\r\n	<div class="panel">\r\n		<table>\r\n			<tbody>\r\n				<tr>\r\n					<td\r\n						colspan="2"\r\n						class="tabs"\r\n						data-background="basic_interface/tab_itm_ex_01.bmp"\r\n						data-preload="basic_interface/tab_itm_ex_02.bmp;basic_interface/tab_itm_ex_03.bmp;basic_interface/tab_itm_ex_04.bmp;basic_interface/tab_itm_ex_05.bmp;basic_interface/tab_itm_ex_06.bmp;basic_interface/tab_itm_ex_07.bmp"\r\n					>\r\n						<button class="item"></button>\r\n						<button class="kafra"></button>\r\n						<button class="armor"></button>\r\n						<button class="arms"></button>\r\n						<button class="ammo"></button>\r\n						<button class="card"></button>\r\n						<button class="etc"></button>\r\n					</td>\r\n					<td class="container">\r\n						<div class="content" data-background="basic_interface/itemwin_mid.bmp"></div>\r\n					</td>\r\n				</tr>\r\n			</tbody>\r\n			<tfoot class="footer" data-background="basic_interface/btnbar_mid3.bmp">\r\n				<tr>\r\n					<td colspan="3" class="filter-buttons">\r\n						<button\r\n							class="filter-use"\r\n							data-tab-id="0"\r\n							data-title="Use"\r\n							data-background="basic_interface/¼Òºñ-2.bmp"\r\n							data-down="basic_interface/¼Òºñ-1.bmp"\r\n							data-active="basic_interface/¼Òºñ-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-kafra"\r\n							data-tab-id="1"\r\n							data-title="Cash"\r\n							data-background="basic_interface/Ä³½Ã-2.bmp"\r\n							data-down="basic_interface/Ä³½Ã-1.bmp"\r\n							data-active="basic_interface/Ä³½Ã-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-armor"\r\n							data-tab-id="2"\r\n							data-title="Armor"\r\n							data-background="basic_interface/ÀÇ»ó-2.bmp"\r\n							data-down="basic_interface/ÀÇ»ó-1.bmp"\r\n							data-active="basic_interface/ÀÇ»ó-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-arms"\r\n							data-tab-id="3"\r\n							data-title="Weapon"\r\n							data-background="basic_interface/¹«±â-2.bmp"\r\n							data-down="basic_interface/¹«±â-1.bmp"\r\n							data-active="basic_interface/¹«±â-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-ammo"\r\n							data-tab-id="4"\r\n							data-title="Ammo"\r\n							data-background="basic_interface/Åõ»çÃ¼-2.bmp"\r\n							data-down="basic_interface/Åõ»çÃ¼-1.bmp"\r\n							data-active="basic_interface/Åõ»çÃ¼-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-card"\r\n							data-tab-id="5"\r\n							data-title="Card"\r\n							data-background="basic_interface/Ä«µå-2.bmp"\r\n							data-down="basic_interface/Ä«µå-1.bmp"\r\n							data-active="basic_interface/Ä«µå-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-etc"\r\n							data-tab-id="6"\r\n							data-title="Etc"\r\n							data-background="basic_interface/±âÅ¸-2.bmp"\r\n							data-down="basic_interface/±âÅ¸-1.bmp"\r\n							data-active="basic_interface/±âÅ¸-1.bmp"\r\n						></button>\r\n						<select class="storage-order-by">\r\n							<option value="BASE">Base</option>\r\n							<option value="UPGRADE">Upgrade</option>\r\n							<option value="DOWNGRADE">Downgrade</option>\r\n						</select>\r\n					</td>\r\n				</tr>\r\n				<tr>\r\n					<td colspan="2">\r\n						<div class="item_num_display">\r\n							<button class="item_num" data-background="inventory/icon_num.bmp"></button>\r\n							<span class="current">0</span><span class="divider">/</span><span class="limit">0</span>\r\n						</div>\r\n					</td>\r\n					<td>\r\n						<div class="search-container">\r\n							<input id="storage-search-input" type="text" class="search-input" />\r\n							<ui-button\r\n								class="search-button"\r\n								bg="bt_search_normal.bmp"\r\n								hover="bt_search_over.bmp"\r\n								down="bt_search_press.bmp"\r\n							></ui-button>\r\n						</div>\r\n						<ui-button\r\n							class="close"\r\n							bg="btn_close.bmp"\r\n							hover="btn_close_a.bmp"\r\n							down="btn_close_b.bmp"\r\n						></ui-button>\r\n						<button class="extend" data-background="btn_resize.bmp"></button>\r\n					</td>\r\n				</tr>\r\n			</tfoot>\r\n		</table>\r\n	</div>\r\n</div>\r\n';
+    '<div id="Storage">\r\n	<div class="titlebar">\r\n		<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>\r\n		<div class="left">\r\n			<span class="text"><ui-text msg="169">Storage</ui-text></span>\r\n		</div>\r\n		<div class="clear"></div>\r\n	</div>\r\n	<div class="overlay"></div>\r\n	<div class="panel">\r\n		<table>\r\n			<tbody>\r\n				<tr>\r\n					<td\r\n						colspan="2"\r\n						class="tabs"\r\n						data-background="basic_interface/tab_itm_ex_01.bmp"\r\n						data-preload="basic_interface/tab_itm_ex_02.bmp;basic_interface/tab_itm_ex_03.bmp;basic_interface/tab_itm_ex_04.bmp;basic_interface/tab_itm_ex_05.bmp;basic_interface/tab_itm_ex_06.bmp;basic_interface/tab_itm_ex_07.bmp"\r\n					>\r\n						<button class="item"></button>\r\n						<button class="kafra"></button>\r\n						<button class="armor"></button>\r\n						<button class="arms"></button>\r\n						<button class="ammo"></button>\r\n						<button class="card"></button>\r\n						<button class="etc"></button>\r\n					</td>\r\n					<td class="container">\r\n						<div class="content" data-background="basic_interface/itemwin_mid.bmp"></div>\r\n					</td>\r\n				</tr>\r\n			</tbody>\r\n			<tfoot class="footer" data-background="basic_interface/btnbar_mid3.bmp">\r\n				<tr>\r\n					<td colspan="3" class="filter-buttons">\r\n						<button\r\n							class="filter-use"\r\n							data-tab-id="0"\r\n							data-title="Use"\r\n							data-background="basic_interface/¼Òºñ-2.bmp"\r\n							data-down="basic_interface/¼Òºñ-1.bmp"\r\n							data-active="basic_interface/¼Òºñ-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-kafra"\r\n							data-tab-id="1"\r\n							data-title="Cash"\r\n							data-background="basic_interface/Ä³½Ã-2.bmp"\r\n							data-down="basic_interface/Ä³½Ã-1.bmp"\r\n							data-active="basic_interface/Ä³½Ã-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-armor"\r\n							data-tab-id="2"\r\n							data-title="Armor"\r\n							data-background="basic_interface/ÀÇ»ó-2.bmp"\r\n							data-down="basic_interface/ÀÇ»ó-1.bmp"\r\n							data-active="basic_interface/ÀÇ»ó-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-arms"\r\n							data-tab-id="3"\r\n							data-title="Weapon"\r\n							data-background="basic_interface/¹«±â-2.bmp"\r\n							data-down="basic_interface/¹«±â-1.bmp"\r\n							data-active="basic_interface/¹«±â-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-ammo"\r\n							data-tab-id="4"\r\n							data-title="Ammo"\r\n							data-background="basic_interface/Åõ»çÃ¼-2.bmp"\r\n							data-down="basic_interface/Åõ»çÃ¼-1.bmp"\r\n							data-active="basic_interface/Åõ»çÃ¼-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-card"\r\n							data-tab-id="5"\r\n							data-title="Card"\r\n							data-background="basic_interface/Ä«µå-2.bmp"\r\n							data-down="basic_interface/Ä«µå-1.bmp"\r\n							data-active="basic_interface/Ä«µå-1.bmp"\r\n						></button>\r\n						<button\r\n							class="filter-etc"\r\n							data-tab-id="6"\r\n							data-title="Etc"\r\n							data-background="basic_interface/±âÅ¸-2.bmp"\r\n							data-down="basic_interface/±âÅ¸-1.bmp"\r\n							data-active="basic_interface/±âÅ¸-1.bmp"\r\n						></button>\r\n						<select class="storage-order-by">\r\n							<option value="BASE">Base</option>\r\n							<option value="UPGRADE">Upgrade</option>\r\n							<option value="DOWNGRADE">Downgrade</option>\r\n							<option value="CATEGORY">种类排序</option>\r\n						</select>\r\n					</td>\r\n				</tr>\r\n				<tr>\r\n					<td colspan="2">\r\n						<div class="item_num_display">\r\n							<button class="item_num" data-background="inventory/icon_num.bmp"></button>\r\n							<span class="current">0</span><span class="divider">/</span><span class="limit">0</span>\r\n						</div>\r\n					</td>\r\n					<td>\r\n						<div class="search-container">\r\n							<input id="storage-search-input" type="text" class="search-input" />\r\n							<ui-button\r\n								class="search-button"\r\n								bg="bt_search_normal.bmp"\r\n								hover="bt_search_over.bmp"\r\n								down="bt_search_press.bmp"\r\n							></ui-button>\r\n						</div>\r\n						<ui-button\r\n							class="close"\r\n							bg="btn_close.bmp"\r\n							hover="btn_close_a.bmp"\r\n							down="btn_close_b.bmp"\r\n						></ui-button>\r\n						<button class="extend" data-background="btn_resize.bmp"></button>\r\n					</td>\r\n				</tr>\r\n			</tfoot>\r\n		</table>\r\n	</div>\r\n</div>\r\n';
 });
 //#endregion
 //#region src/UI/Components/Storage/StorageV3/Storage.css?raw

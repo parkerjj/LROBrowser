@@ -7,6 +7,7 @@ const SHARED_PREFERENCE_KEYS = new Set([
   `${PREFIX}:window-positions:v1`,
   `${PREFIX}:card-decks:v1`,
   `${PREFIX}:equipment-outfits:v1`,
+  `${PREFIX}:whisper-sound:v1`,
 ]);
 
 async function openAssistantProfileStorage(profile, options = {}) {
