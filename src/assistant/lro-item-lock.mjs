@@ -1,5 +1,5 @@
 import { setAssistantInnerHTML } from './lro-assistant-dom.mjs';
-import { componentRoot, containerItems } from './lro-assistant-ui.mjs';
+import { componentRoot, containerItems, nativeItemOptions } from './lro-assistant-ui.mjs';
 
 // 装备锁：只拦玩家在界面上的手动处置。检查点在原生界面入口（ManualItemGuard），
 // 不包装发包函数；KE 直接发包，不受影响。
@@ -14,7 +14,7 @@ export function itemLockKey(item) {
   const number = value => Number(value) || 0;
   return JSON.stringify([number(item.ITID), number(item.RefiningLevel), number(item.enchantgrade || item.grade),
     [1, 2, 3, 4].map(n => number(item.slot?.[`card${n}`])),
-    [1, 2, 3, 4, 5].map(n => [number(item.Options?.[n]?.index), number(item.Options?.[n]?.value), number(item.Options?.[n]?.param)]).filter(option => option[0])]);
+    (nativeItemOptions(item) || []).filter(option => option[0])]);
 }
 
 export function createItemLock({ page, assistant, guard, storageKey, readJson, writeJson, createWindow, focusWindow, categories, classify }) {

@@ -11,7 +11,7 @@ function isAssistant(node) {
 
 export function installAssistantInputTracking(win) {
   if (states.has(win)) return;
-  const state = { dragging: false, trailing: false };
+  const state = { dragging: false, trailing: false, claimKey: null };
   states.set(win, state);
   const track = event => {
     const inside = (event.composedPath?.() ?? []).some(isAssistant);
@@ -22,7 +22,9 @@ export function installAssistantInputTracking(win) {
     const continuation = /^(pointermove|mousemove|touchmove|pointerup|mouseup|touchend|pointercancel|touchcancel)$/.test(event.type);
     const trailing = /^(click|dblclick|contextmenu)$/.test(event.type);
     const release = /^(pointerup|mouseup|touchend|pointercancel|touchcancel)$/.test(event.type);
-    decisions.set(event, inside || focused || continuation && state.dragging || (trailing || release) && state.trailing);
+    // 松开按键一定要送到，否则焦点中途移走后会一直走。
+    const claimed = key && (event.type === 'keyup' || !inside && !focused) && state.claimKey?.(event) === true;
+    decisions.set(event, inside || focused || claimed || continuation && state.dragging || (trailing || release) && state.trailing);
     if (/^(pointerup|mouseup|touchend|pointercancel|touchcancel)$/.test(event.type)) {
       if (state.dragging) state.trailing = true;
       // pointerdown.preventDefault() can suppress compatibility mouse events.
@@ -35,6 +37,12 @@ export function installAssistantInputTracking(win) {
     win.addEventListener(type, track, { capture: true, passive: true });
   }
   win.addEventListener('blur', () => { state.dragging = false; state.trailing = false; });
+}
+
+/** 让助手优先处理部分按键；claim(event) 返回 true 时原生界面和热键都收不到这个按键。 */
+export function claimAssistantKeys(win, claim) {
+  installAssistantInputTracking(win);
+  states.get(win).claimKey = claim;
 }
 
 export function isAssistantInput(event) {

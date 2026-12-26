@@ -291283,6 +291283,8 @@ lastroBindNestedWindowState(this, _preferences$16, () => _preferences$16);
   })();
   Vending.onVendingSkill = function onVendingSkill(pkt) {
     if (Vending.isOpen) return;
+    // ESC 会把窗口移出页面，再次打开时要放回去。
+    if (!this._host.isConnected) this.append();
     _slots = pkt.itemcount;
     this.setList(CartItems_default.list);
     const root = Vending.getRoot();
@@ -291294,6 +291296,8 @@ lastroBindNestedWindowState(this, _preferences$16, () => _preferences$16);
   };
   Vending.onBuyingSkill = function onBuyingSkill(pkt) {
     if (Vending.isOpen) return;
+    // ESC 会把窗口移出页面，再次打开时要放回去。
+    if (!this._host.isConnected) this.append();
     _slots = pkt.itemcount;
     const buyable = [];
     for (const key in InventoryController.getUI().list) {
@@ -291307,6 +291311,43 @@ lastroBindNestedWindowState(this, _preferences$16, () => _preferences$16);
     this._host.style.display = "";
     this._fixPositionOverflow();
     Vending.isOpen = true;
+  };
+  /**
+   * LRO助手开店助手：把玩家选好的商品整单填进“出售”一侧。任何一项不符就什么都不改，返回原因；
+   * 成功返回空字符串。是否开店仍由玩家点原生按钮。
+   *
+   * @param {Array<{index:number, ITID:number, count:number, price:number}>} rows
+   * @param {string} title 店名
+   */
+  Vending.lroFill = function lroFill(rows, title) {
+    if (!Vending.isOpen || _type$3 !== Vending.Type.VENDING_STORE)
+      return "请先关闭收购窗口，再打开露天商店。";
+    if (!rows.length || rows.length > _slots)
+      return `这次最多可以摆 ${_slots} 种商品。`;
+    const used = new Set();
+    for (const { index, ITID, count, price } of rows) {
+      const item = CartItems_default.getItemByIndex(index);
+      if (!item || item.ITID !== ITID || used.has(index))
+        return "手推车物品已变化，没有填入。";
+      if (!item.IsIdentified || item.IsDamaged)
+        return `「${DB.getItemName(item)}」未鉴定或已损坏，不能摆摊。`;
+      if (!Number.isInteger(count) || count < 1 || count > (item.count || 1))
+        return `「${DB.getItemName(item)}」的数量不对，没有填入。`;
+      if (!Number.isInteger(price) || price < 1 || price > 2147483647)
+        return `「${DB.getItemName(item)}」的单价不对，没有填入。`;
+      used.add(index);
+    }
+    // 重新载入手推车，清掉窗口里原来选的商品。
+    this.setList(CartItems_default.list);
+    const root = Vending.getRoot();
+    const from = root.querySelector(".InputWindow .content");
+    const to = root.querySelector(".OutputWindow .content");
+    for (const { index, count, price } of rows) {
+      _output$1[index].price = price;
+      transferItem$1(from, to, true, index, count);
+    }
+    root.querySelector(".shopname").value = title;
+    return "";
   };
   Vending.onClose = function onClose() {
     this._host.style.display = "none";
@@ -316920,6 +316961,17 @@ function onRequestWalk() {
  */
 function onRequestStopWalk() { MapControl._lastroMovementInput?.stop(); }
 /**
+ * LRO助手 WASD：走到指定格。和点地面用同一个调度器、同一套检查和同一个移动封包。
+ */
+function lroWalkTo(x, y) {
+  if (lastroVendingShoppingActive() || !MapControl._lastroMovementInput) return false;
+  SessionStorage_default.moveAction = null;
+  SessionStorage_default.autoFollow = false;
+  MapControl._lroWalkTarget = { x, y };
+  try { return MapControl._lastroMovementInput.request(); }
+  finally { MapControl._lastroMovementInput.stop(); MapControl._lroWalkTarget = null; }
+}
+/**
  * Moving function
  */
 function walkIntervalProcess(target) {
@@ -317495,11 +317547,11 @@ var init_MapEngine = __esmMin(() => {
   return { request, stop, cancel, isHeld: () => held };
 })({
           clock: globalThis, now: () => globalThis.performance.now(),
-          getTarget: () => ({ x: Mouse.world.x, y: Mouse.world.y }),
+          getTarget: () => MapControl._lroWalkTarget || { x: Mouse.world.x, y: Mouse.world.y },
           getContext: () => ({ map: MapRenderer.loading ? "" : MapRenderer.currentMap, player: SessionStorage_default.Entity }),
           canMove: (target, phase) => {
             const player = SessionStorage_default.Entity;
-            const heldMovement = MapControl._lastroMovementInput?.isHeld?.();
+            const heldMovement = MapControl._lastroMovementInput?.isHeld?.() || !!MapControl._lroWalkTarget;
             return !MapRenderer.loading && (heldMovement || phase === "pending" || Mouse.intersect) && !SessionStorage_default.FreezeUI
               && (heldMovement || Mouse.state !== Mouse.MOUSE_STATE.USESKILL && !KEYS.SHIFT)
               && !!player?.position && Number.isFinite(player.position[0]) && Number.isFinite(player.position[1])
@@ -317520,6 +317572,7 @@ var init_MapEngine = __esmMin(() => {
         });
         MapControl.onRequestWalk = onRequestWalk;
         MapControl.onRequestStopWalk = onRequestStopWalk;
+        MapControl.lroWalkTo = lroWalkTo;
         MapControl.onRequestDropItem = onDropItem;
         Network.hookPacket(PACKET.ZC.AID, onReceiveAccountID);
         Network.hookPacket(PACKET.ZC.ACCEPT_ENTER, onConnectionAccepted$2);

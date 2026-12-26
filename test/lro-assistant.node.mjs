@@ -757,7 +757,7 @@ test('standard UI mounts, preserves author, shows adaptation limits, and manual 
     assert.equal(app.shadow.querySelector('.headgear-native-trigger'),null);
     app.encyclopedia.openHeadgearPreview({itemId:1});
     assert.equal(app.encyclopedia.previewWindow,null);
-    assert.equal(app.shadow.querySelectorAll('.manager-module input').length,16);
+    assert.equal(app.shadow.querySelectorAll('.manager-module input').length,18);
     app.showAssistantView('manager');assert.equal(app.assistantView,'manager');
     app.setModuleEnabled('cardDeckEnabled',true);assert.equal(app.settings.cardDeckEnabled,true);
     app.setModuleEnabled('encyclopediaEnabled',true);assert.equal(app.settings.encyclopediaEnabled,true);
@@ -974,6 +974,50 @@ test('real V2 equipment component exposes worn items and original equip/unEquip 
     assert.equal(equipment.unEquip(3,2).ITID,1701);
     assert.equal(app.equippedItems.has('3'),false);
   } finally {f.cleanup();}
+});
+
+// 真实封包把词条放在 Options[1..5]（index/value/param），阶级在仓库更新封包里叫 grade。
+const affixed=(value,extra={})=>({index:7,ITID:1701,type:5,location:2,count:1,IsIdentified:1,IsDamaged:0,RefiningLevel:7,enchantgrade:0,HireExpireDate:0,
+  slot:{card1:0,card2:0,card3:0,card4:0},nRandomOptionCnt:value?1:0,
+  Options:[undefined,{index:value?5:0,value,param:0},...Array.from({length:4},()=>({index:0,value:0,param:0}))],...extra});
+
+test('outfits tell apart gear that differs only by affixes and can wear it again',()=>{
+  const f=fixture();
+  try{
+    const equipment=f.members.get('UI/Components/Equipment/Equipment'),inventory=f.members.get('UI/Components/Inventory/Inventory');
+    let worn=[{item:affixed(10,{WearState:2}),location:2}];equipment.lroReadEquipment=()=>worn;
+    const app=createStandardAssistant({page:f.page,modules:f.members,storage:f.storage,subscribePackets:f.bus.subscribe});
+    app.gameplayVisible=true;
+    const outfit=app.equipmentOutfit,state=outfit.snapshot();
+    const preset={items:state.worn.map(entry=>outfit.describe(entry)),clearEmpty:false};
+    assert.equal(outfit.isActive(preset,state),true);
+    assert.equal(outfit.resolveTargets(preset,state)[0].index,7,'affixed gear can be selected');
+    worn=[];inventory.list=[affixed(20,{index:8}),affixed(10,{index:9})];
+    assert.equal(outfit.resolveTargets(preset,outfit.snapshot())[0].index,9,'the affix value decides which one is meant');
+    inventory.list=[affixed(20,{index:8})];
+    assert.throws(()=>outfit.resolveTargets(preset,outfit.snapshot()),/未找到/);
+    inventory.list=[affixed(10,{index:9,Options:undefined})];
+    assert.throws(()=>outfit.resolveTargets({...preset,items:[outfit.describe({item:inventory.list[0],location:2})]},outfit.snapshot()),/词条资料不完整/);
+    // 旧版本记录的无词条装备仍然有效。
+    inventory.list=[affixed(0,{index:4})];
+    const legacy=JSON.stringify([1701,7,0,[0,0,0,0],Array.from({length:5},()=>[0,0,0]),0]);
+    assert.equal(outfit.resolveTargets({items:[{key:legacy,uid:'',location:2,name:'旧记录'}],clearEmpty:false},outfit.snapshot())[0].index,4);
+  }finally{f.cleanup();}
+});
+
+test('the overview shows native affixes and tells affixed gear apart when withdrawing',()=>{
+  const f=fixture();
+  try{
+    f.members.set('DB/Items/Randomoption',{5:'攻击力 +%d'});
+    const app=createStandardAssistant({page:f.page,modules:f.members,storage:f.storage,subscribePackets:f.bus.subscribe});
+    const overview=app.itemOverview,row=overview.normalizeItem(affixed(10),'storage');
+    assert.deepEqual(row.randomOptions,['攻击力 +10']);
+    assert.equal(overview.normalizeItem(affixed(0),'storage').detailsKnown,true,'gear without affixes is known to have none');
+    assert.notEqual(overview.overviewTransferIdentity(affixed(10)),overview.overviewTransferIdentity(affixed(20)));
+    assert.notEqual(overview.overviewFingerprint(affixed(10)),overview.overviewFingerprint(affixed(20)));
+    const stored=affixed(10,{grade:3});for(const key of ['enchantgrade','HireExpireDate','nRandomOptionCnt','location'])delete stored[key];
+    assert.equal(overview.overviewTransferIdentity(stored),overview.overviewTransferIdentity(affixed(10,{enchantgrade:3})),'storage packets call the grade differently');
+  }finally{f.cleanup();}
 });
 
 test('damage is counted once across before/after notifications',async()=>{

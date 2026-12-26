@@ -93,7 +93,7 @@ interface NativeParts { functions: Map<string, string>; factory: string; init: s
 function extract(source: string): NativeParts {
   const file = ts.createSourceFile('Native.js', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS), functions = new Map<string, string>();
   let factory = '', init = '', hover = '', setMap = '', navigate = '', renderMap = '';
-  const names = new Set(['onRequestWalk', 'onRequestStopWalk', 'walkIntervalProcess', 'checkFreeCell', 'isFreeCell', 'onMouseDown', 'onMouseUp', 'onMouseUpCapture', 'onMapChange', 'cleanGameUI']);
+  const names = new Set(['onRequestWalk', 'onRequestStopWalk', 'walkIntervalProcess', 'checkFreeCell', 'isFreeCell', 'onMouseDown', 'onMouseUp', 'onMouseUpCapture', 'onMapChange', 'cleanGameUI', 'lroWalkTo']);
   function visit(node: ts.Node) {
     if (ts.isFunctionDeclaration(node) && names.has(node.name?.text || '')) functions.set(node.name!.text, node.getText(file));
     if (ts.isVariableStatement(node) && node.declarationList.declarations.some(decl => decl.name.getText(file) === 'refreshLastroGroundInput')) functions.set('ground', node.getText(file));
@@ -192,7 +192,7 @@ function movementFixture(actualEvents?: 'current' | 'previous', oldSide = false)
     WhisperBox: { clearAll: vi.fn() }, console: { warn: vi.fn() },
     _list: entities,
   });
-  const needed = ['onRequestWalk', 'onRequestStopWalk', 'walkIntervalProcess', 'checkFreeCell', 'isFreeCell', 'onMouseDown', 'onMouseUp', 'onMouseUpCapture', 'ground', 'cancelMovement', 'vendingActive', 'closeVending'];
+  const needed = ['onRequestWalk', 'onRequestStopWalk', 'walkIntervalProcess', 'checkFreeCell', 'isFreeCell', 'onMouseDown', 'onMouseUp', 'onMouseUpCapture', 'ground', 'cancelMovement', 'vendingActive', 'closeVending', 'lroWalkTo'];
   vm.runInContext(pcMethods.lastroCanPassPlayerClick!, context);
   if (actualEvents) vm.runInContext('function __esmMin(fn) { return () => fn(); }\n' + eventsRuntime + '\ninit_Events();', context);
   const factory = actualEvents === 'previous' ? source.factory.replace('clock: globalThis', 'clock: Events') : source.factory;
@@ -297,6 +297,21 @@ describe('actual MapControl and MapEngine movement', () => {
     while (processed.mock.calls.length < 1500) { vi.advanceTimersByTime(16); events.process(Date.now()); }
     expect(f.sent).toEqual([{ kind: 'move2', dest: [30, 40] }, { kind: 'move2', dest: [60, 70] }]);
     expect(vi.getTimerCount()).toBe(0);
+  });
+  it('walks to an assistant target with the pointer elsewhere, through the same checks and spacing as a click', () => {
+    const f = movementFixture(), walk = (x: number, y: number) => vm.runInContext(`lroWalkTo(${x}, ${y})`, f.context) as boolean;
+    f.mouse.intersect = false; f.mouse.state = f.mouse.MOUSE_STATE.USESKILL; Object.assign(f.session, { moveAction: {}, autoFollow: true });
+    expect(walk(1, 5)).toBe(true); expect(f.sent).toEqual([{ kind: 'move2', dest: [1, 5] }]);
+    expect(f.calls.slice(0, 3)).toEqual(['tools', 'quest', 'navigation']);
+    expect(f.session).toMatchObject({ moveAction: null, autoFollow: false });
+    vi.advanceTimersByTime(3000); expect(f.sent).toHaveLength(1);
+    const player = f.session.Entity!;
+    for (const action of [player.ACTION.SIT, player.ACTION.DIE]) { player.action = action; expect(walk(1, 9)).toBe(false); }
+    player.action = 0; f.session.FreezeUI = true; expect(walk(1, 9)).toBe(false); f.session.FreezeUI = false;
+    f.map.loading = true; expect(walk(1, 9)).toBe(false); f.map.loading = false;
+    expect(f.sent).toHaveLength(1);
+    // 之后点地面仍以鼠标位置为准。
+    f.mouse.intersect = true; f.mouse.state = 0; f.down(); f.up(); expect(f.sent.at(-1)).toEqual({ kind: 'move2', dest: [30, 40] });
   });
   it('cancels both automated routes before clearing native navigation and requesting movement', () => {
     const f = movementFixture(); f.down();
