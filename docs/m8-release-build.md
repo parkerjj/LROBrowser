@@ -24,7 +24,7 @@ RoBrowser **不需要** `KE_CORE_KEY`、license 私钥或 Rust/Binaryen/wasm-bin
 
 1. `lint`、`test`：现有检查。
 2. `fetch-ke`：只在 main push/手动运行并通过检查后进入 production Environment；用只读 PAT 读取 latest 稳定 Release，解析 tag 的真实 commit，下载四个固定附件并验证。
-3. 上传 `verified-ke-release` Actions artifact，只包含已验证 package 与 `release.json` 来源记录，不含 PAT。
+3. 上传 `verified-ke-release` Actions artifact，只包含已验证 package 与 `release.json` 来源记录，不含 PAT。各 job 之间中转的 artifact 只保留 1 天，Native 与 Android 都发布成功后由 `native-release.yml` 的 `cleanup-artifacts` 立即删除，避免占满 GitHub 每月 0.5 GB 的产物存储。
 4. `build-production-iwa`、`build-web`：分别下载同一个 artifact、严格导入 package，再构建 IWA/Web。设置 `KE_REQUIRE_PACKAGE=1`，缺失或损坏不得使用可选 KE 的降级路径；构建后验证实际分发目录的 packageId 与来源一致。IWA 压缩后也必须保持 KE 自身 manifest 有效。
 5. `release-iwa`、`deploy-web`：**均依赖两端构建成功**，之后才允许 IWA 签名/R2/GitHub 发布和 Surge 部署。任何 KE 下载、校验、导入或任一端最终校验失败，均阻止两端生产发布。
 
