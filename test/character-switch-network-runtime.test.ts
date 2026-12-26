@@ -392,6 +392,37 @@ describe('resumable map transport at the game packet boundary', () => {
     expect(h.messages).toEqual(switches ? [] : ['Disconnected from Server.']);
   });
 
+  it.each([
+    // 15s of silence before the loss is noticed, plus up to 65s of recovery.
+    { protocol: 'resume', closedAfterMs: 80_000, switches: true },
+    { protocol: 'resume', closedAfterMs: 100_000, switches: false },
+    { protocol: 'legacy', closedAfterMs: 9_000, switches: true },
+    { protocol: 'legacy', closedAfterMs: 11_000, switches: false },
+  ] as const)('covers the $protocol recovery period while waiting for the restart reply ($closedAfterMs ms)', async ({ protocol, closedAfterMs, switches }) => {
+    const h = fixture();
+    const socket: LegacyClientSocket = { connected: false, close: vi.fn(), send: vi.fn(() => true) };
+    h.context._socketFactory = () => socket;
+    h.context.connect('fixture.invalid', 1, vi.fn(), true);
+    socket.connected = true;
+    socket.onComplete?.(true);
+    socket.onState?.({ phase: 'connected', protocol });
+    h.context.PACKET.CZ.RESTART = class {
+      type = 0;
+      build() { const buffer = new ArrayBuffer(3); return { buffer, view: new DataView(buffer) }; }
+    };
+    h.context.Network.sendPacket = h.context.sendPacket;
+    h.context.onRestartRequest();
+
+    // The link dies silently and takes the reply with it; the relay later refuses to resume.
+    if (protocol === 'resume') socket.onState?.({ phase: 'reconnecting', protocol });
+    h.clock.now += closedAfterMs;
+    socket.connected = false;
+    socket.onClose?.({ code: 4001 });
+    await microtasks();
+    expect(h.charInit).toHaveBeenCalledTimes(switches ? 1 : 0);
+    expect(h.messages).toEqual(switches ? [] : ['Disconnected from Server.']);
+  });
+
   it('gates raw sends and item, NPC and transaction packets before building and encrypting, then drains replay', async () => {
     const h = fixture();
     const kore = { beginMapConnection: vi.fn(() => 7), mirrorMapData: vi.fn(), setRelayNetworkState: vi.fn() };

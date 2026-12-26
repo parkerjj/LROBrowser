@@ -162,6 +162,35 @@ async fn local_close_acknowledges_the_final_packet_and_leaves_the_handshake_to_t
 }
 
 #[tokio::test]
+async fn local_close_stays_normal_while_the_peer_keeps_sending() {
+    // The incoming frames race the close, so one round could pass by luck.
+    for _ in 0..30 {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let registry = ConnectionRegistry::default();
+        let (id, mut events, mut peer) = open_resumable(&registry, &listener).await;
+        for sequence in 1..=6 {
+            peer.feed(wire(sequence, &[7])).await.unwrap();
+        }
+        peer.flush().await.unwrap();
+        assert_eq!(
+            timeout(TIMEOUT, events.recv()).await.unwrap(),
+            Some(NetEvent::Data(vec![7]))
+        );
+        registry.close("main", id, Some(1)).unwrap();
+        assert_eq!(read_json(&mut peer).await, json!({"type":"ack", "ack":1}));
+        assert!(
+            matches!(receive(&mut peer).await, Message::Close(Some(frame)) if frame.code == CloseCode::Normal)
+        );
+        // Our TCP connection stays open until the peer has answered.
+        assert!(
+            timeout(Duration::from_millis(10), peer.get_ref().peek(&mut [0]))
+                .await
+                .is_err()
+        );
+    }
+}
+
+#[tokio::test]
 async fn relay_reports_how_the_peer_ended_the_session() {
     for code in [1000, 4001] {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
